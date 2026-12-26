@@ -444,7 +444,7 @@
     },
     {
       title: "Medytacja nie ko\u0144czy gry",
-      body: "4. reputacji wygrywa tylko trofeum z walki. Medytacja jako \u201Eostatnie\u201D trofeum: bierzesz kart\u0119, bez +reputacji i bez ko\u0144ca gry."
+      body: "4. reputacji wygrywa tylko trofeum z walki. Przy 3 reputacjach medytacja daje kart\u0119 i jej zdolno\u015B\u0107, ale bez +reputacji, bez zm\u0119czenia i bez ko\u0144ca gry."
     }
   ];
   function sourcesHtml() {
@@ -732,7 +732,7 @@
       title: "Schowa\u0107 nadmiar",
       body: `
       <p>Niewykorzystane zestawy \u2192 do pude\u0142ka.</p>
-      <p class="tip"><strong>Cel:</strong> 4 reputacji. Trofea: potw\xF3r / walka z wied\u017Aminem / medytacja. Medytacja <em>nie ko\u0144czy</em> gry przy 4. reputacji.</p>
+      <p class="tip"><strong>Cel:</strong> 4 reputacji. Trofea: potw\xF3r / walka z wied\u017Aminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie ko\u0144czy</em> gry \u2014 wygrywa tylko trofeum z walki.</p>
     `
     });
     steps.push({
@@ -989,7 +989,7 @@
     <li>Je\u015Bli reputacja &lt; 3: +1 reputacja i <strong>zm\u0119czenie</strong>.</li>
     <li>Id\u017A do fazy III.</li>
   </ol>
-  <p class="warn">${isSolo5 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli to by\u0142oby 4. trofeum z medytacji \u2014 bierzesz kart\u0119, ale bez +reputacji / zm\u0119czenia i gra si\u0119 <strong>nie ko\u0144czy</strong>."}</p>
+  <p class="warn">${isSolo5 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli masz ju\u017C 3 reputacji \u2014 bierzesz kart\u0119 i jej zdolno\u015B\u0107, ale bez +reputacji i bez zm\u0119czenia, a gra si\u0119 <strong>nie ko\u0144czy</strong> (wygra\u0107 mo\u017Ce tylko trofeum z walki)."}</p>
 `;
   }
   function phase3(isSolo5) {
@@ -2626,7 +2626,7 @@
     }
     return board;
   }
-  function monsterEncounterHtml(loc, monster) {
+  function monsterEncounterHtml(loc, monster, { inFight = false } = {}) {
     if (!loc || !monster) return "";
     const lvl = monster.level ? ` poziom ${escapeHtml2(String(monster.level))}` : "";
     const label = monster.label ? ` \u2014 ${escapeHtml2(monster.label)}` : "";
@@ -2634,8 +2634,8 @@
     <div class="guide-box guide-monster-hit" role="status">
       <p class="step-kicker" style="margin:0">${ICO.monster()} Potw\xF3r na polu</p>
       <h3 style="margin:0.25rem 0 0.4rem">Na <strong>${escapeHtml2(loc.name)}</strong> stoi potw\xF3r${lvl}${label}</h3>
-      <p class="lead" style="margin:0"><strong>Nie musisz walczy\u0107.</strong> Instrukcja: w fazie II <em>mo\u017Cesz</em> walczy\u0107 z potworem na tym samym obszarze \u2014 albo wybra\u0107 medytacj\u0119 albo eksploracj\u0119.</p>
-      <p class="note" style="margin:0.45rem 0 0">Teraz jeste\u015B w fazie I: akcje obszaru / zadanie / kolejny ruch. Walka dopiero gdy w fazie II wybierzesz \u201EWalka\u201D.</p>
+      ${inFight ? `<p class="lead" style="margin:0">Walczysz z potworem z <strong>tego samego obszaru</strong>, na kt\xF3rym stoisz. Ustaw poni\u017Cej swoje karty, a na ko\u0144cu wybierz wynik walki.</p>` : `<p class="lead" style="margin:0"><strong>Nie musisz walczy\u0107.</strong> Instrukcja: w fazie II <em>mo\u017Cesz</em> walczy\u0107 z potworem na tym samym obszarze \u2014 albo wybra\u0107 medytacj\u0119 albo eksploracj\u0119.</p>
+      <p class="note" style="margin:0.45rem 0 0">Teraz jeste\u015B w fazie I: akcje obszaru / zadanie / kolejny ruch. Walka dopiero gdy w fazie II wybierzesz \u201EWalka\u201D.</p>`}
     </div>
   `;
   }
@@ -2768,12 +2768,12 @@
       const level = cur?.level || "I";
       const filled = Boolean(cur);
       return `
-      <div class="monster-terrain-slot ${filled ? "is-filled" : "is-empty"}" data-terrain-slot="${terrain}">
-        <div class="monster-terrain-head">
+      <details class="monster-terrain-slot ${filled ? "is-filled" : "is-empty"}" data-terrain-slot="${terrain}" open>
+        <summary class="monster-terrain-head">
           <span class="monster-terrain-ico">${terrainIcon(terrain)}</span>
           <strong>${escapeHtml2(t.label)}</strong>
           <span class="monster-terrain-meta">${filled ? escapeHtml2(name) : "brak \u017Cetonu"}</span>
-        </div>
+        </summary>
         <div class="monster-terrain-pick" role="group" aria-label="Numer obszaru: ${escapeHtml2(t.label)}">
           <button type="button" class="btn btn-secondary monster-num-btn" data-monster-cycle="${terrain}" data-delta="-1" title="Poprzedni obszar">\u25C0</button>
           <input type="number" class="monster-num-input" data-monster-num="${terrain}" min="0" max="18" inputmode="numeric" value="${num != null ? escapeHtml2(String(num)) : ""}" placeholder="#" aria-label="Numer obszaru ${escapeHtml2(t.label)}" />
@@ -2786,7 +2786,7 @@
       ).join("")}
         </div>
         <p class="note monster-terrain-hint">Numery ${opts.map((l) => l.number).join(", ")}</p>
-      </div>`;
+      </details>`;
     }).join("");
     return `
     <div class="monsters-panel">
@@ -3281,8 +3281,8 @@
       readyAttrs,
       available,
       owned: [...owned],
-      reason: can ? `Mo\u017Cesz medytowa\u0107: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V.` : readyAttrs.length ? "Masz atrybut na V, ale to trofeum ju\u017C masz \u2014 medytacja zablokowana." : "Medytacja zablokowana: \u017Caden atrybut nie jest na poziomie V.",
-      soloNote: isSolo5 ? "Solo: we\u017A odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora." : "Multi: trofeum ze stosu atrybut\xF3w. 4. reputacja z medytacji nie ko\u0144czy gry."
+      reason: can ? `Mo\u017Cesz medytowa\u0107: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V. Sprawd\u017A jeszcze, czy trofeum tego atrybutu nadal le\u017Cy na stole.` : readyAttrs.length ? `Medytacja zablokowana: masz V w atrybucie (${readyAttrs.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")}), ale trofeum tego atrybutu ju\u017C masz.` : "Medytacja zablokowana: \u017Caden atrybut nie ma poziomu V (potrzebujesz V w atrybucie, kt\xF3rego trofeum jeszcze nie masz).",
+      soloNote: isSolo5 ? "Solo: we\u017A odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora." : "Multi: trofeum ze stosu atrybut\xF3w. Przy 3 reputacjach medytacja nie daje reputacji ani zm\u0119czenia i nie ko\u0144czy gry."
     };
   }
   function phase2FightOptions(player, { board, roster = [], isSolo: isSolo5 = false } = {}) {
@@ -4131,6 +4131,7 @@
 
       <h2>Mapa (schemat)</h2>
       ${mapToolbarHtml(board, state2.roster)}
+      <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" data-zoom-map>\u{1F50D} Powi\u0119ksz map\u0119</button></p>
       ${mapSvgHtml(board, state2.roster, {
       schoolById,
       highlightFromId: board.highlightFrom || board.movePrompt?.fromId || (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null)
@@ -4400,7 +4401,7 @@
         `
         ${picker}
         <p class="lead">${solo ? "Fazy I \u2192 II \u2192 III. Licznik tur liczy si\u0119 automatycznie (po \u201EKoniec tury\u201D). Start: 5 kart, 3 z\u0142ota." : "Aktywny rozgrywa I \u2192 II \u2192 III. Kolejno\u015B\u0107 zgodnie z zegarem."}</p>
-        ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
+        ${solo || (state3.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
       `
       );
       if (!solo) {
@@ -4633,8 +4634,8 @@
       turnShell(
         "Faza II \u2014 wyb\xF3r",
         `
-        ${med.can ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dost\u0119pna!</strong> ${escapeHtml5(med.reason)}</p>` : `<p class="note">${escapeHtml5(med.reason)}</p>`}
-        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : `<p class="note">${escapeHtml5(fight.reason)}</p>`}
+        ${med.can ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dost\u0119pna!</strong> ${escapeHtml5(med.reason)}</p>` : ""}
+        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : ""}
         ${phase2Choices(solo, {
           meditateEnabled: med.can,
           meditateHint: med.reason,
@@ -4694,14 +4695,15 @@
       turnShell(
         "Walka z potworem \u2014 co teraz?",
         `
-        ${monsterEncounterHtml(here, mon)}
+        ${monsterEncounterHtml(here, mon, { inFight: true })}
+        <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" id="jump-fight-result">Przejd\u017A do wyniku walki \u2193</button></p>
         ${questArrivalHtml(p, p.locationId)}
         <p class="${hasTrail ? "tip" : "warn"}"><strong>\u017Beton tropu:</strong> ${hasTrail ? `Masz trop terenu tego pola (${here?.terrain || "?"}) \u2192 <strong>Ty zaczynasz</strong> walk\u0119.` : `Brak tropu na ten teren \u2192 <strong>najpierw tura potwora</strong>.`}</p>
         ${attrsAdjustHtml(p)}
         ${trailsHtml(p, { editable: true, board: state3.board })}
         ${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}
         ${fightMonster(solo)}
-        <div class="guide-box" style="margin-top:0.85rem">
+        <div class="guide-box" id="fight-result" style="margin-top:0.85rem">
           <p class="step-kicker" style="margin:0">Wynik walki</p>
           <p class="lead" style="margin:0.35rem 0 0">Faza II = <strong>1 wyb\xF3r</strong> (walka <em>albo</em> medytacja <em>albo</em> eksploracja). Po walce idziesz do <strong>fazy III</strong> \u2014 nie eksplorujesz w tej samej turze.</p>
           <div class="choice-grid" style="margin-top:0.65rem">
@@ -4711,6 +4713,10 @@
           </div>
         </div>
       `
+      );
+      appEl3.querySelector("#jump-fight-result")?.addEventListener(
+        "click",
+        () => appEl3.querySelector("#fight-result")?.scrollIntoView({ behavior: "smooth", block: "start" })
       );
       bindQuestForms(p);
       bindResourceAdjust(p);
@@ -4732,8 +4738,9 @@
           setTurn("II", "fight-monster-result", { fightResult: plan });
         });
       });
+      const fight2 = fightOptionsFor(p);
       addTurnButtons([
-        { id: "back", label: "Wr\xF3\u0107", onClick: () => setTurn("II", solo ? "phase2" : "fight") }
+        { id: "back", label: "Wr\xF3\u0107", onClick: () => setTurn("II", solo || !(fight2.canMonster && fight2.canWitcher) ? "phase2" : "fight") }
       ]);
       return;
     }
@@ -4848,13 +4855,23 @@
       bindAttrAdjust(p);
       addTurnButtons([
         { id: "to3", label: "Koniec walki \u2192 faza III", primary: true, onClick: () => setTurn("III", "phase3") },
-        { id: "back", label: "Wr\xF3\u0107", onClick: () => setTurn("II", "fight") }
+        { id: "back", label: "Wr\xF3\u0107", onClick: () => setTurn("II", fightOptionsFor(p).canMonster && fightOptionsFor(p).canWitcher ? "fight" : "phase2") }
       ]);
       return;
     }
     if (screen === "meditate") {
       ensureCombatTrack(p);
       const med = meditationStatus(p, { isSolo: solo });
+      if (!med.can && state3.turn?.meditated) {
+        turnShell(
+          "Medytacja \u2014 gotowe",
+          `
+          <p class="tip"><strong>Trofeum wzi\u0119te.</strong> Wsu\u0144 kart\u0119 odkryt\u0105 pod doln\u0105 kraw\u0119d\u017A planszetki${(p.reputation || 0) < 3 ? ", zaznacz +1 reputacji i we\u017A zm\u0119czenie wg toru reputacji" : ""}. Potem faza III.</p>
+        `
+        );
+        addTurnButtons([{ id: "to3", label: "Dalej \u2192 faza III", primary: true, onClick: () => setTurn("III", "phase3") }]);
+        return;
+      }
       if (!med.can) {
         turnShell(
           "Medytacja \u2014 niedost\u0119pna",
@@ -4873,6 +4890,7 @@
         "Medytacja",
         `
         <p class="tip"><strong>OK \u2014 mo\u017Cesz medytowa\u0107.</strong> ${escapeHtml5(med.reason)}</p>
+        <p class="note">${(p.reputation || 0) < 3 ? "Po wzi\u0119ciu trofeum: +1 reputacji i zm\u0119czenie (wg toru reputacji), potem faza III." : "Masz ju\u017C 3 reputacji: dostajesz kart\u0119 trofeum i jej zdolno\u015B\u0107, ale bez +reputacji i bez zm\u0119czenia. To nie ko\u0144czy gry."}</p>
         ${meditate(solo)}
         ${attrsAdjustHtml(p)}
         <div class="actions" style="margin:0.6rem 0">
@@ -4889,6 +4907,7 @@
           const id = btn.getAttribute("data-take-trophy");
           ensureCombatTrack(p);
           if (!p.attrTrophies.includes(id)) p.attrTrophies.push(id);
+          if (state3.turn) state3.turn.meditated = true;
           if ((p.reputation || 0) < 3) {
             p.reputation = Math.min(4, (p.reputation || 0) + 1);
             noteReputationClaim(state3.board, p.schoolId, p.reputation);
@@ -5869,7 +5888,6 @@
     const list = mapPawnsRosterHintHtml(roster);
     return `
     <div class="map-pawns-prep-caption player-board-prep-panel">
-      <h2 class="player-board-prep-panel__title">${sc.title}</h2>
       <p class="player-board-prep-panel__body">${sc.lead}</p>
       ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
     </div>`;
@@ -6205,6 +6223,31 @@
   function onKey(e) {
     if (e.key === "Escape") close();
   }
+  function openMap() {
+    const svg2 = document.querySelector(".map-svg");
+    if (!svg2) return;
+    close();
+    overlay = document.createElement("div");
+    overlay.className = "wp-zoom";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Powi\u0119kszona mapa");
+    overlay.innerHTML = `
+    <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij \u2715</button>
+    <div class="wp-zoom__scroll"><div class="wp-zoom__map"></div></div>
+    <p class="wp-zoom__hint">Przesuwaj palcem, by obejrze\u0107 ca\u0142\u0105 map\u0119</p>`;
+    const copy = svg2.cloneNode(true);
+    copy.removeAttribute("style");
+    copy.style.width = "220vw";
+    copy.style.maxWidth = "none";
+    copy.style.height = "auto";
+    overlay.querySelector(".wp-zoom__map").appendChild(copy);
+    overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
+    overlay.addEventListener("click", close);
+    document.body.appendChild(overlay);
+    overlay.querySelector("button").focus();
+    document.addEventListener("keydown", onKey);
+  }
   function open(src, alt) {
     close();
     overlay = document.createElement("div");
@@ -6230,6 +6273,10 @@
   }
   function initScanZoom() {
     document.addEventListener("click", (e) => {
+      if (e.target instanceof Element && e.target.closest("[data-zoom-map]")) {
+        openMap();
+        return;
+      }
       const img = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
       if (!img || img.closest(".wp-zoom")) return;
       const src = img.currentSrc || img.src;

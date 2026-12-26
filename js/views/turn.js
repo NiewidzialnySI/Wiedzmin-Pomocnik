@@ -41,7 +41,7 @@ export function renderTurn() {
             ? "Fazy I → II → III. Licznik tur liczy się automatycznie (po „Koniec tury”). Start: 5 kart, 3 złota."
             : "Aktywny rozgrywa I → II → III. Kolejność zgodnie z zegarem."
         }</p>
-        ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
+        ${solo || (state.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
       `
     );
 
@@ -298,12 +298,12 @@ export function renderTurn() {
         ${
           med.can
             ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dostępna!</strong> ${escapeHtml(med.reason)}</p>`
-            : `<p class="note">${escapeHtml(med.reason)}</p>`
+            : ""
         }
         ${
           fight.can
             ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml(fight.reason)}</p>`
-            : `<p class="note">${escapeHtml(fight.reason)}</p>`
+            : ""
         }
         ${phase2Choices(solo, {
           meditateEnabled: med.can,
@@ -372,7 +372,8 @@ export function renderTurn() {
     turnShell(
       "Walka z potworem — co teraz?",
       `
-        ${monsterEncounterHtml(here, mon)}
+        ${monsterEncounterHtml(here, mon, { inFight: true })}
+        <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" id="jump-fight-result">Przejdź do wyniku walki ↓</button></p>
         ${questArrivalHtml(p, p.locationId)}
         <p class="${hasTrail ? "tip" : "warn"}"><strong>Żeton tropu:</strong> ${
           hasTrail
@@ -383,7 +384,7 @@ export function renderTurn() {
         ${trailsHtml(p, { editable: true, board: state.board })}
         ${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}
         ${fightMonster(solo)}
-        <div class="guide-box" style="margin-top:0.85rem">
+        <div class="guide-box" id="fight-result" style="margin-top:0.85rem">
           <p class="step-kicker" style="margin:0">Wynik walki</p>
           <p class="lead" style="margin:0.35rem 0 0">Faza II = <strong>1 wybór</strong> (walka <em>albo</em> medytacja <em>albo</em> eksploracja). Po walce idziesz do <strong>fazy III</strong> — nie eksplorujesz w tej samej turze.</p>
           <div class="choice-grid" style="margin-top:0.65rem">
@@ -393,6 +394,9 @@ export function renderTurn() {
           </div>
         </div>
       `
+    );
+    appEl.querySelector("#jump-fight-result")?.addEventListener("click", () =>
+      appEl.querySelector("#fight-result")?.scrollIntoView({ behavior: "smooth", block: "start" })
     );
     bindQuestForms(p);
     bindResourceAdjust(p);
@@ -414,8 +418,9 @@ export function renderTurn() {
         setTurn("II", "fight-monster-result", { fightResult: plan });
       });
     });
+    const fight2 = fightOptionsFor(p);
     addTurnButtons([
-      { id: "back", label: "Wróć", onClick: () => setTurn("II", solo ? "phase2" : "fight") },
+      { id: "back", label: "Wróć", onClick: () => setTurn("II", solo || !(fight2.canMonster && fight2.canWitcher) ? "phase2" : "fight") },
     ]);
     return;
   }
@@ -551,7 +556,7 @@ export function renderTurn() {
     bindAttrAdjust(p);
     addTurnButtons([
       { id: "to3", label: "Koniec walki → faza III", primary: true, onClick: () => setTurn("III", "phase3") },
-      { id: "back", label: "Wróć", onClick: () => setTurn("II", "fight") },
+      { id: "back", label: "Wróć", onClick: () => setTurn("II", fightOptionsFor(p).canMonster && fightOptionsFor(p).canWitcher ? "fight" : "phase2") },
     ]);
     return;
   }
@@ -559,6 +564,18 @@ export function renderTurn() {
   if (screen === "meditate") {
     ensureCombatTrack(p);
     const med = meditationStatus(p, { isSolo: solo });
+    if (!med.can && state.turn?.meditated) {
+      turnShell(
+        "Medytacja — gotowe",
+        `
+          <p class="tip"><strong>Trofeum wzięte.</strong> Wsuń kartę odkrytą pod dolną krawędź planszetki${
+            (p.reputation || 0) < 3 ? ", zaznacz +1 reputacji i weź zmęczenie wg toru reputacji" : ""
+          }. Potem faza III.</p>
+        `
+      );
+      addTurnButtons([{ id: "to3", label: "Dalej → faza III", primary: true, onClick: () => setTurn("III", "phase3") }]);
+      return;
+    }
     if (!med.can) {
       turnShell(
         "Medytacja — niedostępna",
@@ -577,6 +594,11 @@ export function renderTurn() {
       "Medytacja",
       `
         <p class="tip"><strong>OK — możesz medytować.</strong> ${escapeHtml(med.reason)}</p>
+        <p class="note">${
+          (p.reputation || 0) < 3
+            ? "Po wzięciu trofeum: +1 reputacji i zmęczenie (wg toru reputacji), potem faza III."
+            : "Masz już 3 reputacji: dostajesz kartę trofeum i jej zdolność, ale bez +reputacji i bez zmęczenia. To nie kończy gry."
+        }</p>
         ${meditate(solo)}
         ${attrsAdjustHtml(p)}
         <div class="actions" style="margin:0.6rem 0">
@@ -596,6 +618,7 @@ export function renderTurn() {
         const id = btn.getAttribute("data-take-trophy");
         ensureCombatTrack(p);
         if (!p.attrTrophies.includes(id)) p.attrTrophies.push(id);
+        if (state.turn) state.turn.meditated = true;
         if ((p.reputation || 0) < 3) {
           p.reputation = Math.min(4, (p.reputation || 0) + 1);
           noteReputationClaim(state.board, p.schoolId, p.reputation);

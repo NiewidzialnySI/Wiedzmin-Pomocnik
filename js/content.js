@@ -238,7 +238,7 @@ function buildMultiSetupSteps(n, roster = []) {
     title: "Schować nadmiar",
     body: `
       <p>Niewykorzystane zestawy → do pudełka.</p>
-      <p class="tip"><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Medytacja <em>nie kończy</em> gry przy 4. reputacji.</p>
+      <p class="tip"><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry — wygrywa tylko trofeum z walki.</p>
     `,
   });
 
@@ -558,7 +558,7 @@ export function meditate(isSolo) {
   <p class="warn">${
     isSolo
       ? "W solo musisz wziąć trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum."
-      : "Jeśli to byłoby 4. trofeum z medytacji — bierzesz kartę, ale bez +reputacji / zmęczenia i gra się <strong>nie kończy</strong>."
+      : "Jeśli masz już 3 reputacji — bierzesz kartę i jej zdolność, ale bez +reputacji i bez zmęczenia, a gra się <strong>nie kończy</strong> (wygrać może tylko trofeum z walki)."
   }</p>
 `;
 }

@@ -35,7 +35,6 @@ export function mapPawnsPrepPanelHtml({ roster }) {
   const list = mapPawnsRosterHintHtml(roster);
   return `
     <div class="map-pawns-prep-caption player-board-prep-panel">
-      <h2 class="player-board-prep-panel__title">${sc.title}</h2>
       <p class="player-board-prep-panel__body">${sc.lead}</p>
       ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
     </div>`;

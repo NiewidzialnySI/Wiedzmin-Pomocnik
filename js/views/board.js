@@ -20,6 +20,7 @@ export function renderBoard() {
 
       <h2>Mapa (schemat)</h2>
       ${mapToolbarHtml(board, state.roster)}
+      <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" data-zoom-map>🔍 Powiększ mapę</button></p>
       ${mapSvgHtml(board, state.roster, {
         schoolById,
         highlightFromId:

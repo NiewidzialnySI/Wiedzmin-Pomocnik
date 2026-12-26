@@ -85,13 +85,13 @@ export function meditationStatus(player, { isSolo = false } = {}) {
     available,
     owned: [...owned],
     reason: can
-      ? `Możesz medytować: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V.`
+      ? `Możesz medytować: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V. Sprawdź jeszcze, czy trofeum tego atrybutu nadal leży na stole.`
       : readyAttrs.length
-        ? "Masz atrybut na V, ale to trofeum już masz — medytacja zablokowana."
-        : "Medytacja zablokowana: żaden atrybut nie jest na poziomie V.",
+        ? `Medytacja zablokowana: masz V w atrybucie (${readyAttrs.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")}), ale trofeum tego atrybutu już masz.`
+        : "Medytacja zablokowana: żaden atrybut nie ma poziomu V (potrzebujesz V w atrybucie, którego trofeum jeszcze nie masz).",
     soloNote: isSolo
       ? "Solo: weź odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora."
-      : "Multi: trofeum ze stosu atrybutów. 4. reputacja z medytacji nie kończy gry.",
+      : "Multi: trofeum ze stosu atrybutów. Przy 3 reputacjach medytacja nie daje reputacji ani zmęczenia i nie kończy gry.",
   };
 }
 

@@ -257,7 +257,7 @@ export function sanitizeMonstersUniqueTerrain(board) {
   return board;
 }
 
-export function monsterEncounterHtml(loc, monster) {
+export function monsterEncounterHtml(loc, monster, { inFight = false } = {}) {
   if (!loc || !monster) return "";
   const lvl = monster.level ? ` poziom ${escapeHtml(String(monster.level))}` : "";
   const label = monster.label ? ` — ${escapeHtml(monster.label)}` : "";
@@ -265,8 +265,12 @@ export function monsterEncounterHtml(loc, monster) {
     <div class="guide-box guide-monster-hit" role="status">
       <p class="step-kicker" style="margin:0">${ICO.monster()} Potwór na polu</p>
       <h3 style="margin:0.25rem 0 0.4rem">Na <strong>${escapeHtml(loc.name)}</strong> stoi potwór${lvl}${label}</h3>
-      <p class="lead" style="margin:0"><strong>Nie musisz walczyć.</strong> Instrukcja: w fazie II <em>możesz</em> walczyć z potworem na tym samym obszarze — albo wybrać medytację albo eksplorację.</p>
-      <p class="note" style="margin:0.45rem 0 0">Teraz jesteś w fazie I: akcje obszaru / zadanie / kolejny ruch. Walka dopiero gdy w fazie II wybierzesz „Walka”.</p>
+      ${
+        inFight
+          ? `<p class="lead" style="margin:0">Walczysz z potworem z <strong>tego samego obszaru</strong>, na którym stoisz. Ustaw poniżej swoje karty, a na końcu wybierz wynik walki.</p>`
+          : `<p class="lead" style="margin:0"><strong>Nie musisz walczyć.</strong> Instrukcja: w fazie II <em>możesz</em> walczyć z potworem na tym samym obszarze — albo wybrać medytację albo eksplorację.</p>
+      <p class="note" style="margin:0.45rem 0 0">Teraz jesteś w fazie I: akcje obszaru / zadanie / kolejny ruch. Walka dopiero gdy w fazie II wybierzesz „Walka”.</p>`
+      }
     </div>
   `;
 }
@@ -418,12 +422,12 @@ export function monstersPanelHtml(board) {
     const level = cur?.level || "I";
     const filled = Boolean(cur);
     return `
-      <div class="monster-terrain-slot ${filled ? "is-filled" : "is-empty"}" data-terrain-slot="${terrain}">
-        <div class="monster-terrain-head">
+      <details class="monster-terrain-slot ${filled ? "is-filled" : "is-empty"}" data-terrain-slot="${terrain}" open>
+        <summary class="monster-terrain-head">
           <span class="monster-terrain-ico">${terrainIcon(terrain)}</span>
           <strong>${escapeHtml(t.label)}</strong>
           <span class="monster-terrain-meta">${filled ? escapeHtml(name) : "brak żetonu"}</span>
-        </div>
+        </summary>
         <div class="monster-terrain-pick" role="group" aria-label="Numer obszaru: ${escapeHtml(t.label)}">
           <button type="button" class="btn btn-secondary monster-num-btn" data-monster-cycle="${terrain}" data-delta="-1" title="Poprzedni obszar">◀</button>
           <input type="number" class="monster-num-input" data-monster-num="${terrain}" min="0" max="18" inputmode="numeric" value="${
@@ -449,7 +453,7 @@ export function monstersPanelHtml(board) {
         <p class="note monster-terrain-hint">Numery ${opts
           .map((l) => l.number)
           .join(", ")}</p>
-      </div>`;
+      </details>`;
   }).join("");
 
   return `

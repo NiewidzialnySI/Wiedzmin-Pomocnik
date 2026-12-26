@@ -144,7 +144,7 @@ export const RULE_CORRECTIONS = [
   },
   {
     title: "Medytacja nie kończy gry",
-    body: "4. reputacji wygrywa tylko trofeum z walki. Medytacja jako „ostatnie” trofeum: bierzesz kartę, bez +reputacji i bez końca gry.",
+    body: "4. reputacji wygrywa tylko trofeum z walki. Przy 3 reputacjach medytacja daje kartę i jej zdolność, ale bez +reputacji, bez zmęczenia i bez końca gry.",
   },
 ];
 
