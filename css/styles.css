@@ -7942,19 +7942,44 @@ h3 {
   }
 
   /* Kroki z mapą (potwory, figurki): pionowy układ, cały ekran się przewija. */
-  .setup-screen--monsters,
-  .setup-screen--map-pawns {
+  .setup-screen.setup-screen--monsters,
+  .setup-screen:has(.setup-map-pawns-layout) {
+    display: block;
     overflow: auto;
   }
 
+  .setup-screen--monsters .setup-main,
+  .setup-screen:has(.setup-map-pawns-layout) .setup-main {
+    min-height: auto;
+    height: auto;
+    overflow: visible;
+  }
+
+  .setup-screen--monsters .setup-monsters-grid .map-stage,
+  .setup-map-embed--pawns .map-stage {
+    min-height: 12rem;
+    height: auto;
+  }
+
+  .setup-screen:has(.setup-map-pawns-layout) .setup-main,
+  .setup-screen:has(.setup-map-pawns-layout) .setup-map-pawns-layout,
+  .setup-map-embed--pawns {
+    flex: none;
+    min-height: auto;
+  }
+
+  .setup-screen:has(.setup-map-pawns-layout) .setup-stack > * {
+    flex-shrink: 0;
+  }
+
   .setup-screen--monsters .setup-stack,
-  .setup-screen--map-pawns .setup-stack {
+  .setup-screen:has(.setup-map-pawns-layout) .setup-stack {
     grid-template-rows: auto auto auto;
     height: auto;
   }
 
-  .setup-screen--map-pawns .setup-main,
-  .setup-screen--map-pawns .setup-map-pawns-layout,
+  .setup-screen:has(.setup-map-pawns-layout) .setup-main,
+  .setup-screen:has(.setup-map-pawns-layout) .setup-map-pawns-layout,
   .setup-map-embed--pawns,
   .setup-screen--monsters .setup-main--monsters,
   .setup-monsters-grid {
@@ -7963,7 +7988,7 @@ h3 {
     grid-template-rows: auto;
   }
 
-  .setup-screen--map-pawns .setup-map-pawns-layout {
+  .setup-screen:has(.setup-map-pawns-layout) .setup-map-pawns-layout {
     grid-template-rows: auto auto;
   }
 
