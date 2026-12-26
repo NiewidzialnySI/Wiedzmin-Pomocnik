@@ -2426,7 +2426,7 @@
     const stacks = monsterFlagLayout().map((f, i) => {
       const cardX = f.cx - cardW / 2;
       const cardY = yTop - cardH - 0.35;
-      const tokenCx = f.cx + cardW / 2 + tokenR[f.level] + 0.85;
+      const tokenCx = f.cx + cardW / 2 + tokenR[f.level] + 2.6;
       const tokenCy = cardY + cardH * 0.55;
       return `
       <g class="map-monster-stack" style="--i:${i}" data-monster-level="${f.level}" data-slot="monster-${f.level}" aria-label="Potwory ${f.roman}">
@@ -2453,7 +2453,7 @@
     const fightH = 10.6;
     const mapGap = 0.2;
     const rightPad = 0.35;
-    const fightX = woodX - fightW - rightPad;
+    const fightX = woodX - fightW - rightPad - 7;
     const fightY = yTop - fightH - mapGap;
     const r = 3.15;
     const img = r * 2;
@@ -4601,7 +4601,7 @@
               <button type="button" class="btn btn-secondary" id="dismiss-move-prompt">Anuluj ten ruch (cofnij pionek)</button>
             </div>` : ""}
 
-      ${monstersPanelHtml(board)}
+      ${monstersPanelHtml(board, state2.players || 1, state2.roster?.[0]?.name || "")}
 
       <h2>Gracze \u2014 reputacja i karty</h2>
       <div class="tracker-list">
@@ -6924,7 +6924,7 @@
         openMap();
         return;
       }
-      if (e.target instanceof Element && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches && e.target.closest(".setup-board-preview--coach:not(.table-static) .map-svg") && !e.target.closest("[data-card-hint], .setup-deal, button, input, a, .wp-zoom")) {
+      if (e.target instanceof Element && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches && e.target.closest(".setup-board-preview--coach .map-svg") && !e.target.closest(".board-panel, .setup-screen--monsters .map-node, [data-card-hint], .setup-deal, button, input, a, .wp-zoom")) {
         openMap();
         return;
       }

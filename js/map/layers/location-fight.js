@@ -7,7 +7,7 @@ export function locationTokensAndFightDeckSvg() {
   const fightH = 10.6;
   const mapGap = 0.2;
   const rightPad = 0.35;
-  const fightX = woodX - fightW - rightPad;
+  const fightX = woodX - fightW - rightPad - 7;
   const fightY = yTop - fightH - mapGap;
 
   const r = 3.15;

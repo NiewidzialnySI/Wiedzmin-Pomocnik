@@ -52,7 +52,7 @@ export function renderBoard() {
           : ""
       }
 
-      ${monstersPanelHtml(board)}
+      ${monstersPanelHtml(board, state.players || 1, state.roster?.[0]?.name || "")}
 
       <h2>Gracze — reputacja i karty</h2>
       <div class="tracker-list">

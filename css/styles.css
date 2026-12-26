@@ -8989,3 +8989,12 @@ summary.monster-terrain-head {
 .setup-monsters-grid .setup-board-preview.table-static .map-stage { width: 100% !important; max-width: none !important; }
 .setup-monsters-grid .setup-board-preview.table-static .map-wrap, .setup-monsters-grid .setup-board-preview.table-static .map-svg { width: 100% !important; height: 100% !important; max-height: 100%; }
 .setup-deal-card--monster.is-dealt, .setup-deal-card--monster { box-shadow: 0 5px 8px rgba(26, 24, 20, 0.3) !important; }
+/* Talie rysuje HTML — puste ramki SVG za nimi dawały „drugi obrys” */
+.map-monster-card-well, .map-monster-card-slot .map-card-slot-lip, .map-fight-deck-well, .map-fight-deck-slot .map-card-slot-lip { opacity: 0; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .setup-map-pawns-layout { grid-template-columns: minmax(0, 0.55fr) minmax(0, 2fr) !important; }
+  .setup-map-pawns-layout .pawn-caption { display: none; }
+  .setup-screen--map-pawns .setup-head h1 { display: none; }
+  .pawn-chip__where { font-size: 0.7rem; }
+  .pawn-chip__figure { display: none; }
+}

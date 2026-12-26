@@ -83,7 +83,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, registerViewContext:95, renderTurn:99
 
-## css/styles.css (8992 linii) — sekcje
+## css/styles.css (9001 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -165,6 +165,7 @@ buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, 
 - 8869: Portret: pasek górny nie wypycha strony w bok (było 6 px poziomego przewijania)
 - 8937: Stosy: równe, pionowo jeden nad drugim; dolny leży na polu, wierzch najwyżej
 - 8944: Krok „Żetony i figurki”: wszystkie żetony szkół leżą na polu 0 toru reputacji (bez najechania myszą)
+- 8992: Talie rysuje HTML — puste ramki SVG za nimi dawały „drugi obrys”
 
 ## Inne
 
