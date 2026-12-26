@@ -125,8 +125,8 @@ export function bindSchoolTrophyStep(root, opts) {
   const fly = root.querySelector("#pb-trophy-fly");
   const under = root.querySelector("#pb-trophy-under");
   const back =
-    root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src") ||
-    `${TROPHY_BACK_FALLBACK}?v=1`;
+    root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") ||
+    TROPHY_BACK_FALLBACK;
 
   bindTrophyCardImages(root);
 

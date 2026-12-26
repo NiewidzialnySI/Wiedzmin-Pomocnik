@@ -473,9 +473,10 @@
 
   // js/school-trophy-prep.js
   var TROPHY_BACK_FALLBACK = "./img/trophies/school/niedzwiedz-back.png";
+  var TROPHY_BACKS_AVAILABLE = /* @__PURE__ */ new Set(["niedzwiedz"]);
   function schoolTrophyBackSrc(schoolId) {
     const id = canonicalSchoolId(schoolId);
-    return `./img/trophies/school/${id}-back.png`;
+    return TROPHY_BACKS_AVAILABLE.has(id) ? `./img/trophies/school/${id}-back.png` : TROPHY_BACK_FALLBACK;
   }
   var POOL_SIZE = 4;
   var TROPHY_PICK_ROMAN = ["I", "II", "III", "IV"];
@@ -5547,7 +5548,7 @@
     const slot = root.querySelector("#pb-trophy-insert-slot");
     const fly = root.querySelector("#pb-trophy-fly");
     const under = root.querySelector("#pb-trophy-under");
-    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src") || `${TROPHY_BACK_FALLBACK}?v=1`;
+    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") || TROPHY_BACK_FALLBACK;
     bindTrophyCardImages(root);
     if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
       return;

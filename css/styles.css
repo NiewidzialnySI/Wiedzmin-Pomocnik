@@ -237,13 +237,18 @@ html[data-vt-dir="back"] .panel.is-entering {
     animation-name: flow-vt-fade-in, flow-vt-slide-in-back;
   }
 
-  .topbar,
-  .footer-note {
+  .topbar {
     view-transition-name: app-chrome;
   }
 
+  .footer-note {
+    view-transition-name: app-footer;
+  }
+
   ::view-transition-old(app-chrome),
-  ::view-transition-new(app-chrome) {
+  ::view-transition-new(app-chrome),
+  ::view-transition-old(app-footer),
+  ::view-transition-new(app-footer) {
     animation: none;
   }
 }
@@ -7829,5 +7834,140 @@ h3 {
 @container app (min-width: 1200px) {
   .choice-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Tabele (zasoby graczy) na wąskim ekranie — bez poziomego przewijania. */
+@media (max-width: 520px) {
+  .table {
+    font-size: 0.9rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.45rem 0.4rem;
+  }
+}
+
+/* ===== Telefon (≤640px): kompaktowy pasek, przewijanie całego ekranu zamiast wąskich okienek ===== */
+@media (max-width: 640px) {
+  .topbar {
+    gap: 0.4rem;
+    min-height: 0;
+    margin-bottom: 0.4rem;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .brand-row {
+    min-height: 0;
+    justify-content: space-between;
+  }
+
+  .brand {
+    min-height: 0;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .btn-exit {
+    width: 2.2rem;
+    height: 2.2rem;
+    min-height: 2.2rem;
+    min-width: 2.2rem;
+  }
+
+  .top-actions {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .top-actions .btn {
+    font-size: 0.85rem;
+    padding: 0.3rem 0.7rem;
+    min-height: 2.2rem;
+  }
+
+  .ui-scale .btn {
+    min-width: 2.2rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .roster-screen,
+  .order-screen {
+    display: block;
+  }
+
+  .roster-stack,
+  .order-stack {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .roster-grid,
+  .order-list {
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roster-card-top {
+    gap: 0.5rem;
+  }
+
+  .roster-medal {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  /* Ekrany z planszą: środek ma minimalną wysokość, a gdy się nie mieści — ekran się przewija. */
+  .player-board-stack,
+  .setup-stack {
+    grid-template-rows: auto minmax(22rem, 1fr) auto;
+    height: 100%;
+    min-height: min-content;
+  }
+
+  .player-board-stack--figure {
+    grid-template-rows: auto minmax(52rem, 1fr) auto;
+  }
+
+  /* Kroki z mapą (potwory, figurki): pionowy układ, cały ekran się przewija. */
+  .setup-screen--monsters,
+  .setup-screen--map-pawns {
+    overflow: auto;
+  }
+
+  .setup-screen--monsters .setup-stack,
+  .setup-screen--map-pawns .setup-stack {
+    grid-template-rows: auto auto auto;
+    height: auto;
+  }
+
+  .setup-screen--map-pawns .setup-main,
+  .setup-screen--map-pawns .setup-map-pawns-layout,
+  .setup-map-embed--pawns,
+  .setup-screen--monsters .setup-main--monsters,
+  .setup-monsters-grid {
+    height: auto;
+    overflow: visible;
+    grid-template-rows: auto;
+  }
+
+  .setup-screen--map-pawns .setup-map-pawns-layout {
+    grid-template-rows: auto auto;
+  }
+
+  .setup-screen--monsters .setup-monsters-grid .map-svg,
+  .setup-map-embed--pawns .map-svg {
+    max-height: none;
   }
 }
