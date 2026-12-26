@@ -535,7 +535,7 @@ export const FIGHT_WITCHER = `
     <li>Zanim zaczniecie, pozostali gracze mogą obstawić wynik (1 złoto, po jednym zakładzie; w grze we dwóch nie ma zakładów).</li>
     <li>Pierwszą turę gra atakujący, potem na zmianę, aż ktoś padnie. Obrażenia: najpierw tarcza, potem karty z wierzchu talii wytrzymałości, na końcu karty z ręki (wybierasz sam). Bez kart na ręce przegrywasz.</li>
     <li>Jeśli obaj stracicie ostatnią kartę w tej samej turze, wygrywa ten, kto ją zagrał.</li>
-    <li><strong>Wygrywa atakujący:</strong> bierze trofeum szkoły przeciwnika (tylko raz z każdej szkoły), złoto wg reputacji przeciwnika, +reputacja i zmęczenie. Potem normalna faza III. Obrońca bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
+    <li><strong>Wygrywa atakujący:</strong> bierze trofeum szkoły przeciwnika (tylko raz z każdej szkoły), złoto wg reputacji przeciwnika (tor na planszy: reputacja 0 → 1 złoto, 1 → 2, 2 → 3, 3 → 3), +reputacja i zmęczenie. Potem normalna faza III. Obrońca bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
     <li><strong>Wygrywa obrońca:</strong> dostaje złoto, tasuje talię i dobiera 4 karty. Atakujący bierze kartę kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
     <li>Zakłady: kto postawił na przegranego, traci żeton. Kto trafił, zachowuje żeton i dostaje tyle złota, ile zwycięzca.</li>
     <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, ręka) w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
@@ -591,7 +591,7 @@ export function phase3(isSolo) {
   <ol class="checklist">
     <li><strong>Opcjonalnie</strong> odrzuć dowolną liczbę kart z ręki (instrukcja).</li>
     <li>Dobierz tyle, by mieć <strong>dokładnie 3</strong> karty na ręce (nie mylić z limitem 7). Pusta talia → potasuj odrzucone w nową talię i dobieraj dalej.</li>
-    <li>Kup <strong>1 kartę</strong> z puli. <strong>Koszt = odrzucenie tylu kart z ręki</strong>, ile wynosi koszt nadrukowany ± pole −1/+1 — <em>nie płacisz złotem</em>. Weź kartę na rękę, przesuń pulę w prawo, odkryj nową na skrajne lewe.</li>
+    <li>Kup <strong>1 kartę</strong> z puli. <strong>Koszt = odrzucenie tylu kart z ręki</strong>, ile wynosi koszt nadrukowany ± pole puli — <em>nie płacisz złotem</em>. Na planszy są trzy znaczniki: <strong>+1</strong> przy dwóch skrajnych lewych polach (kosztuje o 1 więcej) i <strong>−1</strong> przy skrajnym prawym (o 1 mniej, ale nie poniżej 0). Weź kartę na rękę, przesuń pulę w prawo, odkryj nową na skrajne lewe.</li>
     ${
       isSolo
         ? `<li><strong>Solo:</strong> jeśli kupiłeś kartę <em>nie</em> ze skrajnie prawego pola — na koniec fazy <strong>odrzuć kartę ze skrajnie prawego pola</strong> na wspólny stos odrzuconych.</li>`
@@ -650,9 +650,9 @@ export const LOCATION_ACTIONS = `
   </ul>
   <h3>Tereny na planszy (ruch)</h3>
   <ul class="checklist">
-    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Cintra, Glenmore, Gorthur Gvaed</li>
-    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Loc Ichaer, Dhuwod, Stygga (+ Mantikora 0)</li>
-    <li>${ICO.mountain()} <strong>Góry:</strong> Hengfors, Kaer Morhen, Haern Caduch, Beauclair, Doldeth, Ard Modron</li>
+    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Glenmore, Loc Ichaer, Gorthur Gvaed</li>
+    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Haern Caduch, Dhuwod, Stygga (+ Mantikora 0)</li>
+    <li>${ICO.mountain()} <strong>Góry:</strong> Hengfors, Kaer Morhen, Cintra, Beauclair, Doldeth, Ard Modron</li>
   </ul>
   ${TRAIL_HELP}
 `;

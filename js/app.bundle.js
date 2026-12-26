@@ -969,7 +969,7 @@
     <li>Zanim zaczniecie, pozostali gracze mog\u0105 obstawi\u0107 wynik (1 z\u0142oto, po jednym zak\u0142adzie; w grze we dw\xF3ch nie ma zak\u0142ad\xF3w).</li>
     <li>Pierwsz\u0105 tur\u0119 gra atakuj\u0105cy, potem na zmian\u0119, a\u017C kto\u015B padnie. Obra\u017Cenia: najpierw tarcza, potem karty z wierzchu talii wytrzyma\u0142o\u015Bci, na ko\u0144cu karty z r\u0119ki (wybierasz sam). Bez kart na r\u0119ce przegrywasz.</li>
     <li>Je\u015Bli obaj stracicie ostatni\u0105 kart\u0119 w tej samej turze, wygrywa ten, kto j\u0105 zagra\u0142.</li>
-    <li><strong>Wygrywa atakuj\u0105cy:</strong> bierze trofeum szko\u0142y przeciwnika (tylko raz z ka\u017Cdej szko\u0142y), z\u0142oto wg reputacji przeciwnika, +reputacja i zm\u0119czenie. Potem normalna faza III. Obro\u0144ca bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
+    <li><strong>Wygrywa atakuj\u0105cy:</strong> bierze trofeum szko\u0142y przeciwnika (tylko raz z ka\u017Cdej szko\u0142y), z\u0142oto wg reputacji przeciwnika (tor na planszy: reputacja 0 \u2192 1 z\u0142oto, 1 \u2192 2, 2 \u2192 3, 3 \u2192 3), +reputacja i zm\u0119czenie. Potem normalna faza III. Obro\u0144ca bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
     <li><strong>Wygrywa obro\u0144ca:</strong> dostaje z\u0142oto, tasuje tali\u0119 i dobiera 4 karty. Atakuj\u0105cy bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
     <li>Zak\u0142ady: kto postawi\u0142 na przegranego, traci \u017Ceton. Kto trafi\u0142, zachowuje \u017Ceton i dostaje tyle z\u0142ota, ile zwyci\u0119zca.</li>
     <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, r\u0119ka) w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
@@ -996,7 +996,7 @@
   <ol class="checklist">
     <li><strong>Opcjonalnie</strong> odrzu\u0107 dowoln\u0105 liczb\u0119 kart z r\u0119ki (instrukcja).</li>
     <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
-    <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole \u22121/+1 \u2014 <em>nie p\u0142acisz z\u0142otem</em>. We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
+    <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole puli \u2014 <em>nie p\u0142acisz z\u0142otem</em>. Na planszy s\u0105 trzy znaczniki: <strong>+1</strong> przy dw\xF3ch skrajnych lewych polach (kosztuje o 1 wi\u0119cej) i <strong>\u22121</strong> przy skrajnym prawym (o 1 mniej, ale nie poni\u017Cej 0). We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
     ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
   </ol>
   <p class="tip">Limit r\u0119ki: <strong>7</strong>. Kupno jest standardowo obowi\u0105zkowe \u2014 <em>FAQ Rebel:</em> je\u015Bli obiektywnie nie mo\u017Cesz kupi\u0107, pomijasz.</p>
@@ -1044,9 +1044,9 @@
   </ul>
   <h3>Tereny na planszy (ruch)</h3>
   <ul class="checklist">
-    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Cintra, Glenmore, Gorthur Gvaed</li>
-    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Loc Ichaer, Dhuwod, Stygga (+ Mantikora 0)</li>
-    <li>${ICO.mountain()} <strong>G\xF3ry:</strong> Hengfors, Kaer Morhen, Haern Caduch, Beauclair, Doldeth, Ard Modron</li>
+    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Glenmore, Loc Ichaer, Gorthur Gvaed</li>
+    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Haern Caduch, Dhuwod, Stygga (+ Mantikora 0)</li>
+    <li>${ICO.mountain()} <strong>G\xF3ry:</strong> Hengfors, Kaer Morhen, Cintra, Beauclair, Doldeth, Ard Modron</li>
   </ul>
   ${TRAIL_HELP}
 `;
@@ -1176,7 +1176,7 @@
       id: "cintra",
       name: "Cintra",
       number: 9,
-      terrain: "water",
+      terrain: "mountain",
       x: 20,
       y: 46,
       actionKey: "cintraElixir"
@@ -1185,7 +1185,7 @@
       id: "haern-caduch",
       name: "Haern Caduch",
       number: 10,
-      terrain: "mountain",
+      terrain: "forest",
       school: "niedzwiedz",
       x: 42,
       y: 48,
@@ -1222,7 +1222,7 @@
       id: "loc-ichaer",
       name: "Loc Ichaer",
       number: 14,
-      terrain: "forest",
+      terrain: "water",
       x: 56,
       y: 62,
       actionKey: "dicePoker"
@@ -1389,7 +1389,7 @@
     if (!loc?.actionKey) return "";
     return LOCATION_ACTION_HINTS[loc.actionKey] || "";
   }
-  var FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 4 };
+  var FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 0 };
   function fatigueForReputation(rep) {
     return FATIGUE_ON_REP[rep] ?? 0;
   }
@@ -3105,6 +3105,7 @@
       const loc = p.locationId ? locById(p.locationId) : null;
       const fat = fatigueForReputation(Math.min(4, (p.reputation || 0) + 1));
       const nextRep = Math.min(4, (p.reputation || 0) + 1);
+      const won = (p.reputation || 0) >= 4;
       const afterFat = handAfterFatigue(p.cards || 0, nextRep);
       const draw = phase3DrawHint(p.cards || 0);
       const start = START_RESOURCES2[players]?.[i] || { cards: 5, gold: 3 };
@@ -3185,19 +3186,18 @@
             <summary><strong>Ile kart: traci / zostaje / dobiera</strong></summary>
             <ul class="checklist">
               <li><strong>Teraz na r\u0119ce:</strong> ${p.cards ?? 0} (sufit 7; w fazie III cel doboru = <strong>3</strong>)</li>
-              <li><strong>Przy +1 reputacji (\u2192 ${nextRep}):</strong> zm\u0119czenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y)
-                \u2192 r\u0119ka orientacyjnie <strong>${afterFat.after}</strong> (je\u015Bli usuwasz z r\u0119ki)
-                <div>Instrukcja: mo\u017Cesz usuwa\u0107 z r\u0119ki / talii / odrzuconych; potem tasujesz tali\u0119. Przyk\u0142ad: 1. trofeum = 1 karta.</div>
-              </li>
+              ${won ? `<li><strong>Reputacja 4:</strong> ten wied\u017Amin wygra\u0142 gr\u0119.</li>` : `<li><strong>Przy +1 reputacji (\u2192 ${nextRep}):</strong> ${nextRep >= 4 ? "to wygrana walk\u0105, bez zm\u0119czenia" : `zm\u0119czenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y) \u2192 r\u0119ka orientacyjnie <strong>${afterFat.after}</strong> (je\u015Bli usuwasz z r\u0119ki)`}
+                <div>Instrukcja: mo\u017Cesz usuwa\u0107 z r\u0119ki / talii / odrzuconych; potem tasujesz tali\u0119. Zm\u0119czenie: 1, 2, 3 karty, przy 4. reputacji nie ma zm\u0119czenia.</div>
+              </li>`}
               <li><strong>Faza III (dob\xF3r do 3):</strong> ${escapeHtml2(draw.note)}
                 <div>Po kroku doboru orientacyjnie: ${draw.afterDraw} na r\u0119ce, potem kup 1 z puli.</div>
               </li>
               <li><strong>Start tej pozycji przy stole:</strong> ${actionCardsHtml(start.cards, { height: 20 })} ${goldCoinsHtml(start.gold, { size: 22 })}</li>
             </ul>
             <div class="actions" style="margin-top:0.6rem">
-              <button type="button" class="btn btn-primary" data-apply-fatigue data-idx="${i}">
-                +1 reputacja i odejmij zm\u0119czenie z r\u0119ki (${fat} kart)
-              </button>
+              ${won ? "" : `<button type="button" class="btn btn-primary" data-apply-fatigue data-idx="${i}">
+                ${nextRep >= 4 ? "+1 reputacja (4. = wygrana)" : `+1 reputacja i odejmij zm\u0119czenie z r\u0119ki (${fat} kart)`}
+              </button>`}
               <button type="button" class="btn btn-secondary" data-apply-draw7 data-idx="${i}">
                 Ustaw r\u0119k\u0119 jak po doborze fazy III (3)
               </button>
@@ -4318,7 +4318,7 @@
         const next = p.reputation + 1;
         const lose = fatigueForReputation(next);
         if (!window.confirm(
-          `+1 reputacja \u2192 ${next}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
+          next >= 4 ? `+1 reputacja \u2192 4: to koniec gry (wygrana walk\u0105), bez zm\u0119czenia.` : `+1 reputacja \u2192 ${next}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
         )) {
           return;
         }
@@ -5159,7 +5159,7 @@
     <li><strong>Kolejno\u015B\u0107 efekt\xF3w w kombinacji:</strong> mo\u017Cesz je rozpatrzy\u0107 w dowolnej kolejno\u015Bci.</li>
     <li><strong>Gdzie odk\u0142ada\u0107 zu\u017Cyte karty:</strong> odrzucone eliksiry id\u0105 na stos odrzuconych eliksir\xF3w obok talii eliksir\xF3w. Odrzucone karty zdarze\u0144, eksploracji i potwor\xF3w odk\u0142adasz gdziekolwiek na st\xF3\u0142. Tylko Twoje karty akcji l\u0105duj\u0105 na Twoim stosie odrzuconych.</li>
     <li><strong>Nagroda \u201Epodnie\u015B atrybut\u201D, a atrybut jest ju\u017C na V:</strong> po prostu nic si\u0119 nie dzieje. Ko\u015Bci\u0105 nie rzucasz drugi raz.</li>
-    <li><strong>Koszt karty z eksploracji:</strong> liczy si\u0119 koszt nadrukowany na karcie. Pola \u201E\u22121 / +1\u201D na planszy zmieniaj\u0105 koszt tylko przy kupowaniu w fazie III.</li>
+    <li><strong>Koszt karty z eksploracji:</strong> liczy si\u0119 koszt nadrukowany na karcie. Pola puli na planszy (dwa \u201E+1\u201D po lewej, jedno \u201E\u22121\u201D na ko\u0144cu po prawej) zmieniaj\u0105 koszt tylko przy kupowaniu w fazie III.</li>
     <li><strong>Limit 7 kart na r\u0119ce:</strong> je\u015Bli dobranie ma Ci\u0119 przekroczy\u0107, najpierw odrzu\u0107 tyle kart, \u017Ceby\u015B si\u0119 zmie\u015Bci\u0142. W walce przy 7 kartach po prostu nie dobierasz.</li>
     <li><strong>Karty \u201Eraz na walk\u0119\u201D:</strong> zawsze mo\u017Cesz z nich nie skorzysta\u0107.</li>
   </ul>

@@ -163,7 +163,7 @@ export const FAQ_BASICS = `
     <li><strong>Kolejność efektów w kombinacji:</strong> możesz je rozpatrzyć w dowolnej kolejności.</li>
     <li><strong>Gdzie odkładać zużyte karty:</strong> odrzucone eliksiry idą na stos odrzuconych eliksirów obok talii eliksirów. Odrzucone karty zdarzeń, eksploracji i potworów odkładasz gdziekolwiek na stół. Tylko Twoje karty akcji lądują na Twoim stosie odrzuconych.</li>
     <li><strong>Nagroda „podnieś atrybut”, a atrybut jest już na V:</strong> po prostu nic się nie dzieje. Kością nie rzucasz drugi raz.</li>
-    <li><strong>Koszt karty z eksploracji:</strong> liczy się koszt nadrukowany na karcie. Pola „−1 / +1” na planszy zmieniają koszt tylko przy kupowaniu w fazie III.</li>
+    <li><strong>Koszt karty z eksploracji:</strong> liczy się koszt nadrukowany na karcie. Pola puli na planszy (dwa „+1” po lewej, jedno „−1” na końcu po prawej) zmieniają koszt tylko przy kupowaniu w fazie III.</li>
     <li><strong>Limit 7 kart na ręce:</strong> jeśli dobranie ma Cię przekroczyć, najpierw odrzuć tyle kart, żebyś się zmieścił. W walce przy 7 kartach po prostu nie dobierasz.</li>
     <li><strong>Karty „raz na walkę”:</strong> zawsze możesz z nich nie skorzystać.</li>
   </ul>

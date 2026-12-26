@@ -232,7 +232,9 @@ export function renderBoard() {
       const lose = fatigueForReputation(next);
       if (
         !window.confirm(
-          `+1 reputacja → ${next}. Usunąć z gry ${lose} kart(y) z ręki (uproszczenie trackera)? Na stole możesz brać też z talii/odrzuconych.`
+          next >= 4
+            ? `+1 reputacja → 4: to koniec gry (wygrana walką), bez zmęczenia.`
+            : `+1 reputacja → ${next}. Usunąć z gry ${lose} kart(y) z ręki (uproszczenie trackera)? Na stole możesz brać też z talii/odrzuconych.`
         )
       ) {
         return;
