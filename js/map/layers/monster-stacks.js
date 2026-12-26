@@ -17,7 +17,7 @@ export function monsterLevelStacksSvg() {
   const cardW = Math.max(flagW * 1.85, 5.8);
   const cardH = Math.max(slotH * 1.05, 7.2);
   const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
-  const layerStep = 0.32;
+  const layerStep = 2 * 2.4 * 0.1;
 
   const stacks = monsterFlagLayout().map((f, i) => {
     const cardX = f.cx - cardW / 2;

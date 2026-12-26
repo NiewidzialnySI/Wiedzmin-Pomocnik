@@ -1,142 +1,173 @@
-/** Ekran „Układa: Gracz N” w stylu interfejsu gry: planszetka szkoły (prawdziwy skan) jako środek,
- *  elementy lądują na niej dokładnie tam, gdzie leżą przy stole. */
-import { goldCoinsHtml } from "./icons.js";
-
+/** Ekran „Układa: Gracz N” — stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33):
+ *  planszetka poziomo, 5 znaczników, tarcza na „1”, trofea szkoły pod górną krawędzią,
+ *  talia po lewej, ręka wachlarzem po prawej, złoto nad prawym górnym rogiem, karty pomocy za ręką.
+ *  Pozycje pól zmierzone na skanie każdej szkoły (1800 px szerokości). */
 const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
 const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
 const FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.png`);
+const COMMON_BACK = "./img/cards/action/common-back.png";
 
-// Współrzędne na skanie planszetki 1800×764 (wspólne dla wszystkich szkół).
-const BOARD_W = 1800;
-const BOARD_H = 764;
-const CUBES = [
-  { x: 750, y: 585, k: "attack" },
-  { x: 918, y: 585, k: "defense" },
-  { x: 1085, y: 585, k: "alchemy" },
-  { x: 1250, y: 585, k: "specialty" },
-  { x: 655, y: 598, k: "level" },
-];
-const SHIELD = { x: 82, y: 590 };
-const SCHOOL_COLOR = { wilk: "#9aa3ad", gryf: "#d2a530", kot: "#3b3b46", niedzwiedz: "#9a5d2e", zmija: "#4c9a58" };
+/** Kolory drewnianych elementów = kolor szkoły z nadruku na planszetce (rombów). */
+const SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
 
-const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
+/** Pola na skanie (px na planszetce 1800×H): rząd I czterech atrybutów, poziom (romb), tarcza „1”. */
+const BOARD = {
+  wilk: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 594], shield: [84, 592] },
+  gryf: { h: 755, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 603], shield: [84, 583] },
+  kot: { h: 747, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 590], shield: [84, 580] },
+  niedzwiedz: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 598], shield: [84, 592] },
+  zmija: { h: 758, slots: [[758, 584], [926, 584], [1093, 584], [1259, 584]], level: [655, 596], shield: [84, 586] },
+};
+const ATTR = ["atak", "obrona", "alchemia", "specjalność"];
+
+/** Obszar szkoły na mapie (jednostki mapy, plansza 100×85) i tor reputacji (x=4,4; y=80,6−5,05·n). */
+const SCHOOL_AREA = { gryf: [18.1, 12.2], wilk: [84.3, 8.3], niedzwiedz: [44.7, 48.6], zmija: [91.1, 59.5], kot: [69, 73.5], mantikora: [36, 40] };
+const MAP_IMG = "./img/map/mapa-komputer.webp";
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+const logo = (sid) => `./img/schools/${sid}.webp`;
 
-export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
-  const col = SCHOOL_COLOR[sid] || "#b8923e";
-  const steps = [
-    { id: "board", ico: `<img src="./img/schools/${sid}.${sid === "mantikora" ? "png" : "webp"}" alt="" />`, label: "Planszetka" },
-    { id: "cubes", ico: `<i class="pc-mini-cube"></i>`, label: "5 znaczników" },
-    { id: "shield", ico: `<i class="pc-mini-shield">1</i>`, label: "Tarcza na 1" },
-    ...(schoolTrophies > 0 ? [{ id: "trophies", ico: `<img src="./img/cards/trophy-back.webp" alt="" />`, label: `${schoolTrophies} trofea` }] : []),
-    { id: "deck", ico: `<img src="${SCHOOL_BACKS[sid] || "./img/cards/action/common-back.png"}" alt="" />`, label: "Talia 10 kart" },
-    { id: "hand", ico: `<img src="./img/gold/coin-gold.png" alt="" />`, label: "Złoto i ręka" },
-    { id: "map", ico: `<img src="./img/pawns/witcher-figure.png" alt="" />`, label: "Na mapę" },
-  ];
-  const cubes = CUBES.map(
-    (c) =>
-      `<i class="pc-cube" data-pc-piece="cubes" style="left:${pct(c.x, BOARD_W)};top:${pct(c.y, BOARD_H)}"></i>`
-  ).join("");
-  const trophyCards = Array.from({ length: schoolTrophies }, (_, i) => `<img class="pc-trophy" data-pc-piece="trophies" style="--i:${i}" src="./img/cards/trophy-back.webp" alt="" />`).join("");
-  const back = SCHOOL_BACKS[sid] || "./img/cards/action/common-back.png";
-  const faces = SCHOOL_FACES[sid] || FALLBACK_FACES;
-  const deckLayers = Array.from({ length: 6 }, (_, i) => `<img src="${back}" style="--i:${i}" alt="" />`).join("");
-  const handCards = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
-  const chips = steps
-    .map(
-      (s, i) =>
-        `<button type="button" class="pc-chip" data-pc-step="${s.id}"><span class="pc-chip__n">${i + 1}</span><span class="pc-chip__ico">${s.ico}</span><span class="pc-chip__t">${s.label}</span></button>`
-    )
-    .join("");
-  return `
-  <div class="pc" style="--pc-col:${col}" data-pc-steps="${steps.map((s) => s.id).join(",")}">
-    <header class="pc-head">
-      <img class="pc-head__medal" src="./img/schools/${sid}.${sid === "mantikora" ? "png" : "webp"}" alt="" />
-      <div class="pc-head__who"><strong>Układa: ${who}</strong><span>${esc(schoolName)}${solo ? " · solo" : ` · ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
-      <span class="pc-head__count"><b data-pc-done>0</b>/${steps.length}</span>
-      <button type="button" class="pc-help-btn" data-pc-help aria-label="Zasady">?</button>
-    </header>
-    <nav class="pc-chips" aria-label="Kolejność układania">${chips}</nav>
-    <div class="pc-help" hidden>
-      <p>Przygotowanie zaczyna osoba po prawej od pierwszego gracza i idzie przeciwnie do ruchu wskazówek zegara — pierwszy gracz układa ostatni.</p>
-      <p>Planszetki: pozostałe tasujecie zakryte, losujecie 2, zatrzymujecie 1. Złoto i karty na ręce zależą od miejsca w kolejności (instrukcja, s. 8).</p>
-    </div>
-    <div class="pc-stage">
-      <aside class="pc-rail pc-rail--l">
-        <button type="button" class="pc-slot" data-pc-step="deck" data-pc-slot="deck"><span class="pc-slot__art"><span class="pc-deck">${deckLayers}</span></span><span class="pc-slot__cap">Talia <b>10</b> kart</span></button>
-        <button type="button" class="pc-slot" data-pc-step="hand" data-pc-slot="hand"><span class="pc-slot__art"><span class="pc-gold">${goldCoinsHtml(gold, { size: 20 })}</span><span class="pc-hand">${handCards}</span></span><span class="pc-slot__cap">Złoto <b>${gold}</b> · ręka <b>${cards}</b></span></button>
-      </aside>
-      <div class="pc-center">
-        <div class="pc-cwrap"><div class="pc-wrap">
-          ${trophyCards}
-          <div class="pc-board" data-pc-slot="board">
-            <img class="pc-board__img" src="./img/planszetki/${sid}.jpg" alt="Planszetka szkoły" decoding="async" />
-            <button type="button" class="pc-board__ghost" data-pc-step="board"><span>Połóż planszetkę szkoły</span></button>
-            ${cubes}
-            <i class="pc-shield" data-pc-piece="shield" style="left:${pct(SHIELD.x, BOARD_W)};top:${pct(SHIELD.y, BOARD_H)}"><b>1</b></i>
-            <span class="pc-hotspot pc-hotspot--cubes" data-pc-step="cubes"></span>
-            <span class="pc-hotspot pc-hotspot--shield" data-pc-step="shield"></span>
-          </div>
-        </div>
-        </div>
-        <p class="pc-hint" aria-live="polite"></p>
-      </div>
-      <aside class="pc-rail pc-rail--r">
-        <button type="button" class="pc-slot pc-slot--map" data-pc-step="map" data-pc-slot="map"><span class="pc-slot__art pc-mapcue"><img class="pc-mapcue__bg" src="./img/map/mapa-telefon.webp" alt="" /><img class="pc-mapcue__fig" src="./img/pawns/witcher-figure.png" alt="" /><img class="pc-mapcue__rep" src="./img/tokens/reputation/${sid}.png" alt="" /></span><span class="pc-slot__cap">Na <b>mapie</b></span></button>
-      </aside>
-    </div>
-  </div>`;
+function mapCrop(vb, inner) {
+  return `<svg class="pc-mapsvg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="${MAP_IMG}" x="0" y="0" width="100" height="85"/>${inner}</svg>`;
 }
 
-const HINTS = {
-  board: "Weź planszetkę swojej szkoły i połóż przed sobą.",
-  cubes: "5 znaczników: po 1 na najniższym polu każdego atrybutu i na poziomie wiedźmina.",
-  shield: "Tarczę połóż na polu „1” po lewej stronie planszetki.",
-  trophies: "Trofea szkoły — zakryte, wsunięte pod górną krawędź planszetki.",
-  deck: "Potasuj 10 startowych kart szkoły i połóż zakrytą talię po lewej.",
-  hand: "Weź złoto z banku obok planszetki i karty na rękę.",
-  map: "Figurkę postaw na obszarze swojej szkoły, żeton reputacji połóż na 0 — to robisz na głównej planszy.",
-};
+function repCropHtml(sid) {
+  const cx = 4.4;
+  const spots = [0, 1, 2, 3, 4]
+    .map((n) => {
+      const cy = 80.6 - n * 5.05;
+      return `<circle cx="${cx}" cy="${cy}" r="2.1" class="pc-spot${n === 0 ? " is-zero" : ""}"/><text x="${cx + 3.4}" y="${cy + 0.9}" class="pc-spot-n">${n}</text>`;
+    })
+    .join("");
+  return mapCrop([0, 56, 18, 29], `${spots}<g class="pc-piece pc-piece--rep"><image href="./img/tokens/reputation/${sid}.png" x="${cx - 2}" y="${80.6 - 2}" width="4" height="4"/></g>`);
+}
+
+function areaCropHtml(sid) {
+  const [x, y] = SCHOOL_AREA[sid] || SCHOOL_AREA.wilk;
+  const w = 26, h = 20;
+  const vx = Math.min(100 - w, Math.max(0, x - w / 2));
+  const vy = Math.min(85 - h, Math.max(0, y - h / 2));
+  const col = SCHOOL_COLOR[sid] || "#b8923e";
+  return mapCrop(
+    [vx, vy, w, h],
+    `<circle cx="${x}" cy="${y}" r="4.6" class="pc-area"/>
+     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 3.2}" rx="2.6" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.55)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + 2.9}" rx="2.6" ry="1.05" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 2.2}" y="${y - 5}" width="4.4" height="7.9" preserveAspectRatio="xMidYMid meet"/></g>`
+  );
+}
+
+export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
+  const g = BOARD[sid] || BOARD.niedzwiedz;
+  const col = SCHOOL_COLOR[sid] || "#b8923e";
+  const pct = (v, t) => `${((v / t) * 100).toFixed(2)}%`;
+  const at = ([x, y]) => `left:${pct(x, 1800)};top:${pct(y, g.h)}`;
+  const steps = [
+    { id: "board", label: "Planszetka", hint: "Połóż planszetkę swojej szkoły poziomo przed sobą." },
+    { id: "rep", label: "Reputacja", hint: "Na planszy głównej: żeton reputacji szkoły na najniższe pole toru (0), na dole po lewej." },
+    { id: "fig", label: "Figurka", hint: "Figurkę z podstawką w kolorze szkoły postaw na obszarze swojej szkoły." },
+    { id: "cubes", label: "Znaczniki", hint: "5 sześcianików w kolorze szkoły: po 1 na najniższym polu (I) każdego atrybutu i poziomu wiedźmina." },
+    ...(schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szkoły: ${schoolTrophies} (tylu masz przeciwników), zakryte, wsunięte pod górną krawędź planszetki.` }] : []),
+    { id: "shield", label: "Tarcza", hint: "Sześciokątny znacznik tarczy połóż na „1” przy portrecie (jedno pole nad 0)." },
+    { id: "deck", label: "Talia", hint: `Potasuj 10 kart szkoły, ${cards} weź na rękę, resztę (${10 - cards}) połóż zakrytą po lewej planszetki.` },
+    { id: "cards", label: "Złoto i ręka", hint: `Weź ${gold} złota (nad prawym rogiem planszetki) i ${cards} kart na rękę (wachlarz po prawej).` },
+  ];
+  const deckN = 10 - cards;
+  const back = SCHOOL_BACKS[sid] || COMMON_BACK;
+  const faces = SCHOOL_FACES[sid] || FALLBACK_FACES;
+  const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
+  const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
+  const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/cards/trophy-back.webp" alt="" /><img class="pc-trophy__sign" src="${logo(sid)}" alt="" /></span>`).join("");
+  const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
+  const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
+  const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
+  return `
+  <div class="pc" style="--pc-col:${col};--ratio:${(1800 / g.h).toFixed(4)}" data-pc-steps="${steps.map((s) => s.id).join(",")}" data-view="table">
+    <header class="pc-head">
+      <img class="pc-head__medal" src="${logo(sid)}" alt="" />
+      <div class="pc-head__who"><strong>Układa: ${who}</strong><span>${esc(schoolName)}${solo ? " · solo" : ` · ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
+      <nav class="pc-chips" aria-label="Kolejność układania">${chips}</nav>
+      <button type="button" class="pc-viewbtn" data-pc-view aria-label="Przełącz stół / plansza główna">Mapa</button>
+    </header>
+    <div class="pc-stage">
+      <div class="pc-table">
+        <div class="pc-left">
+          <div class="pc-pile pc-pile--discard"><span class="pc-pile__cap">Odrzucone<br><b>0</b></span></div>
+          <div class="pc-pile pc-pile--deck" data-pc-piece="deck"><span class="pc-deck">${[0, 1, 2, 3].map((i) => `<img src="${back}" style="--i:${i}" alt="" />`).join("")}</span><span class="pc-pile__cap"><b>${deckN}</b> kart${solo ? "" : ""}</span></div>
+        </div>
+        <div class="pc-mid">
+          <div class="pc-top">
+            <div class="pc-trophies" data-pc-piece="trophies">${trophies}</div>
+            <div class="pc-gold" data-pc-piece="cards">${coins}<b>${gold}</b></div>
+          </div>
+          <div class="pc-board" data-pc-piece="board">
+            <img class="pc-board__img" src="./img/planszetki/${sid}.jpg" alt="Planszetka szkoły" decoding="async" />
+            <div class="pc-board__pieces">
+              <div class="pc-cubes" data-pc-piece="cubes">${cubes}</div>
+              <i class="pc-shield" data-pc-piece="shield" style="${at(g.shield)}"></i>
+            </div>
+          </div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-help" data-pc-piece="cards"><span>Karty<br>pomocy</span><span>Karty<br>pomocy</span></div>
+          <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
+        </div>
+      </div>
+      <div class="pc-mapview">
+        <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--rep">${repCropHtml(sid)}</div><figcaption>Tor reputacji: żeton na <b>0</b></figcaption></figure>
+        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szkoły: figurka na podstawce</figcaption></figure>
+      </div>
+    </div>
+    <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Położone ✓</button></footer>
+  </div>`;
+}
 
 export function bindPlayerConsole(root) {
   const pc = root.querySelector(".pc");
   if (!pc) return;
   const ids = pc.dataset.pcSteps.split(",");
+  const hints = {};
+  pc.querySelectorAll(".pc-chip").forEach((c) => (hints[c.dataset.pcStep] = c.dataset.hint));
   const done = new Set();
-  const chips = [...pc.querySelectorAll(".pc-chip")];
   const hint = pc.querySelector(".pc-hint");
+  let manual = null;
   const next = () => ids.find((id) => !done.has(id));
   const paint = () => {
     const n = next();
-    pc.dataset.pcNext = n || "";
     pc.classList.toggle("pc--ready", !n);
-    pc.querySelector("[data-pc-done]").textContent = String(done.size);
-    chips.forEach((c) => {
+    pc.querySelectorAll(".pc-chip").forEach((c) => {
       const id = c.dataset.pcStep;
       c.classList.toggle("is-done", done.has(id));
       c.classList.toggle("is-next", id === n);
     });
     ids.forEach((id) => pc.classList.toggle(`pc--has-${id}`, done.has(id)));
-    pc.querySelectorAll("[data-pc-step]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcStep === n));
-    hint.textContent = n ? HINTS[n] : "Wszystko leży na swoim miejscu — możesz iść dalej.";
-    const nextBtn = root.querySelector("#next, #to-turn");
-    nextBtn?.classList.toggle("pc-go", !n);
+    pc.dataset.pcNext = n || "";
+    pc.querySelectorAll("[data-pc-piece]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcPiece === n));
+    pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
+    hint.textContent = n ? hints[n] : "Wszystko leży na swoim miejscu — możesz iść dalej.";
+    pc.querySelector("[data-pc-ok]").hidden = !n;
+    root.querySelector("#next, #to-turn")?.classList.toggle("pc-go", !n);
   };
   pc.addEventListener("click", (e) => {
-    if (e.target.closest("[data-pc-help]")) {
-      const h = pc.querySelector(".pc-help");
-      h.hidden = !h.hidden;
+    if (e.target.closest("[data-pc-view]")) {
+      manual = (manual || pc.dataset.view) === "map" ? "table" : "map";
+      paint();
+      return;
+    }
+    manual = null;
+    if (e.target.closest("[data-pc-ok]")) {
+      const n = next();
+      if (n) done.add(n);
+      paint();
       return;
     }
     const el = e.target.closest("[data-pc-step]");
-    if (!el) return;
-    const id = el.dataset.pcStep;
-    if (done.has(id)) done.delete(id);
-    else done.add(id);
-    paint();
+    if (el) {
+      const id = el.dataset.pcStep;
+      if (done.has(id)) done.delete(id);
+      else done.add(id);
+      paint();
+    }
   });
   paint();
 }

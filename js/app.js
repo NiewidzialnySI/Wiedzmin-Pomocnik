@@ -422,7 +422,7 @@ function splashSchoolMedallionsHtml() {
           ([id, label], i) => `
         <li class="splash-medal" style="--i:${i}">
           <span class="splash-medal-disc splash-medal-disc--${id}">
-            <img class="school-art school-art--${id}" src="./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11" alt="" width="96" height="96" decoding="async" />
+            <img class="school-art school-art--${id}" src="./img/schools/${id}.webp?v=11" alt="" width="96" height="96" decoding="async" />
           </span>
           <span>${label}</span>
         </li>`
@@ -750,7 +750,7 @@ function shell(inner) {
 
 
 function schoolArtSrc(id) {
-  return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
+  return `./img/schools/${id}.webp?v=11`;
 }
 
 
@@ -2342,7 +2342,7 @@ function renderSetup() {
   const topActive = monsterStacksVisible;
   const boardPreview = showBoardMap || monstersStep
     ? `
-      <div class="setup-board-preview${coachLike ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}" ${coachLike ? "" : 'aria-hidden="true"'}>
+      <div class="setup-board-preview${coachLike ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}${monstersStep ? " table-static" : ""}" ${coachLike ? "" : 'aria-hidden="true"'}>
         ${mapSvgHtml(state.board || defaultBoard(), state.roster, {
           schoolById,
           setupCoachPhase: coachLike ? coachPhase : null,
