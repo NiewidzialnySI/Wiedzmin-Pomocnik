@@ -10,7 +10,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/app.js` | 4426 |  |
 | `js/board.js` | 1099 |  |
 | `js/content.js` | 688 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
-| `js/die-faces.js` | 23 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–V). |
+| `js/die-faces.js` | 28 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–VI). |
 | `js/explore-deck-prep.js` | 88 |  |
 | `js/guide.js` | 489 |  |
 | `js/icons.js` | 388 | Ikony-ściągi przy stole. Teren = PNG z Gemini; reszta = proste SVG (nie assety z pudełka). |
@@ -24,9 +24,9 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/map/compose-stage.js` | 43 |  |
 | `js/map/constants.js` | 23 | Wspólne wymiary flag / desek (jednostki viewBox SVG planszy stołu). |
 | `js/map/layers/card-slots.js` | 158 |  |
-| `js/map/layers/gold-dice.js` | 84 |  |
-| `js/map/layers/location-fight.js` | 46 |  |
-| `js/map/layers/monster-stacks.js` | 42 |  |
+| `js/map/layers/gold-dice.js` | 69 |  |
+| `js/map/layers/location-fight.js` | 49 |  |
+| `js/map/layers/monster-stacks.js` | 44 |  |
 | `js/map/layers/round-flags.js` | 27 |  |
 | `js/map/layers/terrain-art.js` | 143 |  |
 | `js/map/layers/wood-panel.js` | 31 | Drewniane deski po prawej — złączone z mapą. |
@@ -84,7 +84,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, registerViewContext:95, renderTurn:99
 
-## css/styles.css (8381 linii) — sekcje
+## css/styles.css (8468 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -149,6 +149,9 @@ buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, 
 - 8347: Obrót w miejscu (pełny obrót) — talia kończy rewersem do góry
 - 8353: Kostki: grafika SVG jak prawdziwe (czarny sześcian, kremowa ściana, rzymska cyfra)
 - 8371: Wąski kafelek z podpowiedzią (faza 0): mniejsze litery, żeby tekst się mieścił
+- 8382: --- Bank złota i kości (u dołu po prawej): wygląd i wejście ---
+- 8415: --- Żetony obok mapy: obszary i potwory (wygląd + wejście) ---
+- 8440: Żetony obszarów na kartach i żetony potworów (HTML, rozdawane w krokach) — jak na planszy
 
 ## Inne
 

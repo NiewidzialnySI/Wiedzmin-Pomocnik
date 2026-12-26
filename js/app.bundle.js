@@ -1994,7 +1994,7 @@
   }
   function mapSvgOpen({ setupFill = false, uid = "m" } = {}) {
     return `
-        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="-13 -12.5 ${MAP_FLAG.viewW + 13} 105.5"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
+        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="-13 -12.5 ${MAP_FLAG.viewW + 13} ${setupFill ? 114 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
   }
   function mapSvgClose() {
     return `
@@ -2339,20 +2339,22 @@
     const cardW = Math.max(flagW * 1.85, 5.8);
     const cardH = Math.max(slotH * 1.05, 7.2);
     const tokenR = { 1: 2.05, 2: 2.55, 3: 3.15 };
-    const stacks = monsterFlagLayout().map((f) => {
+    const stacks = monsterFlagLayout().map((f, i) => {
       const cardX = f.cx - cardW / 2;
       const cardY = yTop - cardH - 0.35;
       const tokenCx = f.cx + cardW / 2 + tokenR[f.level] + 0.85;
       const tokenCy = cardY + cardH * 0.55;
       return `
-      <g class="map-monster-stack" data-monster-level="${f.level}" data-slot="monster-${f.level}" aria-label="Potwory ${f.roman}">
+      <g class="map-monster-stack" style="--i:${i}" data-monster-level="${f.level}" data-slot="monster-${f.level}" aria-label="Potwory ${f.roman}">
         <g class="map-card-slot map-monster-card-slot" data-slot="monster-card-${f.level}">
           <rect class="map-card-slot-well map-monster-card-well" x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="0.45"/>
           <rect class="map-card-slot-lip" x="${cardX + 0.28}" y="${cardY + 0.28}" width="${cardW - 0.56}" height="${cardH - 0.56}" rx="0.3"/>
           <text class="map-monster-card-lvl" x="${f.cx}" y="${cardY + cardH * 0.52}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
         <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}">
+          <path class="map-monster-token-shadow" d="${hexagonPath(tokenCx, tokenCy + 0.5, tokenR[f.level])}"/>
           <path class="map-monster-token-well" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level])}"/>
+          <path class="map-monster-token-inner" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level] - 0.55)}"/>
           <text class="map-monster-token-num" x="${tokenCx}" y="${tokenCy + 0.15}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
       </g>`;
@@ -2370,7 +2372,7 @@
     const fightX = woodX - fightW - rightPad;
     const fightY = yTop - fightH - mapGap;
     const r = 3.15;
-    const img = 4.5;
+    const img = 4.9;
     const tokenGap = 7.05;
     const tokenRight = fightX - 0.85 - r;
     const terrains = [
@@ -2383,8 +2385,11 @@
     }));
     const cy = yTop - r - mapGap;
     const tokens = terrains.map(
-      (t) => `
-      <g class="map-loc-token-stack" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="\u017Betony obszar\xF3w \u2014 ${t.label}">
+      (t, i) => `
+      <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="\u017Betony obszar\xF3w \u2014 ${t.label}">
+        <ellipse class="map-loc-token-shadow" cx="${t.x}" cy="${cy + 0.55}" rx="${r}" ry="${r * 0.92}"/>
+        <circle class="map-loc-token-disc" cx="${t.x}" cy="${cy}" r="${r}"/>
+        <circle class="map-loc-token-ring" cx="${t.x}" cy="${cy}" r="${r - 0.55}"/>
         <circle class="map-loc-token-well" cx="${t.x}" cy="${cy}" r="${r}" fill="none"/>
         <image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${cy - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/>
       </g>`
@@ -2405,10 +2410,13 @@
     2: `<circle cx="42" cy="50" r="26"/><circle cx="58" cy="50" r="26"/><circle cx="50" cy="50" r="19"/><text x="50" y="60" text-anchor="middle" class="d-num">II</text>`,
     3: `<polygon points="50,16 85,80 15,80"/><text x="50" y="72" text-anchor="middle" class="d-num">III</text>`,
     4: `<rect x="18" y="18" width="64" height="64" rx="3"/><rect x="28" y="28" width="44" height="44" rx="2"/><text x="50" y="62" text-anchor="middle" class="d-num">IV</text>`,
-    5: `<polygon points="${STAR}"/><text x="50" y="63" text-anchor="middle" class="d-num d-num--sm">V</text>`
+    5: `<polygon points="${STAR}"/><text x="50" y="63" text-anchor="middle" class="d-num d-num--sm">V</text>`,
+    /* VI — sześcioramienna gwiazda (dwa trójkąty) */
+    6: `<polygon points="50,12 83,69 17,69"/><polygon points="50,88 17,31 83,31"/><text x="50" y="57" text-anchor="middle" class="d-num d-num--sm">VI</text>`
   };
+  var DEMO_DIE_FACES = [2, 4, 6, 3, 5];
   function dieFaceSvgInner(n) {
-    const k = Math.max(1, Math.min(5, n));
+    const k = Math.max(1, Math.min(6, n));
     return `<rect x="1" y="1" width="98" height="98" rx="16" fill="#15130f"/>
     <rect x="7" y="7" width="86" height="86" rx="11" fill="#e8e1cc" stroke="#f6f1e2" stroke-width="1.5"/>
     <g fill="none" stroke="#15130f" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round">${SYMBOLS[k]}</g>`;
@@ -2419,72 +2427,51 @@
 
   // js/map/layers/gold-dice.js
   function goldBankAndDiceSvg() {
-    const { yTop } = woodCardLayout();
-    const cx = -6.2;
-    const dieSize = 2.85;
-    const dieGap = 0.38;
-    const step = dieSize + dieGap;
-    const diceY0 = yTop + 1.15;
-    const diceCells = [
-      [-1, 0],
-      [0, 0],
-      [1, 0],
-      [-0.5, 1],
-      [0.5, 1]
+    const { woodX, woodW } = MAP_FLAG;
+    const dieSize = 5;
+    const baseY = 92.4;
+    const x0 = woodX + 4;
+    const spots = [
+      [0, 0.8, -9],
+      [6.1, -0.2, 7],
+      [12.3, 1, -4],
+      [18.6, 0, 11],
+      [24.8, 0.9, -7]
     ];
-    const pip = (x, y) => `<circle class="map-die-pip" cx="${x}" cy="${y}" r="0.26"/>`;
-    const pipLayouts = [
-      [[0.5, 0.5]],
-      [
-        [0.28, 0.28],
-        [0.72, 0.72]
-      ],
-      [
-        [0.28, 0.28],
-        [0.5, 0.5],
-        [0.72, 0.72]
-      ],
-      [
-        [0.28, 0.28],
-        [0.72, 0.28],
-        [0.28, 0.72],
-        [0.72, 0.72]
-      ],
-      [
-        [0.28, 0.28],
-        [0.72, 0.28],
-        [0.5, 0.5],
-        [0.28, 0.72],
-        [0.72, 0.72]
-      ]
-    ];
-    const dice = diceCells.map(([gx, gy], i) => {
-      const x = cx + gx * step - dieSize / 2;
-      const y = diceY0 + gy * step;
-      const face = `<svg class="map-die-face" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" viewBox="0 0 100 100">${dieFaceSvgInner(i + 1)}</svg>`;
+    const dice = spots.map(([dx, dy, rot], i) => {
+      const x = x0 + dx;
+      const y = baseY + dy;
       return `
-      <g class="map-die-slot" data-slot="die-${i}" data-die="${i}">
-        <rect class="map-die-well" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" rx="0.45"/>
-        ${face}
+      <g class="map-die-slot" data-slot="die-${i}" data-die="${i}" style="--i:${i}">
+        <g transform="rotate(${rot} ${x + dieSize / 2} ${y + dieSize / 2})">
+          <rect class="map-die-well" x="${x - 0.25}" y="${y - 0.25}" width="${dieSize + 0.5}" height="${dieSize + 0.5}" rx="0.7"/>
+          <svg class="map-die-face" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" viewBox="0 0 100 100">${dieFaceSvgInner(DEMO_DIE_FACES[i])}</svg>
+        </g>
       </g>`;
     }).join("");
-    const goldR = 2.05;
-    const goldCy = diceY0 + 2 * step + goldR + 1.35;
-    const goldOffsets = [
-      [-1.55, -0.55],
-      [1.35, -0.75],
-      [-0.15, 0.95],
-      [1.65, 0.85],
-      [-1.7, 1.15]
+    const goldR = 2.15;
+    const cx = woodX + woodW - 14;
+    const cy = baseY + 5.2;
+    const coinSpots = [
+      [-4.8, 1, 0, 1],
+      [-0.6, 1.7, 1, 1],
+      [3.8, 0.7, 0, 1],
+      [7.6, 1.5, 1, 1],
+      [-2.5, -2.2, 0, 1],
+      [1.7, -2.7, 1, 1],
+      [5.6, -2, 0, 1],
+      [-0.3, -5.2, 0, 1],
+      [3.4, -4.8, 1, 1]
     ];
-    const golds = goldOffsets.map(
-      ([dx, dy], i) => `
-      <g class="map-gold-coin" data-gold="${i}" transform="translate(${cx + dx}, ${goldCy + dy})">
+    const golds = coinSpots.map(([dx, dy, silver], i) => {
+      const data = i < 5 ? ` data-gold="${i}"` : "";
+      return `
+      <g class="map-gold-coin${silver ? " map-gold-coin--silver" : ""}"${data} style="--i:${i}" transform="translate(${cx + dx}, ${cy + dy})">
         <circle class="map-gold-coin-outer" r="${goldR}"/>
-        <circle class="map-gold-coin-inner" r="${goldR * 0.58}"/>
-        <text class="map-gold-coin-mark" text-anchor="middle" dominant-baseline="middle">z\u0142</text>
-      </g>`
-    ).join("");
+        <circle class="map-gold-coin-inner" r="${goldR * 0.62}"/>
+        <text class="map-gold-coin-mark" text-anchor="middle" dominant-baseline="central">z\u0142</text>
+      </g>`;
+    }).join("");
     return `
     <g class="map-gold-dice-setup" data-map-layer="gold-dice" aria-label="Bank z\u0142ota i ko\u015Bci">
       <g class="map-dice-tray" data-slot="dice-tray" data-map-slot="${MAP_SLOT.DICE_TRAY}" aria-label="Ko\u015Bci do gry">${dice}</g>
@@ -8368,7 +8355,7 @@
     if (phase === 8) {
       return {
         kicker: "Bank i ko\u015Bci",
-        text: isSolo4() ? `Po lewej u g\xF3ry po\u0142\xF3\u017C <strong>1 zestaw 5 ko\u015Bci</strong>. Pod nimi \u2014 <strong>bank z\u0142ota</strong>.` : `Po lewej u g\xF3ry \u2014 <strong>2 zestawy po 5 ko\u015Bci</strong>. Pod nimi wsp\xF3lny <strong>bank z\u0142ota</strong>.`
+        text: isSolo4() ? `Po prawej na dole, pod drewnian\u0105 cz\u0119\u015Bci\u0105 sto\u0142u, po\u0142\xF3\u017C <strong>1 zestaw 5 ko\u015Bci</strong>. Obok \u2014 <strong>bank z\u0142ota</strong>.` : `Po prawej na dole, pod drewnian\u0105 cz\u0119\u015Bci\u0105 sto\u0142u \u2014 <strong>2 zestawy po 5 ko\u015Bci</strong>. Obok wsp\xF3lny <strong>bank z\u0142ota</strong>.`
       };
     }
     if (phase === 9) {
@@ -8448,7 +8435,7 @@
   }
   function setupGoldDiceHtml({ settled = false } = {}) {
     const chipDone = settled ? " is-dealt" : "";
-    const faces = [1, 2, 3, 4, 5];
+    const faces = DEMO_DIE_FACES;
     return `
     <div class="setup-deal setup-deal--gold-dice${dealRootClass(settled)}" id="setup-deal-gold-dice" aria-hidden="true">
       ${[0, 1, 2, 3, 4].map(
