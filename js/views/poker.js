@@ -28,6 +28,7 @@ function overlay(inner) {
     document.body.appendChild(root);
   }
   root.innerHTML = `<div class="pk-overlay" role="dialog" aria-label="Kościany poker"><button type="button" class="pk-close" id="pk-close" aria-label="Wróć do tury">✕</button>${inner}</div>`;
+  document.body.classList.add("pk-open");
   root.querySelector("#pk-close").addEventListener("click", () => leave());
   return root;
 }
@@ -35,6 +36,7 @@ export function closePokerOverlay() {
   clearTimeout(timer);
   root?.remove();
   root = null;
+  document.body.classList.remove("pk-open");
 }
 
 // ---- Kto i z kim może grać ----
@@ -177,7 +179,7 @@ function seatHtml({ name, dice, pick, show, who, badge, hand, win, lose }) {
     <div class="pk-who"><strong>${esc(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
       ${dice && hand !== false ? `<span class="pk-hand pk-hand--${h.id}">${h.name}</span>` : ""}
       ${win ? '<span class="pk-crown" aria-label="Zwycięzca">♛</span>' : ""}</div>
-    ${dice ? diceRow(dice, { who, pick, show }) : '<div class="pk-dice pk-dice--empty"></div>'}
+    ${dice ? diceRow(dice, { who, pick, show }) : `<div class="pk-dice pk-dice--empty">${"<span class=\"pk-die-ghost\"></span>".repeat(5)}</div>`}
   </div>`;
 }
 

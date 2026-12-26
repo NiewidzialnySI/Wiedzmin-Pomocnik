@@ -51,7 +51,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/start-resources-screen.js` | 56 |  |
 | `js/tiles.js` | 44 | Duże kafelki do klikania w turze: obrazek + krótki podpis, zasady pod „?”. |
 | `js/views/board.js` | 282 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
-| `js/views/poker.js` | 362 | Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. |
+| `js/views/poker.js` | 364 | Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. |
 | `js/views/reference.js` | 85 | Ekrany pomocnicze (ściąga, ikony, leksykon, źródła). Zależności z app.js przez `c` (patrz registerViewContext). |
 | `js/views/splash-home.js` | 309 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
 | `js/views/turn.js` | 1003 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
@@ -82,7 +82,7 @@ locById:345, schoolStartId:349, isSchoolLocationId:353, placeAtSchool:359, neigh
 ensureCombatTrack:17, applyStartResources:60, startResourcesFor:73, meditationStatus:77, phase2FightOptions:104, trailsHtml:145, attrsAdjustHtml:208, hasTrailForMonster:244, monstersForTrails:253, levelUpStatus:271, fieldChangePrompt:299, applyFieldChange:401, fieldChangeModalHtml:445, escapeHtmlLite:483
 
 ### js/views/poker.js
-registerPokerContext:9, overlay:24, closePokerOverlay:34, pokerOptions:41, logKey:69, startSession:78, oppIsBot:83, oppName:86, doRoll:93, finishReroll:107, finish:119, applyLedger:148, next:161, diceRow:166, seatHtml:174, potHtml:184, resultHtml:194, renderPoker:215, leave:338, pokerSessionActive:345, rulesHtml:349
+registerPokerContext:9, overlay:24, closePokerOverlay:35, pokerOptions:43, logKey:71, startSession:80, oppIsBot:85, oppName:88, doRoll:95, finishReroll:109, finish:121, applyLedger:150, next:163, diceRow:168, seatHtml:176, potHtml:186, resultHtml:196, renderPoker:217, leave:340, pokerSessionActive:347, rulesHtml:351
 
 ### js/views/splash-home.js
 registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
@@ -90,7 +90,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:16, ledgerApply:30, ledgerUndo:45, ledgerBoxHtml:63, bindLedger:89, handFaces:103, fanHtml:107, deckHtml:113, p3SceneDiscard:116, p3SceneDraw:121, p3SceneBuy:125, registerViewContext:134, renderTurn:139
 
-## css/styles.css (9143 linii) — sekcje
+## css/styles.css (9156 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -173,9 +173,10 @@ buildLedger:16, ledgerApply:30, ledgerUndo:45, ledgerBoxHtml:63, bindLedger:89, 
 - 8897: Portret: pasek górny nie wypycha strony w bok (było 6 px poziomego przewijania)
 - 8948: Faza III: sceny z prawdziwymi kartami akcji
 - 8988: ===== Kościany poker (js/views/poker.js) — stół jak w grze, poziomo najpierw =====
-- 9079: Stosy: równe, pionowo jeden nad drugim; dolny leży na polu, wierzch najwyżej
-- 9086: Krok „Żetony i figurki”: wszystkie żetony szkół leżą na polu 0 toru reputacji (bez najechania myszą)
-- 9134: Talie rysuje HTML — puste ramki SVG za nimi dawały „drugi obrys”
+- 9087: Stosy: równe, pionowo jeden nad drugim; dolny leży na polu, wierzch najwyżej
+- 9094: Krok „Żetony i figurki”: wszystkie żetony szkół leżą na polu 0 toru reputacji (bez najechania myszą)
+- 9142: Talie rysuje HTML — puste ramki SVG za nimi dawały „drugi obrys”
+- 9151: Bardzo duże ekrany (np. 2560x1440): cały stół powiększony, żeby napisy i przyciski były czytelne.
 
 ## Inne
 
