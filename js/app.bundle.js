@@ -6918,8 +6918,9 @@
     copy.style.width = "220vw";
     copy.style.maxWidth = "none";
     copy.style.height = "auto";
+    copy.style.maxHeight = "none";
     const art = copy.querySelector(".map-board-art");
-    if (art) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
+    if (art && !svg2.closest(".setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
     overlay.querySelector(".wp-zoom__map").appendChild(copy);
     overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
     overlay.addEventListener("click", close);
@@ -6956,6 +6957,10 @@
         openMap();
         return;
       }
+      if (e.target instanceof Element && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches && e.target.closest(".setup-board-preview--coach:not(.table-static) .map-svg") && !e.target.closest("[data-card-hint], .setup-deal, button, input, a, .wp-zoom")) {
+        openMap();
+        return;
+      }
       const img = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
       if (!img || img.closest(".wp-zoom")) return;
       const src = img.currentSrc || img.src;
@@ -6982,9 +6987,11 @@
   function initCardHints() {
     let tip = null;
     let timer = 0;
+    let watch = 0;
     const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
     const hide = () => {
       clearTimeout(timer);
+      clearInterval(watch);
       if (tip) tip.remove();
       tip = null;
     };
@@ -7005,6 +7012,9 @@
       if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
       tip.style.left = `${left}px`;
       tip.style.top = `${top}px`;
+      watch = setInterval(() => {
+        if (!el.isConnected) hide();
+      }, 150);
     };
     document.addEventListener("pointerover", (e) => {
       if (e.pointerType !== "mouse") return;
@@ -7021,6 +7031,9 @@
       if (!el) return hide();
       show(el);
       timer = setTimeout(hide, 3500);
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest?.(CARD_HINT_SEL)) hide();
     });
     window.addEventListener("scroll", hide, { passive: true });
   }

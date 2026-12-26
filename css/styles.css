@@ -8475,7 +8475,7 @@ summary.monster-terrain-head {
 
 @media (max-width: 600px) {
   .wp-door { height: calc(var(--brand-fs, 1.5rem) * 1.1); width: calc(var(--brand-fs, 1.5rem) * 0.88); }
-  .wp-door-btn { padding: 0 0.55rem 0.65rem; margin: 0 -0.55rem -0.65rem; }
+  .wp-door-btn { padding: 0 0.2rem 0.65rem 0.55rem; margin: 0 -0.2rem -0.65rem -0.55rem; }
 }
 
 /* Telefon: wskazówka kroku leży nad mapą na całą szerokość (nie zasłania mapy i nie jest ucinana) */
@@ -8939,4 +8939,17 @@ summary.monster-terrain-head {
   .setup-monsters-panel-wrap .monsters-panel .monster-terrain-slot::after { content: ""; display: block; clear: both; }
   .setup-monsters-panel-wrap .monsters-panel .monster-num-btn, .setup-monsters-panel-wrap .monsters-panel .monster-terrain-pick .btn { min-width: 0 !important; width: auto; aspect-ratio: auto !important; }
   .setup-monsters-panel-wrap .monsters-panel .monster-num-input { height: 1.6rem; min-height: 0 !important; }
+
+  /* Solo/2 graczy: przyciski poziomu zawijają się zamiast wychodzić poza ekran */
+  .monster-terrain-slot { white-space: normal !important; }
+  .setup-monsters-panel-wrap .monsters-panel .monster-terrain-levels { flex-wrap: wrap; }
+  .setup-monsters-panel-wrap .monsters-panel .monster-terrain-pick { flex-wrap: wrap; }
+  /* Kroki z mapą: więcej miejsca dla mapy */
+  .setup-screen--coach-flow .setup-head h1 { display: none; }
+  .setup-screen--coach-flow .flow-actions { margin-top: 0.15rem; }
+  .setup-board-preview--coach .setup-coach { flex-basis: 30%; }
+
+  .setup-screen--monsters .setup-monsters-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); }
+
+  .setup-board-preview--coach:not(.table-static) .map-svg { pointer-events: auto; cursor: zoom-in; }
 }

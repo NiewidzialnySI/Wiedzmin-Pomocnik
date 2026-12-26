@@ -32,8 +32,10 @@ function openMap() {
   copy.style.width = "220vw";
   copy.style.maxWidth = "none";
   copy.style.height = "auto";
+  copy.style.maxHeight = "none";
   const art = copy.querySelector(".map-board-art");
-  if (art) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
+  /* w podglądzie przygotowania plansza ma własny układ — zostaje oryginalny obrazek */
+  if (art && !svg.closest(".setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
   overlay.querySelector(".wp-zoom__map").appendChild(copy);
   overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
   overlay.addEventListener("click", close);
@@ -72,6 +74,16 @@ export function initScanZoom() {
       openMap();
       return;
     }
+    /* Poziomo (telefon): dotknięcie mapy w krokach przygotowania powiększa ją, żeby dało się przeczytać nazwy miejsc. */
+    if (
+      e.target instanceof Element &&
+      window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches &&
+      e.target.closest(".setup-board-preview--coach:not(.table-static) .map-svg") &&
+      !e.target.closest("[data-card-hint], .setup-deal, button, input, a, .wp-zoom")
+    ) {
+      openMap();
+      return;
+    }
     const img = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
     if (!img || img.closest(".wp-zoom")) return;
     const src = img.currentSrc || img.src;
@@ -103,9 +115,11 @@ const ACTION_HINT = "Karta akcji — z nich składa się talia Twojej szkoły. C
 export function initCardHints() {
   let tip = null;
   let timer = 0;
+  let watch = 0;
   const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
   const hide = () => {
     clearTimeout(timer);
+    clearInterval(watch);
     if (tip) tip.remove();
     tip = null;
   };
@@ -126,6 +140,10 @@ export function initCardHints() {
     if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
+    /* zmiana kroku przerysowuje ekran — podpowiedź znika razem z kartą, którą opisywała */
+    watch = setInterval(() => {
+      if (!el.isConnected) hide();
+    }, 150);
   };
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType !== "mouse") return;
@@ -143,6 +161,10 @@ export function initCardHints() {
     if (!el) return hide();
     show(el);
     timer = setTimeout(hide, 3500);
+  });
+  /* kliknięcie gdziekolwiek poza kartą (np. „Dalej”) zamyka podpowiedź — także gdy krok zmienia się bez przerysowania */
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest?.(CARD_HINT_SEL)) hide();
   });
   window.addEventListener("scroll", hide, { passive: true });
 }
