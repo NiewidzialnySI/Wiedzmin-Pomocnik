@@ -2421,7 +2421,8 @@
     const { slotH } = woodCardLayout();
     const cardW = Math.max(flagW * 1.85, 5.8);
     const cardH = Math.max(slotH * 1.05, 7.2);
-    const tokenR = { 1: 2.05, 2: 2.55, 3: 3.15 };
+    const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
+    const layerStep = 0.32;
     const stacks = monsterFlagLayout().map((f, i) => {
       const cardX = f.cx - cardW / 2;
       const cardY = yTop - cardH - 0.35;
@@ -2434,10 +2435,11 @@
           <rect class="map-card-slot-lip" x="${cardX + 0.28}" y="${cardY + 0.28}" width="${cardW - 0.56}" height="${cardH - 0.56}" rx="0.3"/>
           <text class="map-monster-card-lvl" x="${f.cx}" y="${cardY + cardH * 0.52}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
-        <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}">
+        <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}" data-card-hint="Stos zakrytych \u017Ceton\xF3w potwor\xF3w poziomu ${f.roman}. Przy \u201EPotworach na start\u201D bierzesz z jego wierzchu \u017Ceton obszaru potwora; reszta zostaje na stole na ca\u0142\u0105 rozgrywk\u0119.">
           <path class="map-monster-token-shadow" d="${hexagonPath(tokenCx, tokenCy + 0.5, tokenR[f.level])}"/>
-          <path class="map-monster-token-well" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level])}"/>
-          <text class="map-monster-token-num" x="${tokenCx}" y="${tokenCy + 0.15}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
+          ${[0, 1, 2, 3, 4].map((k) => `<path class="map-monster-token-layer" d="${hexagonPath(tokenCx, tokenCy - k * layerStep, tokenR[f.level])}"/>`).join("")}
+          <path class="map-monster-token-well" d="${hexagonPath(tokenCx, tokenCy - 5 * layerStep, tokenR[f.level])}"/>
+          <text class="map-monster-token-num" x="${tokenCx}" y="${tokenCy - 5 * layerStep + 0.15}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
       </g>`;
     });
@@ -2512,10 +2514,10 @@
     const x0 = -15.2;
     const spots = [
       [0, 0, -9],
-      [6.2, 0.6, 7],
-      [0.3, 6.2, -4],
-      [6.5, 6.8, 11],
-      [3.2, 12.6, -7]
+      [7.6, 0.4, 7],
+      [0.3, 7.6, -4],
+      [7.8, 8.2, 11],
+      [4, 15.6, -7]
     ];
     const dice = spots.map(([dx, dy, rot], i) => {
       const x = x0 + dx;
@@ -2529,8 +2531,8 @@
       </g>`;
     }).join("");
     const goldR = 2.15;
-    const cx = -9.2;
-    const cy = baseY + 25;
+    const cx = -10.6;
+    const cy = baseY + 28;
     const coinSpots = [
       [-4.8, 1, 0, 1],
       [-0.6, 1.7, 1, 1],
@@ -2544,7 +2546,7 @@
     ];
     const KINDS = ["gold", "silver", "copper"];
     const golds = coinSpots.map(([dx0, dy], i) => {
-      const dx = dx0 * 0.78;
+      const dx = dx0 * 0.7;
       const data = i < 5 ? ` data-gold="${i}"` : "";
       const kind = KINDS[(i * 2 + (i > 4 ? 1 : 0)) % 3];
       return `
@@ -3318,16 +3320,23 @@
            <text y="0.85" text-anchor="middle" class="map-badge-text map-monster-lvl">${escapeXml(normalizeMonsterLevel(monsters.level))}</text>
            ${(monsters.count || 1) > 1 ? `<circle cx="2.4" cy="-2.4" r="1.25" fill="#f0e6d2" stroke="#6b3a2f" stroke-width="0.25"/><text x="2.4" y="-1.85" text-anchor="middle" class="map-monster-count">${escapeXml(String(monsters.count))}</text>` : ""}
          </g>` : "";
-      const setupSchoolPawns = setupMapPawns && loc.school ? (roster || []).map((p, i) => ({ p, i })).filter(({ p }) => schoolStartId(p.schoolId) === loc.id).map(({ p, i }, idx) => {
-        const sid = p.schoolId || "wilk";
-        const ox = loc.x > 84 ? -10.4 - idx * 2.5 : 6.4 + idx * 2.5;
-        const src = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
-        return `<g class="map-setup-school-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6})">
-            <circle r="2.05" fill="rgba(20,18,14,0.35)" stroke="#d4b05a" stroke-width="0.35"/>
-            <image class="map-setup-school-pawn__art" href="${src}" x="-1.85" y="-1.85" width="3.7" height="3.7" preserveAspectRatio="xMidYMid meet"/>
-            <text y="3.35" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(String(i + 1))}</text>
+      const setupSchoolPawns = setupMapPawns && loc.school ? (() => {
+        const here2 = (roster || []).map((p, i) => ({ p, i })).filter(({ p }) => schoolStartId(p.schoolId) === loc.id);
+        return here2.map(({ p, i }, idx) => {
+          const sid = p.schoolId || "wilk";
+          const dx = (idx - (here2.length - 1) / 2) * 5.2;
+          const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
+          const emb = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
+          return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
+            <ellipse cx="0" cy="0.7" rx="2.6" ry="0.95" fill="rgba(20,16,10,0.45)"/>
+            <ellipse cx="0" cy="0" rx="2.4" ry="0.9" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.2" width="3.4" height="6.3" preserveAspectRatio="xMidYMax meet"/>
+            <circle cx="2.7" cy="-4.6" r="1.55" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            <image class="map-setup-school-pawn__art" href="${emb}" x="1.35" y="-5.95" width="2.7" height="2.7" preserveAspectRatio="xMidYMid meet"/>
+            <text y="2.6" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(num)}</text>
           </g>`;
-      }).join("") : "";
+        }).join("");
+      })() : "";
       const witchBadges = setupSchoolPawns ? setupSchoolPawns : setupLite || loc.school ? "" : witches.map(({ i }, idx) => {
         const ox = flip ? -10.4 - idx * 2.5 : -6 - idx * 2.5;
         return `<g class="map-witch-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6}) rotate(${labelUpright})">
@@ -8310,6 +8319,13 @@
     if (n === 2) return ["I", "I", "II"];
     return ["I", "I", "I"];
   }
+  function liveMonsterRows() {
+    return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
+      const cur = state4.board ? monsterOccupyingTerrain(state4.board, terrain) : null;
+      if (!cur?.loc) return null;
+      return { terrain, slot: i, idx: i, loc: cur.loc, level: cur.level || "I", src: `./img/terrain/${terrain}.png` };
+    }).filter(Boolean);
+  }
   function demoMonsterSetupRows() {
     const levels = startingMonsterLevels();
     return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
@@ -8538,40 +8554,37 @@
     return fallback;
   }
   function setupAreaTokensOnCardsHtml({ settled = false } = {}) {
-    const rows = demoMonsterSetupRows();
+    const rows = liveMonsterRows();
     const chipDone = settled ? " is-dealt" : "";
     return `
     <div class="setup-deal setup-deal--area-cards${dealRootClass(settled)}" id="setup-deal-area-cards" aria-hidden="true">
       ${rows.map(
-      (r, i) => `
-        <div class="setup-area-card-chip${chipDone}" data-terrain="${r.terrain}" data-deal-area="${i}" data-slot-target="${r.slot}">
+      (r) => `
+        <div class="setup-area-card-chip${chipDone}" data-terrain="${r.terrain}" data-deal-area="${r.idx}" data-slot-target="${r.slot}">
           <img src="${r.src}" alt="" decoding="async" />
           <span class="setup-area-card-chip__num">${r.loc.number}</span>
         </div>`
     ).join("")}
     </div>`;
   }
-  function setupMonsterSpawnHtml({ settled = false } = {}) {
-    const rows = demoMonsterSetupRows();
+  function setupMonsterSpawnHtml({ settled = true } = {}) {
+    const rows = liveMonsterRows();
     const cardDone = dealSettledClass(settled);
-    const chipDone = settled ? " is-dealt" : "";
     return `
     <div class="setup-deal setup-deal--monster-spawn${dealRootClass(settled)}" id="setup-deal-monster-spawn" aria-hidden="true">
-      ${rows.map(
-      (r, i) => `
-        <div class="setup-deal-card setup-deal-card--spawn${cardDone}" data-deal="${i}" data-terrain="${r.terrain}" data-slot-target="${r.slot}" data-monster-level="${r.level}">
+      ${rows.map((r) => {
+      const lvl = r.level === "III" ? 3 : r.level === "II" ? 2 : 1;
+      const ex = MONSTER_CARD_EXAMPLES[lvl];
+      return `
+        <div class="setup-deal-card setup-deal-card--spawn${cardDone}" data-deal="${r.idx}" data-terrain="${r.terrain}" data-slot-target="${r.slot}" data-monster-level="${r.level}" data-card-hint="${ex.hint}">
           <div class="setup-deal-card__inner">
             <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true"></div>
-            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--spawn">
-              <span class="setup-deal-card__monster-lvl">${r.level}</span>
-              <img class="setup-deal-card__spawn-terrain" src="${r.src}" alt="" decoding="async" />
+            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--monster">
+              ${deckArtImgHtml(cardArt(ex.art).src, cardArt(ex.art).fallback, "is-upright")}
             </div>
           </div>
-        </div>
-        <div class="setup-spawn-token-chip${chipDone}" data-terrain="${r.terrain}" data-deal-spawn="${i}" data-loc="${r.loc.id}" data-monster-level="${r.level}">
-          <span>${r.level}</span>
-        </div>`
-    ).join("")}
+        </div>`;
+    }).join("")}
     </div>`;
   }
   function setupGoldDiceHtml({ settled = false } = {}) {
@@ -8607,7 +8620,7 @@
       ${terrains.map(
       (t, i) => `
         <div class="setup-loc-token-chip${chipDone}" data-terrain="${t.id}" data-deal-loc="${i}">
-          ${[5, 4, 3, 2, 1, 0].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
+          ${[0, 1, 2, 3, 4, 5].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
         </div>`
     ).join("")}
       <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0" data-card-hint="Talia walki z potworami \u2014 le\u017Cy zakryta (czerwony rewers) przy potworach, w prawym g\xF3rnym rogu sto\u0142u.">
@@ -8801,11 +8814,15 @@
       <div class="setup-map-pawns-layout">
         ${mapPawnsPrepPanelHtml({ roster: state4.roster })}
         <div class="setup-map-embed setup-map-embed--pawns">
-          ${mapSvgHtml(state4.board || defaultBoard(), state4.roster, {
+          <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
+            ${mapSvgHtml(state4.board || defaultBoard(), state4.roster, {
       schoolById: schoolById5,
       setupPreview: true,
-      setupMapPawns: true
+      setupMapPawns: true,
+      setupCoachPhase: 9
     })}
+            ${tableOverlayHtml2()}
+          </div>
         </div>
       </div>` : "";
     const showBoardMap = step.id === "board" || step.id === "action-deck" || step.id === "map-pawns";
@@ -8828,7 +8845,7 @@
     const locFightActive = coachPhase >= 7;
     const goldDiceActive = coachPhase >= 8;
     const areaCardsActive = monstersStep;
-    const monsterSpawnActive = false;
+    const monsterSpawnActive = monstersStep;
     const notchActive = elixirActive;
     const topActive = monsterStacksVisible;
     const boardPreview = showBoardMap || monstersStep ? `
@@ -8871,8 +8888,8 @@
               ${monsterActive ? setupMonsterStacksHtml({ settled: false }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
               ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 || _setupCoachRestored }) : ""}
-              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: false }) : ""}
-              ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}` : ""}
+              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: true }) : ""}
+              ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: true }) : ""}` : ""}
       </div>` : "";
     const monsterMap = step.id === "monsters" ? `
       <div class="setup-monsters-grid">
@@ -8898,7 +8915,7 @@
       showDeckCoach && coachPhase === 0 ? "setup-screen--coach-phase-0" : "",
       enterBoard ? "setup-screen--enter-board" : "",
       enterCoach ? "setup-screen--enter-coach" : "",
-      showDeckCoach && (coachPhase > 0 || _setupMainDeckPlaced) ? "setup-screen--main-deck-settled" : "",
+      showDeckCoach && (coachPhase > 0 || _setupMainDeckPlaced) || monstersStep ? "setup-screen--main-deck-settled" : "",
       dealActive ? "setup-screen--deal-pool" : "",
       coachPhase === 1 ? "setup-screen--deal-zero" : "",
       coachPhase >= 2 ? "setup-screen--deal-rest" : "",
@@ -9030,6 +9047,8 @@
     }
     if (showDeckCoach) {
       requestAnimationFrame(() => bindSetupDeckCoach(coachPhase));
+    } else if (step.id === "map-pawns") {
+      bindTableOverlay2();
     } else if (monstersStep) {
       requestAnimationFrame(() => bindSetupDeckCoach(9, { runPhase: 6 }));
     }
@@ -9924,7 +9943,7 @@
         const slot = dieSlots[i];
         if (!slot) return;
         const sr = slot.getBoundingClientRect();
-        const size = Math.max(20, Math.min(sr.width, sr.height) * 1.05);
+        const size = Math.max(18, Math.min(sr.width, sr.height) * 0.8);
         chip2.style.setProperty("--s", `${size}px`);
         chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
         chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
@@ -9940,7 +9959,8 @@
       const pr = preview.getBoundingClientRect();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
-      dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip2, i) => {
+      dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip2, n) => {
+        const i = Number(chip2.dataset.dealArea ?? n);
         const slot = cardTokenSlots[i];
         if (!slot) return;
         const sr = slot.getBoundingClientRect();
@@ -9954,13 +9974,14 @@
       });
     };
     const layoutMonsterSpawn = () => {
-      if (phase < 10 || !deck) return;
+      if (phase < 9 || !deck) return;
       const dealRoot = appEl4.querySelector("#setup-deal-monster-spawn");
       if (!dealRoot) return;
       const pr = preview.getBoundingClientRect();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
-      dealRoot.querySelectorAll(".setup-deal-card--spawn").forEach((card, i) => {
+      dealRoot.querySelectorAll(".setup-deal-card--spawn").forEach((card, n) => {
+        const i = Number(card.dataset.deal ?? n);
         const slot = spawnCardSlots[i];
         if (!slot) return;
         const sr = slot.getBoundingClientRect();
@@ -10324,6 +10345,14 @@
       return;
     }
     panelWrap.innerHTML = monstersPanelHtml(state4.board, state4.players || 1, state4.roster?.[0]?.name || "");
+    const areaRoot = appEl4.querySelector("#setup-deal-area-cards");
+    const spawnRoot = appEl4.querySelector("#setup-deal-monster-spawn");
+    if (areaRoot) areaRoot.outerHTML = setupAreaTokensOnCardsHtml({ settled: true });
+    if (spawnRoot) spawnRoot.outerHTML = setupMonsterSpawnHtml({ settled: true });
+    requestAnimationFrame(() => {
+      bindSetupDeckCoach(9, { runPhase: 99 });
+      window.setTimeout(() => appEl4.querySelectorAll(".is-coach-target").forEach((e) => e.classList.remove("is-coach-target")), 400);
+    });
     bindSetupMonsterMapClicks();
     bindMonsterPanelControls2();
   }

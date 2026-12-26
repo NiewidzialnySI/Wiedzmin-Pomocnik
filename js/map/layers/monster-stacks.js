@@ -16,7 +16,8 @@ export function monsterLevelStacksSvg() {
   const { slotH } = woodCardLayout();
   const cardW = Math.max(flagW * 1.85, 5.8);
   const cardH = Math.max(slotH * 1.05, 7.2);
-  const tokenR = { 1: 2.05, 2: 2.55, 3: 3.15 };
+  const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
+  const layerStep = 0.32;
 
   const stacks = monsterFlagLayout().map((f, i) => {
     const cardX = f.cx - cardW / 2;
@@ -30,10 +31,13 @@ export function monsterLevelStacksSvg() {
           <rect class="map-card-slot-lip" x="${cardX + 0.28}" y="${cardY + 0.28}" width="${cardW - 0.56}" height="${cardH - 0.56}" rx="0.3"/>
           <text class="map-monster-card-lvl" x="${f.cx}" y="${cardY + cardH * 0.52}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
-        <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}">
+        <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}" data-card-hint="Stos zakrytych żetonów potworów poziomu ${f.roman}. Przy „Potworach na start” bierzesz z jego wierzchu żeton obszaru potwora; reszta zostaje na stole na całą rozgrywkę.">
           <path class="map-monster-token-shadow" d="${hexagonPath(tokenCx, tokenCy + 0.5, tokenR[f.level])}"/>
-          <path class="map-monster-token-well" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level])}"/>
-          <text class="map-monster-token-num" x="${tokenCx}" y="${tokenCy + 0.15}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
+          ${[0, 1, 2, 3, 4]
+            .map((k) => `<path class="map-monster-token-layer" d="${hexagonPath(tokenCx, tokenCy - k * layerStep, tokenR[f.level])}"/>`)
+            .join("")}
+          <path class="map-monster-token-well" d="${hexagonPath(tokenCx, tokenCy - 5 * layerStep, tokenR[f.level])}"/>
+          <text class="map-monster-token-num" x="${tokenCx}" y="${tokenCy - 5 * layerStep + 0.15}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
       </g>`;
   });

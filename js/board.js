@@ -711,20 +711,28 @@ export function mapSvgHtml(
 
     const setupSchoolPawns =
       setupMapPawns && loc.school
-        ? (roster || [])
-            .map((p, i) => ({ p, i }))
-            .filter(({ p }) => schoolStartId(p.schoolId) === loc.id)
-            .map(({ p, i }, idx) => {
-              const sid = p.schoolId || "wilk";
-              const ox = loc.x > 84 ? -10.4 - idx * 2.5 : 6.4 + idx * 2.5;
-              const src = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
-              return `<g class="map-setup-school-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6})">
-            <circle r="2.05" fill="rgba(20,18,14,0.35)" stroke="#d4b05a" stroke-width="0.35"/>
-            <image class="map-setup-school-pawn__art" href="${src}" x="-1.85" y="-1.85" width="3.7" height="3.7" preserveAspectRatio="xMidYMid meet"/>
-            <text y="3.35" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(String(i + 1))}</text>
+        ? (() => {
+            const here = (roster || [])
+              .map((p, i) => ({ p, i }))
+              .filter(({ p }) => schoolStartId(p.schoolId) === loc.id);
+            return here
+              .map(({ p, i }, idx) => {
+                const sid = p.schoolId || "wilk";
+                const dx = (idx - (here.length - 1) / 2) * 5.2;
+                const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
+                const emb = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
+                /* figurka na podstawce w kolorze szkoły, z godłem szkoły; numer to numer gracza z nazwy */
+                return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
+            <ellipse cx="0" cy="0.7" rx="2.6" ry="0.95" fill="rgba(20,16,10,0.45)"/>
+            <ellipse cx="0" cy="0" rx="2.4" ry="0.9" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.2" width="3.4" height="6.3" preserveAspectRatio="xMidYMax meet"/>
+            <circle cx="2.7" cy="-4.6" r="1.55" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            <image class="map-setup-school-pawn__art" href="${emb}" x="1.35" y="-5.95" width="2.7" height="2.7" preserveAspectRatio="xMidYMid meet"/>
+            <text y="2.6" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(num)}</text>
           </g>`;
-            })
-            .join("")
+              })
+              .join("");
+          })()
         : "";
 
     /* Na polach szkół bez żetonów graczy — pozycja i tak wynika ze startu cechu. */
