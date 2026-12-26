@@ -5160,17 +5160,22 @@
       turnShell(
         "Faza I \u2014 ruch na mapie",
         `
-        <p class="lead"><strong>${escapeHtml5(p.name)}</strong> \xB7 kliknij s\u0105siada (z\u0142ota obw\xF3dka). Opis wyskoczy nad map\u0105 \u2014 bez prze\u0142adowania strony.</p>
-        ${mapSvgHtml(state3.board, state3.roster, {
+        <div class="th-split th-split--map">
+          <div class="th-split__main">
+            ${mapSvgHtml(state3.board, state3.roster, {
           schoolById: schoolById2,
           highlightFromId: fromId,
           popupHtml: popupInner
         })}
-        <div id="move-pick-footer">
-          ${destOk ? `<p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml5(
-          locById(state3.turn.moveTo)?.name || "?"
-        )}</strong></p>
-                 <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Id\u0119 tutaj \u2014 wyb\xF3r kosztu</button></div>` : `<p class="tip">Kliknij <strong>pod\u015Bwietlone</strong> pole \u2014 kr\xF3tki opis pojawi si\u0119 nad map\u0105 (3 s / klik poza).</p>`}
+          </div>
+          <aside class="th-split__side">
+            <p class="th-hint">Kliknij <strong>pod\u015Bwietlone pole</strong> na mapie.</p>
+            <div id="th-loc-card" class="th-loc-card">${popupInner || ""}</div>
+            <div id="move-pick-footer">
+              ${destOk ? `<p class="th-chosen">Wybrano: <strong>${escapeHtml5(locById(state3.turn.moveTo)?.name || "?")}</strong></p>
+                     <button type="button" class="btn btn-primary th-go" id="confirm-dest">Id\u0119 tutaj</button>` : `<p class="th-chosen th-chosen--none">Nie wybrano pola</p>`}
+            </div>
+          </aside>
         </div>
       `
       );
@@ -5208,14 +5213,16 @@
             roster: state3.roster,
             monsters: state3.board.monsters
           });
+          const locCard = appEl3.querySelector("#th-loc-card");
+          if (locCard) locCard.innerHTML = popup.innerHTML;
           bindMapLocPopup(appEl3);
         }
         const footer = appEl3.querySelector("#move-pick-footer");
         if (footer) {
           const name = locById(toId)?.name || "?";
           footer.innerHTML = `
-          <p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml5(name)}</strong></p>
-          <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Id\u0119 tutaj \u2014 wyb\xF3r kosztu</button></div>`;
+          <p class="th-chosen">Wybrano: <strong>${escapeHtml5(name)}</strong></p>
+          <button type="button" class="btn btn-primary th-go" id="confirm-dest">Id\u0119 tutaj</button>`;
           footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
             if (!state3.turn.moveTo) return;
             setTurn("I", "move-cost", { moveTo: state3.turn.moveTo, moveCost: null });
@@ -5389,22 +5396,22 @@
       turnShell(
         "Walka z potworem \u2014 co teraz?",
         `
-        ${monsterEncounterHtml(here, mon, { inFight: true })}
-        <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" id="jump-fight-result">Przejd\u017A do wyniku walki \u2193</button></p>
-        ${questArrivalHtml(p, p.locationId)}
-        <p class="${hasTrail ? "tip" : "warn"}"><strong>\u017Beton tropu:</strong> ${hasTrail ? `Masz trop terenu tego pola (${here?.terrain || "?"}) \u2192 <strong>Ty zaczynasz</strong> walk\u0119.` : `Brak tropu na ten teren \u2192 <strong>najpierw tura potwora</strong>.`}</p>
-        ${attrsAdjustHtml(p)}
-        ${trailsHtml(p, { editable: true, board: state3.board })}
-        ${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}
-        ${moreHtml("Walka krok po kroku", fightMonster(solo))}
-        <div class="guide-box" id="fight-result" style="margin-top:0.85rem">
-          <p class="step-kicker" style="margin:0">Wynik walki</p>
-          <p class="note" style="margin:0.35rem 0 0">Po walce idziesz do fazy III.</p>
-          ${tileGridHtml([
+        <div class="th-split th-split--fight">
+          <div class="th-split__main">
+            ${monsterEncounterHtml(here, mon, { inFight: true })}
+            ${questArrivalHtml(p, p.locationId)}
+            <p class="th-trail ${hasTrail ? "is-ok" : "is-warn"}"><strong>${hasTrail ? "Masz trop \u2014 zaczynasz Ty" : "Brak tropu \u2014 zaczyna potw\xF3r"}</strong><span>${hasTrail ? `Trop terenu tego pola (${here?.terrain || "?"}).` : "Bez tropu tego terenu najpierw tura potwora."}</span></p>
+            ${moreHtml("Walka krok po kroku", fightMonster(solo))}
+            ${moreHtml("Tracker: atrybuty, tropy, karty i z\u0142oto", `${attrsAdjustHtml(p)}${trailsHtml(p, { editable: true, board: state3.board })}${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}`)}
+          </div>
+          <aside class="th-split__side" id="fight-result">
+            <p class="th-hint"><strong>Jak si\u0119 sko\u0144czy\u0142a walka?</strong></p>
+            ${tileGridHtml([
           { data: 'data-fight-outcome="defeat"', title: "Pokonany", cap: "Talia potwora = 0", icon: ICO.trophy() },
-          { data: 'data-fight-outcome="drive"', title: "Odp\u0119dzony", cap: "Ty pad\u0142e\u015B, potworowi &lt; 2 kart", icon: ICO.monster() },
-          { data: 'data-fight-outcome="loss"', title: "Kl\u0119ska", cap: "Ty pad\u0142e\u015B, potworowi \u2265 2 kart", icon: ICO.shield() }
+          { data: 'data-fight-outcome="drive"', title: "Odp\u0119dzony", cap: "Pad\u0142e\u015B, potworowi &lt; 2 kart", icon: ICO.monster() },
+          { data: 'data-fight-outcome="loss"', title: "Kl\u0119ska", cap: "Pad\u0142e\u015B, potworowi \u2265 2 kart", icon: ICO.shield() }
         ])}
+          </aside>
         </div>
       `
       );
@@ -10381,30 +10388,33 @@
   }
   function turnShell2(title, body) {
     const tabs = [
-      ["hub", `${ICO.trophy()} Start`],
-      ["I", `${ICO.phase1()}${ICO.move()} Faza I`],
-      ["II", `${ICO.phase2()}${ICO.monster()} Faza II`],
-      ["III", `${ICO.phase3()}${ICO.cardBlue()} Faza III`]
+      ["hub", `${ICO.trophy()}<span>Start</span>`],
+      ["I", `<b>I</b><span>Ruch</span>`],
+      ["II", `<b>II</b><span>Akcja</span>`],
+      ["III", `<b>III</b><span>Karty</span>`]
     ];
     const active = state4.turn.phase;
     const p = activePlayer3();
     const school = schoolById5(p.schoolId);
     shell3(`
-    <section class="panel">
-      <div class="badge-row">
-        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml6(p.name)} <span>${school.name}</span></span>
-        ${isSolo4() ? `<span class="badge">Tura ${state4.turnNumber || 1}</span>` : ""}
-      </div>
-      ${soloTurnBadgeHtml()}
-      <div class="phase-tabs">
-        ${tabs.map(
-      ([id, label]) => `<button class="phase-tab ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
+    <section class="panel turn-hud">
+      <header class="th-bar">
+        <span class="th-who">${schoolIcon(p.schoolId)}<strong>${escapeHtml6(p.name)}</strong><small>${school.name}</small></span>
+        <nav class="th-phases" aria-label="Fazy tury">
+          ${tabs.map(
+      ([id, label]) => `<button class="th-phase ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
     ).join("")}
-      </div>
-      <p class="step-kicker">Przewodnik tury${isSolo4() ? " \xB7 solo" : ""}</p>
-      <h1>${title}</h1>
-      <div class="step-body">${body}</div>
-      <div class="actions" id="turn-actions"></div>
+        </nav>
+        <span class="th-res" aria-label="Zasoby">
+          <span class="th-res__i" title="Karty na r\u0119ce"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i" title="Z\u0142oto"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          ${isSolo4() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state4.turnNumber || 1}</b></span>` : ""}
+        </span>
+      </header>
+      ${soloTurnBadgeHtml()}
+      <h1 class="th-title">${title}</h1>
+      <div class="step-body th-body">${body}</div>
+      <div class="actions th-actions" id="turn-actions"></div>
     </section>
   `);
     bindSoloTurnCounter();

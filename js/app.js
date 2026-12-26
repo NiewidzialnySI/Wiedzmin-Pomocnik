@@ -3995,34 +3995,37 @@ function escapeHtml(s) {
 
 function turnShell(title, body) {
   const tabs = [
-    ["hub", `${ICO.trophy()} Start`],
-    ["I", `${ICO.phase1()}${ICO.move()} Faza I`],
-    ["II", `${ICO.phase2()}${ICO.monster()} Faza II`],
-    ["III", `${ICO.phase3()}${ICO.cardBlue()} Faza III`],
+    ["hub", `${ICO.trophy()}<span>Start</span>`],
+    ["I", `<b>I</b><span>Ruch</span>`],
+    ["II", `<b>II</b><span>Akcja</span>`],
+    ["III", `<b>III</b><span>Karty</span>`],
   ];
   const active = state.turn.phase;
   const p = activePlayer();
   const school = schoolById(p.schoolId);
 
   shell(`
-    <section class="panel">
-      <div class="badge-row">
-        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml(p.name)} <span>${school.name}</span></span>
-        ${isSolo() ? `<span class="badge">Tura ${state.turnNumber || 1}</span>` : ""}
-      </div>
+    <section class="panel turn-hud">
+      <header class="th-bar">
+        <span class="th-who">${schoolIcon(p.schoolId)}<strong>${escapeHtml(p.name)}</strong><small>${school.name}</small></span>
+        <nav class="th-phases" aria-label="Fazy tury">
+          ${tabs
+            .map(
+              ([id, label]) =>
+                `<button class="th-phase ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
+            )
+            .join("")}
+        </nav>
+        <span class="th-res" aria-label="Zasoby">
+          <span class="th-res__i" title="Karty na ręce"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i" title="Złoto"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          ${isSolo() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state.turnNumber || 1}</b></span>` : ""}
+        </span>
+      </header>
       ${soloTurnBadgeHtml()}
-      <div class="phase-tabs">
-        ${tabs
-          .map(
-            ([id, label]) =>
-              `<button class="phase-tab ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
-          )
-          .join("")}
-      </div>
-      <p class="step-kicker">Przewodnik tury${isSolo() ? " · solo" : ""}</p>
-      <h1>${title}</h1>
-      <div class="step-body">${body}</div>
-      <div class="actions" id="turn-actions"></div>
+      <h1 class="th-title">${title}</h1>
+      <div class="step-body th-body">${body}</div>
+      <div class="actions th-actions" id="turn-actions"></div>
     </section>
   `);
 
