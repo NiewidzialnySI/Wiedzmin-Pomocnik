@@ -150,6 +150,25 @@ function buildSoloSetupSteps(player) {
       `,
     },
     {
+      id: "box",
+      title: "Do pudełka",
+      body: (() => {
+        const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter((id) => id !== (player?.schoolId || ""));
+        const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
+        const tiles = [
+          prepTile(
+            unused.map((id) => img(schoolMedalSrc(id), "prep-img--medal")).join(""),
+            "Nieużywane zestawy graczy: planszetka, karty startowe, trofea szkoły, znaczniki, figurka, żeton reputacji"
+          ),
+          prepTile(
+            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
+            "4 karty trofeów atrybutów: dobierz 1 i połóż odkrytą obok planszy, pozostałe 3 — do pudełka"
+          ),
+        ].join("");
+        return `<p class="prep-lead">Co wraca do pudełka:</p><ul class="prep-tiles">${tiles}</ul>`;
+      })(),
+    },
+    {
       id: "cleanup",
       title: "Cel i zasady wygranej (solo)",
       body: `

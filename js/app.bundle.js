@@ -652,6 +652,25 @@
       `
       },
       {
+        id: "box",
+        title: "Do pude\u0142ka",
+        body: (() => {
+          const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter((id) => id !== (player?.schoolId || ""));
+          const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
+          const tiles = [
+            prepTile(
+              unused.map((id) => img(schoolMedalSrc(id), "prep-img--medal")).join(""),
+              "Nieu\u017Cywane zestawy graczy: planszetka, karty startowe, trofea szko\u0142y, znaczniki, figurka, \u017Ceton reputacji"
+            ),
+            prepTile(
+              ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
+              "4 karty trofe\xF3w atrybut\xF3w: dobierz 1 i po\u0142\xF3\u017C odkryt\u0105 obok planszy, pozosta\u0142e 3 \u2014 do pude\u0142ka"
+            )
+          ].join("");
+          return `<p class="prep-lead">Co wraca do pude\u0142ka:</p><ul class="prep-tiles">${tiles}</ul>`;
+        })()
+      },
+      {
         id: "cleanup",
         title: "Cel i zasady wygranej (solo)",
         body: `
