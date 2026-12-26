@@ -394,7 +394,7 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
         level
       )}). Przy następnej walce ma pełną talię. Weź trop terenu „${escapeHtml(
         terrainLabel
-      )}” (jeśli go nie masz) i 1 kartę kosztu 0 na odrzucone; w tej turze w fazie III dobierasz o 1 mniej.`,
+      )}” (jeśli go nie masz) i 1 kartę kosztu 0 na odrzucone; w tej turze w fazie III dobierasz do 2 kart (zamiast 3). Bez złota, trofeum i reputacji.`,
       spawnHint: null,
     };
   }
@@ -409,12 +409,12 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
       terrainLabel,
       oldLevel: level,
       title: "Odpędzenie",
-      summary: `Zdejmij żeton z <strong>${escapeHtml(locName)}</strong>. +2 złota; żeton na stos odpędzonych; 1 karta kosztu 0 na odrzucone.`,
+      summary: `Zdejmij żeton z <strong>${escapeHtml(locName)}</strong>. +2 złota; żeton na stos odpędzonych; karta potwora na wspólny stos odrzuconych potworów; 1 karta kosztu 0 z puli na odrzucone. Bez trofeum, reputacji i zmęczenia.`,
       spawnHint: `Nowy potwór: <strong>poziom ${escapeHtml(
         level
       )}</strong> (ten sam), teren <strong>${escapeHtml(
         terrainLabel
-      )}</strong> — dobierz żeton obszaru tego terenu i wpisz jego numer poniżej.`,
+      )}</strong> — dobierz żeton obszaru tego terenu i wpisz jego numer poniżej. Gdy stos tego poziomu jest pusty, zrób nowy z żetonów odpędzonych.`,
     };
   }
 
@@ -448,14 +448,14 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
     title: "Pokonanie",
     summary: `Zdejmij żeton z <strong>${escapeHtml(
       locName
-    )}</strong>. +2 złota, trofeum, +reputacja, zmęczenie.`,
+    )}</strong>. +2 złota, karta potwora pod planszetkę jako trofeum, +reputacja, zmęczenie. Żeton potwora do pudełka; jego żeton obszaru, powiązane tropy i zadania tropienia wracają zakryte do stosów i tasujesz je.`,
     spawnHint: `Nowy potwór: <strong>poziom ${escapeHtml(
       nextLv
     )}</strong> (${escapeHtml(level)}→${escapeHtml(
       nextLv
     )}), teren <strong>${escapeHtml(
       terrainLabel
-    )}</strong> — dobierz żeton obszaru tego samego terenu i wpisz numer poniżej.`,
+    )}</strong> — dobierz żeton obszaru tego samego terenu i wpisz numer poniżej. Przy 4–5 graczach, gdy pokonałeś poziom I i na dodatkowym stosie leży żeton, wchodzi on zamiast poziomu II.`,
   };
 }
 
@@ -581,24 +581,25 @@ export function handAfterFatigue(cards, rep) {
   return { lose, after, before: cards };
 }
 
-/** Faza III (instrukcja): opcjonalnie odrzuć dowolną liczbę, potem dobierz do 3 na ręce, kup 1.
+/** Faza III (instrukcja, s. 18 i karta pomocy solo s. 33): odrzuć do najwyżej 3 kart (możesz więcej), dobierz do 3 na ręce (nie „3 karty”), kup 1.
  *  Limit 7 to osobny sufit (FAQ #25), nie cel doboru w fazie III. */
-export function phase3DrawHint(cardsInHand) {
-  const phase3Target = 3;
+export function phase3DrawHint(cardsInHand, target = 3) {
+  const phase3Target = target;
+  const discardTo = 3;
   const hardLimit = 7;
-  const afterDiscardAssume = Math.min(cardsInHand, phase3Target);
+  const afterDiscardAssume = Math.min(cardsInHand, discardTo);
   const need = Math.max(0, phase3Target - afterDiscardAssume);
   return {
     limit: hardLimit,
     phase3Target,
     drawUpTo: need,
-    afterDraw: phase3Target,
+    afterDraw: Math.min(afterDiscardAssume, phase3Target) + need,
     note:
-      cardsInHand > phase3Target
-        ? `Masz ${cardsInHand} → w fazie III zwykle odrzucasz (dowolną liczbę), potem dobierasz do 3, potem kupujesz 1 (limit ręki nadal 7).`
+      cardsInHand > discardTo
+        ? `Masz ${cardsInHand} → najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit ręki 7). Możesz też odrzucić więcej, żeby wymienić karty.`
         : cardsInHand < phase3Target
-          ? `Dobierz do 3: +${need} kart(y), potem kup 1 z puli (limit ręki 7).`
-          : "Masz 3 — w fazie III możesz odrzucić część i dobrać z powrotem do 3, potem kup 1.",
+          ? `Dobierz do ${phase3Target} na ręce: +${need} kart(y), potem kup 1 z puli (limit ręki 7).`
+          : `Masz ${cardsInHand}${cardsInHand === phase3Target ? " — nie musisz nic odrzucać ani dobierać" : ""}. Możesz też odrzucić więcej kart (wymiana), potem dobierz do ${phase3Target} na ręce i kup 1.`,
   };
 }
 

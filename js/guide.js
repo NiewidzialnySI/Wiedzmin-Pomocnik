@@ -2,6 +2,7 @@
  * Prowadzenie za rękę: koszt ruchu (klikany wybór) + kroki wg znaków na polu.
  */
 import { ICO, actionIconHtml } from "./icons.js";
+import { tileHtml, moreHtml } from "./tiles.js";
 import {
   TERRAIN,
   locById,
@@ -26,7 +27,7 @@ export const MOVE_COSTS = [
     short: "Woda+las+góry na karcie",
     cards: 1,
     gold: 0,
-    tip: "Symbol uniwersalny = woda + las + góry w jednym okręgu. Liczy się jak dowolny teren. To nie żeton z planszy.",
+    tip: "Symbol uniwersalny = woda + las + góry w jednym okręgu. Liczy się jak dowolny teren. Najwyżej 1 taka karta na ruch.",
   },
   {
     id: "two",
@@ -88,7 +89,14 @@ function terrainChip(terrainId) {
 }
 
 /** Panel wyboru kosztu ruchu (przyciski data-move-cost). */
-export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId }) {
+export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null }) {
+  const lack = (c) => {
+    if (!player) return "";
+    if ((player.cards || 0) < c.cards) return `Za mało kart (${player.cards || 0}/${c.cards})`;
+    if ((player.gold || 0) < c.gold) return `Za mało złota (${player.gold || 0}/${c.gold})`;
+    return "";
+  };
+  const anyOk = !player || MOVE_COSTS.some((c) => !lack(c));
   const to = toLoc;
   const from = fromLoc;
   const terrainLine = to
@@ -100,22 +108,31 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
 
   return `
     <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
-      <p class="step-kicker" style="margin:0">Ruch — prowadzenie</p>
-      <h3 style="margin:0.25rem 0 0.4rem">Dokąd idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
+      <h3 style="margin:0.1rem 0 0.4rem">Dokąd idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
       <p class="lead" style="margin:0">${terrainLine}</p>
       ${fromLine ? `<p class="note" style="margin:0.35rem 0 0">${fromLine}</p>` : ""}
-      <p class="tip" style="margin:0.65rem 0 0.4rem"><strong>Za ten ruch musisz coś oddać.</strong> Kliknij, co wybrałeś z ręki:</p>
-      <div class="choice-grid move-cost-grid">
-        ${MOVE_COSTS.map(
-          (c) => `
-          <button type="button" class="choice ${selectedCostId === c.id ? "active" : ""}" data-move-cost="${c.id}">
-            <strong>${escapeHtml(c.title)}</strong>
-            <span>${escapeHtml(c.short)}</span>
-            <span class="note">${escapeHtml(c.tip)}</span>
-          </button>`
+      <p class="tile-lead" style="margin:0.7rem 0 0.3rem"><strong>Czym płacisz?</strong> Kliknij:</p>
+      <div class="tile-grid">
+        ${MOVE_COSTS.map((c) =>
+          tileHtml({
+            data: `data-move-cost="${c.id}"`,
+            title: escapeHtml(c.title),
+            cap: escapeHtml(lack(c) || c.short),
+            disabled: !!lack(c),
+            active: selectedCostId === c.id,
+            icon:
+              c.id === "match"
+                ? (to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild())
+                : c.id === "wild"
+                  ? ICO.wild()
+                  : c.id === "two"
+                    ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />`
+                    : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`,
+          })
         ).join("")}
       </div>
-      <p class="note" style="margin:0.55rem 0 0">Po kliknięciu poradnik odejmie karty / złoto w trackerze (możesz potem poprawić ręcznie).</p>
+      ${anyOk ? "" : `<p class="warn">Nie stać Cię na ten ruch. Zostań na polu i przejdź do fazy II.</p><div class="tile-grid">${tileHtml({ goto: "phase2", title: "Idę do fazy II", cap: "Bez ruchu", icon: ICO.phase2() })}</div>`}
+      ${moreHtml("Zasady ruchu", MOVE_COSTS.map((c) => `<p><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.tip)}</p>`).join("") + `<p>Po kliknięciu poradnik odejmie karty / złoto w trackerze (możesz poprawić ręcznie).</p>`)}
     </div>
   `;
 }

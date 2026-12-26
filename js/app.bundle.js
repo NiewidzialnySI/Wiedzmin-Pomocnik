@@ -8,7 +8,7 @@
     return `<span class="ico ico-terrain ${className}" aria-hidden="true"><img class="ico-img" src="./img/terrain/${file}.png" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
   }
   function schoolPng(file, className, size = 28) {
-    const src = file === "kot" ? "./img/schools/kot-v10.png?v=10" : `./img/schools/${file}.png?v=10`;
+    const src = `./img/schools/${file}.webp?v=11`;
     return `<span class="ico ico-school-img ${className}" aria-hidden="true"><img class="ico-img" src="${src}" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
   }
   function actionPng(file, className = "", { width = 72, height = 28 } = {}) {
@@ -408,7 +408,7 @@
     },
     {
       title: "Faza III \u2014 dob\xF3r do 3 (nie do 7)",
-      body: "Po opcjonalnym odrzuceniu dobierasz, by mie\u0107 3 karty na r\u0119ce, potem kupujesz 1. Limit 7 to osobny sufit (FAQ Rebel #25)."
+      body: "Najpierw odrzucasz do najwy\u017Cej 3 kart, potem dobierasz do 3 na r\u0119ce (\u0142\u0105cznie), potem kupujesz 1 (instrukcja s. 18). Limit 7 to osobny sufit (FAQ Rebel #25)."
     },
     {
       title: "Usuwanie kart \u2260 odrzucenie",
@@ -467,703 +467,33 @@
     <h3>Pu\u0142apki i doprecyzowania (zweryfikowane)</h3>
     <ul class="checklist">${fixes}</ul>
     <h3>Faza III \u2014 nie myli\u0107 z limitem 7</h3>
-    <p class="tip">Instrukcja: dobierz do <strong>3</strong> kart na r\u0119ce, potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
+    <p class="tip">Instrukcja s. 18: odrzu\u0107 do najwy\u017Cej <strong>3</strong> kart, mo\u017Cesz odrzuci\u0107 te\u017C wi\u0119cej (s. 33), dobierz do <strong>3</strong> na r\u0119ce (\u0142\u0105cznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
   `;
   }
 
-  // js/school-trophy-prep.js
-  var TROPHY_BACK_FALLBACK = "./img/trophies/school/niedzwiedz-back.png";
-  var TROPHY_BACKS_AVAILABLE = /* @__PURE__ */ new Set(["niedzwiedz"]);
-  function schoolTrophyBackSrc(schoolId) {
-    const id = canonicalSchoolId(schoolId);
-    return TROPHY_BACKS_AVAILABLE.has(id) ? `./img/trophies/school/${id}-back.png` : TROPHY_BACK_FALLBACK;
+  // js/tiles.js
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-  var POOL_SIZE = 4;
-  var TROPHY_PICK_ROMAN = ["I", "II", "III", "IV"];
-  function trophyPickRoman(pickCount) {
-    return TROPHY_PICK_ROMAN[pickCount - 1] ?? String(pickCount);
+  function tileHtml(t) {
+    const cls = ["choice", "tile"];
+    if (t.disabled) cls.push("choice-disabled");
+    if (t.ready) cls.push("choice-meditate-ready");
+    if (t.active) cls.push("active");
+    const attrs = [t.goto ? `data-goto="${t.goto}"` : "", t.data || "", t.disabled ? "disabled" : ""].filter(Boolean).join(" ");
+    const art = t.img ? `<span class="tile-art"><img src="${t.img}" alt="" draggable="false" decoding="async" /></span>` : t.icon ? `<span class="tile-art tile-art--icon">${t.icon}</span>` : "";
+    return `<button type="button" class="${cls.join(" ")}" ${attrs}>
+    ${t.num ? `<span class="tile-num">${t.num}</span>` : ""}
+    ${art}
+    <strong class="tile-title">${t.title}</strong>
+    ${t.cap ? `<span class="tile-cap">${t.cap}</span>` : ""}
+  </button>`;
   }
-  function trophyTitle(pickCount) {
-    const r = trophyPickRoman(pickCount);
-    if (pickCount === 1) return `${r} karta trofeum`;
-    return `${r} karty trofeum`;
+  function tileGridHtml(tiles, { dataChoices = "" } = {}) {
+    return `<div class="tile-grid tile-grid--${tiles.length}" ${dataChoices ? `data-choices="${dataChoices}"` : ""}>${tiles.map(tileHtml).join("")}</div>`;
   }
-  function trophyInsertPhrase(pickCount) {
-    if (pickCount === 1) return "W\u0142\xF3\u017C 1 kart\u0119";
-    return `W\u0142\xF3\u017C ${pickCount} karty`;
-  }
-  function trophyRestPhrase(restToBox) {
-    if (restToBox <= 0) return "";
-    if (restToBox === 1) return " Pozosta\u0142\u0105 kart\u0119 schowaj do pude\u0142ka.";
-    return ` Pozosta\u0142e ${restToBox} karty schowaj do pude\u0142ka.`;
-  }
-  function schoolTrophyPrepScenario(playerCount) {
-    const n = Math.min(5, Math.max(2, Number(playerCount) || 2));
-    const opponents = n - 1;
-    const pickCount = opponents;
-    const restToBox = POOL_SIZE - pickCount;
-    const insertPart = trophyInsertPhrase(pickCount);
-    const instruction = `Potasuj 4 karty trofeum. ${insertPart} w g\xF3rn\u0105 cz\u0119\u015B\u0107 planszetki po lewej stronie (jedna na drug\u0105).` + trophyRestPhrase(restToBox);
-    return {
-      playerCount: n,
-      opponents,
-      pickCount,
-      poolSize: POOL_SIZE,
-      restToBox,
-      title: trophyTitle(pickCount),
-      instruction
-    };
-  }
-
-  // js/content.js
-  var PLAYER_BOARD_SCAN_SRC = "./img/setup/planszetka-gracza.png";
-  var PLAYER_BOARD_MAT_SRC = "./img/setup/planszetka-mat.png";
-  var PLAYER_BOARD_POLA_SRC = "./img/setup/planszetka-pola.png";
-  var START_RESOURCES = {
-    1: [{ cards: 5, gold: 3 }],
-    2: [
-      { cards: 3, gold: 2 },
-      { cards: 5, gold: 4 }
-    ],
-    3: [
-      { cards: 3, gold: 2 },
-      { cards: 4, gold: 4 },
-      { cards: 5, gold: 6 }
-    ],
-    4: [
-      { cards: 2, gold: 4 },
-      { cards: 3, gold: 5 },
-      { cards: 4, gold: 6 },
-      { cards: 5, gold: 7 }
-    ],
-    5: [
-      { cards: 2, gold: 5 },
-      { cards: 3, gold: 5 },
-      { cards: 4, gold: 5 },
-      { cards: 4, gold: 7 },
-      { cards: 5, gold: 7 }
-    ]
-  };
-  var PLAYER_LABELS = [
-    "Pierwszy gracz",
-    "Drugi gracz",
-    "Trzeci gracz",
-    "Czwarty gracz",
-    "Pi\u0105ty gracz"
-  ];
-  var SOLO_POKER_TABLE = `
-  <table class="table">
-    <thead><tr><th>Uk\u0142ad</th><th>Nagroda ze banku</th></tr></thead>
-    <tbody>
-      <tr><td>Para</td><td>0 z\u0142ota</td></tr>
-      <tr><td>Dwie pary</td><td>1 z\u0142oto</td></tr>
-      <tr><td>Tr\xF3jka</td><td>2 z\u0142ota</td></tr>
-      <tr><td>Ma\u0142y strit</td><td>3 z\u0142ota</td></tr>
-      <tr><td>Du\u017Cy strit</td><td>3 z\u0142ota</td></tr>
-      <tr><td>Full</td><td>4 z\u0142ota</td></tr>
-      <tr><td>Kareta</td><td>5 z\u0142ota</td></tr>
-      <tr><td>Poker</td><td>6 z\u0142ota</td></tr>
-    </tbody>
-  </table>
-`;
-  var SOLO_SCORE_TABLE = `
-  <table class="table">
-    <thead><tr><th>Liczba tur</th><th>Wynik</th></tr></thead>
-    <tbody>
-      <tr><td>13+</td><td>Nie\u017Ale jak na \u017C\xF3\u0142todzioba\u2026</td></tr>
-      <tr><td>11\u201312</td><td>Mo\u017Cna na Tobie polega\u0107.</td></tr>
-      <tr><td>9\u201310</td><td>Profesjonalista \u2014 \u015Bwiat Ci\u0119 potrzebuje.</td></tr>
-      <tr><td>7\u20138</td><td>Na drodze do legendy.</td></tr>
-      <tr><td>6 i mniej</td><td>\u017Bywa legenda!</td></tr>
-    </tbody>
-  </table>
-`;
-  function buildSetupSteps(playerCount, roster = []) {
-    if (playerCount === 1) return buildSoloSetupSteps(roster[0]);
-    return buildMultiSetupSteps(playerCount, roster);
-  }
-  function buildSoloSetupSteps(player) {
-    const who = player ? `<strong>${escapeLite(player.name)}</strong>` : "Ty";
-    return [
-      {
-        id: "intro",
-        title: "Solo \u2014 zaczynamy",
-        body: `
-        <p class="lead">Wariant <strong>solo</strong> (1 osoba). Przygotowanie jak dla 2\u20133 graczy, z kilku wa\u017Cnymi zmianami z instrukcji (str. 33).</p>
-        <div class="badge-row">
-          <span class="badge">Solo</span>
-          <span class="badge">Tylko podstawka</span>
-          <span class="badge">Cel: 3 potwory + trofeum atrybutu</span>
-        </div>
-        <p class="tip">Gracz: ${who}. Poradnik <strong>sam liczy tury</strong> (wida\u0107 je w zak\u0142adce Tura).</p>
-      `
-      },
-      {
-        id: "board",
-        title: "Plansza na \u015Brodku",
-        body: ``
-      },
-      {
-        id: "action-deck",
-        title: "Wsp\xF3lna talia akcji",
-        body: ``
-      },
-      {
-        id: "monsters",
-        title: "Potwory na start (solo!)",
-        body: `
-        <ol class="checklist">
-          <li><strong>Zamiast 3\xD7 poziom I:</strong> dobierz <strong>po 1 \u017Cetonie</strong> z wierzchu stos\xF3w <strong>I, II i III</strong>.</li>
-          <li>Odkryj \u017Cetony \u2192 przenie\u015B na obszary z \u017Ceton\xF3w obszar\xF3w \u2192 dopasuj karty potwor\xF3w.</li>
-          <li><strong>W poradniku:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z \u017Cetonu (strza\u0142ki albo wpisz) i ustaw poziom \u2014 potem w fazie II walka opcjonalna po wej\u015Bciu.</li>
-        </ol>
-        <p class="note">Jeden potw\xF3r na teren (las / g\xF3ry / woda).</p>
-      `
-      },
-      {
-        id: "map-pawns",
-        title: "\u017Betony i figurki na mapie",
-        mapPawnsPrep: true
-      },
-      {
-        id: "solo-help",
-        title: "Karta pomocy solo",
-        body: `
-        <p>We\u017A <strong>kart\u0119 pomocy do wariantu solo</strong> i po\u0142\xF3\u017C obok planszetki. Przyda si\u0119 do ko\u015Bcianego pokera.</p>
-        <p>We\u017A te\u017C zwyk\u0142e karty pomocy (przebieg tury itd.), je\u015Bli chcesz mie\u0107 \u015Bci\u0105g\u0119 przy r\u0119ce.</p>
-      `
-      },
-      {
-        id: "player-solo",
-        title: player ? `Tw\xF3j wied\u017Amin (${escapeLite(player.name)})` : "Tw\xF3j wied\u017Amin",
-        body: `
-        <ol class="checklist">
-          <li><strong>1.</strong> We\u017A planszetk\u0119 szko\u0142y, kt\xF3r\u0105 wybra\u0142e\u015B w poradniku (albo inn\u0105 \u2014 zaktualizuj potem w zak\u0142adce Gracze).</li>
-          <li><strong>2.</strong> \u017Beton reputacji szko\u0142y na 0 na torze reputacji.</li>
-          <li><strong>3.</strong> Figurka na obszarze <strong>swojej szko\u0142y</strong>.</li>
-          <li><strong>4.</strong> 5 znacznik\xF3w na najni\u017Cszych polach atrybut\xF3w + poziomu wied\u017Amina.</li>
-          <li><strong>5.</strong> Trofea szko\u0142y przeciwnik\xF3w \u2014 <strong>pomijasz</strong> (nie ma pojedynk\xF3w PvP).</li>
-          <li><strong>6.</strong> Tarcza na polu <strong>\u201E1\u201D</strong>.</li>
-          <li><strong>7.</strong> Potasuj 10 startowych kart akcji swojej szko\u0142y \u2192 talia z lewej.</li>
-          <li><strong>8. Start solo:</strong> <strong>3 z\u0142ota</strong> z banku + <strong>5 kart</strong> na r\u0119k\u0119.</li>
-        </ol>
-        <p class="tip"><strong>Poradnik dopisa\u0142 w trackerze:</strong> ${actionCardsHtml(5, { height: 28 })} ${goldCoinsHtml(3, { size: 26 })}</p>
-        <p class="note">Niewykorzystane zestawy wr\xF3\u0107 do pude\u0142ka.</p>
-      `
-      },
-      {
-        id: "box",
-        title: "Do pude\u0142ka",
-        body: (() => {
-          const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-          const trophies = prepTile(
-            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-            "4 karty trofe\xF3w atrybut\xF3w: dobierz 1 i po\u0142\xF3\u017C odkryt\u0105 obok planszy, pozosta\u0142e 3 \u2014 do pude\u0142ka"
-          );
-          return `${boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1)}<ul class="prep-tiles">${trophies}</ul>`;
-        })()
-      },
-      {
-        id: "cleanup",
-        title: "Cel i zasady wygranej (solo)",
-        body: `
-        <p class="lead">Wygrywasz, gdy masz <strong>4 reputacji</strong>, ale musisz spe\u0142ni\u0107 oba warunki:</p>
-        <ol class="checklist">
-          <li>Zdoby\u0107 <strong>3 trofea za pokonane potwory</strong> (nie odp\u0119dzone).</li>
-          <li>Zdoby\u0107 <strong>odkryte trofeum atrybutu</strong> z przygotowania (medytacja przy V).</li>
-        </ol>
-        <p class="warn">Trofeum atrybutu <strong>nie mo\u017Ce by\u0107 ostatnim</strong> \u2014 najpierw medytacja, potem 3. potw\xF3r. Po wygranej wynik liczysz wg tabeli (zale\u017Cnie od liczby tur z poradnika).</p>
-        <h3>Tabela wyniku po wygranej</h3>
-        ${SOLO_SCORE_TABLE}
-      `
-      },
-      {
-        id: "ready",
-        title: "Gotowy \u2014 ruszamy",
-        body: `
-        <p class="lead">Plansza gotowa. Prowadz\u0119 Ci\u0119 tur\u0119 po turze w trybie solo.</p>
-        <p>Pami\u0119taj o r\xF3\u017Cnicach: poker vs tabela, atak potwora z ko\u015Bci, bez nowego potwora po zabiciu, specjalna faza III.</p>
-      `,
-        nextMode: "turn"
-      }
-    ];
-  }
-  function escapeLite(s) {
-    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-  function buildMultiSetupSteps(n, roster = []) {
-    const steps = [
-      {
-        id: "board",
-        title: "Plansza na \u015Brodku",
-        body: ``
-      },
-      {
-        id: "action-deck",
-        title: "Wsp\xF3lna talia akcji",
-        body: ``
-      },
-      {
-        id: "monsters",
-        title: "Potwory na start",
-        body: buildMonsterSetupHtml(n, roster[0]?.name)
-      },
-      {
-        id: "map-pawns",
-        title: "\u017Betony i figurki na mapie",
-        mapPawnsPrep: true
-      },
-      {
-        id: "first-player",
-        title: "Karty pomocy",
-        body: `
-        <p>Ka\u017Cdy bierze <strong>po 1 karcie pomocy ka\u017Cdego rodzaju</strong>.</p>
-        <p class="tip">Pierwszego gracza ${roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""}wybrali\u015Bcie ju\u017C w kroku \u201EKto pierwszy?\u201D. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wied\u017Amina jako <strong>ostatni</strong>.</p>
-      `
-      }
-    ];
-    for (let i = 0; i < n; i++) {
-      const turnOrderIndex = n - 1 - i;
-      steps.push(buildPlayerSetupStep(n, turnOrderIndex, i + 1, roster[turnOrderIndex]));
-    }
-    if (n >= 4) {
-      steps.push({
-        id: "extra-4-5",
-        title: "Dodatki dla 4\u20135 graczy",
-        body: `
-        <ol class="checklist">
-          <li><strong>Dodatkowy stos I:</strong> ${n === 4 ? "1 \u017Ceton" : "2 \u017Cetony"} z poziomu I \u2014 przed poziomem II.</li>
-          <li><strong>Atrybut +1:</strong> ka\u017Cdy podnosi 1 atrybut o 1 (od pierwszego, zgodnie z zegarem).</li>
-        </ol>
-      `
-      });
-    }
-    const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter(
-      (id) => !roster.some((r) => (r.schoolId || "") === id)
-    );
-    const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-    const backTiles = [
-      ...n <= 3 ? [
-        prepTile(
-          ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => imgc(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-          "4 z 8 kart trofe\xF3w atrybut\xF3w (tyle, ile gracie z 2\u20133 osobami) \u2014 do pude\u0142ka"
-        )
-      ] : []
-    ].join("");
-    steps.push({
-      id: "cleanup",
-      title: "Do pude\u0142ka",
-      body: `
-      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n)}
-      <ul class="prep-tiles">${backTiles}</ul>
-      <details class="prep-more"><summary>Cel gry</summary>
-        <p><strong>Cel:</strong> 4 reputacji. Trofea: potw\xF3r / walka z wied\u017Aminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie ko\u0144czy</em> gry \u2014 wygrywa tylko trofeum z walki.</p>
-      </details>
-    `
-    });
-    const order = roster.map(
-      (r, i) => `<li class="pawn-chip">${r.schoolId ? imgc(schoolMedalSrc(r.schoolId), "pawn-chip__medal") : ""}<span class="pawn-chip__who"><strong>${escapeLite(r.name)}</strong><small>${i === 0 ? "zaczyna" : `${i + 1}. w kolejno\u015Bci`}</small></span></li>`
-    ).join("");
-    steps.push({
-      id: "ready",
-      title: "Gotowi do gry!",
-      body: `
-      <p class="prep-lead prep-lead--big">St\xF3\u0142 jest gotowy.</p>
-      <ul class="pawn-chips">${order}</ul>
-      <p class="prep-lead">Gracie zgodnie z ruchem wskaz\xF3wek zegara, zaczyna <strong>pierwszy gracz</strong>. Dalej prowadz\u0119 Was tur\u0119 po turze.</p>
-    `,
-      nextMode: "turn"
-    });
-    return steps;
-  }
-  function buildMonsterSetupHtml(n, firstName = "") {
-    let tokens;
-    if (n === 1) {
-      tokens = `<li><strong>3.</strong> Solo: we\u017A <strong>1 \u017Ceton z wierzchu ka\u017Cdego stosu \u2014 I, II i III</strong>. Po pokonaniu potwora nie dobiera si\u0119 nowego.</li>`;
-    } else if (n === 2) {
-      tokens = `<li><strong>3.</strong> <strong>2 \u017Cetony poziomu I</strong> i <strong>1 \u017Ceton poziomu II</strong>, zakryte. ${firstName ? `Pierwszy gracz (<strong>${escapeLite(firstName)}</strong>)` : "Pierwszy gracz"} wybiera, przy kt\xF3rym \u017Cetonie obszaru le\u017Cy II \u2014 przy pozosta\u0142ych dw\xF3ch le\u017C\u0105 I.</li>`;
-    } else {
-      const extra = n === 4 ? " Dodatkowy \u017Ceton poziomu I od\u0142\xF3\u017C na osobny stos obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D)." : n === 5 ? " Dwa dodatkowe \u017Cetony poziomu I od\u0142\xF3\u017C na osobny stos obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D)." : "";
-      tokens = `<li><strong>3.</strong> <strong>3 \u017Cetony poziomu I</strong>, zakryte, losowo po 1 przy ka\u017Cdym z trzech \u017Ceton\xF3w obszaru (las, g\xF3ry, woda).${extra}</li>`;
-    }
-    return `
-    <ol class="checklist">
-      <li><strong>1.</strong> Karty potwor\xF3w: stosy I / II / III (odkryte).</li>
-      <li><strong>2.</strong> \u017Betony: stosy I / II / III (zakryte, pomieszane).</li>
-      ${tokens}
-      <li><strong>4\u20136.</strong> Odkryj \u2192 przenie\u015B na obszary \u2192 dopasuj karty.</li>
-      <li><strong>W poradniku:</strong> 3 ikony terenu \u2192 numer obszaru z \u017Cetonu + poziom (<strong>max 1 na teren</strong>).</li>
-      <li><strong>7.</strong> Potasuj karty walki potwor\xF3w.</li>
-    </ol>
-  `;
-  }
-  function schoolMedalSrc(id) {
-    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
-  }
-  var BOX_SCHOOL_BG = { wilk: "#2b2b2b", gryf: "#c08a1c", niedzwiedz: "#b8362d", kot: "#1f2b4d", zmija: "#3f6d3a" };
-  var BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Nied\u017Awied\u017A", kot: "Kot", zmija: "\u017Bmija" };
-  function boxSchoolsHtml(playedIds, playerCount) {
-    const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
-    const played = all.filter((id) => playedIds.includes(id));
-    const unused = all.filter((id) => !playedIds.includes(id));
-    const trophyBack = (id) => `<img class="box-pc box-pc--trophy" src="./img/trophies/school/${id}-back.png" alt="" decoding="async" onerror="this.onerror=null;this.src='./img/cards/trophy-back.webp'" />`;
-    const piece = (inner, count, label) => `<span class="box-piece" title="${label}"><span class="box-piece__art">${inner}</span><b class="box-piece__n">\xD7${count}</b></span>`;
-    const row = (id, { full }) => {
-      const bg = BOX_SCHOOL_BG[id];
-      const leftover = full ? 4 : Math.max(0, 4 - Math.max(0, playerCount - 1));
-      if (!leftover && !full) return "";
-      const trophies = piece(Array.from({ length: Math.min(leftover, 4) }, () => trophyBack(id)).join(""), leftover, "Trofea szko\u0142y");
-      const parts = full ? [
-        piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka"),
-        piece(
-          `<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`,
-          1,
-          "Figurka na podstawce"
-        ),
-        piece(actionCardsHtml(3, { height: 34 }), 10, "Startowe karty akcji"),
-        trophies,
-        piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "\u017Beton reputacji"),
-        piece(`<span class="box-dot" style="background:${bg}"></span>`, 5, "Znaczniki"),
-        piece(`<span class="box-shield" style="background:${bg}"></span>`, 1, "Znacznik tarczy")
-      ] : [trophies];
-      return `<li class="box-school${full ? "" : " box-school--partial"}"><span class="box-school__logo"><img src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" /><small>${BOX_SCHOOL_NAME[id]}</small></span><span class="box-school__pieces">${parts.join("")}</span><span class="box-school__arrow" aria-hidden="true">\u{1F4E6}</span></li>`;
-    };
-    const rows = [...unused.map((id) => row(id, { full: true })), ...played.map((id) => row(id, { full: false }))].filter(Boolean).join("");
-    return `<p class="prep-lead">Do pude\u0142ka:</p><ul class="box-schools">${rows}</ul>`;
-  }
-  function prepTile(imgHtml, caption, { wide = false } = {}) {
-    return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
-  }
-  function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEntry) {
-    const res = START_RESOURCES[playerCount][turnOrderIndex];
-    const schoolTrophies = playerCount - 1;
-    const isFirst = turnOrderIndex === 0;
-    const sid = rosterEntry?.schoolId || "";
-    const who = rosterEntry ? escapeLite(rosterEntry.name) : `Gracz ${turnOrderIndex + 1}`;
-    const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-    const trophyImgs = sid ? Array.from({ length: schoolTrophies }, () => img(`./img/trophy-cards/${sid}.jpg`, "prep-img--card")).join("") : "";
-    const attrIcons = ["attack", "defense", "alchemy", "specialty"].map((k) => img(`./img/actions/attr-${k}.png`, "prep-img--sm")).join("");
-    const tiles = [
-      prepTile(sid ? img(schoolMedalSrc(sid), "prep-img--medal") : "", "Planszetka szko\u0142y"),
-      prepTile(sid ? img(`./img/tokens/reputation/${sid}.png`) : "", "\u017Beton reputacji na <strong>0</strong>"),
-      prepTile(img("./img/pawns/witcher-figure.png", "prep-img--figure"), "Figurka na obszarze szko\u0142y"),
-      prepTile(attrIcons, "5 znacznik\xF3w na torach (4 atrybuty + poziom)"),
-      prepTile(trophyImgs || "\u2014", `<strong>${schoolTrophies}</strong> trofe\xF3w szko\u0142y, zakryte pod g\xF3rn\u0105 kraw\u0119dzi\u0105`),
-      prepTile(`<span class="prep-shield">1</span>`, "Tarcza na \u201E1\u201D"),
-      prepTile(img("./img/cards/action/common-back.png", "prep-img--card"), "10 kart startowych szko\u0142y \u2014 talia zakryta po lewej"),
-      prepTile(
-        `<span class="prep-hand">${goldCoinsHtml(res.gold, { size: 22 })}<span class="prep-hand__cards">${img("./img/cards/action/common-back.png", "prep-img--card")}<b>\xD7${res.cards}</b></span></span>`,
-        `Z\u0142oto obok planszetki: <strong>${res.gold}</strong>, na r\u0119k\u0119: <strong>${res.cards}</strong> kart`,
-        { wide: true }
-      )
-    ].join("");
-    return {
-      id: `player-${turnOrderIndex}`,
-      title: `Uk\u0142ada: ${who}`,
-      body: `
-      <p class="prep-lead"><strong>${who}</strong>${sid ? ` \xB7 ${escapeLite(schoolShortName(sid))}` : ""} \u2014 ${prepNumber}. z ${playerCount} w kolejno\u015Bci przygotowania${isFirst ? " (pierwszy gracz uk\u0142ada ostatni)" : ""}.</p>
-      <ul class="prep-tiles">${tiles}</ul>
-      <details class="prep-more"><summary>Szczeg\xF3\u0142y i kolejno\u015B\u0107</summary>
-        <p>Przygotowanie zaczyna osoba po prawej od pierwszego gracza i idzie przeciwnie do ruchu wskaz\xF3wek zegara \u2014 pierwszy gracz uk\u0142ada ostatni.</p>
-        <p>Planszetki: pozosta\u0142e tasujecie zakryte, losujecie 2, zatrzymujecie 1, drug\u0105 odk\u0142adacie. Przy 5 graczach ostatni bierze ostatni\u0105.</p>
-        <p>Liczba z\u0142ota i kart na r\u0119ce zale\u017Cy od miejsca w kolejno\u015Bci (tabela w instrukcji, s. 8).</p>
-      </details>
-    `
-    };
-  }
-  function schoolShortName(id) {
-    return SCHOOLS_LITE[id] || id;
-  }
-  var SCHOOLS_LITE = { wilk: "Wilk", gryf: "Gryf", kot: "Kot", niedzwiedz: "Nied\u017Awied\u017A", zmija: "\u017Bmija", mantikora: "Mantikora" };
-  function buildPlayerBoardSteps({ playerCount, solo }) {
-    const n = Math.max(1, Number(playerCount) || 1);
-    const trophies = Math.max(0, n - 1);
-    const steps = [
-      {
-        id: "mat-intro",
-        focus: "none",
-        minimal: true,
-        boardImg: PLAYER_BOARD_MAT_SRC,
-        boardVer: 1
-      },
-      {
-        id: "mat-cubes",
-        focus: "none",
-        boardImg: PLAYER_BOARD_MAT_SRC,
-        boardOverlayImg: PLAYER_BOARD_POLA_SRC,
-        boardVer: 1,
-        title: "Imi\u0119 i klocki",
-        body: "Wybierz imi\u0119 wied\u017Amina z dost\u0119pnych<br />i po\u0142\xF3\u017C klocki w odpowiednie pola."
-      },
-      ...solo ? [] : [
-        {
-          id: "trophies",
-          focus: "trophies",
-          boardImg: PLAYER_BOARD_MAT_SRC,
-          boardVer: 1,
-          schoolTrophyPrep: true
-        }
-      ],
-      {
-        id: "deck",
-        focus: "deck",
-        boardImg: PLAYER_BOARD_MAT_SRC,
-        boardVer: 1,
-        schoolActionDeckPrep: true
-      },
-      {
-        id: "figure-ring",
-        focus: "none",
-        figurePrep: true
-      }
-    ];
-    return steps;
-  }
-  var MOVE_HELP = `
-  <h3>${chip(ICO.move, "Jak si\u0119 ruszy\u0107?")}</h3>
-  <ul class="checklist">
-    <li>${ICO.forest()}${ICO.mountain()}${ICO.water()} Odrzu\u0107 kart\u0119 z <strong>pasuj\u0105cym terenem</strong> (las / g\xF3ry / woda) na s\u0105siedni obszar.</li>
-    <li>Albo <strong>2 dowolne</strong> karty \u2192 dowolny s\u0105siad.</li>
-    <li>Albo <strong>1 karta + ${chip(ICO.gold, "1 z\u0142oto")}</strong> \u2192 dowolny s\u0105siad.</li>
-    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+g\xF3ry) = 1 karta na dowolny s\u0105siad \u2014 to nie \u017Ceton z pude\u0142ka.</li>
-  </ul>
-`;
-  function phase1AfterMove(isSolo5) {
-    return `
-  <h3>Po ruchu mo\u017Cesz (w dowolnej kolejno\u015Bci)</h3>
-  <ul class="checklist">
-    <li><strong>Akcja obszaru</strong> \u2014 ka\u017Cd\u0105 konkretn\u0105 akcj\u0119 obszaru najwy\u017Cej raz na tur\u0119 (nawet po wyj\u015Bciu i powrocie). Tropienie = zobacz \u015Bci\u0105g\u0119 \u201E\u017Beton tropu\u201D.</li>
-    <li><strong>Poker</strong> \u2014 ${isSolo5 ? "z miejscowymi (solo: vs tabela na karcie pomocy)" : "z wied\u017Aminem na tym samym obszarze (raz z ka\u017Cdym; oboje \u22651 z\u0142oto)"}.</li>
-    <li><strong>Zadanie tropienia:</strong> je\u015Bli wesz\u0142e\u015B na obszar z nazwy na \u017Cetonie \u2192 zbierz z\u0142oto i odwr\xF3\u0107 \u017Ceton (masz trop). Zapisz doj\u015Bcie jako <em>zadanie u g\xF3ry</em>.</li>
-    <li><strong>Zadanie z eksploracji</strong> (Event #): opcjonalnie w fazie I \u2014 przeczytaj kart\u0119 zdarzenia o danym numerze.</li>
-    <li><strong>Potw\xF3r na polu:</strong> wej\u015Bcie <em>nie</em> wymusza walki. W fazie II wybierasz 1 z: walka (opcjonalna) / medytacja / eksploracja.</li>
-  </ul>
-  ${isSolo5 ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo \u2014 jak gra\u0107</strong></summary>
-        <ol class="checklist">
-          <li>Wp\u0142a\u0107 <strong>1 z\u0142oto</strong> do puli.</li>
-          <li>Rzu\u0107 5 ko\u015B\u0107mi, raz przerzu\u0107 wybrane (opcjonalnie).</li>
-          <li>Por\xF3wnaj uk\u0142ad z kart\u0105 pomocy solo / tabel\u0105 poni\u017Cej \u2014 we\u017A nagrod\u0119 z banku.</li>
-        </ol>
-        ${SOLO_POKER_TABLE}
-      </details>` : `<p class="warn">Poker z kim\u015B = <strong>nie walczysz</strong> z nim w fazie II tej tury.</p>`}
-`;
-  }
-  function phase2Choices(isSolo5, {
-    meditateEnabled = true,
-    meditateHint = "",
-    fightEnabled = true,
-    fightHint = ""
-  } = {}) {
-    const medClass = meditateEnabled ? "choice choice-meditate-ready" : "choice choice-disabled";
-    const medSpan = meditateEnabled ? meditateHint || "Atrybut na V \u2014 mo\u017Cesz wzi\u0105\u0107 trofeum" : meditateHint || "Zablokowane \u2014 \u017Caden atrybut nie jest na V";
-    const fightClass = fightEnabled ? "choice" : "choice choice-disabled";
-    const fightSpan = fightEnabled ? fightHint || (isSolo5 ? "Je\u015Bli \u017Ceton na stole" : "Potw\xF3r (st\xF3\u0142) lub wied\u017Amin") : fightHint || "Brak lokacji";
-    if (isSolo5) {
-      return `
-      <p class="lead">Wybierz <strong>dok\u0142adnie 1</strong> opcj\u0119. Potem nie wracasz do ruchu.</p>
-      <div class="choice-grid" data-choices="phase2">
-        <button class="${fightClass}" data-goto="fight-monster" ${fightEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${fightSpan}</span></button>
-        <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-        <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Sam czytasz kart\u0119 ostro\u017Cnie</span></button>
-      </div>
-      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: \u201Emo\u017Cesz walczy\u0107\u201D). W solo nie ma walki z innymi wied\u017Aminami. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
-    `;
-    }
-    return `
-    <p class="lead">Wybierz <strong>dok\u0142adnie 1</strong> opcj\u0119. Potem nie wracasz do ruchu w tej turze.</p>
-    <div class="choice-grid" data-choices="phase2">
-      <button class="${fightClass}" data-goto="fight" ${fightEnabled ? "" : "disabled"}><strong>Walka</strong><span>${fightSpan}</span></button>
-      <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-      <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Miasto albo dzikie ost\u0119py</span></button>
-    </div>
-    <p class="note">Walka jest <strong>opcjonalna</strong> \u2014 nawet z potworem na polu mo\u017Cesz wybra\u0107 medytacj\u0119 albo eksploracj\u0119. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
-  `;
-  }
-  function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "" } = {}) {
-    const mClass = monsterEnabled ? "choice" : "choice choice-disabled";
-    const wClass = witcherEnabled ? "choice" : "choice choice-disabled";
-    return `
-  <div class="choice-grid" data-choices="fight-type">
-    <button class="${mClass}" data-goto="fight-monster" ${monsterEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${monsterEnabled ? "Je\u015Bli \u017Ceton stoi na stole na Twoim polu" : "Brak lokacji"}</span></button>
-    <button class="${wClass}" data-goto="fight-witcher" ${witcherEnabled ? "" : "disabled"}><strong>Walka z wied\u017Aminem</strong><span>${witcherEnabled ? "Na tym samym obszarze" : "Brak innego wied\u017Amina tu"}</span></button>
-  </div>
-  ${hint ? `<p class="note">${hint}</p>` : ""}
-  <p class="note">Tylko 1 walka na tur\u0119. <strong>Walka z wied\u017Aminem</strong> zabroniona na szkole i na zamkni\u0119tej karczmie. Bez walki z kim\u015B po pokerze w tej turze.</p>
-`;
-  }
-  var FIGHT_BRANCH = fightBranchHtml();
-  function fightMonster(isSolo5) {
-    return `
-  <div class="tip">
-    <strong>Bardzo prosto (jak dla dziecka):</strong>
-    <ol class="checklist">
-      <li><strong>Tarcza</strong> = zbroja. Jak spadnie do 0, dalej \u017Cyjesz. Po prostu nast\u0119pnym razem boli bardziej.</li>
-      <li><strong>Talia wytrzyma\u0142o\u015Bci</strong> = Twoje \u017Cycie (stos kart obok). Jak kto\u015B Ci\u0119 bije i nie masz tarczy, zdejmujesz karty z tego stosu.</li>
-      <li><strong>R\u0119ka</strong> = karty, kt\xF3rymi bijesz / bronisz w tej chwili.</li>
-      <li>Bijecie si\u0119 na zmian\u0119: Ty \u2192 potw\xF3r \u2192 Ty \u2192 potw\xF3r\u2026</li>
-      <li>Potw\xF3r \u201Eumiera\u201D, gdy sko\u0144cz\u0105 mu si\u0119 karty w jego stosie walki.</li>
-      <li>Ty \u201Epadasz\u201D, dopiero gdy <em> Tw\xF3j stos \u017Cycia jest pusty i nie masz ju\u017C kart na r\u0119ce</em>. Samo \u201Etarcza 0\u201D to NIE padni\u0119cie.</li>
-      <li>Jak padniesz, a potworowi zosta\u0142o ma\u0142o kart (&lt;2) = prawie wygra\u0142e\u015B \u2192 <strong>odp\u0119dzenie</strong> (dostajesz z\u0142oto).</li>
-      <li>Jak padniesz, a potworowi zosta\u0142o du\u017Co (\u22652) = <strong>przegrana</strong> (dostajesz trop + s\u0142absz\u0105 faz\u0119 III).</li>
-    </ol>
-  </div>
-
-  <p class="tip"><strong>Jeste\u015B tu\u017C po przygotowaniu?</strong> Tali\u0119 + odrzucone z\u0142o\u017Cy\u0142e\u015B w <em>tali\u0119 wytrzyma\u0142o\u015Bci</em>, r\u0119ka zosta\u0142a (nawet 1 karta) \u2014 <strong>OK, tak ma by\u0107</strong>. Dalej idzie naprzemienna walka.</p>
-
-  <h3>0. Start walki (checklist)</h3>
-  <ol class="checklist">
-    <li>Przeczytaj <strong>zdolno\u015B\u0107 specjaln\u0105</strong> na karcie potwora (czasem koszt wej\u015Bcia, np. odrzu\u0107 eliksir).</li>
-    <li>Twoja <strong>talia wytrzyma\u0142o\u015Bci</strong> = stara talia akcji + stos odrzuconych (tasowane). <strong>R\u0119ka nie wchodzi</strong> do tej talii.</li>
-    <li>Potw\xF3r: we\u017A z talii walki potwor\xF3w tyle kart, ile wynosi jego <strong>PW</strong> na karcie \u2014 to jego \u201E\u017Cycie\u201D (zakryta talia).</li>
-    <li><strong>Kto zaczyna?</strong> Masz <em>\u017Ceton tropu</em> tego potwora \u2192 <strong>Ty</strong>. Nie masz \u2192 <strong>potw\xF3r</strong>.</li>
-  </ol>
-
-  <h3>1. Twoja tura walki (gdy Ty grasz)</h3>
-  <ol class="checklist">
-    <li><strong>Opcjonalnie:</strong> wypij eliksir(y) \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; raz na walk\u0119 zdolno\u015B\u0107 szko\u0142y / efekty trofe\xF3w.</li>
-    <li><strong>Kombinacja (obowi\u0105zkowa, je\u015Bli masz karty na r\u0119ce):</strong> zagraj \u22651 kart\u0119 z r\u0119ki. Kolejne karty musz\u0105 pasowa\u0107 kolorami/przed\u0142u\u017Ceniami do poprzedniej (jak na karcie pomocy). Przy 1 karcie na r\u0119ce: grasz w\u0142a\u015Bnie t\u0119 jedn\u0105.</li>
-    <li><strong>Obra\u017Cenia:</strong> policz symbole obra\u017Ce\u0144 (miecze itp.) na zagranych kartach + efekty eliksir\xF3w.
-      <div>Potw\xF3r <strong>zrzuca z wierzchu swojej talii walki</strong> tyle kart (odkryte na bok). To \u201Erani\u201D potwora. Jak talia potwora spadnie do <strong>0</strong> \u2192 pokonany.</div>
-    </li>
-    <li>Inne symbole na kartach (tarcza, dob\xF3r \xB1, wr\xF3\u0107 kart\u0119 na r\u0119k\u0119\u2026) \u2014 rozpatrz wg ikon / karty pomocy.</li>
-    <li><strong>Dob\xF3r na koniec Twojej tury:</strong> dobierz z <em>talii wytrzyma\u0142o\u015Bci</em> tyle kart, ile wynosi Tw\xF3j <strong>Atak</strong> \xB1 modyfikatory z kombinacji. Trafiaj\u0105 na r\u0119k\u0119. Limit 7: przy 7 w walce nie dobierasz dalej. Wynik 0 albo mniej = nic nie dobierasz. <strong>Talia si\u0119 sko\u0144czy\u0142a? W walce jej nie tasujesz</strong> \u2014 po prostu ko\u0144czysz dobieranie. Zagrane karty \u2192 na Tw\xF3j stos odrzuconych.</li>
-  </ol>
-  <p class="warn"><strong>Przy 1 karcie na r\u0119ce:</strong> i tak musisz j\u0105 zagra\u0107 (masz karty = musisz zagra\u0107 kombinacj\u0119 \u22651). Potem dobierasz wg Ataku \u2014 r\u0119ka si\u0119 uzupe\u0142nia.</p>
-  <p class="warn"><strong>Karta tylko z tarczami (0 mieczy)?</strong> Te\u017C grasz j\u0105. <em>Nie zadajesz obra\u017Ce\u0144</em> w tym ataku \u2014 tylko podnosisz tarcz\u0119 o symbole na karcie (tarcza nigdy &gt; obrona). Potem normalnie dobierasz wg Ataku. To nie jest \u201Ez\u0142a\u201D tura: prze\u017Cywasz i dobierasz lepsze karty.</p>
-  <p class="tip"><strong>Bez \u017Cetonu tropu:</strong> <em>najpierw tura potwora</em>, dopiero potem Twoja. Przygotuj tarcz\u0119 / czytaj zdolno\u015B\u0107 potwora zanim odkryjecie jego kart\u0119 ataku.</p>
-
-  <h3>2. Tura potwora</h3>
-  <ol class="checklist">
-    <li>${isSolo5 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `W <em>pierwszej</em> turze potwora wybiera <strong>szar\u017C\u0119</strong> albo <strong>ugryzienie</strong> gracz po prawej od Ciebie (steruje potworem). W kolejnych turach wybieraj\u0105 po kolei pozostali gracze, przeciwnie do ruchu wskaz\xF3wek zegara \u2014 bez Ciebie.`}</li>
-    <li>Odkryj <strong>1 kart\u0119</strong> z wierzchu talii wytrzyma\u0142o\u015Bci potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
-    <li><strong>Obra\u017Cenia na Ciebie</strong> (typowo): najpierw obni\u017C <strong>tarcz\u0119</strong>; jak zabraknie \u2014 zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzyma\u0142o\u015Bci (czasem te\u017C r\u0119ka \u2014 czytaj kart\u0119).</li>
-  </ol>
-  <p class="warn"><strong>Tarcza spad\u0142a do 0?</strong> To jeszcze <em>nie</em> przegrana. Tarcza to tylko bufor. Walka trwa, dop\xF3ki masz karty w <strong>talii wytrzyma\u0142o\u015Bci</strong> albo na <strong>r\u0119ce</strong>. Jeste\u015B <em>powalony</em> dopiero gdy talia wytrzyma\u0142o\u015Bci jest pusta <strong>i</strong> nie masz kart na r\u0119ce (po rozpatrzeniu zagranych kart).</p>
-
-  <h3>3. Powtarzaj</h3>
-  <p class="lead">Ty \u2192 potw\xF3r \u2192 Ty \u2192 \u2026 a\u017C talia potwora = 0 (pokonany) albo Ty jeste\u015B powalony.</p>
-
-  <h3>4. Wynik \u2014 gdy jeste\u015B powalony / potw\xF3r pada</h3>
-  <ul class="checklist">
-    <li><strong>Pokonanie</strong> (Ty stoisz, talia potwora = 0): <strong>2 z\u0142ota</strong>, odwr\xF3\u0107 kart\u0119 potwora, +reputacja, zm\u0119czenie, trofeum.
-      ${isSolo5 ? ` <strong>Solo: NIE dobieraj nowego potwora</strong>.` : ` Potem zwykle nowy potw\xF3r (poziom +1; III\u2192III).`}
-    </li>
-    <li><strong>Odp\u0119dzenie</strong> (Ty powalony, a u potwora zosta\u0142o <strong>&lt; 2</strong> kart): +2 z\u0142ota; odrzu\u0107 kart\u0119 potwora / \u017Ceton na stos odp\u0119dzonych; we\u017A 1 kart\u0119 kosztu 0 z puli na swoje odrzucone; nowy potw\xF3r <strong>tego samego poziomu</strong>.</li>
-    <li><strong>Kl\u0119ska</strong> (Ty powalony, a u potwora zosta\u0142o <strong>\u2265 2</strong> kart): we\u017A \u017Ceton tropu terenu potwora (je\u015Bli go nie masz); we\u017A 1 kart\u0119 kosztu 0 z puli na odrzucone; w tej turze w fazie III dobierasz o 1 mniej. Potw\xF3r zostaje (przy nast\u0119pnej walce z nim b\u0119dzie mocniejszy wg instrukcji).</li>
-  </ul>
-  <p class="tip">Po ka\u017Cdej walce: tarcza z powrotem = obrona; zbierz <strong>wszystkie</strong> swoje karty akcji (talia wytrzyma\u0142o\u015Bci, odrzucone <em>i r\u0119ka</em>), potasuj i zr\xF3b z nich now\u0105 tali\u0119 akcji. Potem \u2192 <strong>Faza III</strong>.</p>
-`;
-  }
-  var FIGHT_WITCHER = `
-  <ol class="checklist">
-    <li>Obaj zatrzymujecie karty z r\u0119ki i nic nie dobieracie. Ka\u017Cdy robi tali\u0119 wytrzyma\u0142o\u015Bci z talii akcji i odrzuconych (r\u0119ka zostaje).</li>
-    <li>Zanim zaczniecie, pozostali gracze mog\u0105 obstawi\u0107 wynik (1 z\u0142oto, po jednym zak\u0142adzie; w grze we dw\xF3ch nie ma zak\u0142ad\xF3w).</li>
-    <li>Pierwsz\u0105 tur\u0119 gra atakuj\u0105cy, potem na zmian\u0119, a\u017C kto\u015B padnie. Obra\u017Cenia: najpierw tarcza, potem karty z wierzchu talii wytrzyma\u0142o\u015Bci, na ko\u0144cu karty z r\u0119ki (wybierasz sam). Bez kart na r\u0119ce przegrywasz.</li>
-    <li>Je\u015Bli obaj stracicie ostatni\u0105 kart\u0119 w tej samej turze, wygrywa ten, kto j\u0105 zagra\u0142.</li>
-    <li><strong>Wygrywa atakuj\u0105cy:</strong> bierze trofeum szko\u0142y przeciwnika (tylko raz z ka\u017Cdej szko\u0142y), z\u0142oto wg reputacji przeciwnika (tor na planszy: reputacja 0 \u2192 1 z\u0142oto, 1 \u2192 2, 2 \u2192 3, 3 \u2192 3), +reputacja i zm\u0119czenie. Potem normalna faza III. Obro\u0144ca bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
-    <li><strong>Wygrywa obro\u0144ca:</strong> dostaje z\u0142oto, tasuje tali\u0119 i dobiera 4 karty. Atakuj\u0105cy bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
-    <li>Zak\u0142ady: kto postawi\u0142 na przegranego, traci \u017Ceton. Kto trafi\u0142, zachowuje \u017Ceton i dostaje tyle z\u0142ota, ile zwyci\u0119zca.</li>
-    <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, r\u0119ka) w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
-  </ol>
-`;
-  function meditate(isSolo5) {
-    return `
-  <p>Medytacja tylko gdy:</p>
-  <ul class="checklist">
-    <li>Atrybut na poziomie <strong>V</strong>,</li>
-    <li>dost\u0119pne trofeum tego atrybutu${isSolo5 ? " (to odkryte obok planszy)" : ""},</li>
-    <li>nie masz ju\u017C takiego samego.</li>
-  </ul>
-  <ol class="checklist">
-    <li>We\u017A trofeum, wsu\u0144 odkryte pod doln\u0105 kraw\u0119d\u017A.</li>
-    <li>Je\u015Bli reputacja &lt; 3: +1 reputacja i <strong>zm\u0119czenie</strong>.</li>
-    <li>Id\u017A do fazy III.</li>
-  </ol>
-  <p class="warn">${isSolo5 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli masz ju\u017C 3 reputacji \u2014 bierzesz kart\u0119 i jej zdolno\u015B\u0107, ale bez +reputacji i bez zm\u0119czenia, a gra si\u0119 <strong>nie ko\u0144czy</strong> (wygra\u0107 mo\u017Ce tylko trofeum z walki)."}</p>
-`;
-  }
-  function phase3(isSolo5) {
-    return `
-  <ol class="checklist">
-    <li><strong>Opcjonalnie</strong> odrzu\u0107 dowoln\u0105 liczb\u0119 kart z r\u0119ki (instrukcja).</li>
-    <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
-    <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole puli \u2014 <em>nie p\u0142acisz z\u0142otem</em>. Na planszy s\u0105 trzy znaczniki: <strong>+1</strong> przy dw\xF3ch skrajnych lewych polach (kosztuje o 1 wi\u0119cej) i <strong>\u22121</strong> przy skrajnym prawym (o 1 mniej, ale nie poni\u017Cej 0). We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
-    ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
-  </ol>
-  <p class="tip">Limit r\u0119ki: <strong>7</strong>. Kupno jest standardowo obowi\u0105zkowe \u2014 <em>FAQ Rebel:</em> je\u015Bli obiektywnie nie mo\u017Cesz kupi\u0107, pomijasz.</p>
-  ${isSolo5 ? `<p class="lead">Koniec tury \u2014 zaznacz +1 tur\u0119, potem zn\xF3w Faza I.</p>
-         <p class="tip">Wygrana: 3 pokonane potwory + trofeum atrybutu \u2192 tabela wyniku (\u0179r\xF3d\u0142a / \u015Aci\u0105ga).</p>` : `<p class="lead">Koniec tury \u2014 nast\u0119pny gracz zgodnie z zegarem.</p>`}
-`;
-  }
-  var TRAIL_HELP = `
-  <h3>${ICO.monster()}${ICO.quest()} \u017Beton tropu \u2014 co to jest?</h3>
-  <p class="lead">To <strong>ten sam drewniany/kartonowy \u017Ceton obszaru</strong> (las / g\xF3ry / woda), tylko w innej roli. Masz trzy stosy \u017Ceton\xF3w obszar\xF3w obok planszy \u2014 z nich bierzesz tropy.</p>
-  <ol class="checklist">
-    <li><strong>Akcja tropienia (faza I, na obszarze z tak\u0105 akcj\u0105):</strong>
-      <div>
-        1) We\u017A <strong>1 z\u0142oto</strong> z banku do swojej kieszeni.<br>
-        2) Wybierz <strong>1 potwora</strong> na mapie, kt\xF3rego chcesz tropi\u0107.<br>
-        3) Dobierz <strong>wierzchni \u017Ceton</strong> ze stosu terenu, na kt\xF3rym <em>teraz stoi ten potw\xF3r</em> (np. potw\xF3r w g\xF3rach \u2192 stos g\xF3r).<br>
-        4) Po\u0142\xF3\u017C \u017Ceton <strong>odkryty nazw\u0105 obszaru do g\xF3ry</strong> na swojej planszetce i po\u0142\xF3\u017C na nim <strong>1 z\u0142oto z banku</strong> \u2014 to jest <em>zadanie tropienia</em>.<br>
-        5) Nazwa na \u017Cetonie <strong>nie mo\u017Ce</strong> by\u0107 Twoj\u0105 obecn\u0105 lokacj\u0105 \u2014 wtedy dobierz kolejny i wtasuj z\u0142y z powrotem.
-      </div>
-    </li>
-    <li><strong>Wykonanie zadania:</strong> w kt\xF3rej\u015B kolejnej turze <strong>wejd\u017A ruchem</strong> na obszar z nazwy na \u017Cetonie.
-      <div>
-        \u2192 Zabierz z\u0142oto z \u017Cetonu do siebie.<br>
-        \u2192 <strong>Odwr\xF3\u0107</strong> \u017Ceton na stron\u0119 z symbolem terenu \u2014 od tej chwili to ju\u017C <strong>\u017Ceton tropu</strong> tego potwora (le\u017Cy przy Twojej planszetce).
-      </div>
-    </li>
-    <li><strong>Po co \u017Ceton tropu?</strong> Gdy walczysz z potworem, do kt\xF3rego masz trop (ten sam rodzaj terenu / ten trop) \u2014 <strong>Ty zaczynasz walk\u0119</strong> (zamiast potwora). To du\u017Ca przewaga.</li>
-    <li><strong>Limit:</strong> mo\u017Cesz mie\u0107 najwy\u017Cej <strong>1 \u017Ceton tropu na ka\u017Cdy rodzaj terenu</strong> (1 las, 1 g\xF3ry, 1 woda). FAQ: nowy trop tego samego terenu \u2192 odrzucasz stare zadanie/trop <em>bez</em> zbierania z\u0142ota z \u017Cetonu.</li>
-    <li><strong>Pusty stos:</strong> brak \u017Ceton\xF3w danego terenu = nie startujesz zadania tropienia na ten teren.</li>
-    <li><strong>\u201EWe\u017A dowolny \u017Ceton tropu\u201D na karcie:</strong> bierzesz \u017Ceton obszaru (jako trop) wg tekstu karty \u2014 zwykle zakryty / wg instrukcji efektu; nie myl z zadaniem tropienia z akcji obszaru.</li>
-  </ol>
-  <p class="tip"><strong>Przyk\u0142ad (instrukcja):</strong> harpie w Doldeth (g\xF3ry) \u2192 bierzesz \u017Ceton g\xF3rski \u2192 wypada \u201EArd Modron\u201D + 1 z\u0142oto na \u017Cetonie. Gdy dojdziesz do Ard Modron: bierzesz z\u0142oto, odwracasz \u017Ceton \u2192 masz trop harpii.</p>
-`;
-  var LOCATION_ACTIONS = `
-  <h3>Szybka \u015Bci\u0105ga akcji obszar\xF3w</h3>
-  <p class="note">Znaki Gemini pod nazw\u0105 miejscowo\u015Bci. Akcja fazy I \u2014 opcjonalna, raz na tur\u0119.</p>
-  <ul class="checklist">
-    <li>${actionIconHtml("schoolTrain")} <strong>Szko\u0142y (0, 1, 3, 10, 15, 17):</strong> koszt ${ICO.gold()} = poziom docelowy \u2192 +1 atak/obrona/alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole.</li>
-    <li>${actionIconHtml("defenseLevel")} Cidaris \xB7 ${actionIconHtml("alchemyLevel")} Ban Ard \xB7 ${actionIconHtml("specialtyLevel")} Glenmore \xB7 ${actionIconHtml("attackLevel")} Ard Modron \u2014 darmowy trening gdy atrybut \u2264 poziom wied\u017Amina (alchemia przy awansie daje te\u017C eliksir).</li>
-    <li>${actionIconHtml("gainElixir")} <strong>Eliksir:</strong> Beauclair, Dhuwod, Cintra (limit 4).</li>
-    <li>${actionIconHtml("dicePoker")} <strong>Poker:</strong> Novigrad (6), Loc Ichaer (14).</li>
-    <li>${actionIconHtml("cleanPool")} <strong>Wyzima (7):</strong> 0 z\u0142ota \u2192 +1 z\u0142oto; mo\u017Cesz spali\u0107 karty z puli na polach z p\u0142omieniem.</li>
-    <li>${actionIconHtml("trashDraw")} <strong>Vengerberg (8):</strong> usu\u0144 1 kart\u0119 z r\u0119ki \u2192 kup 1 z puli (koszt \u2264+1).</li>
-    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13) \u2014 +1 z\u0142oto, opcja zadania tropienia.</li>
-  </ul>
-  <h3>Tereny na planszy (ruch)</h3>
-  <ul class="checklist">
-    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Glenmore, Loc Ichaer, Gorthur Gvaed</li>
-    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Haern Caduch, Dhuwod, Stygga (+ Mantikora 0)</li>
-    <li>${ICO.mountain()} <strong>G\xF3ry:</strong> Hengfors, Kaer Morhen, Cintra, Beauclair, Doldeth, Ard Modron</li>
-  </ul>
-  ${TRAIL_HELP}
-`;
-  function quickRef(isSolo5) {
-    return `
-  <h3>Z\u0142ota zasada</h3>
-  <p>Tekst na kartach ma pierwsze\u0144stwo przed instrukcj\u0105.</p>
-  <h3>Struktura tury</h3>
-  <p><strong>I</strong> ruch i akcje \u2192 <strong>II</strong> walka / medytacja / eksploracja \u2192 <strong>III</strong> dob\xF3r i obowi\u0105zkowy zakup.</p>
-  ${isSolo5 ? `<h3>Solo \u2014 skr\xF3t r\xF3\u017Cnic</h3>
-         <ul class="checklist">
-           <li>Start: 3 z\u0142ota, 5 kart; potwory I+II+III; 1 odkryte trofeum atrybutu.</li>
-           <li>Poker: vs tabela nagr\xF3d.</li>
-           <li>Atak potwora: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</li>
-           <li>Po zabiciu: bez nowego potwora; po odp\u0119dzeniu: nowy tego poziomu.</li>
-           <li>Faza III: kupno nie z prawego skraju \u2192 odrzu\u0107 praw\u0105 kart\u0119 puli.</li>
-           <li>Wygrana: 3 pokonane + trofeum atrybutu; poradnik liczy tury.</li>
-         </ul>
-         <h3>Wynik solo</h3>
-         ${SOLO_SCORE_TABLE}
-         <h3>Poker solo</h3>
-         ${SOLO_POKER_TABLE}` : `<h3>Awans</h3>
-         <p>Wszystkie atrybuty powy\u017Cej poziomu \u2192 awans. II/III: +1 karta; IV/V: +2.</p>
-         <h3>Powi\u0105zania</h3>
-         <p>+1 obrona \u2192 +1 tarcza. +1 alchemia \u2192 +1 eliksir. Atrybutu na V nie obni\u017Casz.</p>`}
-`;
+  function moreHtml(summary, inner) {
+    return `<details class="tile-more"><summary>${summary}</summary><div class="tile-more-body">${inner}</div></details>`;
   }
 
   // js/map-data.js
@@ -1507,6 +837,845 @@
     return FATIGUE_ON_REP[rep] ?? 0;
   }
 
+  // js/player-console.js
+  var SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
+  var SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
+  var FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.png`);
+  var COMMON_BACK = "./img/cards/action/common-back.png";
+  var SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
+  var BOARD = {
+    wilk: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 594], shield: [84, 592] },
+    gryf: { h: 755, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 603], shield: [84, 583] },
+    kot: { h: 747, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 590], shield: [84, 580] },
+    niedzwiedz: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 598], shield: [84, 592] },
+    zmija: { h: 758, slots: [[758, 584], [926, 584], [1093, 584], [1259, 584]], level: [655, 596], shield: [84, 586] }
+  };
+  var ATTR = ["atak", "obrona", "alchemia", "specjalno\u015B\u0107"];
+  var schoolLoc = (sid) => LOCATIONS.find((l) => l.school === sid) || LOCATIONS.find((l) => l.school === "wilk");
+  var MAP_IMG = "./img/map/mapa-komputer.webp";
+  function esc2(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  var logo = (sid) => `./img/schools/${sid}.webp`;
+  function mapCrop(vb, inner) {
+    return `<svg class="pc-mapsvg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="${MAP_IMG}" x="0" y="0" width="100" height="85"/>${inner}</svg>`;
+  }
+  function repCropHtml(sid) {
+    const cx = 4.4;
+    const spots = [0, 1, 2, 3, 4].map((n) => {
+      const cy = 80.6 - n * 5.05;
+      return `<circle cx="${cx}" cy="${cy}" r="2.1" class="pc-spot${n === 0 ? " is-zero" : ""}"/><text x="${cx + 3.4}" y="${cy + 0.9}" class="pc-spot-n">${n}</text>`;
+    }).join("");
+    return mapCrop([0, 56, 18, 29], `${spots}<g class="pc-piece pc-piece--rep"><image href="./img/tokens/reputation/${sid}.png" x="${cx - 2}" y="${80.6 - 2}" width="4" height="4"/></g>`);
+  }
+  function areaCropHtml(sid) {
+    const loc = schoolLoc(sid);
+    const { x, y } = loc;
+    const w = 26, h = 20;
+    const vx = Math.min(100 - w, Math.max(0, x - w / 2));
+    const vy = Math.min(85 - h, Math.max(0, y - h / 2));
+    const col = SCHOOL_COLOR[sid] || "#b8923e";
+    const label = `${loc.name} ${loc.number}`;
+    const lw = Math.max(9, label.length * 1.15 + 5);
+    const W = 5.6;
+    return mapCrop(
+      [vx, vy, w, h],
+      `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
+     <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc2(label)}</text></g>
+     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 0.55}" rx="${(W * 0.34).toFixed(2)}" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.65)" stroke-width=".22"/><ellipse cx="${x}" cy="${y + 0.3}" rx="${(W * 0.34).toFixed(2)}" ry="1.0" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
+    );
+  }
+  function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
+    const g = BOARD[sid] || BOARD.niedzwiedz;
+    const col = SCHOOL_COLOR[sid] || "#b8923e";
+    const pct = (v, t) => `${(v / t * 100).toFixed(2)}%`;
+    const at = ([x, y]) => `left:${pct(x, 1800)};top:${pct(y, g.h)}`;
+    const steps = [
+      { id: "board", label: "Planszetka", hint: "Po\u0142\xF3\u017C planszetk\u0119 swojej szko\u0142y poziomo przed sob\u0105." },
+      { id: "rep", label: "Reputacja", hint: "Na planszy g\u0142\xF3wnej: \u017Ceton reputacji szko\u0142y na najni\u017Csze pole toru (0), na dole po lewej." },
+      { id: "fig", label: "Figurka", hint: "Figurk\u0119 z podstawk\u0105 w kolorze szko\u0142y postaw na obszarze swojej szko\u0142y." },
+      { id: "cubes", label: "Znaczniki", hint: "5 sze\u015Bcianik\xF3w w kolorze szko\u0142y: po 1 na najni\u017Cszym polu (I) ka\u017Cdego atrybutu i poziomu wied\u017Amina." },
+      ...schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szko\u0142y: ${schoolTrophies} (tylu masz przeciwnik\xF3w), zakryte, wsuni\u0119te pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` }] : [],
+      { id: "shield", label: "Tarcza", hint: "Sze\u015Bciok\u0105tny znacznik tarczy po\u0142\xF3\u017C na \u201E1\u201D przy portrecie (jedno pole nad 0)." },
+      { id: "deck", label: "Talia", hint: `Potasuj 10 kart szko\u0142y, ${cards} we\u017A na r\u0119k\u0119, reszt\u0119 (${10 - cards}) po\u0142\xF3\u017C zakryt\u0105 po lewej planszetki.` },
+      { id: "cards", label: "Z\u0142oto i r\u0119ka", hint: `We\u017A ${gold} z\u0142ota (nad prawym rogiem planszetki) i ${cards} kart na r\u0119k\u0119 (wachlarz po prawej).` }
+    ];
+    const deckN = 10 - cards;
+    const back = SCHOOL_BACKS[sid] || COMMON_BACK;
+    const faces = SCHOOL_FACES[sid] || FALLBACK_FACES;
+    const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
+    const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
+    const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/trophy-cards/back-${sid}.webp" alt="" /></span>`).join("");
+    const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
+    const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
+    const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc2(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
+    return `
+  <div class="pc" style="--pc-col:${col};--ratio:${(1800 / g.h).toFixed(4)}" data-pc-steps="${steps.map((s) => s.id).join(",")}" data-view="table">
+    <header class="pc-head">
+      <img class="pc-head__medal" src="${logo(sid)}" alt="" />
+      <div class="pc-head__who"><strong>Uk\u0142ada: ${who}</strong><span>${esc2(schoolName)}${solo ? " \xB7 solo" : ` \xB7 ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
+      <nav class="pc-chips" aria-label="Kolejno\u015B\u0107 uk\u0142adania">${chips}</nav>
+      <button type="button" class="pc-viewbtn" data-pc-view aria-label="Prze\u0142\u0105cz st\xF3\u0142 / plansza g\u0142\xF3wna">Mapa</button>
+    </header>
+    <div class="pc-stage">
+      <div class="pc-table">
+        <div class="pc-left">
+          <div class="pc-pile pc-pile--discard"><span class="pc-pile__cap">Odrzucone<br><b>0</b></span></div>
+          <div class="pc-pile pc-pile--deck" data-pc-piece="deck"><span class="pc-deck">${[0, 1, 2, 3].map((i) => `<img src="${back}" style="--i:${i}" alt="" />`).join("")}</span><span class="pc-pile__cap"><b>${deckN}</b> kart${solo ? "" : ""}</span></div>
+        </div>
+        <div class="pc-mid">
+          <div class="pc-top">
+            <div class="pc-trophies" data-pc-piece="trophies">${trophies}</div>
+            <div class="pc-gold" data-pc-piece="cards">${coins}<b>${gold}</b></div>
+          </div>
+          <div class="pc-board" data-pc-piece="board">
+            <img class="pc-board__img" src="./img/planszetki/${sid}.jpg" alt="Planszetka szko\u0142y" decoding="async" />
+            <div class="pc-board__pieces">
+              <div class="pc-cubes" data-pc-piece="cubes">${cubes}</div>
+              <i class="pc-shield" data-pc-piece="shield" style="${at(g.shield)}"></i>
+            </div>
+          </div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
+        </div>
+      </div>
+      <div class="pc-mapview">
+        <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--rep">${repCropHtml(sid)}</div><figcaption>Tor reputacji: \u017Ceton na <b>0</b></figcaption></figure>
+        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szko\u0142y: figurka na podstawce w kolorze szko\u0142y</figcaption></figure>
+      </div>
+    </div>
+    <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Po\u0142o\u017Cone \u2713</button></footer>
+  </div>`;
+  }
+  function bindPlayerConsole(root2) {
+    const pc = root2.querySelector(".pc");
+    if (!pc) return;
+    const ids = pc.dataset.pcSteps.split(",");
+    const hints = {};
+    pc.querySelectorAll(".pc-chip").forEach((c) => hints[c.dataset.pcStep] = c.dataset.hint);
+    const done = /* @__PURE__ */ new Set();
+    const hint = pc.querySelector(".pc-hint");
+    let manual = null;
+    const next2 = () => ids.find((id) => !done.has(id));
+    const paint = () => {
+      const n = next2();
+      pc.classList.toggle("pc--ready", !n);
+      pc.querySelectorAll(".pc-chip").forEach((c) => {
+        const id = c.dataset.pcStep;
+        c.classList.toggle("is-done", done.has(id));
+        c.classList.toggle("is-next", id === n);
+      });
+      ids.forEach((id) => pc.classList.toggle(`pc--has-${id}`, done.has(id)));
+      pc.dataset.pcNext = n || "";
+      pc.querySelectorAll("[data-pc-piece]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcPiece === n));
+      pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
+      hint.textContent = n ? hints[n] : "Wszystko le\u017Cy na swoim miejscu \u2014 mo\u017Cesz i\u015B\u0107 dalej.";
+      pc.querySelector("[data-pc-ok]").hidden = !n;
+      const nb = root2.querySelector("#next, #to-turn");
+      nb?.classList.toggle("pc-go", !n);
+      nb?.classList.toggle("pc-wait", !!n);
+    };
+    pc.addEventListener("click", (e) => {
+      if (e.target.closest("[data-pc-view]")) {
+        manual = (manual || pc.dataset.view) === "map" ? "table" : "map";
+        paint();
+        return;
+      }
+      manual = null;
+      if (e.target.closest("[data-pc-ok]")) {
+        const n = next2();
+        if (n) done.add(n);
+        paint();
+        return;
+      }
+      const el = e.target.closest("[data-pc-step]");
+      if (el) {
+        const id = el.dataset.pcStep;
+        if (done.has(id)) done.delete(id);
+        else done.add(id);
+        paint();
+      }
+    });
+    paint();
+  }
+
+  // js/school-trophy-prep.js
+  var TROPHY_BACK_FALLBACK = "./img/trophies/school/niedzwiedz-back.png";
+  var TROPHY_BACKS_AVAILABLE = /* @__PURE__ */ new Set(["niedzwiedz"]);
+  function schoolTrophyBackSrc(schoolId) {
+    const id = canonicalSchoolId(schoolId);
+    return TROPHY_BACKS_AVAILABLE.has(id) ? `./img/trophies/school/${id}-back.png` : TROPHY_BACK_FALLBACK;
+  }
+  var POOL_SIZE = 4;
+  var TROPHY_PICK_ROMAN = ["I", "II", "III", "IV"];
+  function trophyPickRoman(pickCount) {
+    return TROPHY_PICK_ROMAN[pickCount - 1] ?? String(pickCount);
+  }
+  function trophyTitle(pickCount) {
+    const r = trophyPickRoman(pickCount);
+    if (pickCount === 1) return `${r} karta trofeum`;
+    return `${r} karty trofeum`;
+  }
+  function trophyInsertPhrase(pickCount) {
+    if (pickCount === 1) return "W\u0142\xF3\u017C 1 kart\u0119";
+    return `W\u0142\xF3\u017C ${pickCount} karty`;
+  }
+  function trophyRestPhrase(restToBox) {
+    if (restToBox <= 0) return "";
+    if (restToBox === 1) return " Pozosta\u0142\u0105 kart\u0119 schowaj do pude\u0142ka.";
+    return ` Pozosta\u0142e ${restToBox} karty schowaj do pude\u0142ka.`;
+  }
+  function schoolTrophyPrepScenario(playerCount) {
+    const n = Math.min(5, Math.max(2, Number(playerCount) || 2));
+    const opponents = n - 1;
+    const pickCount = opponents;
+    const restToBox = POOL_SIZE - pickCount;
+    const insertPart = trophyInsertPhrase(pickCount);
+    const instruction = `Potasuj 4 karty trofeum. ${insertPart} w g\xF3rn\u0105 cz\u0119\u015B\u0107 planszetki po lewej stronie (jedna na drug\u0105).` + trophyRestPhrase(restToBox);
+    return {
+      playerCount: n,
+      opponents,
+      pickCount,
+      poolSize: POOL_SIZE,
+      restToBox,
+      title: trophyTitle(pickCount),
+      instruction
+    };
+  }
+
+  // js/content.js
+  var PLAYER_BOARD_SCAN_SRC = "./img/setup/planszetka-gracza.png";
+  var PLAYER_BOARD_MAT_SRC = "./img/setup/planszetka-mat.png";
+  var PLAYER_BOARD_POLA_SRC = "./img/setup/planszetka-pola.png";
+  var START_RESOURCES = {
+    1: [{ cards: 5, gold: 3 }],
+    2: [
+      { cards: 3, gold: 2 },
+      { cards: 5, gold: 4 }
+    ],
+    3: [
+      { cards: 3, gold: 2 },
+      { cards: 4, gold: 4 },
+      { cards: 5, gold: 6 }
+    ],
+    4: [
+      { cards: 2, gold: 4 },
+      { cards: 3, gold: 5 },
+      { cards: 4, gold: 6 },
+      { cards: 5, gold: 7 }
+    ],
+    5: [
+      { cards: 2, gold: 5 },
+      { cards: 3, gold: 5 },
+      { cards: 4, gold: 5 },
+      { cards: 4, gold: 7 },
+      { cards: 5, gold: 7 }
+    ]
+  };
+  var PLAYER_LABELS = [
+    "Pierwszy gracz",
+    "Drugi gracz",
+    "Trzeci gracz",
+    "Czwarty gracz",
+    "Pi\u0105ty gracz"
+  ];
+  var SOLO_POKER_TABLE = `
+  <table class="table">
+    <thead><tr><th>Uk\u0142ad</th><th>Nagroda ze banku</th></tr></thead>
+    <tbody>
+      <tr><td>Para</td><td>0 z\u0142ota</td></tr>
+      <tr><td>Dwie pary</td><td>1 z\u0142oto</td></tr>
+      <tr><td>Tr\xF3jka</td><td>2 z\u0142ota</td></tr>
+      <tr><td>Ma\u0142y strit</td><td>3 z\u0142ota</td></tr>
+      <tr><td>Du\u017Cy strit</td><td>3 z\u0142ota</td></tr>
+      <tr><td>Full</td><td>4 z\u0142ota</td></tr>
+      <tr><td>Kareta</td><td>5 z\u0142ota</td></tr>
+      <tr><td>Poker</td><td>6 z\u0142ota</td></tr>
+    </tbody>
+  </table>
+`;
+  var SOLO_SCORE_TABLE = `
+  <table class="table">
+    <thead><tr><th>Liczba tur</th><th>Wynik</th></tr></thead>
+    <tbody>
+      <tr><td>13+</td><td>Nie\u017Ale jak na \u017C\xF3\u0142todzioba\u2026</td></tr>
+      <tr><td>11\u201312</td><td>Mo\u017Cna na Tobie polega\u0107.</td></tr>
+      <tr><td>9\u201310</td><td>Profesjonalista \u2014 \u015Bwiat Ci\u0119 potrzebuje.</td></tr>
+      <tr><td>7\u20138</td><td>Na drodze do legendy.</td></tr>
+      <tr><td>6 i mniej</td><td>\u017Bywa legenda!</td></tr>
+    </tbody>
+  </table>
+`;
+  function buildSetupSteps(playerCount, roster = []) {
+    if (playerCount === 1) return buildSoloSetupSteps(roster[0]);
+    return buildMultiSetupSteps(playerCount, roster);
+  }
+  function buildSoloSetupSteps(player) {
+    const who = player ? `<strong>${escapeLite(player.name)}</strong>` : "Ty";
+    return [
+      {
+        id: "intro",
+        title: "Solo \u2014 zaczynamy",
+        body: `
+        <p class="lead">Wariant <strong>solo</strong> (1 osoba). Przygotowanie jak dla 2\u20133 graczy, z kilku wa\u017Cnymi zmianami z instrukcji (str. 33).</p>
+        <div class="badge-row">
+          <span class="badge">Solo</span>
+          <span class="badge">Tylko podstawka</span>
+          <span class="badge">Cel: 3 potwory + trofeum atrybutu</span>
+        </div>
+        <p class="tip">Gracz: ${who}. Poradnik <strong>sam liczy tury</strong> (wida\u0107 je w zak\u0142adce Tura).</p>
+      `
+      },
+      {
+        id: "board",
+        title: "Plansza na \u015Brodku",
+        body: ``
+      },
+      {
+        id: "action-deck",
+        title: "Wsp\xF3lna talia akcji",
+        body: ``
+      },
+      {
+        id: "monsters",
+        title: "Potwory na start (solo!)",
+        body: `
+        <ol class="checklist">
+          <li><strong>Zamiast 3\xD7 poziom I:</strong> dobierz <strong>po 1 \u017Cetonie</strong> z wierzchu stos\xF3w <strong>I, II i III</strong>.</li>
+          <li>Odkryj \u017Cetony \u2192 przenie\u015B na obszary z \u017Ceton\xF3w obszar\xF3w \u2192 dopasuj karty potwor\xF3w.</li>
+          <li><strong>W poradniku:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z \u017Cetonu (strza\u0142ki albo wpisz) i ustaw poziom \u2014 potem w fazie II walka opcjonalna po wej\u015Bciu.</li>
+        </ol>
+        <p class="note">Jeden potw\xF3r na teren (las / g\xF3ry / woda).</p>
+      `
+      },
+      {
+        id: "map-pawns",
+        title: "\u017Betony i figurki na mapie",
+        mapPawnsPrep: true
+      },
+      {
+        id: "solo-help",
+        title: "Karta pomocy solo",
+        body: `
+        <p>We\u017A <strong>kart\u0119 pomocy do wariantu solo</strong> i po\u0142\xF3\u017C obok planszetki. Przyda si\u0119 do ko\u015Bcianego pokera.</p>
+        <p>We\u017A te\u017C zwyk\u0142e karty pomocy (przebieg tury itd.), je\u015Bli chcesz mie\u0107 \u015Bci\u0105g\u0119 przy r\u0119ce.</p>
+      `
+      },
+      {
+        id: "player-solo",
+        title: player ? `Tw\xF3j wied\u017Amin (${escapeLite(player.name)})` : "Tw\xF3j wied\u017Amin",
+        console: true,
+        body: playerConsoleHtml({
+          who: player ? escapeLite(player.name) : "Ty",
+          sid: player?.schoolId || "wilk",
+          schoolName: schoolShortName(player?.schoolId || "wilk"),
+          prepNumber: 1,
+          playerCount: 1,
+          isFirst: false,
+          gold: 3,
+          cards: 5,
+          schoolTrophies: 0,
+          solo: true
+        })
+      },
+      {
+        id: "box",
+        title: "Do pude\u0142ka",
+        body: (() => {
+          const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
+          const trophies = prepTile(
+            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
+            "4 karty trofe\xF3w atrybut\xF3w: dobierz 1 i po\u0142\xF3\u017C odkryt\u0105 obok planszy, pozosta\u0142e 3 \u2014 do pude\u0142ka"
+          );
+          return `${boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1)}<ul class="prep-tiles">${trophies}</ul>`;
+        })()
+      },
+      {
+        id: "cleanup",
+        title: "Cel i zasady wygranej (solo)",
+        body: `
+        <p class="lead">Wygrywasz, gdy masz <strong>4 reputacji</strong>, ale musisz spe\u0142ni\u0107 oba warunki:</p>
+        <ol class="checklist">
+          <li>Zdoby\u0107 <strong>3 trofea za pokonane potwory</strong> (nie odp\u0119dzone).</li>
+          <li>Zdoby\u0107 <strong>odkryte trofeum atrybutu</strong> z przygotowania (medytacja przy V).</li>
+        </ol>
+        <p class="warn">Trofeum atrybutu <strong>nie mo\u017Ce by\u0107 ostatnim</strong> \u2014 najpierw medytacja, potem 3. potw\xF3r. Po wygranej wynik liczysz wg tabeli (zale\u017Cnie od liczby tur z poradnika).</p>
+        <h3>Tabela wyniku po wygranej</h3>
+        ${SOLO_SCORE_TABLE}
+      `
+      },
+      {
+        id: "ready",
+        title: "Gotowy \u2014 ruszamy",
+        body: `
+        <p class="lead">Plansza gotowa. Prowadz\u0119 Ci\u0119 tur\u0119 po turze w trybie solo.</p>
+        <p>Pami\u0119taj o r\xF3\u017Cnicach: poker vs tabela, atak potwora z ko\u015Bci, bez nowego potwora po zabiciu, specjalna faza III.</p>
+      `,
+        nextMode: "turn"
+      }
+    ];
+  }
+  function escapeLite(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function buildMultiSetupSteps(n, roster = []) {
+    const steps = [
+      {
+        id: "board",
+        title: "Plansza na \u015Brodku",
+        body: ``
+      },
+      {
+        id: "action-deck",
+        title: "Wsp\xF3lna talia akcji",
+        body: ``
+      },
+      {
+        id: "monsters",
+        title: "Potwory na start",
+        body: buildMonsterSetupHtml(n, roster[0]?.name)
+      },
+      {
+        id: "map-pawns",
+        title: "\u017Betony i figurki na mapie",
+        mapPawnsPrep: true
+      },
+      {
+        id: "first-player",
+        title: "Karty pomocy",
+        body: `
+        <p>Ka\u017Cdy bierze <strong>po 1 karcie pomocy ka\u017Cdego rodzaju</strong>.</p>
+        <p class="tip">Pierwszego gracza ${roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""}wybrali\u015Bcie ju\u017C w kroku \u201EKto pierwszy?\u201D. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wied\u017Amina jako <strong>ostatni</strong>.</p>
+      `
+      }
+    ];
+    for (let i = 0; i < n; i++) {
+      const turnOrderIndex = n - 1 - i;
+      steps.push(buildPlayerSetupStep(n, turnOrderIndex, i + 1, roster[turnOrderIndex]));
+    }
+    if (n >= 4) {
+      steps.push({
+        id: "extra-4-5",
+        title: "Dodatki dla 4\u20135 graczy",
+        body: `
+        <ol class="checklist">
+          <li><strong>Dodatkowy stos I:</strong> ${n === 4 ? "1 \u017Ceton" : "2 \u017Cetony"} z poziomu I \u2014 przed poziomem II.</li>
+          <li><strong>Atrybut +1:</strong> ka\u017Cdy podnosi 1 atrybut o 1 (od pierwszego, zgodnie z zegarem).</li>
+        </ol>
+      `
+      });
+    }
+    const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter(
+      (id) => !roster.some((r) => (r.schoolId || "") === id)
+    );
+    const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
+    const backTiles = [
+      ...n <= 3 ? [
+        prepTile(
+          ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => imgc(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
+          "4 z 8 kart trofe\xF3w atrybut\xF3w (tyle, ile gracie z 2\u20133 osobami) \u2014 do pude\u0142ka"
+        )
+      ] : []
+    ].join("");
+    steps.push({
+      id: "cleanup",
+      title: "Do pude\u0142ka",
+      body: `
+      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n)}
+      <ul class="prep-tiles">${backTiles}</ul>
+      <details class="prep-more"><summary>Cel gry</summary>
+        <p><strong>Cel:</strong> 4 reputacji. Trofea: potw\xF3r / walka z wied\u017Aminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie ko\u0144czy</em> gry \u2014 wygrywa tylko trofeum z walki.</p>
+      </details>
+    `
+    });
+    const order = roster.map(
+      (r, i) => `<li class="pawn-chip">${r.schoolId ? imgc(schoolMedalSrc(r.schoolId), "pawn-chip__medal") : ""}<span class="pawn-chip__who"><strong>${escapeLite(r.name)}</strong><small>${i === 0 ? "zaczyna" : `${i + 1}. w kolejno\u015Bci`}</small></span></li>`
+    ).join("");
+    steps.push({
+      id: "ready",
+      title: "Gotowi do gry!",
+      body: `
+      <p class="prep-lead prep-lead--big">St\xF3\u0142 jest gotowy.</p>
+      <ul class="pawn-chips">${order}</ul>
+      <p class="prep-lead">Gracie zgodnie z ruchem wskaz\xF3wek zegara, zaczyna <strong>pierwszy gracz</strong>. Dalej prowadz\u0119 Was tur\u0119 po turze.</p>
+    `,
+      nextMode: "turn"
+    });
+    return steps;
+  }
+  function buildMonsterSetupHtml(n, firstName = "") {
+    let tokens;
+    if (n === 1) {
+      tokens = `<li><strong>3.</strong> Solo: we\u017A <strong>1 \u017Ceton z wierzchu ka\u017Cdego stosu \u2014 I, II i III</strong>. Po pokonaniu potwora nie dobiera si\u0119 nowego.</li>`;
+    } else if (n === 2) {
+      tokens = `<li><strong>3.</strong> <strong>2 \u017Cetony poziomu I</strong> i <strong>1 \u017Ceton poziomu II</strong>, zakryte. ${firstName ? `Pierwszy gracz (<strong>${escapeLite(firstName)}</strong>)` : "Pierwszy gracz"} wybiera, przy kt\xF3rym \u017Cetonie obszaru le\u017Cy II \u2014 przy pozosta\u0142ych dw\xF3ch le\u017C\u0105 I.</li>`;
+    } else {
+      const extra = n === 4 ? " Dodatkowy \u017Ceton poziomu I od\u0142\xF3\u017C na osobny stos obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D)." : n === 5 ? " Dwa dodatkowe \u017Cetony poziomu I od\u0142\xF3\u017C na osobny stos obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D)." : "";
+      tokens = `<li><strong>3.</strong> <strong>3 \u017Cetony poziomu I</strong>, zakryte, losowo po 1 przy ka\u017Cdym z trzech \u017Ceton\xF3w obszaru (las, g\xF3ry, woda).${extra}</li>`;
+    }
+    return `
+    <ol class="checklist">
+      <li><strong>1.</strong> Karty potwor\xF3w: stosy I / II / III (odkryte).</li>
+      <li><strong>2.</strong> \u017Betony: stosy I / II / III (zakryte, pomieszane).</li>
+      ${tokens}
+      <li><strong>4\u20136.</strong> Odkryj \u2192 przenie\u015B na obszary \u2192 dopasuj karty.</li>
+      <li><strong>W poradniku:</strong> 3 ikony terenu \u2192 numer obszaru z \u017Cetonu + poziom (<strong>max 1 na teren</strong>).</li>
+      <li><strong>7.</strong> Potasuj karty walki potwor\xF3w.</li>
+    </ol>
+  `;
+  }
+  function schoolMedalSrc(id) {
+    return `./img/schools/${id}.webp?v=11`;
+  }
+  var BOX_SCHOOL_BG = { wilk: "#2b2b2b", gryf: "#c08a1c", niedzwiedz: "#b8362d", kot: "#1f2b4d", zmija: "#3f6d3a" };
+  var BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Nied\u017Awied\u017A", kot: "Kot", zmija: "\u017Bmija" };
+  function boxSchoolsHtml(playedIds, playerCount) {
+    const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
+    const played = all.filter((id) => playedIds.includes(id));
+    const unused = all.filter((id) => !playedIds.includes(id));
+    const trophyBack = (id) => `<img class="box-pc box-pc--trophy" src="./img/trophies/school/${id}-back.png" alt="" decoding="async" onerror="this.onerror=null;this.src='./img/cards/trophy-back.webp'" />`;
+    const piece = (inner, count, label) => `<span class="box-piece" title="${label}"><span class="box-piece__art">${inner}</span><b class="box-piece__n">\xD7${count}</b></span>`;
+    const row = (id, { full }) => {
+      const bg = BOX_SCHOOL_BG[id];
+      const leftover = full ? 4 : Math.max(0, 4 - Math.max(0, playerCount - 1));
+      if (!leftover && !full) return "";
+      const trophies = piece(Array.from({ length: Math.min(leftover, 4) }, () => trophyBack(id)).join(""), leftover, "Trofea szko\u0142y");
+      const parts = full ? [
+        piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka"),
+        piece(
+          `<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`,
+          1,
+          "Figurka na podstawce"
+        ),
+        piece(actionCardsHtml(3, { height: 34 }), 10, "Startowe karty akcji"),
+        trophies,
+        piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "\u017Beton reputacji"),
+        piece(`<span class="box-dot" style="background:${bg}"></span>`, 5, "Znaczniki"),
+        piece(`<span class="box-shield" style="background:${bg}"></span>`, 1, "Znacznik tarczy")
+      ] : [trophies];
+      return `<li class="box-school${full ? "" : " box-school--partial"}"><span class="box-school__logo"><img src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" /><small>${BOX_SCHOOL_NAME[id]}</small></span><span class="box-school__pieces">${parts.join("")}</span><span class="box-school__arrow" aria-hidden="true">\u{1F4E6}</span></li>`;
+    };
+    const rows = [...unused.map((id) => row(id, { full: true })), ...played.map((id) => row(id, { full: false }))].filter(Boolean).join("");
+    return `<p class="prep-lead">Do pude\u0142ka:</p><ul class="box-schools">${rows}</ul>`;
+  }
+  function prepTile(imgHtml, caption, { wide = false } = {}) {
+    return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
+  }
+  function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEntry) {
+    const res = START_RESOURCES[playerCount][turnOrderIndex];
+    const schoolTrophies = playerCount - 1;
+    const isFirst = turnOrderIndex === 0;
+    const sid = rosterEntry?.schoolId || "";
+    const who = rosterEntry ? escapeLite(rosterEntry.name) : `Gracz ${turnOrderIndex + 1}`;
+    return {
+      id: `player-${turnOrderIndex}`,
+      title: `Uk\u0142ada: ${who}`,
+      console: true,
+      body: playerConsoleHtml({
+        who,
+        sid,
+        schoolName: schoolShortName(sid),
+        prepNumber,
+        playerCount,
+        isFirst,
+        gold: res.gold,
+        cards: res.cards,
+        schoolTrophies
+      })
+    };
+  }
+  function schoolShortName(id) {
+    return SCHOOLS_LITE[id] || id;
+  }
+  var SCHOOLS_LITE = { wilk: "Wilk", gryf: "Gryf", kot: "Kot", niedzwiedz: "Nied\u017Awied\u017A", zmija: "\u017Bmija", mantikora: "Mantikora" };
+  function buildPlayerBoardSteps({ playerCount, solo }) {
+    const n = Math.max(1, Number(playerCount) || 1);
+    const trophies = Math.max(0, n - 1);
+    const steps = [
+      {
+        id: "mat-intro",
+        focus: "none",
+        minimal: true,
+        boardImg: PLAYER_BOARD_MAT_SRC,
+        boardVer: 1
+      },
+      {
+        id: "mat-cubes",
+        focus: "none",
+        boardImg: PLAYER_BOARD_MAT_SRC,
+        boardOverlayImg: PLAYER_BOARD_POLA_SRC,
+        boardVer: 1,
+        title: "Imi\u0119 i klocki",
+        body: "Wybierz imi\u0119 wied\u017Amina z dost\u0119pnych<br />i po\u0142\xF3\u017C klocki w odpowiednie pola."
+      },
+      ...solo ? [] : [
+        {
+          id: "trophies",
+          focus: "trophies",
+          boardImg: PLAYER_BOARD_MAT_SRC,
+          boardVer: 1,
+          schoolTrophyPrep: true
+        }
+      ],
+      {
+        id: "deck",
+        focus: "deck",
+        boardImg: PLAYER_BOARD_MAT_SRC,
+        boardVer: 1,
+        schoolActionDeckPrep: true
+      },
+      {
+        id: "figure-ring",
+        focus: "none",
+        figurePrep: true
+      }
+    ];
+    return steps;
+  }
+  var MOVE_HELP = `
+  <h3>${chip(ICO.move, "Jak si\u0119 ruszy\u0107?")}</h3>
+  <ul class="checklist">
+    <li>${ICO.forest()}${ICO.mountain()}${ICO.water()} Odrzu\u0107 kart\u0119 z <strong>pasuj\u0105cym terenem</strong> (las / g\xF3ry / woda) na s\u0105siedni obszar.</li>
+    <li>Albo <strong>2 dowolne</strong> karty \u2192 dowolny s\u0105siad.</li>
+    <li>Albo <strong>1 karta + ${chip(ICO.gold, "1 z\u0142oto")}</strong> \u2192 dowolny s\u0105siad.</li>
+    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+g\xF3ry) = 1 karta na dowolny s\u0105siad. Najwy\u017Cej <strong>1 taka karta na ruch</strong>.</li>
+  </ul>
+`;
+  function phase1AfterMove(isSolo5) {
+    return `
+  <h3>Po ruchu mo\u017Cesz (w dowolnej kolejno\u015Bci)</h3>
+  <ul class="checklist">
+    <li><strong>Akcja obszaru</strong> \u2014 ka\u017Cd\u0105 konkretn\u0105 akcj\u0119 obszaru najwy\u017Cej raz na tur\u0119 (nawet po wyj\u015Bciu i powrocie). Tropienie = zobacz \u015Bci\u0105g\u0119 \u201E\u017Beton tropu\u201D.</li>
+    <li><strong>Poker</strong> \u2014 ${isSolo5 ? "z miejscowymi (solo: vs tabela na karcie pomocy)" : "z wied\u017Aminem na tym samym obszarze (raz z ka\u017Cdym; oboje \u22651 z\u0142oto)"}.</li>
+    <li><strong>Zadanie tropienia:</strong> je\u015Bli wesz\u0142e\u015B na obszar z nazwy na \u017Cetonie \u2192 zbierz z\u0142oto i odwr\xF3\u0107 \u017Ceton (masz trop). Zapisz doj\u015Bcie jako <em>zadanie u g\xF3ry</em>.</li>
+    <li><strong>Zadanie z eksploracji</strong> (Event #): opcjonalnie w fazie I \u2014 przeczytaj kart\u0119 zdarzenia o danym numerze.</li>
+    <li><strong>Potw\xF3r na polu:</strong> wej\u015Bcie <em>nie</em> wymusza walki. W fazie II wybierasz 1 z: walka (opcjonalna) / medytacja / eksploracja.</li>
+  </ul>
+  ${isSolo5 ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo \u2014 jak gra\u0107</strong></summary>
+        <ol class="checklist">
+          <li>Wp\u0142a\u0107 <strong>1 z\u0142oto</strong> do puli.</li>
+          <li>Rzu\u0107 5 ko\u015B\u0107mi, raz przerzu\u0107 wybrane (opcjonalnie).</li>
+          <li>Por\xF3wnaj uk\u0142ad z kart\u0105 pomocy solo / tabel\u0105 poni\u017Cej \u2014 we\u017A nagrod\u0119 z banku.</li>
+        </ol>
+        ${SOLO_POKER_TABLE}
+      </details>` : `<p class="warn">Poker z kim\u015B = <strong>nie walczysz</strong> z nim w fazie II tej tury. Obaj dajecie po 1 z\u0142oto i bank dok\u0142ada 1 \u2014 pula to 3 z\u0142ota.</p>`}
+`;
+  }
+  function phase2Choices(isSolo5, {
+    meditateEnabled = true,
+    meditateHint = "",
+    fightEnabled = true,
+    fightHint = ""
+  } = {}) {
+    const fightCap = fightEnabled ? "Masz z kim" : fightHint || "Nie ma z kim";
+    const medCap = meditateEnabled ? "Atrybut na V \u2014 we\u017A trofeum" : "\u017Baden atrybut nie jest na V";
+    return `
+    <p class="tile-lead">Wybierz <strong>jedno</strong>:</p>
+    ${tileGridHtml(
+      [
+        { goto: isSolo5 ? "fight-monster" : "fight", title: "Walka", cap: fightCap, img: "./img/cards/monster-back.webp", disabled: !fightEnabled },
+        { goto: "meditate", title: "Medytacja", cap: medCap, img: "./img/cards/trophy-back.webp", disabled: !meditateEnabled, ready: meditateEnabled },
+        { goto: "explore", title: "Eksploracja", cap: "Miasto albo dzicz", img: "./img/explore/wilds.webp" }
+      ],
+      { dataChoices: "phase2" }
+    )}
+    ${moreHtml(
+      "Zasady fazy II",
+      `<p>Wybierasz <strong>dok\u0142adnie 1</strong> opcj\u0119 i nie wracasz ju\u017C do ruchu. Walka jest <strong>opcjonalna</strong> \u2014 nawet z potworem na polu mo\u017Cesz medytowa\u0107 albo eksplorowa\u0107. ${isSolo5 ? "W solo nie ma walki z innymi wied\u017Aminami." : ""} Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>`
+    )}
+  `;
+  }
+  function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false } = {}) {
+    return `
+  ${tileGridHtml(
+      [
+        { goto: "fight-monster", title: "Potw\xF3r", cap: monsterEnabled ? "\u017Beton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
+        { goto: "fight-witcher", title: "Wied\u017Amin", cap: witcherEnabled ? "Nie mo\u017Cesz walczy\u0107, je\u015Bli: zamkni\u0119ta karczma albo poker z nim w tej turze" : onSchool ? "Nie na szkole wied\u017Amin\xF3w" : "Brak wied\u017Amina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled }
+      ],
+      { dataChoices: "fight-type" }
+    )}
+  ${moreHtml(
+      "Zasady",
+      `${hint ? `<p>${hint}</p>` : ""}<p>Tylko 1 walka na tur\u0119. Walka z wied\u017Aminem jest zabroniona na szkole i na zamkni\u0119tej karczmie oraz po pokerze z nim w tej turze.</p>`
+    )}
+`;
+  }
+  var FIGHT_BRANCH = fightBranchHtml();
+  function fightMonster(isSolo5) {
+    return `
+  <div class="tip">
+    <strong>Bardzo prosto (jak dla dziecka):</strong>
+    <ol class="checklist">
+      <li><strong>Tarcza</strong> = zbroja. Jak spadnie do 0, dalej \u017Cyjesz. Po prostu nast\u0119pnym razem boli bardziej.</li>
+      <li><strong>Talia wytrzyma\u0142o\u015Bci</strong> = Twoje \u017Cycie (stos kart obok). Jak kto\u015B Ci\u0119 bije i nie masz tarczy, zdejmujesz karty z tego stosu.</li>
+      <li><strong>R\u0119ka</strong> = karty, kt\xF3rymi bijesz / bronisz w tej chwili.</li>
+      <li>Bijecie si\u0119 na zmian\u0119: Ty \u2192 potw\xF3r \u2192 Ty \u2192 potw\xF3r\u2026</li>
+      <li>Potw\xF3r \u201Eumiera\u201D, gdy sko\u0144cz\u0105 mu si\u0119 karty w jego stosie walki.</li>
+      <li>Ty \u201Epadasz\u201D, dopiero gdy <em> Tw\xF3j stos \u017Cycia jest pusty i nie masz ju\u017C kart na r\u0119ce</em>. Samo \u201Etarcza 0\u201D to NIE padni\u0119cie.</li>
+      <li>Jak padniesz, a potworowi zosta\u0142o ma\u0142o kart (&lt;2) = prawie wygra\u0142e\u015B \u2192 <strong>odp\u0119dzenie</strong> (dostajesz z\u0142oto).</li>
+      <li>Jak padniesz, a potworowi zosta\u0142o du\u017Co (\u22652) = <strong>przegrana</strong> (dostajesz trop + s\u0142absz\u0105 faz\u0119 III).</li>
+    </ol>
+  </div>
+
+  <p class="tip"><strong>Jeste\u015B tu\u017C po przygotowaniu?</strong> Tali\u0119 + odrzucone z\u0142o\u017Cy\u0142e\u015B w <em>tali\u0119 wytrzyma\u0142o\u015Bci</em>, r\u0119ka zosta\u0142a (nawet 1 karta) \u2014 <strong>OK, tak ma by\u0107</strong>. Dalej idzie naprzemienna walka.</p>
+
+  <h3>0. Start walki (checklist)</h3>
+  <ol class="checklist">
+    <li>Przeczytaj <strong>zdolno\u015B\u0107 specjaln\u0105</strong> na karcie potwora (czasem koszt wej\u015Bcia, np. odrzu\u0107 eliksir).</li>
+    <li>Twoja <strong>talia wytrzyma\u0142o\u015Bci</strong> = stara talia akcji + stos odrzuconych (tasowane). <strong>R\u0119ka nie wchodzi</strong> do tej talii.</li>
+    <li>Potw\xF3r: we\u017A z talii walki potwor\xF3w tyle kart, ile wynosi jego <strong>PW</strong> na karcie \u2014 to jego \u201E\u017Cycie\u201D (zakryta talia).</li>
+    <li><strong>Kto zaczyna?</strong> Masz <em>\u017Ceton tropu</em> tego potwora \u2192 <strong>Ty</strong>. Nie masz \u2192 <strong>potw\xF3r</strong>.</li>
+  </ol>
+
+  <h3>1. Twoja tura walki (gdy Ty grasz)</h3>
+  <ol class="checklist">
+    <li><strong>Opcjonalnie:</strong> wypij eliksir(y) \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; raz na walk\u0119 zdolno\u015B\u0107 szko\u0142y / efekty trofe\xF3w.</li>
+    <li><strong>Kombinacja (obowi\u0105zkowa, je\u015Bli masz karty na r\u0119ce):</strong> zagraj \u22651 kart\u0119 z r\u0119ki. Kolejne karty musz\u0105 pasowa\u0107 kolorami/przed\u0142u\u017Ceniami do poprzedniej (jak na karcie pomocy). Przy 1 karcie na r\u0119ce: grasz w\u0142a\u015Bnie t\u0119 jedn\u0105.</li>
+    <li><strong>Obra\u017Cenia:</strong> policz symbole obra\u017Ce\u0144 (miecze itp.) na zagranych kartach + efekty eliksir\xF3w.
+      <div>Potw\xF3r <strong>zrzuca z wierzchu swojej talii walki</strong> tyle kart (odkryte na bok). To \u201Erani\u201D potwora. Jak talia potwora spadnie do <strong>0</strong> \u2192 pokonany.</div>
+    </li>
+    <li>Inne symbole na kartach (tarcza, dob\xF3r \xB1, wr\xF3\u0107 kart\u0119 na r\u0119k\u0119\u2026) \u2014 rozpatrz wg ikon / karty pomocy.</li>
+    <li><strong>Dob\xF3r na koniec Twojej tury:</strong> dobierz z <em>talii wytrzyma\u0142o\u015Bci</em> tyle kart, ile wynosi Tw\xF3j <strong>Atak</strong> \xB1 modyfikatory z kombinacji. Trafiaj\u0105 na r\u0119k\u0119. Limit 7: przy 7 w walce nie dobierasz dalej. Wynik 0 albo mniej = nic nie dobierasz. <strong>Talia si\u0119 sko\u0144czy\u0142a? W walce jej nie tasujesz</strong> \u2014 po prostu ko\u0144czysz dobieranie. Zagrane karty \u2192 na Tw\xF3j stos odrzuconych.</li>
+  </ol>
+  <p class="warn"><strong>Przy 1 karcie na r\u0119ce:</strong> i tak musisz j\u0105 zagra\u0107 (masz karty = musisz zagra\u0107 kombinacj\u0119 \u22651). Potem dobierasz wg Ataku \u2014 r\u0119ka si\u0119 uzupe\u0142nia.</p>
+  <p class="warn"><strong>Karta tylko z tarczami (0 mieczy)?</strong> Te\u017C grasz j\u0105. <em>Nie zadajesz obra\u017Ce\u0144</em> w tym ataku \u2014 tylko podnosisz tarcz\u0119 o symbole na karcie (tarcza nigdy &gt; obrona). Potem normalnie dobierasz wg Ataku. To nie jest \u201Ez\u0142a\u201D tura: prze\u017Cywasz i dobierasz lepsze karty.</p>
+  <p class="tip"><strong>Bez \u017Cetonu tropu:</strong> <em>najpierw tura potwora</em>, dopiero potem Twoja. Przygotuj tarcz\u0119 / czytaj zdolno\u015B\u0107 potwora zanim odkryjecie jego kart\u0119 ataku.</p>
+
+  <h3>2. Tura potwora</h3>
+  <ol class="checklist">
+    <li>${isSolo5 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `W <em>pierwszej</em> turze potwora wybiera <strong>szar\u017C\u0119</strong> albo <strong>ugryzienie</strong> gracz po prawej od Ciebie (steruje potworem). W kolejnych turach wybieraj\u0105 po kolei pozostali gracze, przeciwnie do ruchu wskaz\xF3wek zegara \u2014 bez Ciebie.`}</li>
+    <li>Odkryj <strong>1 kart\u0119</strong> z wierzchu talii wytrzyma\u0142o\u015Bci potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
+    <li><strong>Obra\u017Cenia na Ciebie</strong> (typowo): najpierw obni\u017C <strong>tarcz\u0119</strong>; jak zabraknie \u2014 zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzyma\u0142o\u015Bci (czasem te\u017C r\u0119ka \u2014 czytaj kart\u0119).</li>
+  </ol>
+  <p class="warn"><strong>Tarcza spad\u0142a do 0?</strong> To jeszcze <em>nie</em> przegrana. Tarcza to tylko bufor. Walka trwa, dop\xF3ki masz karty w <strong>talii wytrzyma\u0142o\u015Bci</strong> albo na <strong>r\u0119ce</strong>. Jeste\u015B <em>powalony</em> dopiero gdy talia wytrzyma\u0142o\u015Bci jest pusta <strong>i</strong> nie masz kart na r\u0119ce (po rozpatrzeniu zagranych kart).</p>
+
+  <h3>3. Powtarzaj</h3>
+  <p class="lead">Ty \u2192 potw\xF3r \u2192 Ty \u2192 \u2026 a\u017C talia potwora = 0 (pokonany) albo Ty jeste\u015B powalony.</p>
+
+  <h3>4. Wynik \u2014 gdy jeste\u015B powalony / potw\xF3r pada</h3>
+  <ul class="checklist">
+    <li><strong>Pokonanie</strong> (Ty stoisz, talia potwora = 0): <strong>2 z\u0142ota</strong>, odwr\xF3\u0107 kart\u0119 potwora, +reputacja, zm\u0119czenie, trofeum.
+      ${isSolo5 ? ` <strong>Solo: NIE dobieraj nowego potwora</strong>.` : ` Potem zwykle nowy potw\xF3r (poziom +1; III\u2192III).`}
+    </li>
+    <li><strong>Odp\u0119dzenie</strong> (Ty powalony, a u potwora zosta\u0142o <strong>&lt; 2</strong> kart): +2 z\u0142ota; odrzu\u0107 kart\u0119 potwora / \u017Ceton na stos odp\u0119dzonych; we\u017A 1 kart\u0119 kosztu 0 z puli na swoje odrzucone; nowy potw\xF3r <strong>tego samego poziomu</strong>.</li>
+    <li><strong>Kl\u0119ska</strong> (Ty powalony, a u potwora zosta\u0142o <strong>\u2265 2</strong> kart): we\u017A \u017Ceton tropu terenu potwora (je\u015Bli go nie masz); we\u017A 1 kart\u0119 kosztu 0 z puli na odrzucone; w tej turze w fazie III dobierasz o 1 mniej. Potw\xF3r zostaje (przy nast\u0119pnej walce z nim b\u0119dzie mocniejszy wg instrukcji).</li>
+  </ul>
+  <p class="tip">Po ka\u017Cdej walce: tarcza z powrotem = obrona; zbierz <strong>wszystkie</strong> swoje karty akcji (talia wytrzyma\u0142o\u015Bci, odrzucone <em>i r\u0119ka</em>), potasuj i zr\xF3b z nich now\u0105 tali\u0119 akcji. Potem \u2192 <strong>Faza III</strong>.</p>
+`;
+  }
+  var FIGHT_WITCHER = `
+  <ol class="checklist">
+    <li>Obaj zatrzymujecie karty z r\u0119ki i nic nie dobieracie. Ka\u017Cdy robi tali\u0119 wytrzyma\u0142o\u015Bci z talii akcji i odrzuconych (r\u0119ka zostaje).</li>
+    <li>Zanim zaczniecie, pozostali gracze mog\u0105 obstawi\u0107 wynik (1 z\u0142oto, po jednym zak\u0142adzie; w grze we dw\xF3ch nie ma zak\u0142ad\xF3w).</li>
+    <li>Pierwsz\u0105 tur\u0119 gra atakuj\u0105cy, potem na zmian\u0119, a\u017C kto\u015B padnie. Obra\u017Cenia: najpierw tarcza, potem karty z wierzchu talii wytrzyma\u0142o\u015Bci, na ko\u0144cu karty z r\u0119ki (wybierasz sam). Bez kart na r\u0119ce przegrywasz.</li>
+    <li>Je\u015Bli obaj stracicie ostatni\u0105 kart\u0119 w tej samej turze, wygrywa ten, kto j\u0105 zagra\u0142.</li>
+    <li><strong>Wygrywa atakuj\u0105cy:</strong> bierze trofeum szko\u0142y przeciwnika (tylko raz z ka\u017Cdej szko\u0142y), z\u0142oto wg reputacji przeciwnika (tor na planszy: reputacja 0 \u2192 1 z\u0142oto, 1 \u2192 2, 2 \u2192 3, 3 \u2192 3), +reputacja i zm\u0119czenie. Potem normalna faza III. Obro\u0144ca bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
+    <li><strong>Wygrywa obro\u0144ca:</strong> dostaje z\u0142oto, tasuje tali\u0119 i dobiera 4 karty. Atakuj\u0105cy bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
+    <li>Zak\u0142ady: kto postawi\u0142 na przegranego, traci \u017Ceton. Kto trafi\u0142, zachowuje \u017Ceton i dostaje tyle z\u0142ota, ile zwyci\u0119zca.</li>
+    <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, r\u0119ka) w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
+  </ol>
+`;
+  function meditate(isSolo5) {
+    return `
+  <p>Medytacja tylko gdy:</p>
+  <ul class="checklist">
+    <li>Atrybut na poziomie <strong>V</strong>,</li>
+    <li>dost\u0119pne trofeum tego atrybutu${isSolo5 ? " (to odkryte obok planszy)" : ""},</li>
+    <li>nie masz ju\u017C takiego samego.</li>
+  </ul>
+  <ol class="checklist">
+    <li>We\u017A trofeum, wsu\u0144 odkryte pod doln\u0105 kraw\u0119d\u017A.</li>
+    <li>Je\u015Bli reputacja &lt; 3: +1 reputacja i <strong>zm\u0119czenie</strong>.</li>
+    <li>Id\u017A do fazy III.</li>
+  </ol>
+  <p class="warn">${isSolo5 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli masz ju\u017C 3 reputacji \u2014 bierzesz kart\u0119 i jej zdolno\u015B\u0107, ale bez +reputacji i bez zm\u0119czenia, a gra si\u0119 <strong>nie ko\u0144czy</strong> (wygra\u0107 mo\u017Ce tylko trofeum z walki)."}</p>
+`;
+  }
+  function phase3(isSolo5) {
+    return `
+  <ol class="checklist">
+    <li>Odrzu\u0107 karty z r\u0119ki, a\u017C zostanie <strong>najwy\u017Cej 3</strong>. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej, \u017Ceby wymieni\u0107 karty (karta pomocy solo, s. 33).</li>
+    <li>Dobierz karty, a\u017C b\u0119dziesz mie\u0107 <strong>3 na r\u0119ce</strong> \u0142\u0105cznie (nie \u201E3 karty\u201D: z 1 kart\u0105 dobierasz 2, z 3 \u2014 nic; nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
+    <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole puli \u2014 <em>nie p\u0142acisz z\u0142otem</em>. Na planszy s\u0105 trzy znaczniki: <strong>+1</strong> przy dw\xF3ch skrajnych lewych polach (kosztuje o 1 wi\u0119cej) i <strong>\u22121</strong> przy skrajnym prawym (o 1 mniej, ale nie poni\u017Cej 0). We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
+    ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
+  </ol>
+  <p class="tip">Limit r\u0119ki: <strong>7</strong>. Kupno jest standardowo obowi\u0105zkowe \u2014 <em>FAQ Rebel:</em> je\u015Bli obiektywnie nie mo\u017Cesz kupi\u0107, pomijasz.</p>
+  ${isSolo5 ? `<p class="lead">Koniec tury \u2014 zaznacz +1 tur\u0119, potem zn\xF3w Faza I.</p>
+         <p class="tip">Wygrana: 3 pokonane potwory + trofeum atrybutu \u2192 tabela wyniku (\u0179r\xF3d\u0142a / \u015Aci\u0105ga).</p>` : `<p class="lead">Koniec tury \u2014 nast\u0119pny gracz zgodnie z zegarem.</p>`}
+`;
+  }
+  var TRAIL_HELP = `
+  <h3>${ICO.monster()}${ICO.quest()} \u017Beton tropu \u2014 co to jest?</h3>
+  <p class="lead">To <strong>ten sam drewniany/kartonowy \u017Ceton obszaru</strong> (las / g\xF3ry / woda), tylko w innej roli. Masz trzy stosy \u017Ceton\xF3w obszar\xF3w obok planszy \u2014 z nich bierzesz tropy.</p>
+  <ol class="checklist">
+    <li><strong>Akcja tropienia (faza I, na obszarze z tak\u0105 akcj\u0105):</strong>
+      <div>
+        1) We\u017A <strong>1 z\u0142oto</strong> z banku do swojej kieszeni.<br>
+        2) Wybierz <strong>1 potwora</strong> na mapie, kt\xF3rego chcesz tropi\u0107.<br>
+        3) Dobierz <strong>wierzchni \u017Ceton</strong> ze stosu terenu, na kt\xF3rym <em>teraz stoi ten potw\xF3r</em> (np. potw\xF3r w g\xF3rach \u2192 stos g\xF3r).<br>
+        4) Po\u0142\xF3\u017C \u017Ceton <strong>odkryty nazw\u0105 obszaru do g\xF3ry</strong> na swojej planszetce i po\u0142\xF3\u017C na nim <strong>1 z\u0142oto z banku</strong> \u2014 to jest <em>zadanie tropienia</em>.<br>
+        5) Nazwa na \u017Cetonie <strong>nie mo\u017Ce</strong> by\u0107 Twoj\u0105 obecn\u0105 lokacj\u0105 \u2014 wtedy dobierz kolejny i wtasuj z\u0142y z powrotem.
+      </div>
+    </li>
+    <li><strong>Wykonanie zadania:</strong> w kt\xF3rej\u015B kolejnej turze <strong>wejd\u017A ruchem</strong> na obszar z nazwy na \u017Cetonie.
+      <div>
+        \u2192 Zabierz z\u0142oto z \u017Cetonu do siebie.<br>
+        \u2192 <strong>Odwr\xF3\u0107</strong> \u017Ceton na stron\u0119 z symbolem terenu \u2014 od tej chwili to ju\u017C <strong>\u017Ceton tropu</strong> tego potwora (le\u017Cy przy Twojej planszetce).
+      </div>
+    </li>
+    <li><strong>Po co \u017Ceton tropu?</strong> Gdy walczysz z potworem, do kt\xF3rego masz trop (ten sam rodzaj terenu / ten trop) \u2014 <strong>Ty zaczynasz walk\u0119</strong> (zamiast potwora). To du\u017Ca przewaga.</li>
+    <li><strong>Limit:</strong> mo\u017Cesz mie\u0107 najwy\u017Cej <strong>1 \u017Ceton tropu na ka\u017Cdy rodzaj terenu</strong> (1 las, 1 g\xF3ry, 1 woda). FAQ: nowy trop tego samego terenu \u2192 odrzucasz stare zadanie/trop <em>bez</em> zbierania z\u0142ota z \u017Cetonu.</li>
+    <li><strong>Pusty stos:</strong> brak \u017Ceton\xF3w danego terenu = nie startujesz zadania tropienia na ten teren.</li>
+    <li><strong>\u201EWe\u017A dowolny \u017Ceton tropu\u201D na karcie:</strong> bierzesz \u017Ceton obszaru (jako trop) wg tekstu karty \u2014 zwykle zakryty / wg instrukcji efektu; nie myl z zadaniem tropienia z akcji obszaru.</li>
+  </ol>
+  <p class="tip"><strong>Przyk\u0142ad (instrukcja):</strong> harpie w Doldeth (g\xF3ry) \u2192 bierzesz \u017Ceton g\xF3rski \u2192 wypada \u201EArd Modron\u201D + 1 z\u0142oto na \u017Cetonie. Gdy dojdziesz do Ard Modron: bierzesz z\u0142oto, odwracasz \u017Ceton \u2192 masz trop harpii.</p>
+`;
+  var LOCATION_ACTIONS = `
+  <h3>Szybka \u015Bci\u0105ga akcji obszar\xF3w</h3>
+  <p class="note">Znaki Gemini pod nazw\u0105 miejscowo\u015Bci. Akcja fazy I \u2014 opcjonalna, raz na tur\u0119.</p>
+  <ul class="checklist">
+    <li>${actionIconHtml("schoolTrain")} <strong>Szko\u0142y (0, 1, 3, 10, 15, 17):</strong> koszt ${ICO.gold()} = poziom docelowy \u2192 +1 atak/obrona/alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole.</li>
+    <li>${actionIconHtml("defenseLevel")} Cidaris \xB7 ${actionIconHtml("alchemyLevel")} Ban Ard \xB7 ${actionIconHtml("specialtyLevel")} Glenmore \xB7 ${actionIconHtml("attackLevel")} Ard Modron \u2014 darmowy trening gdy atrybut \u2264 poziom wied\u017Amina (alchemia przy awansie daje te\u017C eliksir).</li>
+    <li>${actionIconHtml("gainElixir")} <strong>Eliksir:</strong> Beauclair, Dhuwod, Cintra (limit 4).</li>
+    <li>${actionIconHtml("dicePoker")} <strong>Poker:</strong> Novigrad (6), Loc Ichaer (14).</li>
+    <li>${actionIconHtml("cleanPool")} <strong>Wyzima (7):</strong> 0 z\u0142ota \u2192 +1 z\u0142oto; mo\u017Cesz spali\u0107 karty z puli na polach z p\u0142omieniem.</li>
+    <li>${actionIconHtml("trashDraw")} <strong>Vengerberg (8):</strong> usu\u0144 1 kart\u0119 z r\u0119ki \u2192 kup 1 z puli (koszt \u2264+1).</li>
+    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13) \u2014 +1 z\u0142oto, opcja zadania tropienia.</li>
+  </ul>
+  <h3>Tereny na planszy (ruch)</h3>
+  <ul class="checklist">
+    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Glenmore, Loc Ichaer, Gorthur Gvaed</li>
+    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Haern Caduch, Dhuwod, Stygga (+ Mantikora 0)</li>
+    <li>${ICO.mountain()} <strong>G\xF3ry:</strong> Hengfors, Kaer Morhen, Cintra, Beauclair, Doldeth, Ard Modron</li>
+  </ul>
+  ${TRAIL_HELP}
+`;
+  function quickRef(isSolo5) {
+    return `
+  <h3>Z\u0142ota zasada</h3>
+  <p>Tekst na kartach ma pierwsze\u0144stwo przed instrukcj\u0105.</p>
+  <h3>Struktura tury</h3>
+  <p><strong>I</strong> ruch i akcje \u2192 <strong>II</strong> walka / medytacja / eksploracja \u2192 <strong>III</strong> dob\xF3r i obowi\u0105zkowy zakup.</p>
+  ${isSolo5 ? `<h3>Solo \u2014 skr\xF3t r\xF3\u017Cnic</h3>
+         <ul class="checklist">
+           <li>Start: 3 z\u0142ota, 5 kart; potwory I+II+III; 1 odkryte trofeum atrybutu.</li>
+           <li>Poker: vs tabela nagr\xF3d.</li>
+           <li>Atak potwora: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</li>
+           <li>Po zabiciu: bez nowego potwora; po odp\u0119dzeniu: nowy tego poziomu.</li>
+           <li>Faza III: kupno nie z prawego skraju \u2192 odrzu\u0107 praw\u0105 kart\u0119 puli.</li>
+           <li>Wygrana: 3 pokonane + trofeum atrybutu; poradnik liczy tury.</li>
+         </ul>
+         <h3>Wynik solo</h3>
+         ${SOLO_SCORE_TABLE}
+         <h3>Poker solo</h3>
+         ${SOLO_POKER_TABLE}` : `<h3>Awans</h3>
+         <p>Wszystkie atrybuty powy\u017Cej poziomu \u2192 awans. II/III: +1 karta; IV/V: +2.</p>
+         <h3>Powi\u0105zania</h3>
+         <p>+1 obrona \u2192 +1 tarcza. +1 alchemia \u2192 +1 eliksir. Atrybutu na V nie obni\u017Casz.</p>`}
+`;
+  }
+
   // js/map-prep-pawns.js
   var MAP_PREP_PAWN_ASSET_V = "3";
   var REP_TOKEN_FALLBACK = "./img/tokens/reputation/wilk.png";
@@ -1536,7 +1705,7 @@
       short: "Woda+las+g\xF3ry na karcie",
       cards: 1,
       gold: 0,
-      tip: "Symbol uniwersalny = woda + las + g\xF3ry w jednym okr\u0119gu. Liczy si\u0119 jak dowolny teren. To nie \u017Ceton z planszy."
+      tip: "Symbol uniwersalny = woda + las + g\xF3ry w jednym okr\u0119gu. Liczy si\u0119 jak dowolny teren. Najwy\u017Cej 1 taka karta na ruch."
     },
     {
       id: "two",
@@ -1581,29 +1750,38 @@
     const ico = terrainId === "forest" ? ICO.forest() : terrainId === "mountain" ? ICO.mountain() : terrainId === "water" ? ICO.water() : "";
     return `${ico} <strong>${escapeHtml(t.label)}</strong>`;
   }
-  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId }) {
+  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null }) {
+    const lack = (c) => {
+      if (!player) return "";
+      if ((player.cards || 0) < c.cards) return `Za ma\u0142o kart (${player.cards || 0}/${c.cards})`;
+      if ((player.gold || 0) < c.gold) return `Za ma\u0142o z\u0142ota (${player.gold || 0}/${c.gold})`;
+      return "";
+    };
+    const anyOk = !player || MOVE_COSTS.some((c) => !lack(c));
     const to = toLoc;
     const from = fromLoc;
     const terrainLine = to ? `Cel: <strong>${escapeHtml(to.name)}</strong> (#${to.number}) \u2014 teren ${terrainChip(to.terrain)}` : "Wybierz s\u0105siada na mapie / li\u015Bcie.";
     const fromLine = from ? `Z: <strong>${escapeHtml(from.name)}</strong> (#${from.number})` : "";
     return `
     <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
-      <p class="step-kicker" style="margin:0">Ruch \u2014 prowadzenie</p>
-      <h3 style="margin:0.25rem 0 0.4rem">Dok\u0105d idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
+      <h3 style="margin:0.1rem 0 0.4rem">Dok\u0105d idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
       <p class="lead" style="margin:0">${terrainLine}</p>
       ${fromLine ? `<p class="note" style="margin:0.35rem 0 0">${fromLine}</p>` : ""}
-      <p class="tip" style="margin:0.65rem 0 0.4rem"><strong>Za ten ruch musisz co\u015B odda\u0107.</strong> Kliknij, co wybra\u0142e\u015B z r\u0119ki:</p>
-      <div class="choice-grid move-cost-grid">
+      <p class="tile-lead" style="margin:0.7rem 0 0.3rem"><strong>Czym p\u0142acisz?</strong> Kliknij:</p>
+      <div class="tile-grid">
         ${MOVE_COSTS.map(
-      (c) => `
-          <button type="button" class="choice ${selectedCostId === c.id ? "active" : ""}" data-move-cost="${c.id}">
-            <strong>${escapeHtml(c.title)}</strong>
-            <span>${escapeHtml(c.short)}</span>
-            <span class="note">${escapeHtml(c.tip)}</span>
-          </button>`
+      (c) => tileHtml({
+        data: `data-move-cost="${c.id}"`,
+        title: escapeHtml(c.title),
+        cap: escapeHtml(lack(c) || c.short),
+        disabled: !!lack(c),
+        active: selectedCostId === c.id,
+        icon: c.id === "match" ? to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild() : c.id === "wild" ? ICO.wild() : c.id === "two" ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />` : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`
+      })
     ).join("")}
       </div>
-      <p class="note" style="margin:0.55rem 0 0">Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz potem poprawi\u0107 r\u0119cznie).</p>
+      ${anyOk ? "" : `<p class="warn">Nie sta\u0107 Ci\u0119 na ten ruch. Zosta\u0144 na polu i przejd\u017A do fazy II.</p><div class="tile-grid">${tileHtml({ goto: "phase2", title: "Id\u0119 do fazy II", cap: "Bez ruchu", icon: ICO.phase2() })}</div>`}
+      ${moreHtml("Zasady ruchu", MOVE_COSTS.map((c) => `<p><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.tip)}</p>`).join("") + `<p>Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz poprawi\u0107 r\u0119cznie).</p>`)}
     </div>
   `;
   }
@@ -2154,9 +2332,9 @@
   var MAP_SLOT_SELECTOR = Object.fromEntries(
     Object.entries(MAP_SLOT).map(([k, v]) => [k, `[data-map-slot="${v}"]`])
   );
-  function queryMapSlot(root, mapSlot) {
-    if (!root || !mapSlot) return null;
-    return root.querySelector(`[data-map-slot="${mapSlot}"]`);
+  function queryMapSlot(root2, mapSlot) {
+    if (!root2 || !mapSlot) return null;
+    return root2.querySelector(`[data-map-slot="${mapSlot}"]`);
   }
 
   // js/school-action-deck-prep.js
@@ -2944,9 +3122,9 @@
     const cur = monsterOccupyingTerrain(board, terrain);
     let idx = cur ? opts.findIndex((l) => l.id === cur.id) : -1;
     if (idx < 0) idx = delta > 0 ? -1 : 0;
-    const next = opts[(idx + delta + opts.length) % opts.length];
+    const next2 = opts[(idx + delta + opts.length) % opts.length];
     const level = cur?.level || "I";
-    return setMonsterForTerrain(board, terrain, next.id, { level });
+    return setMonsterForTerrain(board, terrain, next2.id, { level });
   }
   function setMonsterTerrainByNumber(board, terrain, number, { level } = {}) {
     const n = Number(number);
@@ -3103,7 +3281,7 @@
           level
         )}). Przy nast\u0119pnej walce ma pe\u0142n\u0105 tali\u0119. We\u017A trop terenu \u201E${escapeHtml2(
           terrainLabel
-        )}\u201D (je\u015Bli go nie masz) i 1 kart\u0119 kosztu 0 na odrzucone; w tej turze w fazie III dobierasz o 1 mniej.`,
+        )}\u201D (je\u015Bli go nie masz) i 1 kart\u0119 kosztu 0 na odrzucone; w tej turze w fazie III dobierasz do 2 kart (zamiast 3). Bez z\u0142ota, trofeum i reputacji.`,
         spawnHint: null
       };
     }
@@ -3117,12 +3295,12 @@
         terrainLabel,
         oldLevel: level,
         title: "Odp\u0119dzenie",
-        summary: `Zdejmij \u017Ceton z <strong>${escapeHtml2(locName)}</strong>. +2 z\u0142ota; \u017Ceton na stos odp\u0119dzonych; 1 karta kosztu 0 na odrzucone.`,
+        summary: `Zdejmij \u017Ceton z <strong>${escapeHtml2(locName)}</strong>. +2 z\u0142ota; \u017Ceton na stos odp\u0119dzonych; karta potwora na wsp\xF3lny stos odrzuconych potwor\xF3w; 1 karta kosztu 0 z puli na odrzucone. Bez trofeum, reputacji i zm\u0119czenia.`,
         spawnHint: `Nowy potw\xF3r: <strong>poziom ${escapeHtml2(
           level
         )}</strong> (ten sam), teren <strong>${escapeHtml2(
           terrainLabel
-        )}</strong> \u2014 dobierz \u017Ceton obszaru tego terenu i wpisz jego numer poni\u017Cej.`
+        )}</strong> \u2014 dobierz \u017Ceton obszaru tego terenu i wpisz jego numer poni\u017Cej. Gdy stos tego poziomu jest pusty, zr\xF3b nowy z \u017Ceton\xF3w odp\u0119dzonych.`
       };
     }
     if (isSolo5) {
@@ -3153,14 +3331,14 @@
       title: "Pokonanie",
       summary: `Zdejmij \u017Ceton z <strong>${escapeHtml2(
         locName
-      )}</strong>. +2 z\u0142ota, trofeum, +reputacja, zm\u0119czenie.`,
+      )}</strong>. +2 z\u0142ota, karta potwora pod planszetk\u0119 jako trofeum, +reputacja, zm\u0119czenie. \u017Beton potwora do pude\u0142ka; jego \u017Ceton obszaru, powi\u0105zane tropy i zadania tropienia wracaj\u0105 zakryte do stos\xF3w i tasujesz je.`,
       spawnHint: `Nowy potw\xF3r: <strong>poziom ${escapeHtml2(
         nextLv
       )}</strong> (${escapeHtml2(level)}\u2192${escapeHtml2(
         nextLv
       )}), teren <strong>${escapeHtml2(
         terrainLabel
-      )}</strong> \u2014 dobierz \u017Ceton obszaru tego samego terenu i wpisz numer poni\u017Cej.`
+      )}</strong> \u2014 dobierz \u017Ceton obszaru tego samego terenu i wpisz numer poni\u017Cej. Przy 4\u20135 graczach, gdy pokona\u0142e\u015B poziom I i na dodatkowym stosie le\u017Cy \u017Ceton, wchodzi on zamiast poziomu II.`
     };
   }
   function monsterSpawnSlotHtml(board, { terrain, level }) {
@@ -3256,17 +3434,18 @@
     const after = Math.max(0, cards - lose);
     return { lose, after, before: cards };
   }
-  function phase3DrawHint(cardsInHand) {
-    const phase3Target = 3;
+  function phase3DrawHint(cardsInHand, target = 3) {
+    const phase3Target = target;
+    const discardTo = 3;
     const hardLimit = 7;
-    const afterDiscardAssume = Math.min(cardsInHand, phase3Target);
+    const afterDiscardAssume = Math.min(cardsInHand, discardTo);
     const need = Math.max(0, phase3Target - afterDiscardAssume);
     return {
       limit: hardLimit,
       phase3Target,
       drawUpTo: need,
-      afterDraw: phase3Target,
-      note: cardsInHand > phase3Target ? `Masz ${cardsInHand} \u2192 w fazie III zwykle odrzucasz (dowoln\u0105 liczb\u0119), potem dobierasz do 3, potem kupujesz 1 (limit r\u0119ki nadal 7).` : cardsInHand < phase3Target ? `Dobierz do 3: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : "Masz 3 \u2014 w fazie III mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 i dobra\u0107 z powrotem do 3, potem kup 1."
+      afterDraw: Math.min(afterDiscardAssume, phase3Target) + need,
+      note: cardsInHand > discardTo ? `Masz ${cardsInHand} \u2192 najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit r\u0119ki 7). Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej, \u017Ceby wymieni\u0107 karty.` : cardsInHand < phase3Target ? `Dobierz do ${phase3Target} na r\u0119ce: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : `Masz ${cardsInHand}${cardsInHand === phase3Target ? " \u2014 nie musisz nic odrzuca\u0107 ani dobiera\u0107" : ""}. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej kart (wymiana), potem dobierz do ${phase3Target} na r\u0119ce i kup 1.`
     };
   }
   function escapeXml(s) {
@@ -3477,12 +3656,12 @@
     </g>`;
   }
   var _mapPopupCleanup = null;
-  function bindMapLocPopup(root, { timeoutMs = 3e3 } = {}) {
+  function bindMapLocPopup(root2, { timeoutMs = 3e3 } = {}) {
     if (typeof _mapPopupCleanup === "function") {
       _mapPopupCleanup();
       _mapPopupCleanup = null;
     }
-    const popup = root?.querySelector?.("#map-loc-popup");
+    const popup = root2?.querySelector?.("#map-loc-popup");
     if (!popup) return () => {
     };
     let gone = false;
@@ -3491,7 +3670,7 @@
       if (gone) return;
       gone = true;
       popup.classList.add("map-loc-popup--gone");
-      window.clearTimeout(timer);
+      window.clearTimeout(timer2);
       if (outsideTimer) window.clearTimeout(outsideTimer);
       document.removeEventListener("pointerdown", onOutside, true);
       if (_mapPopupCleanup === hide) _mapPopupCleanup = null;
@@ -3503,7 +3682,7 @@
       if (t.closest(".map-node-reach")) return;
       hide();
     };
-    const timer = window.setTimeout(hide, timeoutMs);
+    const timer2 = window.setTimeout(hide, timeoutMs);
     outsideTimer = window.setTimeout(() => {
       if (!gone) document.addEventListener("pointerdown", onOutside, true);
     }, 0);
@@ -3760,13 +3939,16 @@
     const others = (roster || []).filter(
       (r) => r && r !== player && r.locationId && locId && r.locationId === locId
     );
-    const canWitcher = !isSolo5 && others.length > 0;
+    const onSchool = Boolean(locId && isSchoolLocationId(locId));
+    const canWitcher = !isSolo5 && others.length > 0 && !onSchool;
     const can = canMonster || canWitcher;
     let reason;
     if (!locId) {
       reason = "Walka zablokowana: brak lokacji (wybierz szko\u0142\u0119 w Graczach).";
     } else if (canMonster && canWitcher) {
       reason = `Mo\u017Cesz walczy\u0107 z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
+    } else if (onSchool && others.length > 0 && !canMonster) {
+      reason = "Na szkole wied\u017Amin\xF3w nie walczysz z wied\u017Aminem.";
     } else if (canMonster) {
       reason = "Na Twoim polu stoi potw\xF3r \u2014 walka opcjonalna (mo\u017Cesz te\u017C medytowa\u0107 / eksplorowa\u0107).";
     } else if (canWitcher) {
@@ -3779,6 +3961,7 @@
       canMonster,
       canWitcher,
       others,
+      onSchool,
       monster: canMonster ? m : null,
       reason
     };
@@ -4103,8 +4286,8 @@
   var splashSchoolMedallionsHtml;
   var startNewAdventure;
   var state;
-  function registerViewContext(ctx) {
-    ({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml: escapeHtml3, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state } = ctx);
+  function registerViewContext(ctx2) {
+    ({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml: escapeHtml3, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state } = ctx2);
   }
   function renderSplash() {
     const canContinue = hasContinueSave();
@@ -4313,15 +4496,15 @@
         const typed = card.querySelector('[data-field="name"]').value.replace(/[<>]/g, "").trim();
         const prev = state.roster[i] || {};
         const start = START_RESOURCES[state.players]?.[i] || { cards: 5, gold: 3 };
-        const next = ensurePlayerTrack(
+        const next2 = ensurePlayerTrack(
           { ...prev, name: typed || fallback },
           start.cards,
           start.gold
         );
-        ensureCombatTrack(next);
-        state.roster[i] = next;
+        ensureCombatTrack(next2);
+        state.roster[i] = next2;
         const label = card.querySelector(".roster-card-label");
-        if (label) label.textContent = next.name;
+        if (label) label.textContent = next2.name;
       });
       saveState();
     }
@@ -4395,14 +4578,14 @@
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "wilds" ? "active" : ""}" data-explore-deck="wilds" aria-label="Dzikie ost\u0119py" aria-pressed="${selected === "wilds" ? "true" : "false"}">
             <img src="./img/explore/wilds.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Dzikie ost\u0119py</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Dzikie ost\u0119py</strong></span>
         </div>
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "city" ? "active" : ""}" data-explore-deck="city" aria-label="Miasto" aria-pressed="${selected === "city" ? "true" : "false"}">
             <img src="./img/explore/city.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Miasto</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Miasto</strong></span>
         </div>
       </div>
     </div>
@@ -4588,8 +4771,8 @@
   var schoolById;
   var shell2;
   var state2;
-  function registerViewContext2(ctx) {
-    ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx);
+  function registerViewContext2(ctx2) {
+    ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx2);
   }
   function renderBoard() {
     const board = state2.board;
@@ -4794,15 +4977,15 @@
         const i = Number(btn.dataset.idx);
         const p = state2.roster[i];
         if (!p || p.reputation >= 4) return;
-        const next = p.reputation + 1;
-        const lose = fatigueForReputation(next);
+        const next2 = p.reputation + 1;
+        const lose = fatigueForReputation(next2);
         if (!window.confirm(
-          next >= 4 ? `+1 reputacja \u2192 4: to koniec gry (wygrana walk\u0105), bez zm\u0119czenia.` : `+1 reputacja \u2192 ${next}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
+          next2 >= 4 ? `+1 reputacja \u2192 4: to koniec gry (wygrana walk\u0105), bez zm\u0119czenia.` : `+1 reputacja \u2192 ${next2}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
         )) {
           return;
         }
-        p.reputation = next;
-        noteReputationClaim(state2.board, p.schoolId, next);
+        p.reputation = next2;
+        noteReputationClaim(state2.board, p.schoolId, next2);
         p.cards = Math.max(0, (p.cards || 0) - lose);
         saveState2();
         render2();
@@ -4813,7 +4996,7 @@
         const i = Number(btn.dataset.idx);
         const p = state2.roster[i];
         if (!p) return;
-        const hint = phase3DrawHint(p.cards || 0);
+        const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
         p.cards = hint.afterDraw;
         saveState2();
         render2();
@@ -4830,6 +5013,425 @@
       saveState2();
       render2();
     });
+  }
+
+  // js/dice-poker.js
+  var HANDS = [
+    { id: "none", name: "Brak uk\u0142adu" },
+    { id: "pair", name: "Para" },
+    { id: "twoPairs", name: "Dwie pary" },
+    { id: "three", name: "Tr\xF3jka" },
+    { id: "smallStraight", name: "Ma\u0142y strit" },
+    { id: "bigStraight", name: "Du\u017Cy strit" },
+    { id: "full", name: "Full" },
+    { id: "four", name: "Kareta" },
+    { id: "poker", name: "Poker" }
+  ];
+  var SOLO_REWARD = { none: 0, pair: 0, twoPairs: 1, three: 2, smallStraight: 3, bigStraight: 3, full: 4, four: 5, poker: 6 };
+  function evaluateHand(dice) {
+    if (!Array.isArray(dice) || dice.length !== 5) throw new Error("Potrzeba 5 ko\u015Bci");
+    const counts = /* @__PURE__ */ new Map();
+    for (const d of dice) counts.set(d, (counts.get(d) || 0) + 1);
+    const groups = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+    const sorted = [...dice].sort((a, b) => a - b).join("");
+    const shape = groups.map((g) => g[1]).join("");
+    let id = "none";
+    if (shape === "5") id = "poker";
+    else if (shape === "41") id = "four";
+    else if (shape === "32") id = "full";
+    else if (sorted === "23456") id = "bigStraight";
+    else if (sorted === "12345") id = "smallStraight";
+    else if (shape === "311") id = "three";
+    else if (shape === "221") id = "twoPairs";
+    else if (shape === "2111") id = "pair";
+    const rank = HANDS.findIndex((h) => h.id === id);
+    let faces = groups.map((g) => g[0]);
+    if (id === "none") faces = [...dice].sort((a, b) => b - a);
+    return { id, rank, name: HANDS[rank].name, key: [rank, ...faces] };
+  }
+  function compareHands(a, b) {
+    const ka = a.key, kb = b.key;
+    for (let i = 0; i < Math.max(ka.length, kb.length); i++) {
+      const d = (ka[i] || 0) - (kb[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  }
+  function duelWinner(activeDice, inactiveDice) {
+    const c = compareHands(evaluateHand(activeDice), evaluateHand(inactiveDice));
+    return c >= 0 ? "active" : "inactive";
+  }
+  function rollDice(n = 5, rng = Math.random) {
+    return Array.from({ length: n }, () => 1 + Math.floor(rng() * 6));
+  }
+  function rerollDice(dice, mask, rng = Math.random) {
+    return dice.map((d, i) => mask[i] ? 1 + Math.floor(rng() * 6) : d);
+  }
+  var keyValue = (key) => key.reduce((acc, v, i) => acc + v * 7 ** (5 - i), 0);
+  var _cdf = null;
+  function cdf() {
+    if (_cdf) return _cdf;
+    const vals = [];
+    for (let n = 0; n < 7776; n++) {
+      const d = [0, 1, 2, 3, 4].map((i) => 1 + Math.floor(n / 6 ** i) % 6);
+      vals.push(keyValue(evaluateHand(d).key));
+    }
+    vals.sort((a, b) => a - b);
+    _cdf = vals;
+    return vals;
+  }
+  function percentile(v) {
+    const a = cdf();
+    let lo = 0, hi = a.length;
+    while (lo < hi) {
+      const m = lo + hi >> 1;
+      if (a[m] <= v) lo = m + 1;
+      else hi = m;
+    }
+    return lo / a.length;
+  }
+  function botChooseReroll(dice) {
+    let best = { score: -1, mask: [false, false, false, false, false], rerolls: 0 };
+    for (let m = 0; m < 32; m++) {
+      const mask = [0, 1, 2, 3, 4].map((i) => !!(m & 1 << i));
+      const idx = mask.map((x, i) => x ? i : -1).filter((i) => i >= 0);
+      const total = 6 ** idx.length;
+      let sum = 0;
+      for (let n = 0; n < total; n++) {
+        const d = [...dice];
+        idx.forEach((di, j) => {
+          d[di] = 1 + Math.floor(n / 6 ** j) % 6;
+        });
+        sum += percentile(keyValue(evaluateHand(d).key));
+      }
+      const score = sum / total;
+      if (score > best.score + 1e-9 || Math.abs(score - best.score) < 1e-9 && idx.length < best.rerolls) {
+        best = { score, mask, rerolls: idx.length };
+      }
+    }
+    return best.mask;
+  }
+
+  // js/views/poker.js
+  var ctx = {};
+  function registerPokerContext(c) {
+    ctx = c;
+  }
+  var S = null;
+  var timer = 0;
+  var NO_MASK = () => [false, false, false, false, false];
+  var esc3 = (s) => esc(s);
+  var zlotych = (n) => `${n} ${n === 1 ? "z\u0142oto" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "z\u0142ota" : "z\u0142otych"}`;
+  var root = null;
+  function overlay(inner) {
+    if (!root || !root.isConnected) {
+      root = document.createElement("div");
+      root.id = "pk-root";
+      document.body.appendChild(root);
+    }
+    root.innerHTML = `<div class="pk-overlay" role="dialog" aria-label="Ko\u015Bciany poker"><button type="button" class="pk-close" id="pk-close" aria-label="Wr\xF3\u0107 do tury">\u2715</button>${inner}</div>`;
+    document.body.classList.add("pk-open");
+    root.querySelector("#pk-close").addEventListener("click", () => leave());
+    return root;
+  }
+  function closePokerOverlay() {
+    clearTimeout(timer);
+    root?.remove();
+    root = null;
+    document.body.classList.remove("pk-open");
+  }
+  function pokerOptions() {
+    const { state: state5, activePlayer: activePlayer4, isSolo: isSolo5 } = ctx;
+    const p = activePlayer4();
+    const log = state5.pokerLog || [];
+    const loc = p?.locationId ? locById(p.locationId) : null;
+    const gold = p?.gold || 0;
+    const opts = [];
+    if (isSolo5()) {
+      if (loc?.actionKey === "dicePoker") {
+        const used = log.includes("solo");
+        opts.push({ mode: "solo", title: "Poker z miejscowymi", cap: used ? "Ju\u017C dzi\u015B gra\u0142e\u015B" : gold < 1 ? "Brak z\u0142ota (potrzeba 1)" : "Wp\u0142acasz 1, nagroda z tabeli", disabled: used || gold < 1 });
+      }
+    } else {
+      if (loc?.actionKey === "dicePoker") {
+        const used = log.includes("locals:" + loc.id);
+        opts.push({ mode: "locals", title: "Miejscowi", cap: used ? "Ju\u017C dzi\u015B gra\u0142e\u015B" : gold < 1 ? "Brak z\u0142ota (potrzeba 1)" : "Wp\u0142acasz 1, bank dok\u0142ada 2", disabled: used || gold < 1 });
+      }
+      state5.roster.forEach((r, i) => {
+        if (!r || r === p || !p?.locationId || r.locationId !== p.locationId) return;
+        const used = log.includes("w:" + i);
+        const poor = gold < 1 || (r.gold || 0) < 1;
+        opts.push({ mode: "witcher", opp: i, title: r.name, cap: used ? "Ju\u017C dzi\u015B gra\u0142e\u015B" : poor ? "Kto\u015B nie ma z\u0142ota" : "Ka\u017Cdy 1 + 1 z banku", disabled: used || poor });
+      });
+    }
+    opts.push({ mode: "practice", title: "Trening z botem", cap: "Bez z\u0142ota, do wy\u0107wiczenia", disabled: false });
+    return opts;
+  }
+  function logKey() {
+    const loc = ctx.activePlayer()?.locationId;
+    if (S.mode === "solo") return "solo";
+    if (S.mode === "locals") return "locals:" + loc;
+    if (S.mode === "witcher") return "w:" + S.opp;
+    return null;
+  }
+  function startSession(mode, opp) {
+    clearTimeout(timer);
+    S = { player: ctx.state.activeIndex, mode, opp: opp ?? null, stage: "ready", a: null, b: null, mask: NO_MASK(), fresh: NO_MASK(), token: Math.random(), result: null };
+  }
+  function oppIsBot() {
+    return S.mode === "locals" || S.mode === "practice";
+  }
+  function oppName() {
+    const { state: state5 } = ctx;
+    if (S.mode === "locals") return "Miejscowi";
+    if (S.mode === "practice") return "Bot";
+    return state5.roster[S.opp]?.name || "Rywal";
+  }
+  function doRoll() {
+    S.a = rollDice();
+    S.fresh = [true, true, true, true, true];
+    S.freshWho = "both";
+    if (S.mode === "solo") {
+      S.stage = "active";
+    } else {
+      S.b = rollDice();
+      S.stage = "opp";
+    }
+    S.mask = NO_MASK();
+    next();
+  }
+  function finishReroll(side) {
+    const mask = S.mask;
+    if (side === "a") S.a = rerollDice(S.a, mask);
+    else S.b = rerollDice(S.b, mask);
+    S.fresh = [...mask];
+    S.freshWho = side;
+    S.mask = NO_MASK();
+    if (side === "b") S.stage = "active";
+    else finish();
+    next();
+  }
+  function finish() {
+    const { state: state5 } = ctx;
+    S.stage = "result";
+    const ha = evaluateHand(S.a);
+    const res = { ha, hb: S.b ? evaluateHand(S.b) : null, changes: [], applied: false };
+    const aIdx = state5.activeIndex;
+    if (S.mode === "solo") {
+      res.reward = SOLO_REWARD[ha.id];
+      res.changes.push({ idx: aIdx, delta: res.reward - 1 });
+    } else {
+      res.winner = duelWinner(S.a, S.b);
+      res.tie = compareHands(ha, res.hb) === 0;
+      if (S.mode === "witcher") {
+        const w = res.winner === "active" ? aIdx : S.opp;
+        const l = res.winner === "active" ? S.opp : aIdx;
+        res.changes.push({ idx: w, delta: 2 }, { idx: l, delta: -1 });
+      } else if (S.mode === "locals") {
+        res.changes.push({ idx: aIdx, delta: res.winner === "active" ? 2 : -1 });
+      }
+    }
+    S.result = res;
+    applyLedger(true);
+    const k = logKey();
+    if (k) {
+      state5.pokerLog = state5.pokerLog || [];
+      if (!state5.pokerLog.includes(k)) state5.pokerLog.push(k);
+    }
+  }
+  function applyLedger(on) {
+    const { state: state5, saveState: saveState5 } = ctx;
+    const r = S.result;
+    if (!r || r.applied === on) return;
+    for (const c of r.changes) {
+      const rp = state5.roster[c.idx];
+      if (!rp) continue;
+      rp.gold = Math.max(0, (rp.gold || 0) + (on ? c.delta : -c.delta));
+    }
+    r.applied = on;
+    saveState5();
+  }
+  function next() {
+    ctx.render();
+  }
+  function diceRow(dice, { who, pick, show } = {}) {
+    return `<div class="pk-dice">${dice.map(
+      (d, i) => `<button type="button" class="pk-die ${S.fresh[i] && (S.freshWho === "both" || S.freshWho === who) ? "is-new" : ""} ${(pick || show) && S.mask[i] ? "is-picked" : ""}" data-die="${i}" ${pick ? "" : "disabled"} aria-label="Ko\u015B\u0107 ${d}${pick && S.mask[i] ? ", do przerzutu" : ""}" style="--i:${i}">${dieFaceSvgHtml(d)}${(pick || show) && S.mask[i] ? '<span class="pk-die-tag">\u21BB</span>' : ""}</button>`
+    ).join("")}</div>`;
+  }
+  function seatHtml({ name, dice, pick, show, who, badge, hand, win, lose }) {
+    const h = dice ? evaluateHand(dice) : null;
+    return `<div class="pk-seat ${pick ? "is-turn" : ""} ${win ? "is-win" : ""} ${lose ? "is-lose" : ""}">
+    <div class="pk-who"><strong>${esc3(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
+      ${dice && hand !== false ? `<span class="pk-hand pk-hand--${h.id}">${h.name}</span>` : ""}
+      ${win ? '<span class="pk-crown" aria-label="Zwyci\u0119zca">\u265B</span>' : ""}</div>
+    ${dice ? diceRow(dice, { who, pick, show }) : `<div class="pk-dice pk-dice--empty">${'<span class="pk-die-ghost"></span>'.repeat(5)}</div>`}
+  </div>`;
+  }
+  function potHtml() {
+    const bank = S.mode === "locals" ? 2 : S.mode === "witcher" ? 1 : 0;
+    const you = S.mode === "solo" ? 1 : 1;
+    const coin = (k, n, lab) => `<span class="pk-coins" title="${lab}">${Array.from({ length: n }, (_, i) => `<img src="./img/gold/coin-${k}.png" alt="" style="--i:${i}">`).join("")}</span>`;
+    if (S.mode === "practice") return `<div class="pk-pot"><span class="pk-pot-n">trening</span><small>bez z\u0142ota</small></div>`;
+    if (S.mode === "solo") return `<div class="pk-pot">${coin("gold", 1, "Twoje 1 z\u0142oto")}<small>wp\u0142ata 1 \xB7 nagroda z tabeli</small></div>`;
+    const opp = S.mode === "witcher" ? 1 : 0;
+    return `<div class="pk-pot">${coin("gold", you + opp, "wp\u0142aty graczy")}${coin("silver", bank, "bank dok\u0142ada")}<span class="pk-pot-n">pula 3</span><small>wygrany bierze wszystko</small></div>`;
+  }
+  function resultHtml() {
+    const { state: state5, escapeHtml: escapeHtml7 } = ctx;
+    const r = S.result;
+    const me = state5.roster[state5.activeIndex];
+    const goldNote = r.changes.map((c) => `${escapeHtml7(state5.roster[c.idx]?.name || "")} ${c.delta > 0 ? `dostaje ${zlotych(c.delta)}` : `traci ${zlotych(-c.delta)}`}`).join(" \xB7 ");
+    let banner;
+    if (S.mode === "solo") {
+      banner = `<strong>${r.ha.name}</strong> \u2014 nagroda z banku: <strong>${zlotych(r.reward)}</strong> (wp\u0142acone 1 z\u0142oto ju\u017C odj\u0119te)`;
+    } else {
+      const winName = r.winner === "active" ? me.name : oppName();
+      banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywaj\u0105" : "Wygrywa"} <strong>${escapeHtml7(winName)}</strong>${r.tie ? " \u2014 pe\u0142ny remis, wygrywa aktywny gracz" : ""}`;
+      if (S.mode === "locals" && r.winner !== "active") banner += " \xB7 pula wraca do banku";
+    }
+    return `<div class="pk-result ${S.mode !== "solo" && r.winner === "inactive" ? "is-lost" : "is-won"}">
+    <p class="pk-banner">${banner}</p>
+    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofni\u0119to \u2014 z\u0142oto bez zmian"}</p>` : ""}
+  </div>`;
+  }
+  function renderPoker() {
+    const { state: state5, activePlayer: activePlayer4, escapeHtml: escapeHtml7, isSolo: isSolo5 } = ctx;
+    const p = activePlayer4();
+    if (S && S.player !== state5.activeIndex) S = null;
+    if (!S) {
+      const opts = pokerOptions();
+      overlay(
+        `<h2 class="pk-title">Ko\u015Bciany poker</h2><p class="pk-sub">Z kim grasz? Ko\u015Bci rzuca poradnik, uk\u0142ady liczy sam.</p> 
+       <div class="tile-grid pk-pick">${opts.map(
+          (o, i) => `<button type="button" class="choice tile ${o.disabled ? "choice-disabled" : ""}" data-pk-pick="${i}" ${o.disabled ? "disabled" : ""}>
+             <span class="tile-art tile-art--icon pk-pick-art">${dieFaceSvgHtml([6, 4, 5, 3][i % 4])}${dieFaceSvgHtml([2, 5, 1, 6][i % 4])}</span>
+             <strong class="tile-title">${escapeHtml7(o.title)}</strong><span class="tile-cap">${o.cap}</span></button>`
+        ).join("")}</div>
+       <div class="pk-rules">${moreHtml("Zasady pokera", rulesHtml(isSolo5()))}</div>`
+      );
+      root.querySelectorAll("[data-pk-pick]").forEach(
+        (b) => b.addEventListener("click", () => {
+          const o = opts[Number(b.getAttribute("data-pk-pick"))];
+          startSession(o.mode, o.opp);
+          ctx.render();
+        })
+      );
+      return;
+    }
+    const solo = S.mode === "solo";
+    const st = S.stage;
+    const oppTurn = st === "opp";
+    const meTurn = st === "active";
+    const res = S.result;
+    const hint = {
+      ready: solo ? "Wp\u0142a\u0107 1 z\u0142oto i rzu\u0107 5 ko\u015B\u0107mi." : "Ka\u017Cdy wp\u0142aca z\u0142oto, bank dok\u0142ada. Oboje rzucacie naraz.",
+      opp: oppIsBot() ? `${oppName()} wybieraj\u0105 ko\u015Bci do przerzutu\u2026` : `${oppName()}: dotknij ko\u015Bci do przerzutu (raz), potem \u201EPrzerzu\u0107\u201D.`,
+      active: solo ? "Dotknij ko\u015Bci do przerzutu (raz) albo zostaw." : `${p.name}: dotknij ko\u015Bci do przerzutu (raz) albo zostaw.`,
+      "opp-show": `${oppName()} przerzucaj\u0105 zaznaczone ko\u015Bci\u2026`,
+      result: ""
+    }[st];
+    const picked = S.mask.filter(Boolean).length;
+    let actions = "";
+    if (st === "ready") actions = `<button type="button" class="btn btn-primary pk-go" id="pk-roll">Rzu\u0107 ko\u015B\u0107mi</button>`;
+    else if (oppTurn && !oppIsBot() || meTurn)
+      actions = `<button type="button" class="btn btn-primary pk-go" id="pk-reroll" ${picked ? "" : "disabled"}>Przerzu\u0107 ${picked ? picked : ""}</button>
+      <button type="button" class="btn btn-secondary" id="pk-keep">Zostaw</button>`;
+    else if (st === "result")
+      actions = `${res.changes.length ? `<button type="button" class="btn btn-secondary" id="pk-undo">${res.applied ? "Cofnij z\u0142oto" : "Dopisz z\u0142oto"}</button>` : ""}
+      ${S.mode === "practice" ? `<button type="button" class="btn btn-secondary" id="pk-again">Jeszcze raz</button>` : ""}
+      <button type="button" class="btn btn-primary pk-go" id="pk-done">Wr\xF3\u0107 do tury</button>`;
+    const topSeat = solo ? "" : seatHtml({
+      name: oppName(),
+      dice: S.b,
+      pick: oppTurn && !oppIsBot(),
+      show: st === "opp-show",
+      who: "b",
+      badge: oppIsBot() ? "bot" : "rywal",
+      win: res && res.winner === "inactive",
+      lose: res && res.winner === "active"
+    });
+    const meSeat = seatHtml({
+      name: p.name,
+      dice: S.a,
+      pick: meTurn,
+      who: "a",
+      badge: solo ? "" : "aktywny",
+      win: res && (solo || res.winner === "active"),
+      lose: res && !solo && res.winner === "inactive"
+    });
+    overlay(
+      `<div class="pk pk--${S.mode} pk--${st}">
+      <div class="pk-side">${potHtml()}<p class="pk-hint">${hint}</p><div class="pk-rules">${moreHtml("Zasady i uk\u0142ady", rulesHtml(isSolo5()))}</div></div>
+      <div class="pk-table">${topSeat}${meSeat}</div>
+      ${res ? resultHtml() : ""}
+      <div class="pk-actions">${actions}</div>
+    </div>`
+    );
+    S.fresh = NO_MASK();
+    const $ = (s) => root.querySelector(s);
+    const pickSide = oppTurn && !oppIsBot() ? "b" : meTurn ? "a" : null;
+    if (pickSide) {
+      root.querySelectorAll(".pk-die:not([disabled])").forEach(
+        (b) => b.addEventListener("click", () => {
+          const i = Number(b.getAttribute("data-die"));
+          S.mask[i] = !S.mask[i];
+          ctx.render();
+        })
+      );
+    }
+    $("#pk-roll")?.addEventListener("click", () => doRoll());
+    $("#pk-reroll")?.addEventListener("click", () => finishReroll(pickSide));
+    $("#pk-keep")?.addEventListener("click", () => {
+      S.mask = NO_MASK();
+      finishReroll(pickSide);
+    });
+    $("#pk-undo")?.addEventListener("click", () => {
+      applyLedger(!S.result.applied);
+      ctx.render();
+    });
+    $("#pk-again")?.addEventListener("click", () => {
+      startSession("practice");
+      ctx.render();
+    });
+    $("#pk-done")?.addEventListener("click", () => leave());
+    if (oppTurn && oppIsBot()) {
+      const tok = S.token;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!S || S.token !== tok || S.stage !== "opp") return;
+        S.mask = botChooseReroll(S.b);
+        S.stage = "opp-show";
+        ctx.render();
+      }, 900);
+    }
+    if (st === "opp-show") {
+      const tok = S.token;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!S || S.token !== tok) return;
+        finishReroll("b");
+      }, 900);
+    }
+  }
+  function leave() {
+    closePokerOverlay();
+    S = null;
+    const { state: state5, setTurn: setTurn3 } = ctx;
+    setTurn3("I", "after-move");
+  }
+  function rulesHtml(solo) {
+    return `<ul class="checklist">
+    <li>Poker to <strong>opcjonalna akcja fazy I</strong>, raz na tur\u0119 z ka\u017Cdym wied\u017Aminem; potrzebujecie po min. 1 z\u0142ocie.</li>
+    <li><strong>Z wied\u017Aminem:</strong> ka\u017Cdy wp\u0142aca 1 z\u0142oto, bank dok\u0142ada 1 (pula 3). <strong>Z miejscowymi</strong> (Novigrad, Loc Ichaer): wp\u0142acasz 1, bank dok\u0142ada 2; wygrana = 3 z\u0142ota, przegrana = pula wraca do banku.</li>
+    <li>Oboje rzucacie 5 ko\u015B\u0107mi naraz. Potem <strong>nieaktywny</strong> raz przerzuca wybrane ko\u015Bci, potem <strong>aktywny</strong> (nowe warto\u015Bci s\u0105 wi\u0105\u017C\u0105ce).</li>
+    <li>Uk\u0142ady od najni\u017Cszego: ${HANDS.slice(1).map((h) => h.name).join(" \u2192 ")}. Ma\u0142y strit = 1\u20135, du\u017Cy = 2\u20136.</li>
+    <li>Ten sam uk\u0142ad: wygrywa wy\u017Csza warto\u015B\u0107 (para pi\u0105tek &gt; para tr\xF3jek), potem kolejne ko\u015Bci. Full: najpierw tr\xF3jka, potem para. Pe\u0142ny remis: wygrywa <strong>aktywny</strong> gracz.</li>
+    <li>Po pokerze z kim\u015B nie walczysz z nim w fazie II tej tury.</li>
+    <li class="note">Za\u0142o\u017Cenia spoza instrukcji: pozosta\u0142e ko\u015Bci por\xF3wnujemy od najwy\u017Cszej, dwie pary \u2014 najpierw wy\u017Csza para; bez uk\u0142adu \u2014 ko\u015Bci od najwy\u017Cszej. Miejscowych prowadzi bot (instrukcja ka\u017Ce rzuca\u0107 za nich graczowi po prawej).</li>
+    ${solo ? `<li class="note">Solo: wp\u0142acona 1 z\u0142oto jest tracona (to nasza interpretacja \u2014 instrukcja podaje tylko nagrod\u0119 z banku).</li>` : ""}
+  </ul>
+  ${solo ? SOLO_POKER_TABLE : ""}`;
   }
 
   // js/views/turn.js
@@ -4906,6 +5508,34 @@
       render3();
     });
   }
+  var CARD = "./img/cards/action/";
+  var POOL_FACES = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
+  var SCHOOL_FACES2 = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
+  var SCHOOL_BACKS2 = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
+  function handFaces(sid, n) {
+    const src = SCHOOL_FACES2[sid] || POOL_FACES;
+    return Array.from({ length: n }, (_, i) => src[i % src.length]);
+  }
+  function fanHtml(faces, { lift = -1 } = {}) {
+    const n = faces.length;
+    return `<span class="p3-fan">${faces.map((f, i) => `<img class="${i === lift ? "is-lifted" : ""}" style="--i:${i};--n:${n}" src="${f}" alt="" />`).join("")}</span>`;
+  }
+  function deckHtml(back, layers = 5) {
+    return `<span class="p3-deck">${Array.from({ length: layers }, (_, i) => `<img style="--i:${i}" src="${back}" alt="" />`).join("")}</span>`;
+  }
+  function p3SceneDiscard(sid) {
+    return `${fanHtml(handFaces(sid, 5))}<span class="p3-arrow">\u2192</span><span class="p3-pile">${handFaces(sid, 3).map((f, i) => `<img style="--i:${i}" src="${f}" alt="" />`).join("")}</span>`;
+  }
+  function p3SceneDraw(sid) {
+    const back = SCHOOL_BACKS2[sid] || `${CARD}common-back.png`;
+    return `${deckHtml(back)}<span class="p3-arrow">\u2192</span>${fanHtml(handFaces(sid, 3), { lift: 2 })}`;
+  }
+  function p3SceneBuy() {
+    const costs = ["+1", "+1", "", "", "", "\u22121"];
+    return `${deckHtml(`${CARD}common-back.png`, 4)}<span class="p3-pool">${POOL_FACES.map(
+      (f, i) => `<span class="p3-pool__c"><img src="${f}" alt="" /><b class="${costs[i] === "\u22121" ? "is-minus" : costs[i] ? "is-plus" : ""}">${costs[i]}</b></span>`
+    ).join("")}</span>`;
+  }
   var activePlayer2;
   var addTurnButtons;
   var appEl3;
@@ -4928,11 +5558,13 @@
   var setTurn;
   var state3;
   var turnShell;
-  function registerViewContext3(ctx) {
-    ({ activePlayer: activePlayer2, addTurnButtons, appEl: appEl3, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml: escapeHtml5, fightOptionsFor, go: go3, isSolo: isSolo3, nextPlayer, render: render3, resourcesTable, saveState: saveState3, schoolById: schoolById2, setTurn, state: state3, turnShell } = ctx);
+  function registerViewContext3(ctx2) {
+    registerPokerContext(ctx2);
+    ({ activePlayer: activePlayer2, addTurnButtons, appEl: appEl3, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml: escapeHtml5, fightOptionsFor, go: go3, isSolo: isSolo3, nextPlayer, render: render3, resourcesTable, saveState: saveState3, schoolById: schoolById2, setTurn, state: state3, turnShell } = ctx2);
   }
   function renderTurn() {
     const { screen } = state3.turn;
+    if (screen !== "poker") closePokerOverlay();
     const solo = isSolo3();
     const p = activePlayer2();
     if (screen === "hub") {
@@ -4940,9 +5572,9 @@
          <div class="choice-grid">
            ${state3.roster.map(
         (r, i) => `
-             <button class="choice ${i === state3.activeIndex ? "active" : ""}" data-active="${i}">
-               <strong>${escapeHtml5(r.name)}</strong>
-               <span>${schoolById2(r.schoolId).name}${i === 0 ? " \xB7 pierwszy" : ""}</span>
+             <button class="choice tile ${i === state3.activeIndex ? "active" : ""}" data-active="${i}">
+               <strong class="tile-title">${escapeHtml5(r.name)}</strong>
+               <span class="tile-cap">${schoolById2(r.schoolId).name}${i === 0 ? " \xB7 pierwszy" : ""}</span>
              </button>`
       ).join("")}
          </div>`;
@@ -4950,7 +5582,11 @@
         solo ? `Twoja tura \xB7 nr ${state3.turnNumber || 1}` : `Tura: ${escapeHtml5(p.name)}`,
         `
         ${picker}
-        <p class="lead">${solo ? "Fazy I \u2192 II \u2192 III. Licznik tur liczy si\u0119 automatycznie (po \u201EKoniec tury\u201D). Start: 5 kart, 3 z\u0142ota." : "Aktywny rozgrywa I \u2192 II \u2192 III. Kolejno\u015B\u0107 zgodnie z zegarem."}</p>
+        <ol class="p3-steps p3-steps--phases">
+          <li class="p3-step"><span class="tile-num">I</span><span class="tile-art tile-art--icon">${ICO.move()}</span><strong>Ruch i akcje</strong></li>
+          <li class="p3-step"><span class="tile-num">II</span><span class="tile-art"><img src="./img/cards/monster-back.webp" alt="" /></span><strong>Walka, medytacja albo eksploracja</strong></li>
+          <li class="p3-step"><span class="tile-num">III</span><span class="tile-art p3-scene">${fanHtml(handFaces(p.schoolId, 3))}</span><strong>Dobierz i kup kart\u0119</strong></li>
+        </ol>
         ${solo || (state3.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
       `
       );
@@ -4982,15 +5618,19 @@
       ]);
       return;
     }
+    if (screen === "poker") {
+      renderPoker();
+      return;
+    }
     if (screen === "phase1-start") {
       turnShell(
-        "Faza I \u2014 start",
+        "Faza I \u2014 ruch",
         `
-        <p class="lead"><strong>${escapeHtml5(p.name)}</strong>: <em>obowi\u0105zkowy ruch</em> albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz.</p>
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam si\u0119</strong><span>Mapa \u2014 kliknij s\u0105siada</span></button>
-          <button class="choice" data-goto="phase2"><strong>Id\u0119 do fazy II</strong><span>Bez ruchu</span></button>
-        </div>
+        ${tileGridHtml([
+          { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: "./img/pawns/witcher-figure.png" },
+          { goto: "phase2", title: "Zostaj\u0119", cap: "Id\u0119 do fazy II", icon: ICO.phase2() }
+        ])}
+        ${moreHtml("Jak si\u0119 ruszy\u0107 i zasady", `<p>Ruch jest obowi\u0105zkowy albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz. Do fazy II mo\u017Cesz przej\u015B\u0107 w ka\u017Cdej chwili; bez kart na r\u0119ce musisz.</p>${MOVE_HELP}`)}
       `
       );
       bindChoices();
@@ -5014,17 +5654,22 @@
       turnShell(
         "Faza I \u2014 ruch na mapie",
         `
-        <p class="lead"><strong>${escapeHtml5(p.name)}</strong> \xB7 kliknij s\u0105siada (z\u0142ota obw\xF3dka). Opis wyskoczy nad map\u0105 \u2014 bez prze\u0142adowania strony.</p>
-        ${mapSvgHtml(state3.board, state3.roster, {
+        <div class="th-split th-split--map">
+          <div class="th-split__main">
+            ${mapSvgHtml(state3.board, state3.roster, {
           schoolById: schoolById2,
           highlightFromId: fromId,
           popupHtml: popupInner
         })}
-        <div id="move-pick-footer">
-          ${destOk ? `<p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml5(
-          locById(state3.turn.moveTo)?.name || "?"
-        )}</strong></p>
-                 <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Id\u0119 tutaj \u2014 wyb\xF3r kosztu</button></div>` : `<p class="tip">Kliknij <strong>pod\u015Bwietlone</strong> pole \u2014 kr\xF3tki opis pojawi si\u0119 nad map\u0105 (3 s / klik poza).</p>`}
+          </div>
+          <aside class="th-split__side">
+            <p class="th-hint">Kliknij <strong>pod\u015Bwietlone pole</strong> na mapie.</p>
+            <div id="th-loc-card" class="th-loc-card">${popupInner || ""}</div>
+            <div id="move-pick-footer">
+              ${destOk ? `<p class="th-chosen">Wybrano: <strong>${escapeHtml5(locById(state3.turn.moveTo)?.name || "?")}</strong></p>
+                     <button type="button" class="btn btn-primary th-go" id="confirm-dest">Id\u0119 tutaj</button>` : `<p class="th-chosen th-chosen--none">Nie wybrano pola</p>`}
+            </div>
+          </aside>
         </div>
       `
       );
@@ -5062,14 +5707,16 @@
             roster: state3.roster,
             monsters: state3.board.monsters
           });
+          const locCard = appEl3.querySelector("#th-loc-card");
+          if (locCard) locCard.innerHTML = popup.innerHTML;
           bindMapLocPopup(appEl3);
         }
         const footer = appEl3.querySelector("#move-pick-footer");
         if (footer) {
           const name = locById(toId)?.name || "?";
           footer.innerHTML = `
-          <p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml5(name)}</strong></p>
-          <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Id\u0119 tutaj \u2014 wyb\xF3r kosztu</button></div>`;
+          <p class="th-chosen">Wybrano: <strong>${escapeHtml5(name)}</strong></p>
+          <button type="button" class="btn btn-primary th-go" id="confirm-dest">Id\u0119 tutaj</button>`;
           footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
             if (!state3.turn.moveTo) return;
             setTurn("I", "move-cost", { moveTo: state3.turn.moveTo, moveCost: null });
@@ -5110,21 +5757,23 @@
       turnShell(
         "Faza I \u2014 koszt ruchu",
         `
-        ${destinationPreviewHtml(to.id, {
+        ${moreHtml("Co jest na tym polu? (akcje, potw\xF3r, wied\u017Amini)", destinationPreviewHtml(to.id, {
           player: p,
           roster: state3.roster,
           monsters: state3.board.monsters
-        })}
+        }))}
         ${moveCostChooserHtml({
           fromLoc: from,
           toLoc: to,
           playerName: p.name,
-          selectedCostId: state3.turn.moveCost
+          selectedCostId: state3.turn.moveCost,
+          player: p
         })}
         <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart \xB7 <strong>${p.gold ?? 0}</strong> z\u0142ota \u2014 po wyborze odejmiemy koszt.</p>
       `
       );
       bindMoveCostTurn();
+      bindChoices();
       addTurnButtons([
         { id: "back", label: "Inny cel", onClick: () => setTurn("I", "move-pick", { clearMove: true }) }
       ]);
@@ -5157,14 +5806,15 @@
         `
         ${questArrivalHtml(p, p.locationId)}
         ${mon && here ? monsterEncounterHtml(here, mon) : ""}
-        <p class="lead">Jeste\u015B na <strong>${here ? escapeHtml5(here.name) : "\u2014"}</strong>. Mo\u017Cesz zrobi\u0107 akcje obszaru, rozwi\u0105za\u0107 zadanie, ruszy\u0107 si\u0119 znowu albo przej\u015B\u0107 do fazy II.</p>
+        <p class="tile-lead">Jeste\u015B na: <strong>${here ? escapeHtml5(here.name) : "\u2014"}</strong></p>
         ${locationActionGuideHtml(here)}
-        ${phase1AfterMove(solo)}
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam si\u0119 znowu</strong><span>Znowu wyb\xF3r celu + koszt kart</span></button>
-          <button class="choice" data-goto="phase2"><strong>Przechodz\u0119 do fazy II</strong><span>Walka / medytacja / eksploracja \u2014 wyb\xF3r 1</span></button>
-        </div>
-        <details style="margin-top:1rem"><summary><strong>\u015Aci\u0105ga wszystkich akcji obszar\xF3w</strong></summary>${LOCATION_ACTIONS}</details>
+        ${tileGridHtml([
+          { goto: "move", title: "Ruszam si\u0119 znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
+          { goto: "poker", title: "Ko\u015Bciany poker", cap: pokerOptions().some((o) => o.mode !== "practice" && !o.disabled) ? "Mo\u017Cna zagra\u0107 tutaj!" : "Rzu\u0107 ko\u015B\u0107mi w aplikacji", icon: dieFaceSvgHtml(5) },
+          { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() }
+        ])}
+        ${moreHtml("Co jeszcze mog\u0119 w fazie I?", phase1AfterMove(solo))}
+        ${moreHtml("\u015Aci\u0105ga wszystkich akcji obszar\xF3w", LOCATION_ACTIONS)}
       `
       );
       bindChoices();
@@ -5175,17 +5825,12 @@
       ensureCombatTrack(p);
       const med = meditationStatus(p, { isSolo: solo });
       const fight = fightOptionsFor(p);
-      if (!fight.can && !med.can) {
-        p.nowDoing = "eksploracja";
-        saveState3();
-        setTurn("II", "explore");
-        return;
-      }
       turnShell(
         "Faza II \u2014 wyb\xF3r",
         `
         ${med.can ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dost\u0119pna!</strong> ${escapeHtml5(med.reason)}</p>` : ""}
-        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : ""}
+        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : `<p class="warn" style="padding:0.55rem 0.9rem"><strong>Walka niedost\u0119pna:</strong> ${escapeHtml5(fight.reason)}</p>`}
+        ${!med.can ? `<p class="note" style="margin:0.2rem 0 0.5rem"><strong>Medytacja niedost\u0119pna:</strong> ${escapeHtml5(med.reason)}</p>` : ""}
         ${phase2Choices(solo, {
           meditateEnabled: med.can,
           meditateHint: med.reason,
@@ -5220,6 +5865,7 @@
         fightBranchHtml({
           monsterEnabled: fight.canMonster,
           witcherEnabled: fight.canWitcher,
+          onSchool: fight.onSchool,
           hint: fight.reason
         })
       );
@@ -5245,22 +5891,22 @@
       turnShell(
         "Walka z potworem \u2014 co teraz?",
         `
-        ${monsterEncounterHtml(here, mon, { inFight: true })}
-        <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" id="jump-fight-result">Przejd\u017A do wyniku walki \u2193</button></p>
-        ${questArrivalHtml(p, p.locationId)}
-        <p class="${hasTrail ? "tip" : "warn"}"><strong>\u017Beton tropu:</strong> ${hasTrail ? `Masz trop terenu tego pola (${here?.terrain || "?"}) \u2192 <strong>Ty zaczynasz</strong> walk\u0119.` : `Brak tropu na ten teren \u2192 <strong>najpierw tura potwora</strong>.`}</p>
-        ${attrsAdjustHtml(p)}
-        ${trailsHtml(p, { editable: true, board: state3.board })}
-        ${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}
-        ${fightMonster(solo)}
-        <div class="guide-box" id="fight-result" style="margin-top:0.85rem">
-          <p class="step-kicker" style="margin:0">Wynik walki</p>
-          <p class="lead" style="margin:0.35rem 0 0">Faza II = <strong>1 wyb\xF3r</strong> (walka <em>albo</em> medytacja <em>albo</em> eksploracja). Po walce idziesz do <strong>fazy III</strong> \u2014 nie eksplorujesz w tej samej turze.</p>
-          <div class="choice-grid" style="margin-top:0.65rem">
-            <button type="button" class="choice" data-fight-outcome="defeat"><strong>Pokonany</strong><span>Talia potwora = 0</span></button>
-            <button type="button" class="choice" data-fight-outcome="drive"><strong>Odp\u0119dzony</strong><span>Ty pad\u0142e\u015B, u potwora &lt; 2 kart</span></button>
-            <button type="button" class="choice" data-fight-outcome="loss"><strong>Kl\u0119ska</strong><span>Ty pad\u0142e\u015B, u potwora \u2265 2 kart</span></button>
+        <div class="th-split th-split--fight">
+          <div class="th-split__main">
+            ${monsterEncounterHtml(here, mon, { inFight: true })}
+            ${questArrivalHtml(p, p.locationId)}
+            <p class="th-trail ${hasTrail ? "is-ok" : "is-warn"}"><strong>${hasTrail ? "Masz trop \u2014 zaczynasz Ty" : "Brak tropu \u2014 zaczyna potw\xF3r"}</strong><span>${hasTrail ? `Trop terenu tego pola (${here?.terrain || "?"}).` : "Bez tropu tego terenu najpierw tura potwora."}</span></p>
+            ${moreHtml("Walka krok po kroku", fightMonster(solo))}
+            ${moreHtml("Tracker: atrybuty, tropy, karty i z\u0142oto", `${attrsAdjustHtml(p)}${trailsHtml(p, { editable: true, board: state3.board })}${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}`)}
           </div>
+          <aside class="th-split__side" id="fight-result">
+            <p class="th-hint"><strong>Jak si\u0119 sko\u0144czy\u0142a walka?</strong></p>
+            ${tileGridHtml([
+          { data: 'data-fight-outcome="defeat"', title: "Pokonany", cap: "Talia potwora = 0", icon: ICO.trophy() },
+          { data: 'data-fight-outcome="drive"', title: "Odp\u0119dzony", cap: "Pad\u0142e\u015B, potworowi &lt; 2 kart", icon: ICO.monster() },
+          { data: 'data-fight-outcome="loss"', title: "Kl\u0119ska", cap: "Pad\u0142e\u015B, potworowi \u2265 2 kart", icon: ICO.shield() }
+        ])}
+          </aside>
         </div>
       `
       );
@@ -5275,6 +5921,7 @@
       appEl3.querySelectorAll("[data-fight-outcome]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const kind = btn.getAttribute("data-fight-outcome");
+          if (kind === "loss") p.phase3Target = 2;
           const plan = monsterFightOutcomePlan({
             kind,
             isSolo: solo,
@@ -5440,6 +6087,7 @@
           if (!opp) return;
           ensureCombatTrack(opp);
           const attackerWins = kind === "win";
+          if (!attackerWins) p.phase3Target = 2;
           const winner = attackerWins ? p : opp;
           const loser = attackerWins ? opp : p;
           const gold = GOLD_VS_WITCHER_BY_REP[Math.min(3, loser.reputation || 0)] ?? 1;
@@ -5543,13 +6191,16 @@
         `
         <p class="tip"><strong>OK \u2014 mo\u017Cesz medytowa\u0107.</strong> ${escapeHtml5(med.reason)}</p>
         <p class="note">${(p.reputation || 0) < 3 ? "Po wzi\u0119ciu trofeum: +1 reputacji i zm\u0119czenie (wg toru reputacji), potem faza III." : "Masz ju\u017C 3 reputacji: dostajesz kart\u0119 trofeum i jej zdolno\u015B\u0107, ale bez +reputacji i bez zm\u0119czenia. To nie ko\u0144czy gry."}</p>
-        ${meditate(solo)}
+        ${tileGridHtml(
+          med.available.map((id) => ({
+            data: `data-take-trophy="${id}"`,
+            title: ATTR_KEYS.find((a) => a.id === id)?.label || id,
+            cap: "We\u017A trofeum",
+            img: `./img/trophy-cards/${{ attack: "atak", defense: "obrona", alchemy: "alchemia", specialty: "zdolnosc" }[id] || id}.jpg`
+          }))
+        )}
+        ${moreHtml("Zasady medytacji", meditate(solo))}
         ${attrsAdjustHtml(p)}
-        <div class="actions" style="margin:0.6rem 0">
-          ${med.available.map(
-          (id) => `<button type="button" class="btn btn-primary" data-take-trophy="${id}">We\u017A trofeum: ${ATTR_KEYS.find((a) => a.id === id)?.label || id}</button>`
-        ).join("")}
-        </div>
         <p class="note">${escapeHtml5(med.soloNote)}</p>
       `
       );
@@ -5619,15 +6270,20 @@
       return;
     }
     if (screen === "phase3") {
-      const hint = phase3DrawHint(p.cards || 0);
+      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
       turnShell(
         "Faza III \u2014 dob\xF3r i zakup",
         `
-        ${phase3(solo)}
+        <ol class="p3-steps">
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art p3-scene">${p3SceneDiscard(p.schoolId)}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Wi\u0119cej ni\u017C 3? Zostaw najwy\u017Cej 3. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art p3-scene">${p3SceneDraw(p.schoolId)}</span><strong>Dobierz do ${p.phase3Target || 3} na r\u0119ce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Z w\u0142asnej talii. Pusta? Potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art p3-scene">${p3SceneBuy()}</span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki: koszt \xB1 pole (+1 z lewej, \u22121 z prawej).</span></li>
+        </ol>
+        ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie \u2014 ustaw tracker" })}
         <p class="tip">${escapeHtml5(hint.note)}</p>
         <div class="actions" style="margin:0.5rem 0">
-          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na 3 (po doborze)</button>
+          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na ${p.phase3Target || 3} (po doborze i odrzuceniu)</button>
         </div>
       `
       );
@@ -5635,7 +6291,7 @@
       const setHand = appEl3.querySelector("#phase3-set-hand");
       if (setHand) {
         setHand.addEventListener("click", () => {
-          p.cards = 3;
+          p.cards = p.phase3Target || 3;
           saveState3();
           render3();
         });
@@ -5656,8 +6312,8 @@
       return;
     }
     if (screen === "turn-summary") {
-      const hint = phase3DrawHint(p.cards || 0);
-      const next = state3.roster[(state3.activeIndex + 1) % state3.players];
+      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
+      const next2 = state3.roster[(state3.activeIndex + 1) % state3.players];
       turnShell(
         solo ? `Podsumowanie \xB7 tura ${state3.turnNumber || 1}` : "Podsumowanie tury",
         turnSummaryHtml(p, {
@@ -5671,7 +6327,7 @@
       addTurnButtons([
         {
           id: "next",
-          label: solo ? `Koniec tury ${state3.turnNumber || 1} \u2192 start tury ${(state3.turnNumber || 1) + 1}` : `Koniec tury \u2192 ${escapeHtml5(next.name)}`,
+          label: solo ? `Koniec tury ${state3.turnNumber || 1} \u2192 start tury ${(state3.turnNumber || 1) + 1}` : `Koniec tury \u2192 ${escapeHtml5(next2.name)}`,
           primary: true,
           onClick: () => nextPlayer()
         },
@@ -5991,7 +6647,7 @@
   function sleep(ms) {
     return new Promise((r) => window.setTimeout(r, ms));
   }
-  function remixActionShuffleFaces(root) {
+  function remixActionShuffleFaces(root2) {
     const pool = [...guideActionDeckShuffleSrcs()];
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -5999,14 +6655,14 @@
     }
     const v = ACTION_DECK_ASSET_V;
     const fb = guideActionDeckFallbackSrc();
-    root.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
+    root2.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
       const src = pool[i % pool.length];
       img.src = `${src}?v=${v}`;
       img.setAttribute("data-fallback", `${fb}?v=${v}`);
     });
   }
-  function bindPrepCardImages(root) {
-    root.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
+  function bindPrepCardImages(root2) {
+    root2.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
       img.addEventListener(
         "error",
         () => {
@@ -6017,11 +6673,11 @@
       );
     });
   }
-  function bindActionDeckLayoutSync(root) {
-    const stack = root.querySelector(".player-board-scan__stack--action-deck");
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    const wrap = root.querySelector(".player-board-action-shuffle-wrap");
-    const zone = root.querySelector(".player-board-action-deck-zone");
+  function bindActionDeckLayoutSync(root2) {
+    const stack = root2.querySelector(".player-board-scan__stack--action-deck");
+    const shuffle = root2.querySelector("#pb-action-shuffle");
+    const wrap = root2.querySelector(".player-board-action-shuffle-wrap");
+    const zone = root2.querySelector(".player-board-action-deck-zone");
     if (!stack || !shuffle || !wrap) return () => {
     };
     const img = stack.querySelector(".player-board-scan__img");
@@ -6049,11 +6705,11 @@
         const shiftLeftPx = boardW * ACTION_DECK_CARDS_SHIFT_LEFT_FRAC + cardW * ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC;
         const shiftDownPx = boardH * ACTION_DECK_CARDS_SHIFT_DOWN_FRAC;
         zone.style.transform = `translate(${-shiftLeftPx}px, calc(-50% + ${shiftDownPx}px))`;
-        const hintAside = root.querySelector(".pb-action-school-mark--deck-corner");
+        const hintAside = root2.querySelector(".pb-action-school-mark--deck-corner");
         if (hintAside) hintAside.style.transform = "";
         requestAnimationFrame(() => {
-          const caption = root.querySelector(".player-board-prep-panel--action-caption");
-          const hint = root.querySelector(".pb-action-school-mark__sample");
+          const caption = root2.querySelector(".player-board-prep-panel--action-caption");
+          const hint = root2.querySelector(".pb-action-school-mark__sample");
           if (!caption || !hint || !hintAside) return;
           const delta = Math.round(hint.getBoundingClientRect().left - caption.getBoundingClientRect().left);
           if (Math.abs(delta) > 1) {
@@ -6072,11 +6728,11 @@
     requestAnimationFrame(sync);
     return () => ro.disconnect();
   }
-  function bindSchoolActionDeckStep(root) {
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    bindPrepCardImages(root);
-    remixActionShuffleFaces(root);
-    const disconnectLayout = bindActionDeckLayoutSync(root);
+  function bindSchoolActionDeckStep(root2) {
+    const shuffle = root2.querySelector("#pb-action-shuffle");
+    bindPrepCardImages(root2);
+    remixActionShuffleFaces(root2);
+    const disconnectLayout = bindActionDeckLayoutSync(root2);
     if (!shuffle) {
       disconnectLayout();
       return disconnectLayout;
@@ -6089,7 +6745,7 @@
     }
     async function runShufflePasses() {
       for (let pass = 0; pass < 3 && !stop; pass++) {
-        remixActionShuffleFaces(root);
+        remixActionShuffleFaces(root2);
         shuffle.classList.remove("is-shuffling");
         void shuffle.offsetWidth;
         shuffle.classList.add("is-shuffling");
@@ -6169,15 +6825,15 @@
   function waitTransition(el, prop = "transform") {
     return new Promise((resolve) => {
       let done = false;
-      const finish = (ev) => {
+      const finish2 = (ev) => {
         if (ev && ev.propertyName && ev.propertyName !== prop) return;
         if (done) return;
         done = true;
-        el.removeEventListener("transitionend", finish);
+        el.removeEventListener("transitionend", finish2);
         resolve();
       };
-      el.addEventListener("transitionend", finish);
-      window.setTimeout(finish, 820);
+      el.addEventListener("transitionend", finish2);
+      window.setTimeout(finish2, 820);
     });
   }
   function layoutFlyCard(card, from, to, w, h, { fly = false } = {}) {
@@ -6200,8 +6856,8 @@
     const slotW = sl.width;
     return { sr, deckX, deckY, edgeY, slotLeft, slotW };
   }
-  function bindTrophyCardImages(root) {
-    root.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
+  function bindTrophyCardImages(root2) {
+    root2.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
       img.addEventListener(
         "error",
         () => {
@@ -6212,15 +6868,15 @@
       );
     });
   }
-  function bindSchoolTrophyStep(root, opts) {
-    const layout = root.querySelector("#pb-trophy-layout");
-    const shuffle = root.querySelector("#pb-trophy-shuffle");
-    const stack = root.querySelector(".player-board-scan__stack--trophy");
-    const slot = root.querySelector("#pb-trophy-insert-slot");
-    const fly = root.querySelector("#pb-trophy-fly");
-    const under = root.querySelector("#pb-trophy-under");
-    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") || TROPHY_BACK_FALLBACK;
-    bindTrophyCardImages(root);
+  function bindSchoolTrophyStep(root2, opts) {
+    const layout = root2.querySelector("#pb-trophy-layout");
+    const shuffle = root2.querySelector("#pb-trophy-shuffle");
+    const stack = root2.querySelector(".player-board-scan__stack--trophy");
+    const slot = root2.querySelector("#pb-trophy-insert-slot");
+    const fly = root2.querySelector("#pb-trophy-fly");
+    const under = root2.querySelector("#pb-trophy-under");
+    const back = root2.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") || TROPHY_BACK_FALLBACK;
+    bindTrophyCardImages(root2);
     if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
       return;
     }
@@ -6375,8 +7031,8 @@
       </div>
     </div>`;
   }
-  function bindPlayerBoardFigureStep(root) {
-    root.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
+  function bindPlayerBoardFigureStep(root2) {
+    root2.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
       img.addEventListener(
         "error",
         () => {
@@ -6395,7 +7051,7 @@
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
   function schoolArtSrc2(id) {
-    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+    return `./img/schools/${id}.webp?v=11`;
   }
   function dealItemHtml(player, index, playerCount) {
     const res = startResourcesFor(playerCount, index);
@@ -6440,17 +7096,17 @@
   function viewTransitionsSupported() {
     return typeof document.startViewTransition === "function";
   }
-  function legacyPanelLeaveThen(next) {
+  function legacyPanelLeaveThen(next2) {
     const appEl5 = document.getElementById("app");
     const panel = appEl5?.querySelector(".panel");
     if (!panel || !motionEnabled()) {
-      next();
+      next2();
       return Promise.resolve();
     }
     if (panel.classList.contains("is-leaving")) {
       return new Promise((resolve) => {
         window.setTimeout(() => {
-          next();
+          next2();
           resolve();
         }, FLOW_DURATION_MS + 30);
       });
@@ -6458,18 +7114,18 @@
     panel.classList.add("is-leaving");
     return new Promise((resolve) => {
       let finished = false;
-      const finish = () => {
+      const finish2 = () => {
         if (finished) return;
         finished = true;
         panel.removeEventListener("animationend", onEnd);
-        next();
+        next2();
         resolve();
       };
       const onEnd = (event) => {
-        if (event.target === panel) finish();
+        if (event.target === panel) finish2();
       };
       panel.addEventListener("animationend", onEnd);
-      window.setTimeout(finish, FLOW_DURATION_MS + 40);
+      window.setTimeout(finish2, FLOW_DURATION_MS + 40);
     });
   }
   function markPanelEntering() {
@@ -6490,12 +7146,12 @@
     window.setTimeout(done, FLOW_DURATION_MS + 50);
   }
   function runScreenTransition(update, { direction = "forward" } = {}) {
-    const root = document.documentElement;
+    const root2 = document.documentElement;
     if (!motionEnabled()) {
       update();
       return Promise.resolve();
     }
-    root.dataset.vtDir = direction;
+    root2.dataset.vtDir = direction;
     if (viewTransitionsSupported()) {
       try {
         const vt = document.startViewTransition(() => {
@@ -6503,16 +7159,16 @@
         });
         return vt.finished.catch(() => {
         }).finally(() => {
-          delete root.dataset.vtDir;
+          delete root2.dataset.vtDir;
         });
       } catch {
-        delete root.dataset.vtDir;
+        delete root2.dataset.vtDir;
       }
     }
     return legacyPanelLeaveThen(() => {
       update();
       markPanelEntering();
-      delete root.dataset.vtDir;
+      delete root2.dataset.vtDir;
     });
   }
 
@@ -6521,7 +7177,7 @@
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
   function medalSrc(id) {
-    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+    return `./img/schools/${id}.webp?v=11`;
   }
   function mapPawnsPrepPanelHtml({ roster }) {
     const chips = (roster || []).map((p, i) => {
@@ -6761,15 +7417,15 @@
   }
   function mountCoachOverlays(preview) {
     const mapWrap = preview?.querySelector?.(".map-wrap") ?? null;
-    const overlay2 = getMapOverlayLayer(mapWrap);
+    const overlay3 = getMapOverlayLayer(mapWrap);
     const positionRoot = getMapPositionRoot(mapWrap);
-    if (!preview || !overlay2) {
-      return { mapWrap, overlay: overlay2, positionRoot };
+    if (!preview || !overlay3) {
+      return { mapWrap, overlay: overlay3, positionRoot };
     }
     preview.querySelectorAll(".setup-deal").forEach((el) => {
-      if (el.parentElement !== overlay2) overlay2.appendChild(el);
+      if (el.parentElement !== overlay3) overlay3.appendChild(el);
     });
-    return { mapWrap, overlay: overlay2, positionRoot };
+    return { mapWrap, overlay: overlay3, positionRoot };
   }
   function queryActionDeckSlot2(searchRoot) {
     return queryMapSlot(searchRoot, MAP_SLOT.ACTION_POOL) || searchRoot?.querySelector?.(".map-action-deck-slot") || searchRoot?.querySelector?.('.map-card-slot[data-slot="6"]') || null;
@@ -6777,9 +7433,9 @@
 
   // js/map/action-deck-mount.js
   function unmountMainDeckToOverlay(preview, dealRoot) {
-    const overlay2 = preview?.querySelector?.('[data-map-layer="overlay"]');
-    if (!overlay2 || !dealRoot) return;
-    if (dealRoot.parentElement !== overlay2) overlay2.appendChild(dealRoot);
+    const overlay3 = preview?.querySelector?.('[data-map-layer="overlay"]');
+    if (!overlay3 || !dealRoot) return;
+    if (dealRoot.parentElement !== overlay3) overlay3.appendChild(dealRoot);
     dealRoot.classList.remove("is-svg-anchored");
   }
   function isMainDeckSvgAnchored(dealRoot) {
@@ -6838,7 +7494,7 @@
   }
   function setupPotionTrophyDecksHtml({ settled = false, elixirArt, trophyArt, elixirHint, trophyHint } = {}) {
     const done = settled ? " is-dealt is-revealed is-settled is-slot-horizontal" : "";
-    const esc = (t) => String(t || "").replace(/"/g, "&quot;");
+    const esc4 = (t) => String(t || "").replace(/"/g, "&quot;");
     const decks = [
       { deal: 0, id: "elixir", slot: "elixir", name: "Eliksiry", art: elixirArt, hint: elixirHint },
       { deal: 1, id: "trophy", slot: "trophy", name: "Trofea", art: trophyArt, hint: trophyHint }
@@ -6847,7 +7503,7 @@
     <div class="setup-deal setup-deal--explore setup-deal--potions${settled ? " is-ready is-settled-layer is-positioned" : ""}" id="setup-deal-potions" aria-hidden="true">
       ${decks.map(
       (d) => `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc(d.hint)}">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc4(d.hint)}">
           <div class="setup-deal-explore-unit">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${Array.from(
         { length: COMMON_ACTION_DECK_STACK_SIZE },
@@ -6878,11 +7534,11 @@
 
   // js/zoom.js
   var SELECTOR = ".school-board-scan img, .player-board-scan img";
-  var overlay = null;
+  var overlay2 = null;
   function close() {
-    if (!overlay) return;
-    overlay.remove();
-    overlay = null;
+    if (!overlay2) return;
+    overlay2.remove();
+    overlay2 = null;
     document.removeEventListener("keydown", onKey);
   }
   function onKey(e) {
@@ -6892,12 +7548,12 @@
     const svg2 = document.querySelector(".map-svg");
     if (!svg2) return;
     close();
-    overlay = document.createElement("div");
-    overlay.className = "wp-zoom";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Powi\u0119kszona mapa");
-    overlay.innerHTML = `
+    overlay2 = document.createElement("div");
+    overlay2.className = "wp-zoom";
+    overlay2.setAttribute("role", "dialog");
+    overlay2.setAttribute("aria-modal", "true");
+    overlay2.setAttribute("aria-label", "Powi\u0119kszona mapa");
+    overlay2.innerHTML = `
     <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij \u2715</button>
     <div class="wp-zoom__scroll"><div class="wp-zoom__map"></div></div>
     <p class="wp-zoom__hint">Przesuwaj palcem, by obejrze\u0107 ca\u0142\u0105 map\u0119</p>`;
@@ -6909,34 +7565,34 @@
     copy.style.maxHeight = "none";
     const art = copy.querySelector(".map-board-art");
     if (art && !svg2.closest(".setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
-    overlay.querySelector(".wp-zoom__map").appendChild(copy);
-    overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
-    overlay.addEventListener("click", close);
-    document.body.appendChild(overlay);
-    overlay.querySelector("button").focus();
+    overlay2.querySelector(".wp-zoom__map").appendChild(copy);
+    overlay2.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
+    overlay2.addEventListener("click", close);
+    document.body.appendChild(overlay2);
+    overlay2.querySelector("button").focus();
     document.addEventListener("keydown", onKey);
   }
   function open(src, alt) {
     close();
-    overlay = document.createElement("div");
-    overlay.className = "wp-zoom";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", alt || "Powi\u0119kszony skan");
-    overlay.innerHTML = `
+    overlay2 = document.createElement("div");
+    overlay2.className = "wp-zoom";
+    overlay2.setAttribute("role", "dialog");
+    overlay2.setAttribute("aria-modal", "true");
+    overlay2.setAttribute("aria-label", alt || "Powi\u0119kszony skan");
+    overlay2.innerHTML = `
     <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij \u2715</button>
     <div class="wp-zoom__scroll"><img class="wp-zoom__img" alt="" /></div>
     <p class="wp-zoom__hint">Dotknij skan, by przybli\u017Cy\u0107 lub oddali\u0107</p>`;
-    const img = overlay.querySelector("img");
+    const img = overlay2.querySelector("img");
     img.src = src;
     img.alt = alt || "";
     img.addEventListener("click", (e) => {
       e.stopPropagation();
       img.classList.toggle("is-large");
     });
-    overlay.addEventListener("click", close);
-    document.body.appendChild(overlay);
-    overlay.querySelector("button").focus();
+    overlay2.addEventListener("click", close);
+    document.body.appendChild(overlay2);
+    overlay2.querySelector("button").focus();
     document.addEventListener("keydown", onKey);
   }
   function initScanZoom() {
@@ -6974,11 +7630,11 @@
   var ACTION_HINT = "Karta akcji \u2014 z nich sk\u0142ada si\u0119 talia Twojej szko\u0142y. Co robi konkretna karta, sprawd\u017A na jej skanie (dotknij, by powi\u0119kszy\u0107).";
   function initCardHints() {
     let tip = null;
-    let timer = 0;
+    let timer2 = 0;
     let watch = 0;
     const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
     const hide = () => {
-      clearTimeout(timer);
+      clearTimeout(timer2);
       clearInterval(watch);
       if (tip) tip.remove();
       tip = null;
@@ -7018,7 +7674,7 @@
       const el = e.target.closest?.(CARD_HINT_SEL);
       if (!el) return hide();
       show(el);
-      timer = setTimeout(hide, 3500);
+      timer2 = setTimeout(hide, 3500);
     });
     document.addEventListener("click", (e) => {
       if (!e.target.closest?.(CARD_HINT_SEL)) hide();
@@ -7041,14 +7697,14 @@
     }
   }
   function applyUiScale2(scale) {
-    let next = scale === "xl" ? "lg" : scale;
-    next = UI_SCALES.includes(next) ? next : "md";
-    document.documentElement.setAttribute("data-ui-scale", next);
+    let next2 = scale === "xl" ? "lg" : scale;
+    next2 = UI_SCALES.includes(next2) ? next2 : "md";
+    document.documentElement.setAttribute("data-ui-scale", next2);
     try {
-      localStorage.setItem(UI_SCALE_KEY, next);
+      localStorage.setItem(UI_SCALE_KEY, next2);
     } catch {
     }
-    return next;
+    return next2;
   }
   applyUiScale2(loadUiScale2());
   if (!window.__wiedzminKeysBound) {
@@ -7068,8 +7724,8 @@
             opts.findIndex((el) => el.classList.contains("is-selected") || el.getAttribute("aria-checked") === "true")
           );
           const delta = e.key === "ArrowRight" ? 1 : -1;
-          const next = opts[(cur + delta + opts.length) % opts.length];
-          next?.click();
+          const next2 = opts[(cur + delta + opts.length) % opts.length];
+          next2?.click();
           return;
         }
       }
@@ -7196,7 +7852,8 @@
       savedAt,
       turn,
       board,
-      orderDice: Array.isArray(raw.orderDice) ? raw.orderDice.map(Number) : []
+      orderDice: Array.isArray(raw.orderDice) ? raw.orderDice.map(Number) : [],
+      pokerLog: Array.isArray(raw.pokerLog) ? raw.pokerLog.map(String) : []
     };
   }
   function locByIdSafe(id) {
@@ -7267,7 +7924,7 @@
       ([id, label], i) => `
         <li class="splash-medal" style="--i:${i}">
           <span class="splash-medal-disc splash-medal-disc--${id}">
-            <img class="school-art school-art--${id}" src="./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10" alt="" width="96" height="96" decoding="async" />
+            <img class="school-art school-art--${id}" src="./img/schools/${id}.webp?v=11" alt="" width="96" height="96" decoding="async" />
           </span>
           <span>${label}</span>
         </li>`
@@ -7275,33 +7932,33 @@
     </ul>`;
   }
   var splashLeaving = false;
-  function leaveSplashThen(next) {
+  function leaveSplashThen(next2) {
     if (splashLeaving) return;
-    const root = appEl4.querySelector(".splash-screen");
+    const root2 = appEl4.querySelector(".splash-screen");
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!root || reduce) {
-      next();
+    if (!root2 || reduce) {
+      next2();
       return;
     }
     splashLeaving = true;
-    root.classList.add("is-leaving");
-    root.querySelectorAll("button").forEach((btn) => {
+    root2.classList.add("is-leaving");
+    root2.querySelectorAll("button").forEach((btn) => {
       btn.disabled = true;
     });
     let finished = false;
-    const finish = () => {
+    const finish2 = () => {
       if (finished) return;
       finished = true;
       splashLeaving = false;
-      root.removeEventListener("animationend", onEnd);
-      next();
+      root2.removeEventListener("animationend", onEnd);
+      next2();
     };
     const onEnd = (event) => {
-      if (event.target !== root) return;
-      finish();
+      if (event.target !== root2) return;
+      finish2();
     };
-    root.addEventListener("animationend", onEnd);
-    window.setTimeout(finish, 420);
+    root2.addEventListener("animationend", onEnd);
+    window.setTimeout(finish2, 420);
   }
   function startNewAdventure2() {
     leaveSplashThen(() => {
@@ -7546,7 +8203,7 @@
     });
   }
   function schoolArtSrc3(id) {
-    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+    return `./img/schools/${id}.webp?v=11`;
   }
   function playerBoardStepIndex(steps, stepId) {
     const i = steps.findIndex((s) => s.id === stepId);
@@ -7883,10 +8540,10 @@
         item.classList.remove("is-drop-target");
         const to = Number(item.dataset.idx);
         if (dragFrom === null || dragFrom === to) return;
-        const next = [...state4.roster];
-        const [moved] = next.splice(dragFrom, 1);
-        next.splice(to, 0, moved);
-        applyOrderRoster(list, next);
+        const next2 = [...state4.roster];
+        const [moved] = next2.splice(dragFrom, 1);
+        next2.splice(to, 0, moved);
+        applyOrderRoster(list, next2);
         dragFrom = null;
       });
     });
@@ -7898,12 +8555,12 @@
         btn.classList.add("is-rolling");
       }
       if (state4.roster.length < 2) return;
-      const next = [...state4.roster];
-      for (let i = next.length - 1; i > 0; i--) {
+      const next2 = [...state4.roster];
+      for (let i = next2.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [next[i], next[j]] = [next[j], next[i]];
+        [next2[i], next2[j]] = [next2[j], next2[i]];
       }
-      applyOrderRoster(list, next);
+      applyOrderRoster(list, next2);
     });
     appEl4.querySelector("#back-roster").addEventListener("click", () => {
       goBack2("roster");
@@ -7974,15 +8631,15 @@
   ];
   var SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
   var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck", "map-pawns"]);
-  function leaveCoachThen(next, { keepDeals = false } = {}) {
+  function leaveCoachThen(next2, { keepDeals = false } = {}) {
     const coach = appEl4.querySelector(".setup-coach");
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!coach || reduce) {
-      next();
+      next2();
       return;
     }
     if (coach.classList.contains("is-leaving")) {
-      window.setTimeout(next, keepDeals ? 160 : 280);
+      window.setTimeout(next2, keepDeals ? 160 : 280);
       return;
     }
     coach.classList.add("is-leaving");
@@ -7997,7 +8654,7 @@
     if (!keepDeals) {
       appEl4.querySelectorAll(".setup-deal").forEach((el) => el.classList.add("is-leaving"));
     }
-    window.setTimeout(next, keepDeals ? 140 : 260);
+    window.setTimeout(next2, keepDeals ? 140 : 260);
   }
   function setPoolDealCardCost(card, cost) {
     const el = card?.querySelector(".setup-deal-card__cost");
@@ -8280,11 +8937,11 @@
       }
     });
   }
-  function settleCoachDealRoot(root) {
-    if (!root) return;
-    root.classList.add("is-ready", "is-settled-layer", "is-positioned");
-    root.classList.remove("is-leaving");
-    root.querySelectorAll(".setup-deal-card").forEach((c) => {
+  function settleCoachDealRoot(root2) {
+    if (!root2) return;
+    root2.classList.add("is-ready", "is-settled-layer", "is-positioned");
+    root2.classList.remove("is-leaving");
+    root2.querySelectorAll(".setup-deal-card").forEach((c) => {
       const horiz = c.classList.contains("setup-deal-card--pool");
       const explore = c.classList.contains("setup-deal-card--explore");
       c.classList.add("is-dealt", "is-flipped", "is-settled");
@@ -8295,16 +8952,16 @@
       if (horiz) {
         c.classList.add("is-slot-horizontal");
         const i = Number(c.getAttribute("data-deal"));
-        if (root.id === "setup-deal-zero" && Number.isFinite(i)) {
+        if (root2.id === "setup-deal-zero" && Number.isFinite(i)) {
           setPoolDealCardCost(c, SETUP_POOL_ZERO_FINAL_COSTS[i] ?? 0);
         }
       }
     });
-    root.querySelectorAll(
+    root2.querySelectorAll(
       ".setup-loc-token-chip, .setup-monster-token-chip, .setup-gold-chip, .setup-die-chip, .setup-area-card-chip, .setup-spawn-token-chip"
     ).forEach((c) => c.classList.add("is-dealt"));
-    if (root.id === "setup-deal-gold-dice") {
-      root.classList.add("is-revealed-svg");
+    if (root2.id === "setup-deal-gold-dice") {
+      root2.classList.add("is-revealed-svg");
     }
   }
   function coachDealBuilders() {
@@ -8699,9 +9356,9 @@
   var TROPHY_BACK_ART = cardArt("trophy-back");
   var ELIXIR_HINT = "Karta eliksiru \u2014 wypijasz j\u0105 w walce. Eliksiry wypijasz \u0142\u0105cznie do wysoko\u015Bci swojej alchemii w ca\u0142ej walce. Mo\u017Cesz mie\u0107 maksymalnie 4 karty eliksir\xF3w.";
   var TROPHY_DECK_HINT = `Trofea atrybut\xF3w (poziom V) \u2014 ${ATTRIBUTE_TROPHIES.map((t) => `${t.name}: ${t.effect}`).join(" ")}`;
-  function applyMainDeckLandedState(root, { stackOnSlot = true } = {}) {
-    if (!root) return;
-    const cards = [...root.querySelectorAll(".setup-deal-card--main-deck")];
+  function applyMainDeckLandedState(root2, { stackOnSlot = true } = {}) {
+    if (!root2) return;
+    const cards = [...root2.querySelectorAll(".setup-deal-card--main-deck")];
     cards.forEach((c, i) => {
       c.classList.add("is-dealt", "is-settled", "is-slot-horizontal");
       c.classList.remove("is-landing");
@@ -8709,17 +9366,17 @@
     });
     appEl4.querySelector(".setup-screen")?.classList.add("setup-screen--main-deck-settled");
     const preview = appEl4.querySelector(".setup-board-preview--coach");
-    if (preview) unmountMainDeckToOverlay(preview, root);
+    if (preview) unmountMainDeckToOverlay(preview, root2);
     if (!_setupMainDeckPlaced) {
       _setupMainDeckPlaced = true;
       queryActionDeckSlot2(appEl4)?.classList.add("is-coach-deck");
     }
   }
-  function settleMainDeckRoot(root) {
-    if (!root) return;
-    root.classList.add("is-ready", "is-settled-layer", "is-positioned", "is-idle");
-    root.classList.remove("is-leaving", "is-shuffling", "is-flying", "is-seating", "is-loop-out");
-    applyMainDeckLandedState(root);
+  function settleMainDeckRoot(root2) {
+    if (!root2) return;
+    root2.classList.add("is-ready", "is-settled-layer", "is-positioned", "is-idle");
+    root2.classList.remove("is-leaving", "is-shuffling", "is-flying", "is-seating", "is-loop-out");
+    applyMainDeckLandedState(root2);
   }
   function snapMainDeckToSlot(preview) {
     const dealRoot = preview?.querySelector("#setup-deal-main-deck");
@@ -8947,7 +9604,8 @@
       topActive ? "setup-screen--monster-stacks" : "",
       monsterSpawnActive ? "setup-screen--coach-spawn" : "",
       step.id === "monsters" ? "setup-screen--monsters" : "",
-      step.id === "map-pawns" ? "setup-screen--map-pawns" : ""
+      step.id === "map-pawns" ? "setup-screen--map-pawns" : "",
+      step.console ? "setup-screen--console" : ""
     ].filter(Boolean).join(" ");
     shell3(`
     <section class="panel setup-screen${screenMods ? ` ${screenMods}` : ""}">
@@ -8973,12 +9631,13 @@
       </div>
     </section>
   `);
+    if (step.console) bindPlayerConsole(appEl4);
     if (step.id === "monsters") {
       bindMonsterPanelControls2();
       bindSetupMonsterMapClicks();
     }
     const prev = appEl4.querySelector("#prev");
-    const next = appEl4.querySelector("#next");
+    const next2 = appEl4.querySelector("#next");
     const toTurn = appEl4.querySelector("#to-turn");
     if (prev) {
       prev.addEventListener("click", () => {
@@ -9015,8 +9674,8 @@
         else goPrevStep();
       });
     }
-    if (next) {
-      next.addEventListener("click", () => {
+    if (next2) {
+      next2.addEventListener("click", () => {
         if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
           _setupCoachRestored = false;
           leaveCoachThen(
@@ -9088,8 +9747,8 @@
     const deck = queryActionDeckSlot2(preview);
     const slotsOf = (ids) => ids.map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
     const previewOrigin = () => {
-      const root = preview.querySelector(".setup-deal");
-      const r = (root?.offsetParent ?? preview).getBoundingClientRect();
+      const root2 = preview.querySelector(".setup-deal");
+      const r = (root2?.offsetParent ?? preview).getBoundingClientRect();
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     };
     const zeroSlots = slotsOf(SETUP_POOL_ZERO_SLOTS);
@@ -9546,12 +10205,12 @@
           const pauseBeforeDeckReset = motionOk ? 520 : 0;
           const pauseAfterCardsOnDeck = motionOk ? 720 : 0;
           while (bindGen === _coachBindGen && _setupDeckCoachPhase === coachPhaseNum) {
-            const root = appEl4.querySelector(rootId);
-            if (!root || root.classList.contains("is-settled-layer")) break;
-            await runPoolDealRound(root, targetSlots, coachPhaseNum, { rejectThird });
+            const root2 = appEl4.querySelector(rootId);
+            if (!root2 || root2.classList.contains("is-settled-layer")) break;
+            await runPoolDealRound(root2, targetSlots, coachPhaseNum, { rejectThird });
             if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) break;
             if (pauseBeforeDeckReset > 0) await sleep3(pauseBeforeDeckReset);
-            resetPoolDealCycle(root, targetSlots, dealCosts);
+            resetPoolDealCycle(root2, targetSlots, dealCosts);
             if (pauseAfterCardsOnDeck > 0) await sleep3(pauseAfterCardsOnDeck);
           }
         } finally {
@@ -9789,23 +10448,23 @@
           const motionOk = !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
           const pauseBetweenDecks = motionOk ? 380 : 0;
           while (bindGen === _coachBindGen && _setupDeckCoachPhase === phaseNum) {
-            const root = appEl4.querySelector(rootSel);
-            if (!root || root.classList.contains("is-settled-layer")) break;
-            resetExploreDealCycle(root);
+            const root2 = appEl4.querySelector(rootSel);
+            if (!root2 || root2.classList.contains("is-settled-layer")) break;
+            resetExploreDealCycle(root2);
             for (const card of orderedCards) {
               if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
               const isEvents = card.classList.contains("setup-deal-card--explore-events");
-              await prepareExploreFromLeft(root, card);
+              await prepareExploreFromLeft(root2, card);
               for (let pass = 0; pass < 3; pass++) {
                 if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
-                await runExploreShufflePass(root, card);
+                await runExploreShufflePass(root2, card);
               }
-              await runExploreFlyToSlot(root, card);
+              await runExploreFlyToSlot(root2, card);
               if (isEvents) {
-                await runExploreSeatShell(root, card);
-                await runExploreEventsStack(root, card);
+                await runExploreSeatShell(root2, card);
+                await runExploreEventsStack(root2, card);
               } else {
-                await runExploreSeatPortrait(root, card);
+                await runExploreSeatPortrait(root2, card);
               }
               if (pauseBetweenDecks > 0) await sleep3(pauseBetweenDecks);
             }
@@ -10249,30 +10908,33 @@
   }
   function turnShell2(title, body) {
     const tabs = [
-      ["hub", `${ICO.trophy()} Start`],
-      ["I", `${ICO.phase1()}${ICO.move()} Faza I`],
-      ["II", `${ICO.phase2()}${ICO.monster()} Faza II`],
-      ["III", `${ICO.phase3()}${ICO.cardBlue()} Faza III`]
+      ["hub", `${ICO.trophy()}<span>Start</span>`],
+      ["I", `<b>I</b><span>Ruch</span>`],
+      ["II", `<b>II</b><span>Akcja</span>`],
+      ["III", `<b>III</b><span>Karty</span>`]
     ];
     const active = state4.turn.phase;
     const p = activePlayer3();
     const school = schoolById5(p.schoolId);
     shell3(`
-    <section class="panel">
-      <div class="badge-row">
-        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml6(p.name)} <span>${school.name}</span></span>
-        ${isSolo4() ? `<span class="badge">Tura ${state4.turnNumber || 1}</span>` : ""}
-      </div>
-      ${soloTurnBadgeHtml()}
-      <div class="phase-tabs">
-        ${tabs.map(
-      ([id, label]) => `<button class="phase-tab ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
+    <section class="panel turn-hud">
+      <header class="th-bar">
+        <span class="th-who">${schoolIcon(p.schoolId)}<strong>${escapeHtml6(p.name)}</strong><small>${school.name}</small></span>
+        <nav class="th-phases" aria-label="Fazy tury">
+          ${tabs.map(
+      ([id, label]) => `<button class="th-phase ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
     ).join("")}
-      </div>
-      <p class="step-kicker">Przewodnik tury${isSolo4() ? " \xB7 solo" : ""}</p>
-      <h1>${title}</h1>
-      <div class="step-body">${body}</div>
-      <div class="actions" id="turn-actions"></div>
+        </nav>
+        <span class="th-res" aria-label="Zasoby">
+          <span class="th-res__i" title="Karty na r\u0119ce"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i" title="Z\u0142oto"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          ${isSolo4() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state4.turnNumber || 1}</b></span>` : ""}
+        </span>
+      </header>
+      ${soloTurnBadgeHtml()}
+      <h1 class="th-title">${title}</h1>
+      <div class="step-body th-body">${body}</div>
+      <div class="actions th-actions" id="turn-actions"></div>
     </section>
   `);
     bindSoloTurnCounter();
@@ -10314,13 +10976,16 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function nextPlayer2() {
+    const finished = activePlayer3();
+    if (finished) delete finished.phase3Target;
+    state4.pokerLog = [];
     if (isSolo4()) {
       state4.activeIndex = 0;
       state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
     } else {
-      const next = (state4.activeIndex + 1) % state4.players;
-      if (next === 0) state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
-      state4.activeIndex = next;
+      const next2 = (state4.activeIndex + 1) % state4.players;
+      if (next2 === 0) state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
+      state4.activeIndex = next2;
     }
     setTurn2("hub", "hub");
   }
@@ -10398,9 +11063,9 @@
     else render4();
   }
   function bindSetupMonsterMapClicks() {
-    const root = appEl4.querySelector(".setup-monsters-grid");
-    if (!root) return;
-    root.querySelectorAll(".map-node").forEach((g) => {
+    const root2 = appEl4.querySelector(".setup-monsters-grid");
+    if (!root2) return;
+    root2.querySelectorAll(".map-node").forEach((g) => {
       g.addEventListener("click", () => {
         state4.board.selectedLoc = g.getAttribute("data-loc");
         state4.board.placeError = null;
@@ -10475,7 +11140,8 @@
           if (ap && !ap.locationId) placeAtSchool(ap, { force: true });
           state4.board.highlightFrom = ap?.locationId || null;
           setTurn2("I", "move-pick", { clearMove: true });
-        } else if (goto === "fight") setTurn2("II", "fight");
+        } else if (goto === "poker") setTurn2("I", "poker");
+        else if (goto === "fight") setTurn2("II", "fight");
         else if (goto === "meditate") setTurn2("II", "meditate");
         else if (goto === "explore") setTurn2("II", "explore");
         else if (goto === "fight-monster") setTurn2("II", "fight-monster");

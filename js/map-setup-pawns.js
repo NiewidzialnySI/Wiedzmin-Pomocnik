@@ -31,7 +31,7 @@ export function mapPawnsRosterHintHtml(roster) {
 }
 
 function medalSrc(id) {
-  return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  return `./img/schools/${id}.webp?v=11`;
 }
 
 export function mapPawnsPrepPanelHtml({ roster }) {

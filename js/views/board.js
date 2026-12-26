@@ -260,7 +260,7 @@ export function renderBoard() {
       const i = Number(btn.dataset.idx);
       const p = state.roster[i];
       if (!p) return;
-      const hint = phase3DrawHint(p.cards || 0);
+      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
       p.cards = hint.afterDraw;
       saveState();
       render();

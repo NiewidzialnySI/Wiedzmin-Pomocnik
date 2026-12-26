@@ -34,16 +34,16 @@ export function exploreDeckChooserHtml({ selected = null } = {}) {
             selected === "wilds" ? "true" : "false"
           }">
             <img src="./img/explore/wilds.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Dzikie ostępy</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Dzikie ostępy</strong></span>
         </div>
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "city" ? "active" : ""}" data-explore-deck="city" aria-label="Miasto" aria-pressed="${
             selected === "city" ? "true" : "false"
           }">
             <img src="./img/explore/city.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Miasto</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Miasto</strong></span>
         </div>
       </div>
     </div>
