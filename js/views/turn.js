@@ -315,11 +315,13 @@ export function renderTurn() {
           toLoc: to,
           playerName: p.name,
           selectedCostId: state.turn.moveCost,
+          player: p,
         })}
         <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart · <strong>${p.gold ?? 0}</strong> złota — po wyborze odejmiemy koszt.</p>
       `
     );
     bindMoveCostTurn();
+    bindChoices();
     addTurnButtons([
       { id: "back", label: "Inny cel", onClick: () => setTurn("I", "move-pick", { clearMove: true }) },
     ]);

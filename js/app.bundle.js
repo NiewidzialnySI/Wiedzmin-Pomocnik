@@ -1560,7 +1560,14 @@
     const ico = terrainId === "forest" ? ICO.forest() : terrainId === "mountain" ? ICO.mountain() : terrainId === "water" ? ICO.water() : "";
     return `${ico} <strong>${escapeHtml(t.label)}</strong>`;
   }
-  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId }) {
+  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null }) {
+    const lack = (c) => {
+      if (!player) return "";
+      if ((player.cards || 0) < c.cards) return `Za ma\u0142o kart (${player.cards || 0}/${c.cards})`;
+      if ((player.gold || 0) < c.gold) return `Za ma\u0142o z\u0142ota (${player.gold || 0}/${c.gold})`;
+      return "";
+    };
+    const anyOk = !player || MOVE_COSTS.some((c) => !lack(c));
     const to = toLoc;
     const from = fromLoc;
     const terrainLine = to ? `Cel: <strong>${escapeHtml(to.name)}</strong> (#${to.number}) \u2014 teren ${terrainChip(to.terrain)}` : "Wybierz s\u0105siada na mapie / li\u015Bcie.";
@@ -1576,12 +1583,14 @@
       (c) => tileHtml({
         data: `data-move-cost="${c.id}"`,
         title: escapeHtml(c.title),
-        cap: escapeHtml(c.short),
+        cap: escapeHtml(lack(c) || c.short),
+        disabled: !!lack(c),
         active: selectedCostId === c.id,
         icon: c.id === "match" ? to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild() : c.id === "wild" ? ICO.wild() : c.id === "two" ? ICO.cardBlue() + ICO.cardBlue() : ICO.cardBlue() + ICO.gold()
       })
     ).join("")}
       </div>
+      ${anyOk ? "" : `<p class="warn">Nie sta\u0107 Ci\u0119 na ten ruch. Zosta\u0144 na polu i przejd\u017A do fazy II.</p><div class="tile-grid">${tileHtml({ goto: "phase2", title: "Id\u0119 do fazy II", cap: "Bez ruchu", icon: ICO.phase2() })}</div>`}
       ${moreHtml("Zasady ruchu", MOVE_COSTS.map((c) => `<p><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.tip)}</p>`).join("") + `<p>Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz poprawi\u0107 r\u0119cznie).</p>`)}
     </div>
   `;
@@ -5090,12 +5099,14 @@
           fromLoc: from,
           toLoc: to,
           playerName: p.name,
-          selectedCostId: state3.turn.moveCost
+          selectedCostId: state3.turn.moveCost,
+          player: p
         })}
         <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart \xB7 <strong>${p.gold ?? 0}</strong> z\u0142ota \u2014 po wyborze odejmiemy koszt.</p>
       `
       );
       bindMoveCostTurn();
+      bindChoices();
       addTurnButtons([
         { id: "back", label: "Inny cel", onClick: () => setTurn("I", "move-pick", { clearMove: true }) }
       ]);
