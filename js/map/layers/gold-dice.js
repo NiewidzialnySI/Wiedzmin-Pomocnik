@@ -48,14 +48,14 @@ export function goldBankAndDiceSvg() {
     [-0.3, -5.2, 0, 1],
     [3.4, -4.8, 1, 1],
   ];
+  const KINDS = ["gold", "silver", "copper"];
   const golds = coinSpots
-    .map(([dx, dy, silver], i) => {
+    .map(([dx, dy], i) => {
       const data = i < 5 ? ` data-gold="${i}"` : "";
+      const kind = KINDS[(i * 2 + (i > 4 ? 1 : 0)) % 3];
       return `
-      <g class="map-gold-coin${silver ? " map-gold-coin--silver" : ""}"${data} style="--i:${i}" transform="translate(${cx + dx}, ${cy + dy})">
-        <circle class="map-gold-coin-outer" r="${goldR}"/>
-        <circle class="map-gold-coin-inner" r="${goldR * 0.62}"/>
-        <text class="map-gold-coin-mark" text-anchor="middle" dominant-baseline="central">zł</text>
+      <g class="map-gold-coin"${data} style="--i:${i}" transform="translate(${cx + dx}, ${cy + dy})">
+        <image href="./img/gold/coin-${kind}.png" x="${-goldR}" y="${-goldR}" width="${goldR * 2}" height="${goldR * 2}"/>
       </g>`;
     })
     .join("");

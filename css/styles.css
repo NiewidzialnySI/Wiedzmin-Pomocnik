@@ -8412,15 +8412,11 @@ summary.monster-terrain-head {
   .map-gold-dice-setup .map-gold-coin { animation: none; }
 }
 
-/* --- Żetony obok mapy: obszary i potwory (wygląd + wejście) --- */
-.map-loc-token-shadow { fill: rgba(20, 14, 6, 0.32); }
-.map-loc-token-disc { fill: #efe2c0; stroke: #6b5530; stroke-width: 0.35; }
-.map-loc-token-ring { fill: #f8f0d8; stroke: rgba(107, 85, 48, 0.5); stroke-width: 0.2; }
+/* --- Żetony obok mapy: obszary i potwory (wejście) --- */
+.map-loc-token-shadow { fill: rgba(20, 14, 6, 0.3); }
 .map-monster-token-shadow { fill: rgba(20, 14, 6, 0.35); }
-.map-monster-token-well { fill: #5b4429; stroke: #d6b25e; stroke-width: 0.4; stroke-linejoin: round; }
-.map-monster-token-inner { fill: #7a5a34; stroke: rgba(240, 214, 140, 0.55); stroke-width: 0.2; stroke-linejoin: round; }
-.map-monster-token-num { fill: #f6ecd2; font-weight: 700; paint-order: stroke fill; stroke: rgba(30, 20, 8, 0.5); stroke-width: 0.15px; }
-.map-monster-token.is-coach-target .map-monster-token-well { fill: #6e5230; stroke: #f0d27a; stroke-width: 0.6; }
+.map-monster-token-well { fill: #403b34; stroke: rgba(240, 230, 210, 0.18); stroke-width: 0.2; stroke-linejoin: round; }
+.map-monster-token-num { fill: #f0e6d2; font-weight: 700; }
 .map-loc-token-stack, .map-monster-token {
   transform-box: fill-box;
   transform-origin: center;
@@ -8437,18 +8433,11 @@ summary.monster-terrain-head {
   .map-monster-stacks .map-monster-token { animation: none; }
 }
 
-/* Żetony obszarów na kartach i żetony potworów (HTML, rozdawane w krokach) — jak na planszy */
-.setup-area-card-chip {
-  background: radial-gradient(circle at 35% 30%, #4a5a3a 0%, #2a3320 70%, #1c2216 100%) !important;
-  border: 2px solid #d6b25e !important;
-  box-shadow: 0 2px 5px rgba(26, 20, 10, 0.5), inset 0 0 0 1.5px rgba(20, 16, 8, 0.55) !important;
-}
-.setup-spawn-token-chip {
-  background: linear-gradient(160deg, #8a6a3e 0%, #4d3a22 100%) !important;
-  filter: drop-shadow(0 2px 2px rgba(26, 20, 10, 0.5));
-  border: 0 !important;
-  box-shadow: none !important;
-}
+/* Żetony na kartach — te same obrazki co na planszy */
+.setup-area-card-chip { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; filter: drop-shadow(0 2px 3px rgba(26, 20, 10, 0.5)); }
+.setup-area-card-chip img { width: 100% !important; height: 100% !important; }
+.setup-gold-chip { background: url("./img/gold/coin-gold.png") center / contain no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 2px 2px rgba(26, 20, 10, 0.5)); }
+.setup-gold-chip__ring, .setup-gold-chip__mark { display: none; }
 @keyframes wp-token-pop {
   0% { rotate: -20deg; scale: 0.6; }
   65% { rotate: 5deg; scale: 1.12; }

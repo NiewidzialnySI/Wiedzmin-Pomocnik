@@ -33,7 +33,6 @@ export function monsterLevelStacksSvg() {
         <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}">
           <path class="map-monster-token-shadow" d="${hexagonPath(tokenCx, tokenCy + 0.5, tokenR[f.level])}"/>
           <path class="map-monster-token-well" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level])}"/>
-          <path class="map-monster-token-inner" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level] - 0.55)}"/>
           <text class="map-monster-token-num" x="${tokenCx}" y="${tokenCy + 0.15}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
       </g>`;

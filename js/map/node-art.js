@@ -22,12 +22,9 @@ const WAVE = (x, y, s = 1) =>
   `<path d="M${x - 1.8 * s} ${y + 1.5 * s} q0.7 -1.2 1.4 0 t1.4 0 t1.2 0" fill="none" stroke="${LIGHT}" stroke-width="${0.45 * s}" stroke-linecap="round"/>` +
   `<path d="M${x - 1.2 * s} ${y - 1.2 * s} q0.6 -1.1 1.2 0 t1.2 0" fill="none" stroke="${LIGHT}" stroke-width="${0.4 * s}" stroke-linecap="round"/>`;
 
-/** Znak terenu (jak na medalionach planszy) wyśrodkowany w (cx, cy). `wild` = wszystkie trzy. */
+/** Żeton terenu (te same obrazki co żetony obszarów w poradniku) wyśrodkowany w (cx, cy). `wild` = trzy tereny naraz (Behelt Nar). */
 export function terrainGlyphSvg(terrain, cx, cy) {
-  let inner;
-  if (terrain === "forest") inner = TREE(0, 0.2, 1.05);
-  else if (terrain === "mountain") inner = MOUNTAIN(0, 0, 1.05);
-  else if (terrain === "water") inner = WAVE(0, 0, 1.0);
-  else inner = WAVE(0, 0.5, 0.75) + MOUNTAIN(-0.3, -0.4, 0.62) + TREE(0.9, -0.2, 0.7);
-  return `<g class="map-node-glyph" transform="translate(${cx},${cy})" pointer-events="none">${inner}</g>`;
+  const file = terrain === "forest" || terrain === "mountain" || terrain === "water" ? terrain : "wild";
+  const d = 6.2;
+  return `<image class="map-node-glyph" href="./img/terrain/${file}.png" x="${cx - d / 2}" y="${cy - d / 2}" width="${d}" height="${d}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
 }

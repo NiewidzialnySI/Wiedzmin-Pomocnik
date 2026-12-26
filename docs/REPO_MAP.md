@@ -25,12 +25,12 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/map/constants.js` | 23 | Wspólne wymiary flag / desek (jednostki viewBox SVG planszy stołu). |
 | `js/map/layers/card-slots.js` | 158 |  |
 | `js/map/layers/gold-dice.js` | 69 |  |
-| `js/map/layers/location-fight.js` | 49 |  |
-| `js/map/layers/monster-stacks.js` | 44 |  |
+| `js/map/layers/location-fight.js` | 47 |  |
+| `js/map/layers/monster-stacks.js` | 43 |  |
 | `js/map/layers/round-flags.js` | 27 |  |
 | `js/map/layers/terrain-art.js` | 143 |  |
 | `js/map/layers/wood-panel.js` | 31 | Drewniane deski po prawej — złączone z mapą. |
-| `js/map/node-art.js` | 34 | Małe rysunki do węzłów mapy: znaki terenu na medalionie i sześciokąt żetonu potwora. |
+| `js/map/node-art.js` | 31 | Małe rysunki do węzłów mapy: znaki terenu na medalionie i sześciokąt żetonu potwora. |
 | `js/map/overlay-layer.js` | 59 |  |
 | `js/map/road-geometry.js` | 106 |  |
 | `js/map/shell-geometry.js` | 41 |  |
@@ -84,7 +84,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, registerViewContext:95, renderTurn:99
 
-## css/styles.css (8468 linii) — sekcje
+## css/styles.css (8457 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -150,8 +150,8 @@ buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, 
 - 8353: Kostki: grafika SVG jak prawdziwe (czarny sześcian, kremowa ściana, rzymska cyfra)
 - 8371: Wąski kafelek z podpowiedzią (faza 0): mniejsze litery, żeby tekst się mieścił
 - 8382: --- Bank złota i kości (u dołu po prawej): wygląd i wejście ---
-- 8415: --- Żetony obok mapy: obszary i potwory (wygląd + wejście) ---
-- 8440: Żetony obszarów na kartach i żetony potworów (HTML, rozdawane w krokach) — jak na planszy
+- 8415: --- Żetony obok mapy: obszary i potwory (wejście) ---
+- 8436: Żetony na kartach — te same obrazki co na planszy
 
 ## Inne
 

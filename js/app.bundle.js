@@ -2354,7 +2354,6 @@
         <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}">
           <path class="map-monster-token-shadow" d="${hexagonPath(tokenCx, tokenCy + 0.5, tokenR[f.level])}"/>
           <path class="map-monster-token-well" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level])}"/>
-          <path class="map-monster-token-inner" d="${hexagonPath(tokenCx, tokenCy, tokenR[f.level] - 0.55)}"/>
           <text class="map-monster-token-num" x="${tokenCx}" y="${tokenCy + 0.15}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
       </g>`;
@@ -2372,7 +2371,7 @@
     const fightX = woodX - fightW - rightPad;
     const fightY = yTop - fightH - mapGap;
     const r = 3.15;
-    const img = 4.9;
+    const img = r * 2;
     const tokenGap = 7.05;
     const tokenRight = fightX - 0.85 - r;
     const terrains = [
@@ -2388,8 +2387,6 @@
       (t, i) => `
       <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="\u017Betony obszar\xF3w \u2014 ${t.label}">
         <ellipse class="map-loc-token-shadow" cx="${t.x}" cy="${cy + 0.55}" rx="${r}" ry="${r * 0.92}"/>
-        <circle class="map-loc-token-disc" cx="${t.x}" cy="${cy}" r="${r}"/>
-        <circle class="map-loc-token-ring" cx="${t.x}" cy="${cy}" r="${r - 0.55}"/>
         <circle class="map-loc-token-well" cx="${t.x}" cy="${cy}" r="${r}" fill="none"/>
         <image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${cy - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/>
       </g>`
@@ -2463,13 +2460,13 @@
       [-0.3, -5.2, 0, 1],
       [3.4, -4.8, 1, 1]
     ];
-    const golds = coinSpots.map(([dx, dy, silver], i) => {
+    const KINDS = ["gold", "silver", "copper"];
+    const golds = coinSpots.map(([dx, dy], i) => {
       const data = i < 5 ? ` data-gold="${i}"` : "";
+      const kind = KINDS[(i * 2 + (i > 4 ? 1 : 0)) % 3];
       return `
-      <g class="map-gold-coin${silver ? " map-gold-coin--silver" : ""}"${data} style="--i:${i}" transform="translate(${cx + dx}, ${cy + dy})">
-        <circle class="map-gold-coin-outer" r="${goldR}"/>
-        <circle class="map-gold-coin-inner" r="${goldR * 0.62}"/>
-        <text class="map-gold-coin-mark" text-anchor="middle" dominant-baseline="central">z\u0142</text>
+      <g class="map-gold-coin"${data} style="--i:${i}" transform="translate(${cx + dx}, ${cy + dy})">
+        <image href="./img/gold/coin-${kind}.png" x="${-goldR}" y="${-goldR}" width="${goldR * 2}" height="${goldR * 2}"/>
       </g>`;
     }).join("");
     return `
@@ -2738,17 +2735,10 @@
     }
     return `M${pts.join(" L")} Z`;
   }
-  var LIGHT = "#f4ecd8";
-  var TREE = (x, y, s = 1) => `<path d="M${x} ${y - 2.1 * s} L${x + 1.05 * s} ${y - 0.3 * s} H${x + 0.55 * s} L${x + 1.35 * s} ${y + 1 * s} H${x - 1.35 * s} L${x - 0.55 * s} ${y - 0.3 * s} H${x - 1.05 * s} Z" fill="${LIGHT}"/><rect x="${x - 0.2 * s}" y="${y + 1 * s}" width="${0.4 * s}" height="${0.5 * s}" fill="${LIGHT}"/>`;
-  var MOUNTAIN = (x, y, s = 1) => `<path d="M${x - 2.2 * s} ${y + 1.4 * s} L${x - 0.5 * s} ${y - 1.5 * s} L${x + 0.5 * s} ${y + 0.1 * s} L${x + 1.2 * s} ${y - 0.8 * s} L${x + 2.3 * s} ${y + 1.4 * s} Z" fill="${LIGHT}"/>`;
-  var WAVE = (x, y, s = 1) => `<path d="M${x - 2.1 * s} ${y + 0.2 * s} q0.7 -1.3 1.4 0 t1.4 0 t1.4 0" fill="none" stroke="${LIGHT}" stroke-width="${0.5 * s}" stroke-linecap="round"/><path d="M${x - 1.8 * s} ${y + 1.5 * s} q0.7 -1.2 1.4 0 t1.4 0 t1.2 0" fill="none" stroke="${LIGHT}" stroke-width="${0.45 * s}" stroke-linecap="round"/><path d="M${x - 1.2 * s} ${y - 1.2 * s} q0.6 -1.1 1.2 0 t1.2 0" fill="none" stroke="${LIGHT}" stroke-width="${0.4 * s}" stroke-linecap="round"/>`;
   function terrainGlyphSvg(terrain, cx, cy) {
-    let inner;
-    if (terrain === "forest") inner = TREE(0, 0.2, 1.05);
-    else if (terrain === "mountain") inner = MOUNTAIN(0, 0, 1.05);
-    else if (terrain === "water") inner = WAVE(0, 0, 1);
-    else inner = WAVE(0, 0.5, 0.75) + MOUNTAIN(-0.3, -0.4, 0.62) + TREE(0.9, -0.2, 0.7);
-    return `<g class="map-node-glyph" transform="translate(${cx},${cy})" pointer-events="none">${inner}</g>`;
+    const file = terrain === "forest" || terrain === "mountain" || terrain === "water" ? terrain : "wild";
+    const d = 6.2;
+    return `<image class="map-node-glyph" href="./img/terrain/${file}.png" x="${cx - d / 2}" y="${cy - d / 2}" width="${d}" height="${d}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
   }
 
   // js/board.js
