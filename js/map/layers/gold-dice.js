@@ -1,5 +1,6 @@
 import { woodCardLayout } from "../wood-card-layout.js";
 import { MAP_SLOT } from "../slot-registry.js";
+import { dieFaceSvgInner } from "../../die-faces.js";
 
 export function goldBankAndDiceSvg() {
   const { yTop } = woodCardLayout();
@@ -45,11 +46,11 @@ export function goldBankAndDiceSvg() {
     .map(([gx, gy], i) => {
       const x = cx + gx * step - dieSize / 2;
       const y = diceY0 + gy * step;
-      const pips = pipLayouts[i].map(([px, py]) => pip(x + dieSize * px, y + dieSize * py)).join("");
+      const face = `<svg class="map-die-face" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" viewBox="0 0 100 100">${dieFaceSvgInner(i + 1)}</svg>`;
       return `
       <g class="map-die-slot" data-slot="die-${i}" data-die="${i}">
         <rect class="map-die-well" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" rx="0.45"/>
-        ${pips}
+        ${face}
       </g>`;
     })
     .join("");

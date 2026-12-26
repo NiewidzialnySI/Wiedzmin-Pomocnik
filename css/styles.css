@@ -8281,12 +8281,15 @@ summary.monster-terrain-head {
 
 /* Skany potworów: karta stoi pionowo, wypełnia pole */
 .setup-deal-card--monster .setup-deal-card__face--monster-back,
-.setup-deal-card--monster .setup-deal-card__face--monster {
+.setup-deal-card--monster .setup-deal-card__face--monster,
+.setup-deal-card--fight .setup-deal-card__face--fight-back,
+.setup-deal-card--fight .setup-deal-card__face--fight {
   background: none;
   border: 0;
   overflow: hidden;
 }
 .setup-deal-card--monster .setup-deal-card__face--monster-back::after { content: none; }
+.setup-deal-card--fight .setup-deal-card__art-img.is-upright,
 .setup-deal-card--monster .setup-deal-card__art-img.is-upright {
   position: absolute;
   inset: 0;
@@ -8302,3 +8305,32 @@ summary.monster-terrain-head {
 .setup-deal-card--trophy.is-flipped .setup-deal-card__inner {
   transform: rotateY(360deg);
 }
+
+/* Kostki: grafika SVG jak prawdziwe (czarny sześcian, kremowa ściana, rzymska cyfra) */
+.die-face-svg, .map-die-face { display: block; overflow: visible; }
+.die-face-svg { width: 100%; height: 100%; }
+.d-num { font-family: var(--font-display, serif); font-weight: 700; font-size: 22px; fill: #15130f; stroke: none; }
+.d-num--sm { font-size: 17px; }
+.setup-die-chip__face { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.setup-die-chip { filter: drop-shadow(0 2px 3px rgba(26, 24, 20, 0.4)); }
+.setup-die-chip.is-dealt { animation: wp-die-roll 0.7s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+@keyframes wp-die-roll {
+  0% { rotate: -200deg; scale: 0.8; }
+  70% { rotate: 14deg; scale: 1.08; }
+  100% { rotate: 0deg; scale: 1; }
+}
+.map-die-well { fill: rgba(21, 19, 15, 0.25); }
+
+.setup-deal-card--fight .setup-deal-card__fight-mark { display: none; }
+.setup-deal-card--fight .setup-deal-card__face--fight-back::after { content: none; }
+
+/* Wąski kafelek z podpowiedzią (faza 0): mniejsze litery, żeby tekst się mieścił */
+.setup-screen--coach-flow.setup-screen--coach-phase-0 .setup-coach-side-tile.is-narrow .setup-coach-kicker {
+  font-size: clamp(0.9rem, 0.8rem + 0.35vw, 1.15rem) !important;
+  letter-spacing: 0.01em;
+}
+.setup-screen--coach-flow.setup-screen--coach-phase-0 .setup-coach-side-tile.is-narrow .setup-coach-text {
+  font-size: clamp(0.95rem, 0.85rem + 0.45vw, 1.2rem) !important;
+  line-height: 1.4;
+}
+.setup-coach-side-tile.is-narrow { padding: 0.9rem 1rem 1rem; }

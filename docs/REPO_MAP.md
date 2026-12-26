@@ -7,9 +7,10 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 
 | Plik | Linie | Opis (pierwszy komentarz) |
 |---|--:|---|
-| `js/app.js` | 4407 |  |
+| `js/app.js` | 4432 |  |
 | `js/board.js` | 1060 |  |
 | `js/content.js` | 688 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
+| `js/die-faces.js` | 23 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–V). |
 | `js/explore-deck-prep.js` | 88 |  |
 | `js/guide.js` | 489 |  |
 | `js/icons.js` | 388 | Ikony-ściągi przy stole. Teren = PNG z Gemini; reszta = proste SVG (nie assety z pudełka). |
@@ -23,7 +24,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/map/compose-stage.js` | 43 |  |
 | `js/map/constants.js` | 23 | Wspólne wymiary flag / desek (jednostki viewBox SVG planszy stołu). |
 | `js/map/layers/card-slots.js` | 158 |  |
-| `js/map/layers/gold-dice.js` | 83 |  |
+| `js/map/layers/gold-dice.js` | 84 |  |
 | `js/map/layers/location-fight.js` | 46 |  |
 | `js/map/layers/monster-stacks.js` | 42 |  |
 | `js/map/layers/round-flags.js` | 27 |  |
@@ -54,7 +55,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 ## Indeks funkcji (nazwa:linia) — pliki >300 linii
 
 ### js/app.js
-loadUiScale:136, applyUiScale:146, defaultState:200, isSolo:224, normalizeState:228, locByIdSafe:338, loadState:342, saveState:356, hasContinueSave:371, formatSavedAt:375, continueSummaryParts:387, splashSchoolMedallionsHtml:403, leaveSplashThen:430, startNewAdventure:461, continueAdventure:480, goToTitle:491, ensureRoster:506, applySchoolStarts:540, schoolById:550, activePlayer:554, playerLabel:559, setPlayers:564, leavePanelThen:574, go:578, goBack:594, transitionRender:598, viewCtx:607, render:611, schoolIcon:632, playersLabel:637, exitDoorHtml:645, shell:681, schoolArtSrc:746, playerBoardStepIndex:751, finishPlayerBoardPrep:756, renderPlayerBoard:768, paintOrderItem:947, applyOrderRoster:975, renderOrder:1056, renderDeal:1181, escapeAttr:1217, leaveCoachThen:1260, setPoolDealCardCost:1290, mapBoardFaceBoundsEl:1302, syncZeroPoolPreviewToBoardFace:1309, ensureZeroPoolSlotPreviewHost:1321, addZeroPoolSlotHitArea:1340, poolPreviewCardImg:1361, bindPoolSlotPreviews:1368, bindZeroPoolSlotPreviews:1544, bindRestPoolSlotPreviews:1591, settleCoachDealRoot:1607, coachDealBuilders:1637, startingMonsterLevels:1672, demoMonsterSetupRows:1679, ensureCoachSvgExtras:1695, syncCoachScreenMods:1721, applyCoachPhaseDom:1740, softSetCoachPhase:1829, dealSettledClass:1836, dealRootClass:1840, setupDeckCoachCopy:1844, setupDeckCoachTitle:1924, setupDiePipsHtml:1937, setupAreaTokensOnCardsHtml:1942, setupMonsterSpawnHtml:1959, setupGoldDiceHtml:1985, setupLocFightHtml:2010, setupMonsterStacksHtml:2039, deckArtImgHtml:2064, setupElixirDeckHtml:2074, setupTrophyDeckHtml:2090, applyMainDeckLandedState:2106, settleMainDeckRoot:2123, snapMainDeckToSlot:2131, resetMainDeckCycle:2150, setupMainDeckStackHtml:2183, setupDealCardsHtml:2201, renderSetup:2237, bindSetupDeckCoach:2556, escapeHtml:3943, turnShell:3950, setTurn:3995, nextPlayer:4032, soloTurnBadgeHtml:4045, bindSoloTurnCounter:4059, setupMonstersStepActive:4070, refreshSetupMonstersDom:4078, afterMonsterBoardChange:4101, bindSetupMonsterMapClicks:4107, bindMonsterPanelControls:4119, bindChoices:4174, fightOptionsFor:4198, bindMovePick:4206, bindMoveCostTurn:4215, finishMoveTo:4237, proceedAfterFieldConfirm:4242, bindResourceAdjust:4248, bindAttrAdjust:4263, bindTrailForms:4289, bindFieldChangeModal:4312, bindQuestForms:4334, addTurnButtons:4369, resourcesTable:4386
+loadUiScale:137, applyUiScale:147, defaultState:201, isSolo:225, normalizeState:229, locByIdSafe:339, loadState:343, saveState:357, hasContinueSave:372, formatSavedAt:376, continueSummaryParts:388, splashSchoolMedallionsHtml:404, leaveSplashThen:431, startNewAdventure:462, continueAdventure:481, goToTitle:492, ensureRoster:507, applySchoolStarts:541, schoolById:551, activePlayer:555, playerLabel:560, setPlayers:565, leavePanelThen:575, go:579, goBack:595, transitionRender:599, viewCtx:608, render:612, schoolIcon:633, playersLabel:638, exitDoorHtml:646, shell:682, schoolArtSrc:747, playerBoardStepIndex:752, finishPlayerBoardPrep:757, renderPlayerBoard:769, paintOrderItem:948, applyOrderRoster:976, renderOrder:1057, renderDeal:1182, escapeAttr:1218, leaveCoachThen:1261, setPoolDealCardCost:1291, mapBoardFaceBoundsEl:1303, syncZeroPoolPreviewToBoardFace:1310, ensureZeroPoolSlotPreviewHost:1322, addZeroPoolSlotHitArea:1341, poolPreviewCardImg:1362, bindPoolSlotPreviews:1369, bindZeroPoolSlotPreviews:1545, bindRestPoolSlotPreviews:1592, settleCoachDealRoot:1608, coachDealBuilders:1638, startingMonsterLevels:1673, demoMonsterSetupRows:1680, ensureCoachSvgExtras:1696, syncCoachScreenMods:1722, applyCoachPhaseDom:1741, softSetCoachPhase:1830, dealSettledClass:1837, dealRootClass:1841, setupDeckCoachCopy:1845, setupDeckCoachTitle:1925, setupDiePipsHtml:1938, setupAreaTokensOnCardsHtml:1943, setupMonsterSpawnHtml:1960, setupGoldDiceHtml:1986, setupLocFightHtml:2011, setupMonsterStacksHtml:2049, deckArtImgHtml:2076, setupElixirDeckHtml:2093, setupTrophyDeckHtml:2109, applyMainDeckLandedState:2125, settleMainDeckRoot:2142, snapMainDeckToSlot:2150, resetMainDeckCycle:2169, setupMainDeckStackHtml:2202, setupDealCardsHtml:2220, renderSetup:2256, bindSetupDeckCoach:2575, escapeHtml:3968, turnShell:3975, setTurn:4020, nextPlayer:4057, soloTurnBadgeHtml:4070, bindSoloTurnCounter:4084, setupMonstersStepActive:4095, refreshSetupMonstersDom:4103, afterMonsterBoardChange:4126, bindSetupMonsterMapClicks:4132, bindMonsterPanelControls:4144, bindChoices:4199, fightOptionsFor:4223, bindMovePick:4231, bindMoveCostTurn:4240, finishMoveTo:4262, proceedAfterFieldConfirm:4267, bindResourceAdjust:4273, bindAttrAdjust:4288, bindTrailForms:4314, bindFieldChangeModal:4337, bindQuestForms:4359, addTurnButtons:4394, resourcesTable:4411
 
 ### js/board.js
 defaultBoard:42, noteReputationClaim:66, ensureReputationClaims:80, monsterAt:105, monstersList:111, locationsForTerrain:126, monsterOccupyingTerrain:137, setMonsterForTerrain:150, cycleMonsterTerrain:185, setMonsterTerrainByNumber:197, setMonsterTerrainLevel:216, sanitizeMonstersUniqueTerrain:231, monsterEncounterHtml:260, normalizeMonsterLevel:280, nextMonsterLevelAfterDefeat:289, monsterFightOutcomePlan:299, monsterSpawnSlotHtml:385, monstersPanelHtml:414, ensurePlayerTrack:474, handAfterFatigue:494, phase3DrawHint:502, escapeXml:521, mapSvgHtml:529, schoolRepFill:701, reputationTrackSvg:709, bindMapLocPopup:777, mapToolbarHtml:815, escapeHtml:819, terrainIcon:826, selectedLocPanel:833, movePromptHtml:901, playerTrackerHtml:914
@@ -80,7 +81,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, registerViewContext:95, renderTurn:99
 
-## css/styles.css (8248 linii) — sekcje
+## css/styles.css (8337 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -141,6 +142,10 @@ buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, 
 - 8117: ===== Powiększanie skanów =====
 - 8175: Zakładki faz tury — aktywna ma jasną ikonę, na telefonie w jednym rzędzie.
 - 8208: Grafika kart eliksirów / trofeów w kroku przygotowania
+- 8282: Skany potworów: karta stoi pionowo, wypełnia pole
+- 8303: Obrót w miejscu (pełny obrót) — talia kończy rewersem do góry
+- 8309: Kostki: grafika SVG jak prawdziwe (czarny sześcian, kremowa ściana, rzymska cyfra)
+- 8327: Wąski kafelek z podpowiedzią (faza 0): mniejsze litery, żeby tekst się mieścił
 
 ## Inne
 

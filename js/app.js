@@ -103,6 +103,7 @@ import {
   destinationPreviewHtml,
   mapLocPopupHtml,
 } from "./guide.js";
+import { dieFaceSvgHtml } from "./die-faces.js";
 import { initScanZoom, initCardArtFallback, initCardHints } from "./zoom.js";
 import {
   exploreDeckChooserHtml,
@@ -2000,7 +2001,7 @@ function setupGoldDiceHtml({ settled = false } = {}) {
         .map(
           (face, i) => `
         <div class="setup-die-chip${chipDone}" data-die="${i}" data-deal-die="${i}" data-face="${face}">
-          <span class="setup-die-chip__face" data-pips="${face}" aria-hidden="true">${setupDiePipsHtml(face)}</span>
+          <span class="setup-die-chip__face" data-pips="${face}" aria-hidden="true">${dieFaceSvgHtml(face)}</span>
         </div>`
         )
         .join("")}
@@ -2025,11 +2026,13 @@ function setupLocFightHtml({ settled = false } = {}) {
         </div>`
         )
         .join("")}
-      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0">
+      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0" data-card-hint="Talia walki z potworami — leży zakryta (czerwony rewers) przy potworach, w prawym górnym rogu stołu.">
         <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true">
+            ${deckArtImgHtml(cardArt("monster-back").src, cardArt("monster-back").fallback, "is-upright")}
+          </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--fight">
-            <span class="setup-deal-card__fight-mark" aria-hidden="true">⚔</span>
+            ${deckArtImgHtml(cardArt("monster-back").src, cardArt("monster-back").fallback, "is-upright")}
           </div>
         </div>
       </div>
@@ -2667,10 +2670,16 @@ function bindSetupDeckCoach(phase = 0) {
     const gap = 10;
     const pad = 6;
     const boardRightInPreview = board.right - pr.left;
-    const left = boardRightInPreview + gap;
-    const tileW = Math.max(148, pr.width - pad - left);
+    const rightSpace = pr.width - pad - (boardRightInPreview + gap);
+    const leftSpace = board.left - pr.left - gap - pad;
+    /* Gdy po prawej mało miejsca (mapa wyśrodkowana), tekst idzie na lewą stronę mapy */
+    const useLeft = rightSpace < 340 && leftSpace > rightSpace;
+    const room = useLeft ? leftSpace : rightSpace;
+    const tileW = Math.max(148, Math.min(room, 420));
+    const left = useLeft ? pad + Math.max(0, room - tileW) : boardRightInPreview + gap;
     const top = mapTopRef.top - pr.top;
 
+    tile.classList.toggle("is-narrow", tileW < 340);
     tile.style.width = `${tileW}px`;
     tile.style.left = `${left}px`;
     tile.style.top = `${top}px`;

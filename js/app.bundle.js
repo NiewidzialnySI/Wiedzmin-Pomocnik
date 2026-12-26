@@ -2373,6 +2373,25 @@
     return `<g class="map-loc-fight-setup" data-map-layer="loc-fight" aria-label="\u017Betony obszar\xF3w i talia walki">${tokens}${fight}</g>`;
   }
 
+  // js/die-faces.js
+  var STAR = "50.0,15.0 72.3,83.7 13.9,41.3 86.1,41.3 27.7,83.7 50.0,15.0";
+  var SYMBOLS = {
+    1: `<circle cx="50" cy="50" r="30"/><text x="50" y="60" text-anchor="middle" class="d-num">I</text>`,
+    2: `<circle cx="42" cy="50" r="26"/><circle cx="58" cy="50" r="26"/><circle cx="50" cy="50" r="19"/><text x="50" y="60" text-anchor="middle" class="d-num">II</text>`,
+    3: `<polygon points="50,16 85,80 15,80"/><text x="50" y="72" text-anchor="middle" class="d-num">III</text>`,
+    4: `<rect x="18" y="18" width="64" height="64" rx="3"/><rect x="28" y="28" width="44" height="44" rx="2"/><text x="50" y="62" text-anchor="middle" class="d-num">IV</text>`,
+    5: `<polygon points="${STAR}"/><text x="50" y="63" text-anchor="middle" class="d-num d-num--sm">V</text>`
+  };
+  function dieFaceSvgInner(n) {
+    const k = Math.max(1, Math.min(5, n));
+    return `<rect x="1" y="1" width="98" height="98" rx="16" fill="#15130f"/>
+    <rect x="7" y="7" width="86" height="86" rx="11" fill="#e8e1cc" stroke="#f6f1e2" stroke-width="1.5"/>
+    <g fill="none" stroke="#15130f" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round">${SYMBOLS[k]}</g>`;
+  }
+  function dieFaceSvgHtml(n, cls = "") {
+    return `<svg class="die-face-svg ${cls}" viewBox="0 0 100 100" aria-hidden="true">${dieFaceSvgInner(n)}</svg>`;
+  }
+
   // js/map/layers/gold-dice.js
   function goldBankAndDiceSvg() {
     const { yTop } = woodCardLayout();
@@ -2417,11 +2436,11 @@
     const dice = diceCells.map(([gx, gy], i) => {
       const x = cx + gx * step - dieSize / 2;
       const y = diceY0 + gy * step;
-      const pips = pipLayouts[i].map(([px, py]) => pip(x + dieSize * px, y + dieSize * py)).join("");
+      const face = `<svg class="map-die-face" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" viewBox="0 0 100 100">${dieFaceSvgInner(i + 1)}</svg>`;
       return `
       <g class="map-die-slot" data-slot="die-${i}" data-die="${i}">
         <rect class="map-die-well" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" rx="0.45"/>
-        ${pips}
+        ${face}
       </g>`;
     }).join("");
     const goldR = 2.05;
@@ -8073,10 +8092,6 @@
     if (phase >= 1) return "Wsp\xF3lna talia akcji";
     return fallback;
   }
-  function setupDiePipsHtml(face) {
-    const n = Math.max(1, Math.min(6, face));
-    return Array.from({ length: n }, () => `<i class="setup-die-pip"></i>`).join("");
-  }
   function setupAreaTokensOnCardsHtml({ settled = false } = {}) {
     const rows = demoMonsterSetupRows();
     const chipDone = settled ? " is-dealt" : "";
@@ -8129,7 +8144,7 @@
       ${faces.map(
       (face, i) => `
         <div class="setup-die-chip${chipDone}" data-die="${i}" data-deal-die="${i}" data-face="${face}">
-          <span class="setup-die-chip__face" data-pips="${face}" aria-hidden="true">${setupDiePipsHtml(face)}</span>
+          <span class="setup-die-chip__face" data-pips="${face}" aria-hidden="true">${dieFaceSvgHtml(face)}</span>
         </div>`
     ).join("")}
     </div>`;
@@ -8150,11 +8165,13 @@
           <img src="${t.src}" alt="" decoding="async" />
         </div>`
     ).join("")}
-      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0">
+      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0" data-card-hint="Talia walki z potworami \u2014 le\u017Cy zakryta (czerwony rewers) przy potworach, w prawym g\xF3rnym rogu sto\u0142u.">
         <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true">
+            ${deckArtImgHtml(cardArt("monster-back").src, cardArt("monster-back").fallback, "is-upright")}
+          </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--fight">
-            <span class="setup-deal-card__fight-mark" aria-hidden="true">\u2694</span>
+            ${deckArtImgHtml(cardArt("monster-back").src, cardArt("monster-back").fallback, "is-upright")}
           </div>
         </div>
       </div>
@@ -8641,9 +8658,14 @@
       const gap = 10;
       const pad = 6;
       const boardRightInPreview = board.right - pr.left;
-      const left = boardRightInPreview + gap;
-      const tileW = Math.max(148, pr.width - pad - left);
+      const rightSpace = pr.width - pad - (boardRightInPreview + gap);
+      const leftSpace = board.left - pr.left - gap - pad;
+      const useLeft = rightSpace < 340 && leftSpace > rightSpace;
+      const room = useLeft ? leftSpace : rightSpace;
+      const tileW = Math.max(148, Math.min(room, 420));
+      const left = useLeft ? pad + Math.max(0, room - tileW) : boardRightInPreview + gap;
       const top = mapTopRef.top - pr.top;
+      tile.classList.toggle("is-narrow", tileW < 340);
       tile.style.width = `${tileW}px`;
       tile.style.left = `${left}px`;
       tile.style.top = `${top}px`;
