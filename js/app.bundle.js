@@ -4524,6 +4524,8 @@
   }
 
   // js/views/board.js
+  var tableOverlayHtml;
+  var bindTableOverlay;
   var activePlayer;
   var appEl2;
   var bindMonsterPanelControls;
@@ -4536,7 +4538,7 @@
   var shell2;
   var state2;
   function registerViewContext2(ctx) {
-    ({ activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx);
+    ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx);
   }
   function renderBoard() {
     const board = state2.board;
@@ -4549,10 +4551,16 @@
       <h2>Mapa (schemat)</h2>
       ${mapToolbarHtml(board, state2.roster)}
       <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" data-zoom-map>\u{1F50D} Powi\u0119ksz map\u0119</button></p>
-      ${mapSvgHtml(board, state2.roster, {
+      <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
+        ${mapSvgHtml(board, state2.roster, {
       schoolById,
+      setupPreview: true,
+      setupMapPawns: true,
+      setupCoachPhase: 9,
       highlightFromId: board.highlightFrom || board.movePrompt?.fromId || (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null)
     })}
+        ${tableOverlayHtml()}
+      </div>
       ${selectedLocPanel(board, state2.roster)}
       ${(board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
       player: activePlayer(),
@@ -4584,6 +4592,7 @@
     </section>
   `);
     bindMonsterPanelControls();
+    bindTableOverlay();
     appEl2.querySelectorAll(".map-node").forEach((g) => {
       g.addEventListener("click", () => {
         state2.board.selectedLoc = g.getAttribute("data-loc");
@@ -10538,7 +10547,28 @@
     }).join("");
     return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Z\u0142oto</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
-  registerViewContext2({ activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById5, shell: shell3, state: state4 });
+  function tableOverlayHtml2() {
+    return `
+    <div class="setup-coach" id="setup-coach" hidden>
+      <div class="setup-coach-bubble" id="setup-coach-bubble"></div>
+      <svg class="setup-coach-arrow" id="setup-coach-arrow" aria-hidden="true"></svg>
+    </div>
+    ${setupMainDeckStackHtml({ settled: true })}
+    <div class="setup-deal setup-deal--zero${dealRootClass(true)}" id="setup-deal-zero" data-slots="zero" aria-hidden="true">${setupDealCardsHtml({ costs: SETUP_POOL_ZERO_FINAL_COSTS, settled: true, useCommonBack: true })}</div>
+    <div class="setup-deal setup-deal--rest${dealRootClass(true)}" id="setup-deal-rest" data-slots="rest" aria-hidden="true">${setupDealCardsHtml({ costs: SETUP_POOL_REST_DEAL_COSTS, settled: true, useCommonBack: true })}</div>
+    ${setupExploreDecksHtml({ settled: true })}
+    ${setupPotionTrophyDecksHtml({ settled: true, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT })}
+    ${setupMonsterStacksHtml({ settled: true })}
+    ${setupLocFightHtml({ settled: true })}
+    ${setupGoldDiceHtml({ settled: true })}`;
+  }
+  function bindTableOverlay2() {
+    requestAnimationFrame(() => {
+      bindSetupDeckCoach(9, { runPhase: 99 });
+      window.setTimeout(() => appEl4.querySelectorAll(".is-coach-target").forEach((e) => e.classList.remove("is-coach-target")), 600);
+    });
+  }
+  registerViewContext2({ tableOverlayHtml: tableOverlayHtml2, bindTableOverlay: bindTableOverlay2, activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById5, shell: shell3, state: state4 });
   registerViewContext3({ activePlayer: activePlayer3, addTurnButtons: addTurnButtons2, appEl: appEl4, bindAttrAdjust: bindAttrAdjust2, bindChoices: bindChoices2, bindFieldChangeModal: bindFieldChangeModal2, bindMoveCostTurn: bindMoveCostTurn2, bindQuestForms: bindQuestForms2, bindResourceAdjust: bindResourceAdjust2, bindTrailForms: bindTrailForms2, escapeHtml: escapeHtml6, fightOptionsFor: fightOptionsFor2, go: go4, isSolo: isSolo4, nextPlayer: nextPlayer2, render: render4, resourcesTable: resourcesTable2, saveState: saveState4, schoolById: schoolById5, setTurn: setTurn2, state: state4, turnShell: turnShell2 });
   registerViewContext({ appEl: appEl4, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml6, go: go4, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo4, loadUiScale: loadUiScale2, render: render4, saveState: saveState4, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state4 });
   initScanZoom();

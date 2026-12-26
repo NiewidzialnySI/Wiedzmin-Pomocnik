@@ -5,9 +5,9 @@ import { neighborPickerHtml, applyMoveCost } from "../guide.js";
 import { ensureQuests } from "../quests.js";
 
 // Zależności z app.js (ustawiane raz przez registerViewContext).
-let activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state;
+let tableOverlayHtml, bindTableOverlay, activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state;
 export function registerViewContext(ctx) {
-  ({ activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state } = ctx);
+  ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state } = ctx);
 }
 
 export function renderBoard() {
@@ -21,13 +21,19 @@ export function renderBoard() {
       <h2>Mapa (schemat)</h2>
       ${mapToolbarHtml(board, state.roster)}
       <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" data-zoom-map>🔍 Powiększ mapę</button></p>
-      ${mapSvgHtml(board, state.roster, {
-        schoolById,
-        highlightFromId:
-          board.highlightFrom ||
-          board.movePrompt?.fromId ||
-          (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null),
-      })}
+      <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
+        ${mapSvgHtml(board, state.roster, {
+          schoolById,
+          setupPreview: true,
+          setupMapPawns: true,
+          setupCoachPhase: 9,
+          highlightFromId:
+            board.highlightFrom ||
+            board.movePrompt?.fromId ||
+            (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null),
+        })}
+        ${tableOverlayHtml()}
+      </div>
       ${selectedLocPanel(board, state.roster)}
       ${
         (board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId
@@ -68,6 +74,7 @@ export function renderBoard() {
   `);
 
   bindMonsterPanelControls();
+  bindTableOverlay();
 
   appEl.querySelectorAll(".map-node").forEach((g) => {
     g.addEventListener("click", () => {

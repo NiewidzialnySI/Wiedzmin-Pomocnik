@@ -4445,7 +4445,31 @@ function resourcesTable(n) {
   return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Złoto</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-boardView.registerViewContext({ activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state });
+/** Ekran „Stół”: ten sam, w pełni ułożony stół co po przygotowaniu (bez animacji), z podpowiedziami kart. */
+function tableOverlayHtml() {
+  return `
+    <div class="setup-coach" id="setup-coach" hidden>
+      <div class="setup-coach-bubble" id="setup-coach-bubble"></div>
+      <svg class="setup-coach-arrow" id="setup-coach-arrow" aria-hidden="true"></svg>
+    </div>
+    ${setupMainDeckStackHtml({ settled: true })}
+    <div class="setup-deal setup-deal--zero${dealRootClass(true)}" id="setup-deal-zero" data-slots="zero" aria-hidden="true">${setupDealCardsHtml({ costs: SETUP_POOL_ZERO_FINAL_COSTS, settled: true, useCommonBack: true })}</div>
+    <div class="setup-deal setup-deal--rest${dealRootClass(true)}" id="setup-deal-rest" data-slots="rest" aria-hidden="true">${setupDealCardsHtml({ costs: SETUP_POOL_REST_DEAL_COSTS, settled: true, useCommonBack: true })}</div>
+    ${setupExploreDecksHtml({ settled: true })}
+    ${setupPotionTrophyDecksHtml({ settled: true, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT })}
+    ${setupMonsterStacksHtml({ settled: true })}
+    ${setupLocFightHtml({ settled: true })}
+    ${setupGoldDiceHtml({ settled: true })}`;
+}
+
+function bindTableOverlay() {
+  requestAnimationFrame(() => {
+    bindSetupDeckCoach(9, { runPhase: 99 });
+    window.setTimeout(() => appEl.querySelectorAll(".is-coach-target").forEach((e) => e.classList.remove("is-coach-target")), 600);
+  });
+}
+
+boardView.registerViewContext({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state });
 turnView.registerViewContext({ activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell });
 homeViews.registerViewContext({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state });
 initScanZoom();

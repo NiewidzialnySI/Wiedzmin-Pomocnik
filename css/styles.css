@@ -8694,3 +8694,14 @@ summary.monster-terrain-head {
   .prep-img--card { max-height: 44px; }
   .prep-tiles { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
 }
+
+/* Ekran „Stół”: mapa z całym stołem w normalnym przepływie strony */
+.table-static { height: auto !important; min-height: 0; overflow: visible; }
+.table-static .map-stage { height: auto !important; }
+@media (max-width: 760px) { .table-static .map-svg { height: auto; } }
+.table-static .map-wrap { aspect-ratio: 175.1 / 114; height: auto; width: 100%; }
+@media (max-width: 760px) { .table-static .map-wrap { aspect-ratio: 175.1 / 121; } }
+.table-static { position: relative; aspect-ratio: 175.1 / 114; height: auto !important; pointer-events: auto; }
+.table-static .map-stage { position: absolute; inset: 0; height: 100% !important; }
+.table-static .map-wrap { aspect-ratio: auto; height: 100%; }
+@media (max-width: 760px) { .table-static { aspect-ratio: 175.1 / 121; } }
