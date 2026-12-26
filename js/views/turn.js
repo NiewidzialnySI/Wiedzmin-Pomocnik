@@ -242,21 +242,26 @@ export function renderTurn() {
     turnShell(
       "Faza I — ruch na mapie",
       `
-        <p class="lead"><strong>${escapeHtml(p.name)}</strong> · kliknij sąsiada (złota obwódka). Opis wyskoczy nad mapą — bez przeładowania strony.</p>
-        ${mapSvgHtml(state.board, state.roster, {
-          schoolById,
-          highlightFromId: fromId,
-          popupHtml: popupInner,
-        })}
-        <div id="move-pick-footer">
-          ${
-            destOk
-              ? `<p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml(
-                  locById(state.turn.moveTo)?.name || "?"
-                )}</strong></p>
-                 <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Idę tutaj — wybór kosztu</button></div>`
-              : `<p class="tip">Kliknij <strong>podświetlone</strong> pole — krótki opis pojawi się nad mapą (3 s / klik poza).</p>`
-          }
+        <div class="th-split th-split--map">
+          <div class="th-split__main">
+            ${mapSvgHtml(state.board, state.roster, {
+              schoolById,
+              highlightFromId: fromId,
+              popupHtml: popupInner,
+            })}
+          </div>
+          <aside class="th-split__side">
+            <p class="th-hint">Kliknij <strong>podświetlone pole</strong> na mapie.</p>
+            <div id="th-loc-card" class="th-loc-card">${popupInner || ""}</div>
+            <div id="move-pick-footer">
+              ${
+                destOk
+                  ? `<p class="th-chosen">Wybrano: <strong>${escapeHtml(locById(state.turn.moveTo)?.name || "?")}</strong></p>
+                     <button type="button" class="btn btn-primary th-go" id="confirm-dest">Idę tutaj</button>`
+                  : `<p class="th-chosen th-chosen--none">Nie wybrano pola</p>`
+              }
+            </div>
+          </aside>
         </div>
       `
     );
@@ -297,6 +302,8 @@ export function renderTurn() {
           roster: state.roster,
           monsters: state.board.monsters,
         });
+        const locCard = appEl.querySelector("#th-loc-card");
+        if (locCard) locCard.innerHTML = popup.innerHTML;
         bindMapLocPopup(appEl);
       }
 
@@ -304,8 +311,8 @@ export function renderTurn() {
       if (footer) {
         const name = locById(toId)?.name || "?";
         footer.innerHTML = `
-          <p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml(name)}</strong></p>
-          <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Idę tutaj — wybór kosztu</button></div>`;
+          <p class="th-chosen">Wybrano: <strong>${escapeHtml(name)}</strong></p>
+          <button type="button" class="btn btn-primary th-go" id="confirm-dest">Idę tutaj</button>`;
         footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
           if (!state.turn.moveTo) return;
           setTurn("I", "move-cost", { moveTo: state.turn.moveTo, moveCost: null });
@@ -505,26 +512,22 @@ export function renderTurn() {
     turnShell(
       "Walka z potworem — co teraz?",
       `
-        ${monsterEncounterHtml(here, mon, { inFight: true })}
-        <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" id="jump-fight-result">Przejdź do wyniku walki ↓</button></p>
-        ${questArrivalHtml(p, p.locationId)}
-        <p class="${hasTrail ? "tip" : "warn"}"><strong>Żeton tropu:</strong> ${
-          hasTrail
-            ? `Masz trop terenu tego pola (${here?.terrain || "?"}) → <strong>Ty zaczynasz</strong> walkę.`
-            : `Brak tropu na ten teren → <strong>najpierw tura potwora</strong>.`
-        }</p>
-        ${attrsAdjustHtml(p)}
-        ${trailsHtml(p, { editable: true, board: state.board })}
-        ${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}
-        ${moreHtml("Walka krok po kroku", fightMonster(solo))}
-        <div class="guide-box" id="fight-result" style="margin-top:0.85rem">
-          <p class="step-kicker" style="margin:0">Wynik walki</p>
-          <p class="note" style="margin:0.35rem 0 0">Po walce idziesz do fazy III.</p>
-          ${tileGridHtml([
-            { data: 'data-fight-outcome="defeat"', title: "Pokonany", cap: "Talia potwora = 0", icon: ICO.trophy() },
-            { data: 'data-fight-outcome="drive"', title: "Odpędzony", cap: "Ty padłeś, potworowi &lt; 2 kart", icon: ICO.monster() },
-            { data: 'data-fight-outcome="loss"', title: "Klęska", cap: "Ty padłeś, potworowi ≥ 2 kart", icon: ICO.shield() },
-          ])}
+        <div class="th-split th-split--fight">
+          <div class="th-split__main">
+            ${monsterEncounterHtml(here, mon, { inFight: true })}
+            ${questArrivalHtml(p, p.locationId)}
+            <p class="th-trail ${hasTrail ? "is-ok" : "is-warn"}"><strong>${hasTrail ? "Masz trop — zaczynasz Ty" : "Brak tropu — zaczyna potwór"}</strong><span>${hasTrail ? `Trop terenu tego pola (${here?.terrain || "?"}).` : "Bez tropu tego terenu najpierw tura potwora."}</span></p>
+            ${moreHtml("Walka krok po kroku", fightMonster(solo))}
+            ${moreHtml("Tracker: atrybuty, tropy, karty i złoto", `${attrsAdjustHtml(p)}${trailsHtml(p, { editable: true, board: state.board })}${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}`)}
+          </div>
+          <aside class="th-split__side" id="fight-result">
+            <p class="th-hint"><strong>Jak się skończyła walka?</strong></p>
+            ${tileGridHtml([
+              { data: 'data-fight-outcome="defeat"', title: "Pokonany", cap: "Talia potwora = 0", icon: ICO.trophy() },
+              { data: 'data-fight-outcome="drive"', title: "Odpędzony", cap: "Padłeś, potworowi &lt; 2 kart", icon: ICO.monster() },
+              { data: 'data-fight-outcome="loss"', title: "Klęska", cap: "Padłeś, potworowi ≥ 2 kart", icon: ICO.shield() },
+            ])}
+          </aside>
         </div>
       `
     );

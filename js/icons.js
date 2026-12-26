@@ -13,7 +13,7 @@ function terrainPng(file, className, size = 28) {
 
 /** Medale szkół — PNG z Gemini (bez tła). */
 function schoolPng(file, className, size = 28) {
-  const src = file === "kot" ? "./img/schools/kot-v10.png?v=10" : `./img/schools/${file}.png?v=10`;
+  const src = `./img/schools/${file}.${file === "mantikora" ? "png" : "webp"}?v=11`;
   return `<span class="ico ico-school-img ${className}" aria-hidden="true"><img class="ico-img" src="${src}" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
 }
 

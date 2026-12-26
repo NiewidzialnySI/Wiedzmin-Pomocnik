@@ -22,6 +22,7 @@ import {
   bindSchoolActionDeckStep,
   playerBoardActionDeckMainHtml,
 } from "./player-board-action-deck.js";
+import { bindPlayerConsole } from "./player-console.js";
 import { bindSchoolTrophyStep, playerBoardTrophyMainHtml } from "./player-board-trophies.js";
 import {
   bindPlayerBoardFigureStep,
@@ -66,6 +67,7 @@ import {
   monsterAt,
   monsterEncounterHtml,
   monstersPanelHtml,
+  monsterOccupyingTerrain,
   monsterSpawnSlotHtml,
   monsterFightOutcomePlan,
   normalizeMonsterLevel,
@@ -420,7 +422,7 @@ function splashSchoolMedallionsHtml() {
           ([id, label], i) => `
         <li class="splash-medal" style="--i:${i}">
           <span class="splash-medal-disc splash-medal-disc--${id}">
-            <img class="school-art school-art--${id}" src="./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10" alt="" width="96" height="96" decoding="async" />
+            <img class="school-art school-art--${id}" src="./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11" alt="" width="96" height="96" decoding="async" />
           </span>
           <span>${label}</span>
         </li>`
@@ -748,7 +750,7 @@ function shell(inner) {
 
 
 function schoolArtSrc(id) {
-  return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
 }
 
 
@@ -1681,6 +1683,15 @@ function startingMonsterLevels() {
   return ["I", "I", "I"]; /* 3–5: 3× poziom I */
 }
 
+/** Żetony i karty w kroku „Potwory na start” — zawsze z aktualnego wyboru w panelu (nie z dema). */
+function liveMonsterRows() {
+  return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
+    const cur = state.board ? monsterOccupyingTerrain(state.board, terrain) : null;
+    if (!cur?.loc) return null;
+    return { terrain, slot: i, idx: i, loc: cur.loc, level: cur.level || "I", src: `./img/terrain/${terrain}.png` };
+  }).filter(Boolean);
+}
+
 function demoMonsterSetupRows() {
   const levels = startingMonsterLevels();
   return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
@@ -1941,14 +1952,14 @@ function setupDiePipsHtml(face) {
 }
 
 function setupAreaTokensOnCardsHtml({ settled = false } = {}) {
-  const rows = demoMonsterSetupRows();
+  const rows = liveMonsterRows();
   const chipDone = settled ? " is-dealt" : "";
   return `
     <div class="setup-deal setup-deal--area-cards${dealRootClass(settled)}" id="setup-deal-area-cards" aria-hidden="true">
       ${rows
         .map(
-          (r, i) => `
-        <div class="setup-area-card-chip${chipDone}" data-terrain="${r.terrain}" data-deal-area="${i}" data-slot-target="${r.slot}">
+          (r) => `
+        <div class="setup-area-card-chip${chipDone}" data-terrain="${r.terrain}" data-deal-area="${r.idx}" data-slot-target="${r.slot}">
           <img src="${r.src}" alt="" decoding="async" />
           <span class="setup-area-card-chip__num">${r.loc.number}</span>
         </div>`
@@ -1957,28 +1968,26 @@ function setupAreaTokensOnCardsHtml({ settled = false } = {}) {
     </div>`;
 }
 
-function setupMonsterSpawnHtml({ settled = false } = {}) {
-  const rows = demoMonsterSetupRows();
+/** Karty potworów wybranych terenów — każda leży w swoim slocie na drewnianym panelu. */
+function setupMonsterSpawnHtml({ settled = true } = {}) {
+  const rows = liveMonsterRows();
   const cardDone = dealSettledClass(settled);
-  const chipDone = settled ? " is-dealt" : "";
   return `
     <div class="setup-deal setup-deal--monster-spawn${dealRootClass(settled)}" id="setup-deal-monster-spawn" aria-hidden="true">
       ${rows
-        .map(
-          (r, i) => `
-        <div class="setup-deal-card setup-deal-card--spawn${cardDone}" data-deal="${i}" data-terrain="${r.terrain}" data-slot-target="${r.slot}" data-monster-level="${r.level}">
+        .map((r) => {
+          const lvl = r.level === "III" ? 3 : r.level === "II" ? 2 : 1;
+          const ex = MONSTER_CARD_EXAMPLES[lvl];
+          return `
+        <div class="setup-deal-card setup-deal-card--spawn${cardDone}" data-deal="${r.idx}" data-terrain="${r.terrain}" data-slot-target="${r.slot}" data-monster-level="${r.level}" data-card-hint="${ex.hint}">
           <div class="setup-deal-card__inner">
             <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true"></div>
-            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--spawn">
-              <span class="setup-deal-card__monster-lvl">${r.level}</span>
-              <img class="setup-deal-card__spawn-terrain" src="${r.src}" alt="" decoding="async" />
+            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--monster">
+              ${deckArtImgHtml(cardArt(ex.art).src, cardArt(ex.art).fallback, "is-upright")}
             </div>
           </div>
-        </div>
-        <div class="setup-spawn-token-chip${chipDone}" data-terrain="${r.terrain}" data-deal-spawn="${i}" data-loc="${r.loc.id}" data-monster-level="${r.level}">
-          <span>${r.level}</span>
-        </div>`
-        )
+        </div>`;
+        })
         .join("")}
     </div>`;
 }
@@ -2022,7 +2031,7 @@ function setupLocFightHtml({ settled = false } = {}) {
         .map(
           (t, i) => `
         <div class="setup-loc-token-chip${chipDone}" data-terrain="${t.id}" data-deal-loc="${i}">
-          ${[5, 4, 3, 2, 1, 0].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
+          ${[0, 1, 2, 3, 4, 5].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
         </div>`
         )
         .join("")}
@@ -2294,11 +2303,15 @@ function renderSetup() {
       <div class="setup-map-pawns-layout">
         ${mapPawnsPrepPanelHtml({ roster: state.roster })}
         <div class="setup-map-embed setup-map-embed--pawns">
-          ${mapSvgHtml(state.board || defaultBoard(), state.roster, {
-            schoolById,
-            setupPreview: true,
-            setupMapPawns: true,
-          })}
+          <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
+            ${mapSvgHtml(state.board || defaultBoard(), state.roster, {
+              schoolById,
+              setupPreview: true,
+              setupMapPawns: true,
+              setupCoachPhase: 9,
+            })}
+            ${tableOverlayHtml()}
+          </div>
         </div>
       </div>`
       : "";
@@ -2324,7 +2337,7 @@ function renderSetup() {
   const locFightActive = coachPhase >= 7;
   const goldDiceActive = coachPhase >= 8;
   const areaCardsActive = monstersStep;
-  const monsterSpawnActive = false;
+  const monsterSpawnActive = monstersStep;
   const notchActive = elixirActive;
   const topActive = monsterStacksVisible;
   const boardPreview = showBoardMap || monstersStep
@@ -2380,8 +2393,8 @@ function renderSetup() {
               ${monsterActive ? setupMonsterStacksHtml({ settled: false }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
               ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 || _setupCoachRestored }) : ""}
-              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: false }) : ""}
-              ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}`
+              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: true }) : ""}
+              ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: true }) : ""}`
             : ""
         }
       </div>`
@@ -2416,7 +2429,7 @@ function renderSetup() {
     showDeckCoach && coachPhase === 0 ? "setup-screen--coach-phase-0" : "",
     enterBoard ? "setup-screen--enter-board" : "",
     enterCoach ? "setup-screen--enter-coach" : "",
-    showDeckCoach && (coachPhase > 0 || _setupMainDeckPlaced)
+    (showDeckCoach && (coachPhase > 0 || _setupMainDeckPlaced)) || monstersStep
       ? "setup-screen--main-deck-settled"
       : "",
     dealActive ? "setup-screen--deal-pool" : "",
@@ -2428,6 +2441,7 @@ function renderSetup() {
     monsterSpawnActive ? "setup-screen--coach-spawn" : "",
     step.id === "monsters" ? "setup-screen--monsters" : "",
     step.id === "map-pawns" ? "setup-screen--map-pawns" : "",
+    step.console ? "setup-screen--console" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -2475,6 +2489,7 @@ function renderSetup() {
     </section>
   `);
 
+  if (step.console) bindPlayerConsole(appEl);
   if (step.id === "monsters") {
     bindMonsterPanelControls();
     bindSetupMonsterMapClicks();
@@ -2580,6 +2595,9 @@ function renderSetup() {
 
   if (showDeckCoach) {
     requestAnimationFrame(() => bindSetupDeckCoach(coachPhase));
+  } else if (step.id === "map-pawns") {
+    /* Cały przygotowany stół (talie, karty, kości, złoto) leży na swoich miejscach — bez animacji. */
+    bindTableOverlay();
   } else if (monstersStep) {
     /* Stół jest już przygotowany (faza 9); animujemy tylko lądowanie potworów. */
     requestAnimationFrame(() => bindSetupDeckCoach(9, { runPhase: 6 }));
@@ -3674,7 +3692,8 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       const slot = dieSlots[i];
       if (!slot) return;
       const sr = slot.getBoundingClientRect();
-      const size = Math.max(20, Math.min(sr.width, sr.height) * 1.05);
+      /* ramka obróconej kości jest większa od samej kości — kostka ma rozmiar bez obrotu, żeby się nie nakładały */
+      const size = Math.max(18, Math.min(sr.width, sr.height) * 0.8);
       chip.style.setProperty("--s", `${size}px`);
       chip.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
       chip.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
@@ -3691,7 +3710,8 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     const pr = preview.getBoundingClientRect();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
-    dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip, i) => {
+    dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip, n) => {
+      const i = Number(chip.dataset.dealArea ?? n);
       const slot = cardTokenSlots[i];
       if (!slot) return;
       const sr = slot.getBoundingClientRect();
@@ -3706,14 +3726,15 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   };
 
   const layoutMonsterSpawn = () => {
-    if (phase < 10 || !deck) return;
+    if (phase < 9 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-monster-spawn");
     if (!dealRoot) return;
     const pr = preview.getBoundingClientRect();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
 
-    dealRoot.querySelectorAll(".setup-deal-card--spawn").forEach((card, i) => {
+    dealRoot.querySelectorAll(".setup-deal-card--spawn").forEach((card, n) => {
+      const i = Number(card.dataset.deal ?? n);
       const slot = spawnCardSlots[i];
       if (!slot) return;
       const sr = slot.getBoundingClientRect();
@@ -3993,34 +4014,37 @@ function escapeHtml(s) {
 
 function turnShell(title, body) {
   const tabs = [
-    ["hub", `${ICO.trophy()} Start`],
-    ["I", `${ICO.phase1()}${ICO.move()} Faza I`],
-    ["II", `${ICO.phase2()}${ICO.monster()} Faza II`],
-    ["III", `${ICO.phase3()}${ICO.cardBlue()} Faza III`],
+    ["hub", `${ICO.trophy()}<span>Start</span>`],
+    ["I", `<b>I</b><span>Ruch</span>`],
+    ["II", `<b>II</b><span>Akcja</span>`],
+    ["III", `<b>III</b><span>Karty</span>`],
   ];
   const active = state.turn.phase;
   const p = activePlayer();
   const school = schoolById(p.schoolId);
 
   shell(`
-    <section class="panel">
-      <div class="badge-row">
-        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml(p.name)} <span>${school.name}</span></span>
-        ${isSolo() ? `<span class="badge">Tura ${state.turnNumber || 1}</span>` : ""}
-      </div>
+    <section class="panel turn-hud">
+      <header class="th-bar">
+        <span class="th-who">${schoolIcon(p.schoolId)}<strong>${escapeHtml(p.name)}</strong><small>${school.name}</small></span>
+        <nav class="th-phases" aria-label="Fazy tury">
+          ${tabs
+            .map(
+              ([id, label]) =>
+                `<button class="th-phase ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
+            )
+            .join("")}
+        </nav>
+        <span class="th-res" aria-label="Zasoby">
+          <span class="th-res__i" title="Karty na ręce"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i" title="Złoto"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          ${isSolo() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state.turnNumber || 1}</b></span>` : ""}
+        </span>
+      </header>
       ${soloTurnBadgeHtml()}
-      <div class="phase-tabs">
-        ${tabs
-          .map(
-            ([id, label]) =>
-              `<button class="phase-tab ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
-          )
-          .join("")}
-      </div>
-      <p class="step-kicker">Przewodnik tury${isSolo() ? " · solo" : ""}</p>
-      <h1>${title}</h1>
-      <div class="step-body">${body}</div>
-      <div class="actions" id="turn-actions"></div>
+      <h1 class="th-title">${title}</h1>
+      <div class="step-body th-body">${body}</div>
+      <div class="actions th-actions" id="turn-actions"></div>
     </section>
   `);
 
@@ -4150,6 +4174,15 @@ function refreshSetupMonstersDom() {
     return;
   }
   panelWrap.innerHTML = monstersPanelHtml(state.board, state.players || 1, state.roster?.[0]?.name || "");
+  /* Żetony przy slotach i karty potworów podążają za wyborem w panelu (a nie za demem). */
+  const areaRoot = appEl.querySelector("#setup-deal-area-cards");
+  const spawnRoot = appEl.querySelector("#setup-deal-monster-spawn");
+  if (areaRoot) areaRoot.outerHTML = setupAreaTokensOnCardsHtml({ settled: true });
+  if (spawnRoot) spawnRoot.outerHTML = setupMonsterSpawnHtml({ settled: true });
+  requestAnimationFrame(() => {
+    bindSetupDeckCoach(9, { runPhase: 99 });
+    window.setTimeout(() => appEl.querySelectorAll(".is-coach-target").forEach((e) => e.classList.remove("is-coach-target")), 400);
+  });
   bindSetupMonsterMapClicks();
   bindMonsterPanelControls();
 }

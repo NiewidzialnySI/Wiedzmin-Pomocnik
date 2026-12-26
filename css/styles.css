@@ -6598,13 +6598,9 @@ h3 {
   pointer-events: none;
 }
 
-.map-monster-token[data-token-level="2"] .map-monster-token-num {
-  font-size: 1.9px;
-}
 
-.map-monster-token[data-token-level="3"] .map-monster-token-num {
-  font-size: 2.15px;
-}
+
+
 
 .setup-deal-card__face--monster-back {
   background:
@@ -8552,12 +8548,7 @@ summary.monster-terrain-head {
 }
 
 
-/* Żetony potworów: rysuje je żeton z animacji, więc sześciokąt z SVG pod spodem chowamy (był podwójny zestaw). */
-.setup-board-preview--coach:has(.setup-deal--monsters) .map-monster-token-well,
-.setup-board-preview--coach:has(.setup-deal--monsters) .map-monster-token-shadow,
-.setup-board-preview--coach:has(.setup-deal--monsters) .map-monster-token-num {
-  opacity: 0;
-}
+
 
 /* Wylądowane karty potworów — pod spodem widać następne karty talii */
 .setup-deal-card--monster.is-dealt {
@@ -9065,3 +9056,44 @@ summary.monster-terrain-head {
   .pk-coins img { width: 1.5rem; height: 1.5rem; }
 }
 @media (min-width: 900px) and (min-height: 700px) { .pk { --pk-die: clamp(4rem, 8vw, 6rem); } }
+/* Stosy żetonów rosną w górę: dolny leży na stole, każdy następny wyżej, wierzch (pełna twarz) na samej górze */
+.map-monster-token-layer { fill: #2c2823; stroke: rgba(10, 8, 4, 0.9); stroke-width: 0.14; stroke-linejoin: round; }
+.map-monster-token[data-token-level="2"] .map-monster-token-layer { fill: #34291d; }
+.map-monster-token[data-token-level="3"] .map-monster-token-layer { fill: #3b2a1b; }
+.map-monster-token .map-monster-token-well { stroke: rgba(240, 230, 210, 0.3); }
+.setup-monster-token-chip { display: none !important; }
+.setup-loc-token-chip__layer {
+  top: calc(var(--k, 0) * var(--s, 32px) * -0.06);
+  filter:
+    brightness(calc(0.6 + 0.08 * var(--k, 0)))
+    drop-shadow(0 calc(var(--s, 32px) * 0.025) 0 rgba(18, 12, 6, 0.9));
+}
+.setup-loc-token-chip__layer[style*="--k:5"] {
+  filter: drop-shadow(0 calc(var(--s, 32px) * 0.025) 0 rgba(18, 12, 6, 0.9)) drop-shadow(0 2px 3px rgba(26, 24, 20, 0.35));
+}
+.setup-loc-token-chip__layer[style*="--k:0"] { filter: brightness(0.6) drop-shadow(0 calc(var(--s, 32px) * 0.025) 0 rgba(18, 12, 6, 0.9)); }
+
+/* Stosy: równe, pionowo jeden nad drugim; dolny leży na polu, wierzch najwyżej */
+.setup-loc-token-chip { margin-top: 0 !important; }
+.setup-deal-card--monster.is-dealt, .setup-deal-card--monster {
+  box-shadow: 0 -2px 0 #3d2418, 0 -4px 0 #2a1814, 0 6px 10px rgba(26, 24, 20, 0.3);
+}
+.map-monster-token .map-monster-token-num { font-size: 1.9px; }
+
+/* Krok „Żetony i figurki”: wszystkie żetony szkół leżą na polu 0 toru reputacji (bez najechania myszą) */
+.setup-screen--map-pawns .map-rep-other { opacity: 1 !important; }
+.setup-screen--map-pawns .map-rep-other .map-rep-pawn-disc { transform: none !important; }
+.setup-map-embed--pawns .setup-board-preview.table-static { height: 100% !important; width: auto !important; max-width: 100%; aspect-ratio: 175.1 / 114; margin: 0 auto; position: relative; }
+.setup-map-embed--pawns .setup-board-preview.table-static .map-stage { height: 100% !important; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .setup-map-pawns-layout { grid-template-rows: minmax(0, 1fr) !important; grid-template-columns: minmax(14rem, 0.42fr) minmax(0, 2fr); align-items: start; }
+  .setup-map-pawns-layout .pawn-chips { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 0.5rem; }
+  .setup-map-pawns-layout .pawn-chip { width: 100%; }
+  .setup-map-pawns-layout .pawn-caption { text-align: left; }
+  .setup-screen--map-pawns .setup-head h1 { font-size: 1.6rem; }
+}
+.setup-map-embed--pawns { align-self: stretch; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.setup-map-pawns-layout .map-pawns-prep-caption { align-self: start; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .setup-screen--monsters .setup-monsters-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); }
+}

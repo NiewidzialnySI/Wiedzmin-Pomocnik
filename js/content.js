@@ -2,6 +2,7 @@
 import { ICO, chip, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
 import { SCHOOLS } from "./sources.js";
 import { tileGridHtml, moreHtml } from "./tiles.js";
+import { playerConsoleHtml } from "./player-console.js";
 import { schoolTrophyPrepScenario } from "./school-trophy-prep.js";
 
 /** Skan planszetki (przezroczyste tło). */
@@ -135,20 +136,19 @@ function buildSoloSetupSteps(player) {
     {
       id: "player-solo",
       title: player ? `Twój wiedźmin (${escapeLite(player.name)})` : "Twój wiedźmin",
-      body: `
-        <ol class="checklist">
-          <li><strong>1.</strong> Weź planszetkę szkoły, którą wybrałeś w poradniku (albo inną — zaktualizuj potem w zakładce Gracze).</li>
-          <li><strong>2.</strong> Żeton reputacji szkoły na 0 na torze reputacji.</li>
-          <li><strong>3.</strong> Figurka na obszarze <strong>swojej szkoły</strong>.</li>
-          <li><strong>4.</strong> 5 znaczników na najniższych polach atrybutów + poziomu wiedźmina.</li>
-          <li><strong>5.</strong> Trofea szkoły przeciwników — <strong>pomijasz</strong> (nie ma pojedynków PvP).</li>
-          <li><strong>6.</strong> Tarcza na polu <strong>„1”</strong>.</li>
-          <li><strong>7.</strong> Potasuj 10 startowych kart akcji swojej szkoły → talia z lewej.</li>
-          <li><strong>8. Start solo:</strong> <strong>3 złota</strong> z banku + <strong>5 kart</strong> na rękę.</li>
-        </ol>
-        <p class="tip"><strong>Poradnik dopisał w trackerze:</strong> ${actionCardsHtml(5, { height: 28 })} ${goldCoinsHtml(3, { size: 26 })}</p>
-        <p class="note">Niewykorzystane zestawy wróć do pudełka.</p>
-      `,
+      console: true,
+      body: playerConsoleHtml({
+        who: player ? escapeLite(player.name) : "Ty",
+        sid: player?.schoolId || "wilk",
+        schoolName: schoolShortName(player?.schoolId || "wilk"),
+        prepNumber: 1,
+        playerCount: 1,
+        isFirst: false,
+        gold: 3,
+        cards: 5,
+        schoolTrophies: 0,
+        solo: true,
+      }),
     },
     {
       id: "box",
@@ -333,7 +333,7 @@ function buildMonsterSetupHtml(n, firstName = "") {
 }
 
 function schoolMedalSrc(id) {
-  return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
 }
 
 function prepTile(imgHtml, caption, { wide = false } = {}) {
@@ -346,45 +346,22 @@ function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEnt
   const isFirst = turnOrderIndex === 0;
   const sid = rosterEntry?.schoolId || "";
   const who = rosterEntry ? escapeLite(rosterEntry.name) : `Gracz ${turnOrderIndex + 1}`;
-  const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-  const trophyImgs = sid
-    ? Array.from({ length: schoolTrophies }, () => img(`./img/trophy-cards/${sid}.jpg`, "prep-img--card")).join("")
-    : "";
-  const attrIcons = ["attack", "defense", "alchemy", "specialty"]
-    .map((k) => img(`./img/actions/attr-${k}.png`, "prep-img--sm"))
-    .join("");
-
-  const tiles = [
-    prepTile(sid ? img(schoolMedalSrc(sid), "prep-img--medal") : "", "Planszetka szkoły"),
-    prepTile(sid ? img(`./img/tokens/reputation/${sid}.png`) : "", "Żeton reputacji na <strong>0</strong>"),
-    prepTile(img("./img/pawns/witcher-figure.png", "prep-img--figure"), "Figurka na obszarze szkoły"),
-    prepTile(attrIcons, "5 znaczników na torach (4 atrybuty + poziom)"),
-    prepTile(trophyImgs || "—", `<strong>${schoolTrophies}</strong> trofeów szkoły, zakryte pod górną krawędzią`),
-    prepTile(`<span class="prep-shield">1</span>`, "Tarcza na „1”"),
-    prepTile(img("./img/cards/action/common-back.png", "prep-img--card"), "10 kart startowych szkoły — talia zakryta po lewej"),
-    prepTile(
-      `<span class="prep-hand">${goldCoinsHtml(res.gold, { size: 22 })}<span class="prep-hand__cards">${img("./img/cards/action/common-back.png", "prep-img--card")}<b>×${res.cards}</b></span></span>`,
-      `Złoto obok planszetki: <strong>${res.gold}</strong>, na rękę: <strong>${res.cards}</strong> kart`,
-      { wide: true }
-    ),
-  ].join("");
 
   return {
     id: `player-${turnOrderIndex}`,
     title: `Układa: ${who}`,
-    body: `
-      <p class="prep-lead"><strong>${who}</strong>${
-        sid ? ` · ${escapeLite(schoolShortName(sid))}` : ""
-      } — ${prepNumber}. z ${playerCount} w kolejności przygotowania${
-        isFirst ? " (pierwszy gracz układa ostatni)" : ""
-      }.</p>
-      <ul class="prep-tiles">${tiles}</ul>
-      <details class="prep-more"><summary>Szczegóły i kolejność</summary>
-        <p>Przygotowanie zaczyna osoba po prawej od pierwszego gracza i idzie przeciwnie do ruchu wskazówek zegara — pierwszy gracz układa ostatni.</p>
-        <p>Planszetki: pozostałe tasujecie zakryte, losujecie 2, zatrzymujecie 1, drugą odkładacie. Przy 5 graczach ostatni bierze ostatnią.</p>
-        <p>Liczba złota i kart na ręce zależy od miejsca w kolejności (tabela w instrukcji, s. 8).</p>
-      </details>
-    `,
+    console: true,
+    body: playerConsoleHtml({
+      who,
+      sid,
+      schoolName: schoolShortName(sid),
+      prepNumber,
+      playerCount,
+      isFirst,
+      gold: res.gold,
+      cards: res.cards,
+      schoolTrophies,
+    }),
   };
 }
 
