@@ -883,15 +883,15 @@ export function renderTurn() {
       "Faza III — dobór i zakup",
       `
         <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Masz więcej niż 3? Zostaw 3.</span></li>
-          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do 3</strong><span class="tile-cap">Pusta talia: potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Masz więcej niż 3? Zostaw 3. Inaczej nic.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do 3 na ręce</strong><span class="tile-cap">Pusta talia: potasuj odrzucone.</span></li>
           <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kartę z puli</strong><span class="tile-cap">Płacisz kartami z ręki, nie złotem.</span></li>
         </ol>
         ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie — ustaw tracker" })}
         <p class="tip">${escapeHtml(hint.note)}</p>
         <div class="actions" style="margin:0.5rem 0">
-          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw rękę na 3 (po doborze)</button>
+          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw rękę na 3 (po doborze i odrzuceniu)</button>
         </div>
       `
     );

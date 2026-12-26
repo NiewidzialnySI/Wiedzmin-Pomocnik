@@ -408,7 +408,7 @@
     },
     {
       title: "Faza III \u2014 dob\xF3r do 3 (nie do 7)",
-      body: "Po opcjonalnym odrzuceniu dobierasz, by mie\u0107 3 karty na r\u0119ce, potem kupujesz 1. Limit 7 to osobny sufit (FAQ Rebel #25)."
+      body: "Najpierw odrzucasz do najwy\u017Cej 3 kart, potem dobierasz do 3 na r\u0119ce (\u0142\u0105cznie), potem kupujesz 1 (instrukcja s. 18). Limit 7 to osobny sufit (FAQ Rebel #25)."
     },
     {
       title: "Usuwanie kart \u2260 odrzucenie",
@@ -467,7 +467,7 @@
     <h3>Pu\u0142apki i doprecyzowania (zweryfikowane)</h3>
     <ul class="checklist">${fixes}</ul>
     <h3>Faza III \u2014 nie myli\u0107 z limitem 7</h3>
-    <p class="tip">Instrukcja: dobierz do <strong>3</strong> kart na r\u0119ce, potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
+    <p class="tip">Instrukcja s. 18: odrzu\u0107 do najwy\u017Cej <strong>3</strong> kart, dobierz do <strong>3</strong> na r\u0119ce (\u0142\u0105cznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
   `;
   }
 
@@ -1064,8 +1064,8 @@
   function phase3(isSolo5) {
     return `
   <ol class="checklist">
-    <li><strong>Opcjonalnie</strong> odrzu\u0107 dowoln\u0105 liczb\u0119 kart z r\u0119ki (instrukcja).</li>
-    <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
+    <li>Odrzu\u0107 karty z r\u0119ki, a\u017C zostanie <strong>najwy\u017Cej 3</strong>. Masz 3 lub mniej \u2014 nie odrzucasz nic.</li>
+    <li>Dobierz karty, a\u017C b\u0119dziesz mie\u0107 <strong>3 na r\u0119ce</strong> \u0142\u0105cznie (nie \u201E3 karty\u201D: z 1 kart\u0105 dobierasz 2, z 3 \u2014 nic; nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
     <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole puli \u2014 <em>nie p\u0142acisz z\u0142otem</em>. Na planszy s\u0105 trzy znaczniki: <strong>+1</strong> przy dw\xF3ch skrajnych lewych polach (kosztuje o 1 wi\u0119cej) i <strong>\u22121</strong> przy skrajnym prawym (o 1 mniej, ale nie poni\u017Cej 0). We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
     ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
   </ol>
@@ -3237,7 +3237,7 @@
       phase3Target,
       drawUpTo: need,
       afterDraw: phase3Target,
-      note: cardsInHand > phase3Target ? `Masz ${cardsInHand} \u2192 w fazie III zwykle odrzucasz (dowoln\u0105 liczb\u0119), potem dobierasz do 3, potem kupujesz 1 (limit r\u0119ki nadal 7).` : cardsInHand < phase3Target ? `Dobierz do 3: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : "Masz 3 \u2014 w fazie III mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 i dobra\u0107 z powrotem do 3, potem kup 1."
+      note: cardsInHand > phase3Target ? `Masz ${cardsInHand} \u2192 w fazie III najpierw odrzucasz ${cardsInHand - phase3Target} (zostaje 3), nic nie dobierasz, potem kupujesz 1 (limit r\u0119ki nadal 7).` : cardsInHand < phase3Target ? `Dobierz do 3 na r\u0119ce: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : "Masz 3 \u2014 nic nie odrzucasz ani nie dobierasz, tylko kupujesz 1."
     };
   }
   function escapeXml(s) {
@@ -4542,6 +4542,8 @@
   }
 
   // js/views/board.js
+  var tableOverlayHtml;
+  var bindTableOverlay;
   var activePlayer;
   var appEl2;
   var bindMonsterPanelControls;
@@ -4554,7 +4556,7 @@
   var shell2;
   var state2;
   function registerViewContext2(ctx) {
-    ({ activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx);
+    ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx);
   }
   function renderBoard() {
     const board = state2.board;
@@ -4567,10 +4569,16 @@
       <h2>Mapa (schemat)</h2>
       ${mapToolbarHtml(board, state2.roster)}
       <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" data-zoom-map>\u{1F50D} Powi\u0119ksz map\u0119</button></p>
-      ${mapSvgHtml(board, state2.roster, {
+      <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
+        ${mapSvgHtml(board, state2.roster, {
       schoolById,
+      setupPreview: true,
+      setupMapPawns: true,
+      setupCoachPhase: 9,
       highlightFromId: board.highlightFrom || board.movePrompt?.fromId || (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null)
     })}
+        ${tableOverlayHtml()}
+      </div>
       ${selectedLocPanel(board, state2.roster)}
       ${(board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
       player: activePlayer(),
@@ -4602,6 +4610,7 @@
     </section>
   `);
     bindMonsterPanelControls();
+    bindTableOverlay();
     appEl2.querySelectorAll(".map-node").forEach((g) => {
       g.addEventListener("click", () => {
         state2.board.selectedLoc = g.getAttribute("data-loc");
@@ -5589,15 +5598,15 @@
         "Faza III \u2014 dob\xF3r i zakup",
         `
         <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Masz wi\u0119cej ni\u017C 3? Zostaw 3.</span></li>
-          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do 3</strong><span class="tile-cap">Pusta talia: potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Masz wi\u0119cej ni\u017C 3? Zostaw 3. Inaczej nic.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do 3 na r\u0119ce</strong><span class="tile-cap">Pusta talia: potasuj odrzucone.</span></li>
           <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki, nie z\u0142otem.</span></li>
         </ol>
         ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie \u2014 ustaw tracker" })}
         <p class="tip">${escapeHtml5(hint.note)}</p>
         <div class="actions" style="margin:0.5rem 0">
-          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na 3 (po doborze)</button>
+          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na 3 (po doborze i odrzuceniu)</button>
         </div>
       `
       );
@@ -10568,7 +10577,28 @@
     }).join("");
     return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Z\u0142oto</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
-  registerViewContext2({ activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById5, shell: shell3, state: state4 });
+  function tableOverlayHtml2() {
+    return `
+    <div class="setup-coach" id="setup-coach" hidden>
+      <div class="setup-coach-bubble" id="setup-coach-bubble"></div>
+      <svg class="setup-coach-arrow" id="setup-coach-arrow" aria-hidden="true"></svg>
+    </div>
+    ${setupMainDeckStackHtml({ settled: true })}
+    <div class="setup-deal setup-deal--zero${dealRootClass(true)}" id="setup-deal-zero" data-slots="zero" aria-hidden="true">${setupDealCardsHtml({ costs: SETUP_POOL_ZERO_FINAL_COSTS, settled: true, useCommonBack: true })}</div>
+    <div class="setup-deal setup-deal--rest${dealRootClass(true)}" id="setup-deal-rest" data-slots="rest" aria-hidden="true">${setupDealCardsHtml({ costs: SETUP_POOL_REST_DEAL_COSTS, settled: true, useCommonBack: true })}</div>
+    ${setupExploreDecksHtml({ settled: true })}
+    ${setupPotionTrophyDecksHtml({ settled: true, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT })}
+    ${setupMonsterStacksHtml({ settled: true })}
+    ${setupLocFightHtml({ settled: true })}
+    ${setupGoldDiceHtml({ settled: true })}`;
+  }
+  function bindTableOverlay2() {
+    requestAnimationFrame(() => {
+      bindSetupDeckCoach(9, { runPhase: 99 });
+      window.setTimeout(() => appEl4.querySelectorAll(".is-coach-target").forEach((e) => e.classList.remove("is-coach-target")), 600);
+    });
+  }
+  registerViewContext2({ tableOverlayHtml: tableOverlayHtml2, bindTableOverlay: bindTableOverlay2, activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById5, shell: shell3, state: state4 });
   registerViewContext3({ activePlayer: activePlayer3, addTurnButtons: addTurnButtons2, appEl: appEl4, bindAttrAdjust: bindAttrAdjust2, bindChoices: bindChoices2, bindFieldChangeModal: bindFieldChangeModal2, bindMoveCostTurn: bindMoveCostTurn2, bindQuestForms: bindQuestForms2, bindResourceAdjust: bindResourceAdjust2, bindTrailForms: bindTrailForms2, escapeHtml: escapeHtml6, fightOptionsFor: fightOptionsFor2, go: go4, isSolo: isSolo4, nextPlayer: nextPlayer2, render: render4, resourcesTable: resourcesTable2, saveState: saveState4, schoolById: schoolById5, setTurn: setTurn2, state: state4, turnShell: turnShell2 });
   registerViewContext({ appEl: appEl4, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml6, go: go4, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo4, loadUiScale: loadUiScale2, render: render4, saveState: saveState4, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state4 });
   initScanZoom();

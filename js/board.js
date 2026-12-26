@@ -581,7 +581,7 @@ export function handAfterFatigue(cards, rep) {
   return { lose, after, before: cards };
 }
 
-/** Faza III (instrukcja): opcjonalnie odrzuć dowolną liczbę, potem dobierz do 3 na ręce, kup 1.
+/** Faza III (instrukcja, s. 18): odrzuć do najwyżej 3 kart, dobierz do 3 na ręce (nie „3 karty”), kup 1.
  *  Limit 7 to osobny sufit (FAQ #25), nie cel doboru w fazie III. */
 export function phase3DrawHint(cardsInHand) {
   const phase3Target = 3;
@@ -595,10 +595,10 @@ export function phase3DrawHint(cardsInHand) {
     afterDraw: phase3Target,
     note:
       cardsInHand > phase3Target
-        ? `Masz ${cardsInHand} → w fazie III zwykle odrzucasz (dowolną liczbę), potem dobierasz do 3, potem kupujesz 1 (limit ręki nadal 7).`
+        ? `Masz ${cardsInHand} → w fazie III najpierw odrzucasz ${cardsInHand - phase3Target} (zostaje 3), nic nie dobierasz, potem kupujesz 1 (limit ręki nadal 7).`
         : cardsInHand < phase3Target
-          ? `Dobierz do 3: +${need} kart(y), potem kup 1 z puli (limit ręki 7).`
-          : "Masz 3 — w fazie III możesz odrzucić część i dobrać z powrotem do 3, potem kup 1.",
+          ? `Dobierz do 3 na ręce: +${need} kart(y), potem kup 1 z puli (limit ręki 7).`
+          : "Masz 3 — nic nie odrzucasz ani nie dobierasz, tylko kupujesz 1.",
   };
 }
 
