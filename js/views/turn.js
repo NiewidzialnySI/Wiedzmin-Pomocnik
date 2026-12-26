@@ -3,6 +3,7 @@ import { phase1AfterMove, phase2Choices, fightBranchHtml, fightMonster, FIGHT_WI
 import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locById, neighborsOf, placeAtSchool, monsterAt, monsterEncounterHtml, monsterSpawnSlotHtml, monsterFightOutcomePlan, normalizeMonsterLevel, cycleMonsterTerrain, setMonsterTerrainByNumber, setMonsterTerrainLevel } from "../board.js";
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
+import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation } from "../map-data.js";
 import { ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
 
 // Zależności z app.js (ustawiane raz przez registerViewContext).
@@ -544,19 +545,119 @@ export function renderTurn() {
       return;
     }
     ensureCombatTrack(p);
+    const duelBoxes = fight.others
+      .map((o) => {
+        const idx = state.roster.indexOf(o);
+        const sch = schoolById(o.schoolId);
+        return `
+        <div class="guide-box" style="margin-top:0.6rem">
+          <p class="step-kicker" style="margin:0">Przeciwnik</p>
+          <h3 style="margin:0.2rem 0 0.5rem">${escapeHtml(o.name)} · ${escapeHtml(sch.name || "")}</h3>
+          <div class="choice-grid">
+            <button type="button" class="choice" data-duel="win" data-opp="${idx}"><strong>Wygrałem (atakujący)</strong><span>${escapeHtml(p.name)} pokonuje ${escapeHtml(o.name)}</span></button>
+            <button type="button" class="choice" data-duel="lose" data-opp="${idx}"><strong>Wygrał obrońca</strong><span>${escapeHtml(o.name)} wygrywa tę walkę</span></button>
+          </div>
+        </div>`;
+      })
+      .join("");
     turnShell(
       "Walka z wiedźminem",
       `
         ${attrsAdjustHtml(p)}
         ${resourceAdjustHtml(p, { title: "Karty / złoto" })}
         ${FIGHT_WITCHER}
+        <h3>Kto wygrał?</h3>
+        <p class="note" style="margin:0">Po rozegraniu walki wybierz wynik — pokażę, co dostaje zwycięzca i przegrany.</p>
+        ${duelBoxes}
       `
     );
     bindResourceAdjust(p);
     bindAttrAdjust(p);
+    appEl.querySelectorAll("[data-duel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.getAttribute("data-duel");
+        const opp = state.roster[Number(btn.getAttribute("data-opp"))];
+        if (!opp) return;
+        ensureCombatTrack(opp);
+        const attackerWins = kind === "win";
+        const winner = attackerWins ? p : opp;
+        const loser = attackerWins ? opp : p;
+        const gold = GOLD_VS_WITCHER_BY_REP[Math.min(3, loser.reputation || 0)] ?? 1;
+        winner.gold = (winner.gold || 0) + gold;
+        const plan = { kind, opponent: opp.name, opponentSchool: opp.schoolId, gold, winnerName: winner.name, loserName: loser.name };
+        if (attackerWins) {
+          if ((p.schoolTrophies || []).includes(opp.schoolId)) {
+            plan.trophy = "duplicate";
+          } else {
+            p.schoolTrophies.push(opp.schoolId);
+            plan.trophy = "new";
+            if ((p.reputation || 0) < 4) {
+              p.reputation = (p.reputation || 0) + 1;
+              noteReputationClaim(state.board, p.schoolId, p.reputation);
+              plan.newRep = p.reputation;
+              plan.fatigue = fatigueForReputation(p.reputation);
+              plan.won = p.reputation >= 4;
+            }
+          }
+        }
+        saveState();
+        setTurn("II", "fight-witcher-result", { witcherResult: plan });
+      });
+    });
     addTurnButtons([
-      { id: "to3", label: "Koniec walki → faza III", primary: true, onClick: () => setTurn("III", "phase3") },
       { id: "back", label: "Wróć", onClick: () => setTurn("II", fightOptionsFor(p).canMonster && fightOptionsFor(p).canWitcher ? "fight" : "phase2") },
+    ]);
+    return;
+  }
+
+  if (screen === "fight-witcher-result") {
+    const plan = state.turn?.witcherResult;
+    if (!plan) {
+      setTurn("III", "phase3");
+      return;
+    }
+    const oppSchool = schoolById(plan.opponentSchool);
+    const attackerWins = plan.kind === "win";
+    let body;
+    if (attackerWins) {
+      const trophyText =
+        plan.trophy === "duplicate"
+          ? `Trofeum szkoły <strong>${escapeHtml(oppSchool.name || "")}</strong> już masz — z każdej szkoły tylko 1, więc nie bierzesz drugiego i <strong>nie dostajesz reputacji ani zmęczenia</strong>.`
+          : `Bierzesz trofeum szkoły <strong>${escapeHtml(oppSchool.name || "")}</strong> (przeczytaj je głośno, wsuń pod górną krawędź planszetki). <strong>+1 reputacji</strong> (teraz: ${plan.newRep ?? p.reputation}).${
+              plan.fatigue ? ` Zmęczenie: usuń z gry <strong>${plan.fatigue}</strong> kart(y) akcji.` : plan.newRep >= 4 ? "" : ""
+            }`;
+      body = `
+        <div class="guide-box">
+          <p class="lead" style="margin:0"><strong>${escapeHtml(plan.winnerName)} wygrywa jako atakujący.</strong></p>
+          <ul class="checklist">
+            <li>${trophyText}</li>
+            <li>Złoto: <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze). Dopisane w trackerze.</li>
+            <li>${escapeHtml(plan.loserName)} (obrońca): bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
+            <li>Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca.</li>
+            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
+          </ul>
+          ${plan.won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja — wygrana! Koniec gry.</strong></p>` : ""}
+        </div>`;
+    } else {
+      body = `
+        <div class="guide-box">
+          <p class="lead" style="margin:0"><strong>${escapeHtml(plan.winnerName)} wygrywa jako obrońca.</strong> Nikt nie zabiera trofeum.</p>
+          <ul class="checklist">
+            <li>${escapeHtml(plan.winnerName)}: złoto <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze, dopisane w trackerze), tasuje talię akcji i dobiera 4 karty.</li>
+            <li>${escapeHtml(plan.loserName)} (atakujący): bierze kartę kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
+            <li>Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca.</li>
+            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
+          </ul>
+        </div>`;
+    }
+    turnShell("Po walce z wiedźminem", body);
+    addTurnButtons([
+      {
+        id: "to3",
+        label: "Dalej → faza III",
+        primary: true,
+        onClick: () => setTurn("III", "phase3", { witcherResult: null }),
+      },
     ]);
     return;
   }

@@ -3996,7 +3996,9 @@ function setTurn(phase, screen, extra = {}) {
   }
   if (extra.clearExplore) exploreDeck = null;
   if (extra.clearFightResult) fightResult = null;
-  state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult };
+  const witcherResult =
+    extra.witcherResult !== undefined ? extra.witcherResult : state.turn?.witcherResult || null;
+  state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
   const p = activePlayer();
   if (p) {
     if (phase === "I") p.nowDoing = "faza1";
@@ -4004,7 +4006,8 @@ function setTurn(phase, screen, extra = {}) {
       screen === "fight" ||
       screen === "fight-monster" ||
       screen === "fight-monster-result" ||
-      screen === "fight-witcher"
+      screen === "fight-witcher" ||
+      screen === "fight-witcher-result"
     )
       p.nowDoing = "walka";
     else if (screen === "meditate") p.nowDoing = "medytacja";

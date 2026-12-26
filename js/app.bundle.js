@@ -1391,6 +1391,7 @@
     return LOCATION_ACTION_HINTS[loc.actionKey] || "";
   }
   var FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 0 };
+  var GOLD_VS_WITCHER_BY_REP = { 0: 1, 1: 2, 2: 3, 3: 3 };
   function fatigueForReputation(rep) {
     return FATIGUE_ON_REP[rep] ?? 0;
   }
@@ -3227,6 +3228,7 @@
     }
     if (typeof p.shield !== "number") p.shield = p.attrs.defense;
     if (!Array.isArray(p.attrTrophies)) p.attrTrophies = [];
+    if (!Array.isArray(p.schoolTrophies)) p.schoolTrophies = [];
     if (!Array.isArray(p.quests)) p.quests = [];
     if (!p.trails || typeof p.trails !== "object") {
       p.trails = { forest: null, mountain: null, water: null };
@@ -4843,19 +4845,111 @@
         return;
       }
       ensureCombatTrack(p);
+      const duelBoxes = fight.others.map((o) => {
+        const idx = state3.roster.indexOf(o);
+        const sch = schoolById2(o.schoolId);
+        return `
+        <div class="guide-box" style="margin-top:0.6rem">
+          <p class="step-kicker" style="margin:0">Przeciwnik</p>
+          <h3 style="margin:0.2rem 0 0.5rem">${escapeHtml5(o.name)} \xB7 ${escapeHtml5(sch.name || "")}</h3>
+          <div class="choice-grid">
+            <button type="button" class="choice" data-duel="win" data-opp="${idx}"><strong>Wygra\u0142em (atakuj\u0105cy)</strong><span>${escapeHtml5(p.name)} pokonuje ${escapeHtml5(o.name)}</span></button>
+            <button type="button" class="choice" data-duel="lose" data-opp="${idx}"><strong>Wygra\u0142 obro\u0144ca</strong><span>${escapeHtml5(o.name)} wygrywa t\u0119 walk\u0119</span></button>
+          </div>
+        </div>`;
+      }).join("");
       turnShell(
         "Walka z wied\u017Aminem",
         `
         ${attrsAdjustHtml(p)}
         ${resourceAdjustHtml(p, { title: "Karty / z\u0142oto" })}
         ${FIGHT_WITCHER}
+        <h3>Kto wygra\u0142?</h3>
+        <p class="note" style="margin:0">Po rozegraniu walki wybierz wynik \u2014 poka\u017C\u0119, co dostaje zwyci\u0119zca i przegrany.</p>
+        ${duelBoxes}
       `
       );
       bindResourceAdjust(p);
       bindAttrAdjust(p);
+      appEl3.querySelectorAll("[data-duel]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const kind = btn.getAttribute("data-duel");
+          const opp = state3.roster[Number(btn.getAttribute("data-opp"))];
+          if (!opp) return;
+          ensureCombatTrack(opp);
+          const attackerWins = kind === "win";
+          const winner = attackerWins ? p : opp;
+          const loser = attackerWins ? opp : p;
+          const gold = GOLD_VS_WITCHER_BY_REP[Math.min(3, loser.reputation || 0)] ?? 1;
+          winner.gold = (winner.gold || 0) + gold;
+          const plan = { kind, opponent: opp.name, opponentSchool: opp.schoolId, gold, winnerName: winner.name, loserName: loser.name };
+          if (attackerWins) {
+            if ((p.schoolTrophies || []).includes(opp.schoolId)) {
+              plan.trophy = "duplicate";
+            } else {
+              p.schoolTrophies.push(opp.schoolId);
+              plan.trophy = "new";
+              if ((p.reputation || 0) < 4) {
+                p.reputation = (p.reputation || 0) + 1;
+                noteReputationClaim(state3.board, p.schoolId, p.reputation);
+                plan.newRep = p.reputation;
+                plan.fatigue = fatigueForReputation(p.reputation);
+                plan.won = p.reputation >= 4;
+              }
+            }
+          }
+          saveState3();
+          setTurn("II", "fight-witcher-result", { witcherResult: plan });
+        });
+      });
       addTurnButtons([
-        { id: "to3", label: "Koniec walki \u2192 faza III", primary: true, onClick: () => setTurn("III", "phase3") },
         { id: "back", label: "Wr\xF3\u0107", onClick: () => setTurn("II", fightOptionsFor(p).canMonster && fightOptionsFor(p).canWitcher ? "fight" : "phase2") }
+      ]);
+      return;
+    }
+    if (screen === "fight-witcher-result") {
+      const plan = state3.turn?.witcherResult;
+      if (!plan) {
+        setTurn("III", "phase3");
+        return;
+      }
+      const oppSchool = schoolById2(plan.opponentSchool);
+      const attackerWins = plan.kind === "win";
+      let body;
+      if (attackerWins) {
+        const trophyText = plan.trophy === "duplicate" ? `Trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> ju\u017C masz \u2014 z ka\u017Cdej szko\u0142y tylko 1, wi\u0119c nie bierzesz drugiego i <strong>nie dostajesz reputacji ani zm\u0119czenia</strong>.` : `Bierzesz trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> (przeczytaj je g\u0142o\u015Bno, wsu\u0144 pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki). <strong>+1 reputacji</strong> (teraz: ${plan.newRep ?? p.reputation}).${plan.fatigue ? ` Zm\u0119czenie: usu\u0144 z gry <strong>${plan.fatigue}</strong> kart(y) akcji.` : plan.newRep >= 4 ? "" : ""}`;
+        body = `
+        <div class="guide-box">
+          <p class="lead" style="margin:0"><strong>${escapeHtml5(plan.winnerName)} wygrywa jako atakuj\u0105cy.</strong></p>
+          <ul class="checklist">
+            <li>${trophyText}</li>
+            <li>Z\u0142oto: <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze). Dopisane w trackerze.</li>
+            <li>${escapeHtml5(plan.loserName)} (obro\u0144ca): bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
+            <li>Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca.</li>
+            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
+          </ul>
+          ${plan.won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja \u2014 wygrana! Koniec gry.</strong></p>` : ""}
+        </div>`;
+      } else {
+        body = `
+        <div class="guide-box">
+          <p class="lead" style="margin:0"><strong>${escapeHtml5(plan.winnerName)} wygrywa jako obro\u0144ca.</strong> Nikt nie zabiera trofeum.</p>
+          <ul class="checklist">
+            <li>${escapeHtml5(plan.winnerName)}: z\u0142oto <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze, dopisane w trackerze), tasuje tali\u0119 akcji i dobiera 4 karty.</li>
+            <li>${escapeHtml5(plan.loserName)} (atakuj\u0105cy): bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
+            <li>Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca.</li>
+            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
+          </ul>
+        </div>`;
+      }
+      turnShell("Po walce z wied\u017Aminem", body);
+      addTurnButtons([
+        {
+          id: "to3",
+          label: "Dalej \u2192 faza III",
+          primary: true,
+          onClick: () => setTurn("III", "phase3", { witcherResult: null })
+        }
       ]);
       return;
     }
@@ -9535,11 +9629,12 @@
     }
     if (extra.clearExplore) exploreDeck = null;
     if (extra.clearFightResult) fightResult = null;
-    state4.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult };
+    const witcherResult = extra.witcherResult !== void 0 ? extra.witcherResult : state4.turn?.witcherResult || null;
+    state4.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
     const p = activePlayer3();
     if (p) {
       if (phase === "I") p.nowDoing = "faza1";
-      else if (screen === "fight" || screen === "fight-monster" || screen === "fight-monster-result" || screen === "fight-witcher")
+      else if (screen === "fight" || screen === "fight-monster" || screen === "fight-monster-result" || screen === "fight-witcher" || screen === "fight-witcher-result")
         p.nowDoing = "walka";
       else if (screen === "meditate") p.nowDoing = "medytacja";
       else if (screen === "explore") p.nowDoing = "eksploracja";

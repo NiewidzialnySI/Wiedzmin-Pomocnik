@@ -24,6 +24,7 @@ export function ensureCombatTrack(p) {
   }
   if (typeof p.shield !== "number") p.shield = p.attrs.defense;
   if (!Array.isArray(p.attrTrophies)) p.attrTrophies = [];
+  if (!Array.isArray(p.schoolTrophies)) p.schoolTrophies = [];
   if (!Array.isArray(p.quests)) p.quests = [];
   if (!p.trails || typeof p.trails !== "object") {
     p.trails = { forest: null, mountain: null, water: null };
