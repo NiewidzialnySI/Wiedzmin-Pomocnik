@@ -333,7 +333,7 @@ function buildMonsterSetupHtml(n, firstName = "") {
 }
 
 function schoolMedalSrc(id) {
-  return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
+  return `./img/schools/${id}.webp?v=11`;
 }
 
 function prepTile(imgHtml, caption, { wide = false } = {}) {

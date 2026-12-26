@@ -420,7 +420,7 @@ function splashSchoolMedallionsHtml() {
           ([id, label], i) => `
         <li class="splash-medal" style="--i:${i}">
           <span class="splash-medal-disc splash-medal-disc--${id}">
-            <img class="school-art school-art--${id}" src="./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11" alt="" width="96" height="96" decoding="async" />
+            <img class="school-art school-art--${id}" src="./img/schools/${id}.webp?v=11" alt="" width="96" height="96" decoding="async" />
           </span>
           <span>${label}</span>
         </li>`
@@ -748,7 +748,7 @@ function shell(inner) {
 
 
 function schoolArtSrc(id) {
-  return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
+  return `./img/schools/${id}.webp?v=11`;
 }
 
 
