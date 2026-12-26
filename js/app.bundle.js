@@ -7893,6 +7893,7 @@
   var _setupMainDeckPlaced = false;
   var _setupDeckCoachPhase = 0;
   var SETUP_DECK_COACH_LAST = 8;
+  var _setupCoachRestored = false;
   var SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
   var _coachBindGen = 0;
   var _coachResizeAbort = null;
@@ -8837,7 +8838,7 @@
               ${elixirActive ? setupPotionTrophyDecksHtml({ settled: coachPhase > 4, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT }) : ""}
               ${monsterActive ? setupMonsterStacksHtml({ settled: false }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
-              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
+              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 || _setupCoachRestored }) : ""}
               ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: false }) : ""}
               ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}` : ""}
       </div>` : "";
@@ -8917,6 +8918,7 @@
           return;
         }
         if (step.id === "action-deck" && _setupDeckCoachPhase > 0) {
+          _setupCoachRestored = false;
           leaveCoachThen(
             () => {
               const prevPhase = _setupDeckCoachPhase === 7 ? 4 : _setupDeckCoachPhase - 1;
@@ -8930,8 +8932,10 @@
           return;
         }
         const fromCoach = step.id === "action-deck" && steps[index - 1]?.id === "board";
+        const backToCoachEnd = steps[index - 1]?.id === "action-deck";
         const after = () => {
-          _setupDeckCoachPhase = 0;
+          _setupDeckCoachPhase = backToCoachEnd ? SETUP_DECK_COACH_LAST : 0;
+          _setupCoachRestored = backToCoachEnd;
           state4.setupIndex = index - 1;
         };
         const goPrevStep = () => transitionRender(after, { direction: "back" });
@@ -8942,6 +8946,7 @@
     if (next) {
       next.addEventListener("click", () => {
         if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
+          _setupCoachRestored = false;
           leaveCoachThen(
             () => {
               const nextPhase = _setupDeckCoachPhase === 4 ? 7 : _setupDeckCoachPhase + 1;
