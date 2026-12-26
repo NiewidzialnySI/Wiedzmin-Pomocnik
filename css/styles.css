@@ -6261,6 +6261,21 @@ h3 {
   backface-visibility: visible;
 }
 
+/* Portret (lot i obrót): obrazek zawsze dopasowany do karty, nie w naturalnym rozmiarze — inaczej widać tylko jego róg. */
+.setup-deal-card--explore .setup-deal-card__face--explore-scan {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.setup-deal-card--explore .setup-deal-card__face--explore-scan img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
 .setup-deal-card--explore.is-slot-horizontal .setup-deal-card__face--explore-scan {
   overflow: hidden;
   border-radius: 2px;

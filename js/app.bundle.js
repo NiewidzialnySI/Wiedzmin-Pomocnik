@@ -9455,7 +9455,6 @@
         try {
           const motionOk = !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
           const pauseBetweenDecks = motionOk ? 380 : 0;
-          const pauseBeforeReset = motionOk ? 640 : 0;
           while (bindGen === _coachBindGen && _setupDeckCoachPhase === 3) {
             const root = appEl4.querySelector("#setup-deal-explore");
             if (!root || root.classList.contains("is-settled-layer")) break;
@@ -9478,7 +9477,8 @@
               if (pauseBetweenDecks > 0) await sleep3(pauseBetweenDecks);
             }
             if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
-            if (pauseBeforeReset > 0) await sleep3(pauseBeforeReset);
+            settleCoachDealRoot(appEl4.querySelector("#setup-deal-explore"));
+            break;
           }
         } finally {
           exploreDealLoopBusy = false;

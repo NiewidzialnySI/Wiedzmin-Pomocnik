@@ -3455,7 +3455,6 @@ function bindSetupDeckCoach(phase = 0) {
           window.matchMedia("(prefers-reduced-motion: reduce)").matches
         );
         const pauseBetweenDecks = motionOk ? 380 : 0;
-        const pauseBeforeReset = motionOk ? 640 : 0;
         while (bindGen === _coachBindGen && _setupDeckCoachPhase === 3) {
           const root = appEl.querySelector("#setup-deal-explore");
           if (!root || root.classList.contains("is-settled-layer")) break;
@@ -3478,7 +3477,9 @@ function bindSetupDeckCoach(phase = 0) {
             if (pauseBetweenDecks > 0) await sleep(pauseBetweenDecks);
           }
           if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
-          if (pauseBeforeReset > 0) await sleep(pauseBeforeReset);
+          /* Jedno przejście i koniec: karty zostają na polach (wcześniej pętla czyściła je i zaczynała od nowa). */
+          settleCoachDealRoot(appEl.querySelector("#setup-deal-explore"));
+          break;
         }
       } finally {
         exploreDealLoopBusy = false;
