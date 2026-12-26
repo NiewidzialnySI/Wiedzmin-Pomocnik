@@ -1,3 +1,4 @@
+import * as refViews from "./views/reference.js";
 import {
   START_RESOURCES,
   PLAYER_LABELS,
@@ -593,6 +594,10 @@ function transitionRender(mutate, { direction = "forward" } = {}) {
   }, { direction });
 }
 
+function viewCtx() {
+  return { appEl, shell, go, isSolo, activePlayer, escapeHtml, startNewAdventure };
+}
+
 function render() {
   if (bootGate) {
     renderSplash();
@@ -607,10 +612,10 @@ function render() {
   else if (state.view === "setup") renderSetup();
   else if (state.view === "board") renderBoard();
   else if (state.view === "turn") renderTurn();
-  else if (state.view === "ref") renderRef();
-  else if (state.view === "icons") renderIcons();
-  else if (state.view === "lexicon") renderLexicon();
-  else if (state.view === "sources") renderSources();
+  else if (state.view === "ref") refViews.renderRef(viewCtx());
+  else if (state.view === "icons") refViews.renderIcons(viewCtx());
+  else if (state.view === "lexicon") refViews.renderLexicon(viewCtx());
+  else if (state.view === "sources") refViews.renderSources(viewCtx());
   else renderHome();
 }
 
@@ -4866,81 +4871,6 @@ function resourcesTable(n) {
     })
     .join("");
   return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Złoto</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
-function renderRef() {
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Na szybko</p>
-      <h1>Ściąga${isSolo() ? " · solo" : ""}</h1>
-      ${quickRef(isSolo())}
-      ${LOCATION_ACTIONS}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Wróć do tury</button>
-        <button class="btn btn-secondary" id="to-sources">Źródła i FAQ</button>
-        <button class="btn btn-secondary" id="reset">Wyczyść zapis</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-  appEl.querySelector("#to-sources").addEventListener("click", () => go("sources"));
-  appEl.querySelector("#reset").addEventListener("click", () => {
-    if (!window.confirm("Wyczyścić cały zapis helpera (gracze, mapa, reputacja)?")) return;
-    startNewAdventure();
-  });
-}
-
-function renderIcons() {
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Ściąga symboli</p>
-      <h1>Ikony</h1>
-      ${iconsLegendHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-lexicon">Leksykon szkół</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-  appEl.querySelector("#to-lexicon").addEventListener("click", () => go("lexicon"));
-}
-
-function renderLexicon() {
-  const schoolId = activePlayer()?.schoolId;
-  const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Podstawka · przy stole</p>
-      <h1>Leksykon</h1>
-      ${
-        mine
-          ? `<p class="tip"><strong>Aktywny (${escapeHtml(activePlayer().name)}):</strong> ${mine.name}<br>${mine.body}</p>`
-          : ""
-      }
-      ${lexiconHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-sources">Źródła / FAQ</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-  appEl.querySelector("#to-sources").addEventListener("click", () => go("sources"));
-}
-
-function renderSources() {
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Weryfikacja zasad</p>
-      <h1>Źródła, filmy, FAQ</h1>
-      ${sourcesHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-home">Wróć</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-home").addEventListener("click", () => go("home"));
 }
 
 render();

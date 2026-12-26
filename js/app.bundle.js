@@ -1074,6 +1074,191 @@
 `;
   }
 
+  // js/lexicon.js
+  var ATTRIBUTES = [
+    {
+      id: "atak",
+      name: "Atak",
+      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart."
+    },
+    {
+      id: "obrona",
+      name: "Obrona",
+      body: "Limit tarczy. +1 obrona \u2192 natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
+    },
+    {
+      id: "alchemia",
+      name: "Alchemia",
+      body: "+1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry."
+    },
+    {
+      id: "zdolnosc",
+      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
+      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
+    }
+  ];
+  var SCHOOL_SPECIALTIES = [
+    {
+      id: "wilk",
+      name: "Szko\u0142a Wilka \u2014 szermierka",
+      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty (wg ikon na torze)."
+    },
+    {
+      id: "gryf",
+      name: "Szko\u0142a Gryfa \u2014 magia",
+      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119."
+    },
+    {
+      id: "niedzwiedz",
+      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
+      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119 (wg ikon)."
+    },
+    {
+      id: "kot",
+      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
+      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce."
+    },
+    {
+      id: "zmija",
+      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
+      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107."
+    }
+  ];
+  var COMBAT_STEPS = `
+  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
+  <ol class="checklist">
+    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
+    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
+    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
+    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop.</li>
+  </ol>
+  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
+  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
+  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
+`;
+  var LEVEL_UP = `
+  <h3>Awans poziomu wied\u017Amina</h3>
+  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
+  <ul class="checklist">
+    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
+    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
+    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
+    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
+  </ul>
+`;
+  var TRAIL_LEXICON = `
+  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
+  <ul class="checklist">
+    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
+    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
+    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
+    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
+  </ul>
+`;
+  var WHAT_WE_DONT_HAVE = `
+  <h3>Czego helper NIE zast\u0105pi</h3>
+  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
+  <ul class="checklist">
+    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (helper prowadzi procedur\u0119 walki).</li>
+    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
+    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
+    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (helper m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
+  </ul>
+  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
+`;
+  function lexiconHtml() {
+    const attrs = ATTRIBUTES.map(
+      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
+    ).join("");
+    const schools = SCHOOL_SPECIALTIES.map(
+      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
+    ).join("");
+    return `
+    ${WHAT_WE_DONT_HAVE}
+    <h3>Atrybuty (wszyscy)</h3>
+    <ul class="checklist">${attrs}</ul>
+    ${LEVEL_UP}
+    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
+    <ul class="checklist">${schools}</ul>
+    <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
+    ${TRAIL_LEXICON}
+    ${COMBAT_STEPS}
+  `;
+  }
+
+  // js/views/reference.js
+  function renderRef(c) {
+    const { shell: shell2, isSolo: isSolo2, go: go2, startNewAdventure: startNewAdventure2, appEl: appEl2 } = c;
+    shell2(`
+    <section class="panel">
+      <p class="step-kicker">Na szybko</p>
+      <h1>\u015Aci\u0105ga${isSolo2() ? " \xB7 solo" : ""}</h1>
+      ${quickRef(isSolo2())}
+      ${LOCATION_ACTIONS}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Wr\xF3\u0107 do tury</button>
+        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a i FAQ</button>
+        <button class="btn btn-secondary" id="reset">Wyczy\u015B\u0107 zapis</button>
+      </div>
+    </section>
+  `);
+    appEl2.querySelector("#to-turn").addEventListener("click", () => go2("turn"));
+    appEl2.querySelector("#to-sources").addEventListener("click", () => go2("sources"));
+    appEl2.querySelector("#reset").addEventListener("click", () => {
+      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis helpera (gracze, mapa, reputacja)?")) return;
+      startNewAdventure2();
+    });
+  }
+  function renderIcons(c) {
+    const { shell: shell2, go: go2, appEl: appEl2 } = c;
+    shell2(`
+    <section class="panel">
+      <p class="step-kicker">\u015Aci\u0105ga symboli</p>
+      <h1>Ikony</h1>
+      ${iconsLegendHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Do tury</button>
+        <button class="btn btn-secondary" id="to-lexicon">Leksykon szk\xF3\u0142</button>
+      </div>
+    </section>
+  `);
+    appEl2.querySelector("#to-turn").addEventListener("click", () => go2("turn"));
+    appEl2.querySelector("#to-lexicon").addEventListener("click", () => go2("lexicon"));
+  }
+  function renderLexicon(c) {
+    const { shell: shell2, go: go2, appEl: appEl2, activePlayer: activePlayer2, escapeHtml: escapeHtml5 } = c;
+    const schoolId = activePlayer2()?.schoolId;
+    const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
+    shell2(`
+    <section class="panel">
+      <p class="step-kicker">Podstawka \xB7 przy stole</p>
+      <h1>Leksykon</h1>
+      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml5(activePlayer2().name)}):</strong> ${mine.name}<br>${mine.body}</p>` : ""}
+      ${lexiconHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Do tury</button>
+        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a / FAQ</button>
+      </div>
+    </section>
+  `);
+    appEl2.querySelector("#to-turn").addEventListener("click", () => go2("turn"));
+    appEl2.querySelector("#to-sources").addEventListener("click", () => go2("sources"));
+  }
+  function renderSources(c) {
+    const { shell: shell2, go: go2, appEl: appEl2 } = c;
+    shell2(`
+    <section class="panel">
+      <p class="step-kicker">Weryfikacja zasad</p>
+      <h1>\u0179r\xF3d\u0142a, filmy, FAQ</h1>
+      ${sourcesHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-home">Wr\xF3\u0107</button>
+      </div>
+    </section>
+  `);
+    appEl2.querySelector("#to-home").addEventListener("click", () => go2("home"));
+  }
+
   // js/school-action-deck-prep.js
   var ACTION_CARD_ASPECT_W = 769;
   var ACTION_CARD_ASPECT_H = 1175;
@@ -2474,118 +2659,6 @@
       <p class="player-board-prep-panel__body">${sc.lead}</p>
       ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
     </div>`;
-  }
-
-  // js/lexicon.js
-  var ATTRIBUTES = [
-    {
-      id: "atak",
-      name: "Atak",
-      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart."
-    },
-    {
-      id: "obrona",
-      name: "Obrona",
-      body: "Limit tarczy. +1 obrona \u2192 natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
-    },
-    {
-      id: "alchemia",
-      name: "Alchemia",
-      body: "+1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry."
-    },
-    {
-      id: "zdolnosc",
-      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
-      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
-    }
-  ];
-  var SCHOOL_SPECIALTIES = [
-    {
-      id: "wilk",
-      name: "Szko\u0142a Wilka \u2014 szermierka",
-      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty (wg ikon na torze)."
-    },
-    {
-      id: "gryf",
-      name: "Szko\u0142a Gryfa \u2014 magia",
-      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119."
-    },
-    {
-      id: "niedzwiedz",
-      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
-      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119 (wg ikon)."
-    },
-    {
-      id: "kot",
-      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
-      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce."
-    },
-    {
-      id: "zmija",
-      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
-      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107."
-    }
-  ];
-  var COMBAT_STEPS = `
-  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
-  <ol class="checklist">
-    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
-    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
-    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
-    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop.</li>
-  </ol>
-  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
-  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
-  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
-`;
-  var LEVEL_UP = `
-  <h3>Awans poziomu wied\u017Amina</h3>
-  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
-  <ul class="checklist">
-    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
-    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
-    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
-    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
-  </ul>
-`;
-  var TRAIL_LEXICON = `
-  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
-  <ul class="checklist">
-    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
-    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
-    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
-    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
-  </ul>
-`;
-  var WHAT_WE_DONT_HAVE = `
-  <h3>Czego helper NIE zast\u0105pi</h3>
-  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
-  <ul class="checklist">
-    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (helper prowadzi procedur\u0119 walki).</li>
-    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
-    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
-    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (helper m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
-  </ul>
-  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
-`;
-  function lexiconHtml() {
-    const attrs = ATTRIBUTES.map(
-      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
-    ).join("");
-    const schools = SCHOOL_SPECIALTIES.map(
-      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
-    ).join("");
-    return `
-    ${WHAT_WE_DONT_HAVE}
-    <h3>Atrybuty (wszyscy)</h3>
-    <ul class="checklist">${attrs}</ul>
-    ${LEVEL_UP}
-    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
-    <ul class="checklist">${schools}</ul>
-    <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
-    ${TRAIL_LEXICON}
-    ${COMBAT_STEPS}
-  `;
   }
 
   // js/guide.js
@@ -5131,6 +5204,9 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }, { direction });
   }
+  function viewCtx() {
+    return { appEl, shell, go, isSolo, activePlayer, escapeHtml: escapeHtml4, startNewAdventure };
+  }
   function render() {
     if (bootGate) {
       renderSplash();
@@ -5145,10 +5221,10 @@
     else if (state.view === "setup") renderSetup();
     else if (state.view === "board") renderBoard();
     else if (state.view === "turn") renderTurn();
-    else if (state.view === "ref") renderRef();
-    else if (state.view === "icons") renderIcons();
-    else if (state.view === "lexicon") renderLexicon();
-    else if (state.view === "sources") renderSources();
+    else if (state.view === "ref") renderRef(viewCtx());
+    else if (state.view === "icons") renderIcons(viewCtx());
+    else if (state.view === "lexicon") renderLexicon(viewCtx());
+    else if (state.view === "sources") renderSources(viewCtx());
     else renderHome();
   }
   function schoolIcon(schoolId) {
@@ -8765,73 +8841,6 @@
       return `<tr><th>${who}</th><td>${r.cards} kart(y)</td><td>${r.gold} z\u0142ota</td></tr>`;
     }).join("");
     return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Z\u0142oto</th></tr></thead><tbody>${rows}</tbody></table>`;
-  }
-  function renderRef() {
-    shell(`
-    <section class="panel">
-      <p class="step-kicker">Na szybko</p>
-      <h1>\u015Aci\u0105ga${isSolo() ? " \xB7 solo" : ""}</h1>
-      ${quickRef(isSolo())}
-      ${LOCATION_ACTIONS}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Wr\xF3\u0107 do tury</button>
-        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a i FAQ</button>
-        <button class="btn btn-secondary" id="reset">Wyczy\u015B\u0107 zapis</button>
-      </div>
-    </section>
-  `);
-    appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-    appEl.querySelector("#to-sources").addEventListener("click", () => go("sources"));
-    appEl.querySelector("#reset").addEventListener("click", () => {
-      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis helpera (gracze, mapa, reputacja)?")) return;
-      startNewAdventure();
-    });
-  }
-  function renderIcons() {
-    shell(`
-    <section class="panel">
-      <p class="step-kicker">\u015Aci\u0105ga symboli</p>
-      <h1>Ikony</h1>
-      ${iconsLegendHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-lexicon">Leksykon szk\xF3\u0142</button>
-      </div>
-    </section>
-  `);
-    appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-    appEl.querySelector("#to-lexicon").addEventListener("click", () => go("lexicon"));
-  }
-  function renderLexicon() {
-    const schoolId = activePlayer()?.schoolId;
-    const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
-    shell(`
-    <section class="panel">
-      <p class="step-kicker">Podstawka \xB7 przy stole</p>
-      <h1>Leksykon</h1>
-      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml4(activePlayer().name)}):</strong> ${mine.name}<br>${mine.body}</p>` : ""}
-      ${lexiconHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a / FAQ</button>
-      </div>
-    </section>
-  `);
-    appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-    appEl.querySelector("#to-sources").addEventListener("click", () => go("sources"));
-  }
-  function renderSources() {
-    shell(`
-    <section class="panel">
-      <p class="step-kicker">Weryfikacja zasad</p>
-      <h1>\u0179r\xF3d\u0142a, filmy, FAQ</h1>
-      ${sourcesHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-home">Wr\xF3\u0107</button>
-      </div>
-    </section>
-  `);
-    appEl.querySelector("#to-home").addEventListener("click", () => go("home"));
   }
   render();
 })();
