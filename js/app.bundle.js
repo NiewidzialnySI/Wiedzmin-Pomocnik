@@ -1605,7 +1605,7 @@
         cap: escapeHtml(lack(c) || c.short),
         disabled: !!lack(c),
         active: selectedCostId === c.id,
-        icon: c.id === "match" ? to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild() : c.id === "wild" ? ICO.wild() : c.id === "two" ? ICO.cardBlue() + ICO.cardBlue() : ICO.cardBlue() + ICO.gold()
+        icon: c.id === "match" ? to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild() : c.id === "wild" ? ICO.wild() : c.id === "two" ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />` : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`
       })
     ).join("")}
       </div>
@@ -4906,6 +4906,34 @@
       render3();
     });
   }
+  var CARD = "./img/cards/action/";
+  var POOL_FACES = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
+  var SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
+  var SCHOOL_BACKS = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
+  function handFaces(sid, n) {
+    const src = SCHOOL_FACES[sid] || POOL_FACES;
+    return Array.from({ length: n }, (_, i) => src[i % src.length]);
+  }
+  function fanHtml(faces, { lift = -1 } = {}) {
+    const n = faces.length;
+    return `<span class="p3-fan">${faces.map((f, i) => `<img class="${i === lift ? "is-lifted" : ""}" style="--i:${i};--n:${n}" src="${f}" alt="" />`).join("")}</span>`;
+  }
+  function deckHtml(back, layers = 5) {
+    return `<span class="p3-deck">${Array.from({ length: layers }, (_, i) => `<img style="--i:${i}" src="${back}" alt="" />`).join("")}</span>`;
+  }
+  function p3SceneDiscard(sid) {
+    return `${fanHtml(handFaces(sid, 5))}<span class="p3-arrow">\u2192</span><span class="p3-pile">${handFaces(sid, 3).map((f, i) => `<img style="--i:${i}" src="${f}" alt="" />`).join("")}</span>`;
+  }
+  function p3SceneDraw(sid) {
+    const back = SCHOOL_BACKS[sid] || `${CARD}common-back.png`;
+    return `${deckHtml(back)}<span class="p3-arrow">\u2192</span>${fanHtml(handFaces(sid, 3), { lift: 2 })}`;
+  }
+  function p3SceneBuy() {
+    const costs = ["+1", "+1", "", "", "", "\u22121"];
+    return `${deckHtml(`${CARD}common-back.png`, 4)}<span class="p3-pool">${POOL_FACES.map(
+      (f, i) => `<span class="p3-pool__c"><img src="${f}" alt="" /><b class="${costs[i] === "\u22121" ? "is-minus" : costs[i] ? "is-plus" : ""}">${costs[i]}</b></span>`
+    ).join("")}</span>`;
+  }
   var activePlayer2;
   var addTurnButtons;
   var appEl3;
@@ -4953,7 +4981,7 @@
         <ol class="p3-steps p3-steps--phases">
           <li class="p3-step"><span class="tile-num">I</span><span class="tile-art tile-art--icon">${ICO.move()}</span><strong>Ruch i akcje</strong></li>
           <li class="p3-step"><span class="tile-num">II</span><span class="tile-art"><img src="./img/cards/monster-back.webp" alt="" /></span><strong>Walka, medytacja albo eksploracja</strong></li>
-          <li class="p3-step"><span class="tile-num">III</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz i kup kart\u0119</strong></li>
+          <li class="p3-step"><span class="tile-num">III</span><span class="tile-art p3-scene">${fanHtml(handFaces(p.schoolId, 3))}</span><strong>Dobierz i kup kart\u0119</strong></li>
         </ol>
         ${solo || (state3.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
       `
@@ -5631,9 +5659,9 @@
         "Faza III \u2014 dob\xF3r i zakup",
         `
         <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Wi\u0119cej ni\u017C 3? Zostaw najwy\u017Cej 3. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej.</span></li>
-          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do ${p.phase3Target || 3} na r\u0119ce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Pusta talia: potasuj odrzucone.</span></li>
-          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki, nie z\u0142otem.</span></li>
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art p3-scene">${p3SceneDiscard(p.schoolId)}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Wi\u0119cej ni\u017C 3? Zostaw najwy\u017Cej 3. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art p3-scene">${p3SceneDraw(p.schoolId)}</span><strong>Dobierz do ${p.phase3Target || 3} na r\u0119ce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Z w\u0142asnej talii. Pusta? Potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art p3-scene">${p3SceneBuy()}</span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki: koszt \xB1 pole (+1 z lewej, \u22121 z prawej).</span></li>
         </ol>
         ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie \u2014 ustaw tracker" })}

@@ -126,8 +126,8 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
                 : c.id === "wild"
                   ? ICO.wild()
                   : c.id === "two"
-                    ? ICO.cardBlue() + ICO.cardBlue()
-                    : ICO.cardBlue() + ICO.gold(),
+                    ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />`
+                    : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`,
           })
         ).join("")}
       </div>

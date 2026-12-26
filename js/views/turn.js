@@ -93,6 +93,40 @@ function bindLedger(ledger) {
   });
 }
 
+// Obrazki kart akcji: prawdziwe skany (wspólna pula, talia szkoły, rewers wspólnej talii).
+const CARD = "./img/cards/action/";
+const POOL_FACES = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
+const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
+const SCHOOL_BACKS = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
+function handFaces(sid, n) {
+  const src = SCHOOL_FACES[sid] || POOL_FACES;
+  return Array.from({ length: n }, (_, i) => src[i % src.length]);
+}
+function fanHtml(faces, { lift = -1 } = {}) {
+  const n = faces.length;
+  return `<span class="p3-fan">${faces
+    .map((f, i) => `<img class="${i === lift ? "is-lifted" : ""}" style="--i:${i};--n:${n}" src="${f}" alt="" />`)
+    .join("")}</span>`;
+}
+function deckHtml(back, layers = 5) {
+  return `<span class="p3-deck">${Array.from({ length: layers }, (_, i) => `<img style="--i:${i}" src="${back}" alt="" />`).join("")}</span>`;
+}
+function p3SceneDiscard(sid) {
+  return `${fanHtml(handFaces(sid, 5))}<span class="p3-arrow">→</span><span class="p3-pile">${handFaces(sid, 3)
+    .map((f, i) => `<img style="--i:${i}" src="${f}" alt="" />`)
+    .join("")}</span>`;
+}
+function p3SceneDraw(sid) {
+  const back = SCHOOL_BACKS[sid] || `${CARD}common-back.png`;
+  return `${deckHtml(back)}<span class="p3-arrow">→</span>${fanHtml(handFaces(sid, 3), { lift: 2 })}`;
+}
+function p3SceneBuy() {
+  const costs = ["+1", "+1", "", "", "", "−1"];
+  return `${deckHtml(`${CARD}common-back.png`, 4)}<span class="p3-pool">${POOL_FACES.map(
+    (f, i) => `<span class="p3-pool__c"><img src="${f}" alt="" /><b class="${costs[i] === "−1" ? "is-minus" : costs[i] ? "is-plus" : ""}">${costs[i]}</b></span>`
+  ).join("")}</span>`;
+}
+
 // Zależności z app.js (ustawiane raz przez registerViewContext).
 let activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell;
 export function registerViewContext(ctx) {
@@ -127,7 +161,7 @@ export function renderTurn() {
         <ol class="p3-steps p3-steps--phases">
           <li class="p3-step"><span class="tile-num">I</span><span class="tile-art tile-art--icon">${ICO.move()}</span><strong>Ruch i akcje</strong></li>
           <li class="p3-step"><span class="tile-num">II</span><span class="tile-art"><img src="./img/cards/monster-back.webp" alt="" /></span><strong>Walka, medytacja albo eksploracja</strong></li>
-          <li class="p3-step"><span class="tile-num">III</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz i kup kartę</strong></li>
+          <li class="p3-step"><span class="tile-num">III</span><span class="tile-art p3-scene">${fanHtml(handFaces(p.schoolId, 3))}</span><strong>Dobierz i kup kartę</strong></li>
         </ol>
         ${solo || (state.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
       `
@@ -886,9 +920,9 @@ export function renderTurn() {
       "Faza III — dobór i zakup",
       `
         <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Więcej niż 3? Zostaw najwyżej 3. Możesz też odrzucić więcej.</span></li>
-          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do ${p.phase3Target || 3} na ręce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Pusta talia: potasuj odrzucone.</span></li>
-          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kartę z puli</strong><span class="tile-cap">Płacisz kartami z ręki, nie złotem.</span></li>
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art p3-scene">${p3SceneDiscard(p.schoolId)}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Więcej niż 3? Zostaw najwyżej 3. Możesz też odrzucić więcej.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art p3-scene">${p3SceneDraw(p.schoolId)}</span><strong>Dobierz do ${p.phase3Target || 3} na ręce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Z własnej talii. Pusta? Potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art p3-scene">${p3SceneBuy()}</span><strong>Kup 1 kartę z puli</strong><span class="tile-cap">Płacisz kartami z ręki: koszt ± pole (+1 z lewej, −1 z prawej).</span></li>
         </ol>
         ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie — ustaw tracker" })}
