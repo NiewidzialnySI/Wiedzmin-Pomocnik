@@ -472,6 +472,9 @@
   }
 
   // js/tiles.js
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
   function tileHtml(t) {
     const cls = ["choice", "tile"];
     if (t.disabled) cls.push("choice-disabled");
@@ -850,7 +853,7 @@
   var ATTR = ["atak", "obrona", "alchemia", "specjalno\u015B\u0107"];
   var schoolLoc = (sid) => LOCATIONS.find((l) => l.school === sid) || LOCATIONS.find((l) => l.school === "wilk");
   var MAP_IMG = "./img/map/mapa-komputer.webp";
-  function esc(s) {
+  function esc2(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   var logo = (sid) => `./img/schools/${sid}.webp`;
@@ -877,7 +880,7 @@
     return mapCrop(
       [vx, vy, w, h],
       `<circle cx="${x}" cy="${y}" r="3.6" class="pc-area"/>
-     <g transform="translate(${x - lw / 2} ${y + 4.4})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
+     <g transform="translate(${x - lw / 2} ${y + 4.4})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc2(label)}</text></g>
      <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 1.15}" rx="2.4" ry="1" fill="${col}" stroke="rgba(0,0,0,.6)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + 0.85}" rx="2.4" ry="1" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 1.9}" y="${y - 6}" width="3.8" height="7.2" preserveAspectRatio="xMidYMid meet"/></g>`
     );
   }
@@ -904,12 +907,12 @@
     const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/cards/trophy-back.webp" alt="" /><img class="pc-trophy__sign" src="${logo(sid)}" alt="" /></span>`).join("");
     const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
     const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
-    const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
+    const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc2(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
     return `
   <div class="pc" style="--pc-col:${col};--ratio:${(1800 / g.h).toFixed(4)}" data-pc-steps="${steps.map((s) => s.id).join(",")}" data-view="table">
     <header class="pc-head">
       <img class="pc-head__medal" src="${logo(sid)}" alt="" />
-      <div class="pc-head__who"><strong>Uk\u0142ada: ${who}</strong><span>${esc(schoolName)}${solo ? " \xB7 solo" : ` \xB7 ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
+      <div class="pc-head__who"><strong>Uk\u0142ada: ${who}</strong><span>${esc2(schoolName)}${solo ? " \xB7 solo" : ` \xB7 ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
       <nav class="pc-chips" aria-label="Kolejno\u015B\u0107 uk\u0142adania">${chips}</nav>
       <button type="button" class="pc-viewbtn" data-pc-view aria-label="Prze\u0142\u0105cz st\xF3\u0142 / plansza g\u0142\xF3wna">Mapa</button>
     </header>
@@ -945,8 +948,8 @@
     <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Po\u0142o\u017Cone \u2713</button></footer>
   </div>`;
   }
-  function bindPlayerConsole(root) {
-    const pc = root.querySelector(".pc");
+  function bindPlayerConsole(root2) {
+    const pc = root2.querySelector(".pc");
     if (!pc) return;
     const ids = pc.dataset.pcSteps.split(",");
     const hints = {};
@@ -954,9 +957,9 @@
     const done = /* @__PURE__ */ new Set();
     const hint = pc.querySelector(".pc-hint");
     let manual = null;
-    const next = () => ids.find((id) => !done.has(id));
+    const next2 = () => ids.find((id) => !done.has(id));
     const paint = () => {
-      const n = next();
+      const n = next2();
       pc.classList.toggle("pc--ready", !n);
       pc.querySelectorAll(".pc-chip").forEach((c) => {
         const id = c.dataset.pcStep;
@@ -969,7 +972,7 @@
       pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
       hint.textContent = n ? hints[n] : "Wszystko le\u017Cy na swoim miejscu \u2014 mo\u017Cesz i\u015B\u0107 dalej.";
       pc.querySelector("[data-pc-ok]").hidden = !n;
-      const nb = root.querySelector("#next, #to-turn");
+      const nb = root2.querySelector("#next, #to-turn");
       nb?.classList.toggle("pc-go", !n);
       nb?.classList.toggle("pc-wait", !!n);
     };
@@ -981,7 +984,7 @@
       }
       manual = null;
       if (e.target.closest("[data-pc-ok]")) {
-        const n = next();
+        const n = next2();
         if (n) done.add(n);
         paint();
         return;
@@ -2309,9 +2312,9 @@
   var MAP_SLOT_SELECTOR = Object.fromEntries(
     Object.entries(MAP_SLOT).map(([k, v]) => [k, `[data-map-slot="${v}"]`])
   );
-  function queryMapSlot(root, mapSlot) {
-    if (!root || !mapSlot) return null;
-    return root.querySelector(`[data-map-slot="${mapSlot}"]`);
+  function queryMapSlot(root2, mapSlot) {
+    if (!root2 || !mapSlot) return null;
+    return root2.querySelector(`[data-map-slot="${mapSlot}"]`);
   }
 
   // js/school-action-deck-prep.js
@@ -3098,9 +3101,9 @@
     const cur = monsterOccupyingTerrain(board, terrain);
     let idx = cur ? opts.findIndex((l) => l.id === cur.id) : -1;
     if (idx < 0) idx = delta > 0 ? -1 : 0;
-    const next = opts[(idx + delta + opts.length) % opts.length];
+    const next2 = opts[(idx + delta + opts.length) % opts.length];
     const level = cur?.level || "I";
-    return setMonsterForTerrain(board, terrain, next.id, { level });
+    return setMonsterForTerrain(board, terrain, next2.id, { level });
   }
   function setMonsterTerrainByNumber(board, terrain, number, { level } = {}) {
     const n = Number(number);
@@ -3632,12 +3635,12 @@
     </g>`;
   }
   var _mapPopupCleanup = null;
-  function bindMapLocPopup(root, { timeoutMs = 3e3 } = {}) {
+  function bindMapLocPopup(root2, { timeoutMs = 3e3 } = {}) {
     if (typeof _mapPopupCleanup === "function") {
       _mapPopupCleanup();
       _mapPopupCleanup = null;
     }
-    const popup = root?.querySelector?.("#map-loc-popup");
+    const popup = root2?.querySelector?.("#map-loc-popup");
     if (!popup) return () => {
     };
     let gone = false;
@@ -3646,7 +3649,7 @@
       if (gone) return;
       gone = true;
       popup.classList.add("map-loc-popup--gone");
-      window.clearTimeout(timer);
+      window.clearTimeout(timer2);
       if (outsideTimer) window.clearTimeout(outsideTimer);
       document.removeEventListener("pointerdown", onOutside, true);
       if (_mapPopupCleanup === hide) _mapPopupCleanup = null;
@@ -3658,7 +3661,7 @@
       if (t.closest(".map-node-reach")) return;
       hide();
     };
-    const timer = window.setTimeout(hide, timeoutMs);
+    const timer2 = window.setTimeout(hide, timeoutMs);
     outsideTimer = window.setTimeout(() => {
       if (!gone) document.addEventListener("pointerdown", onOutside, true);
     }, 0);
@@ -4262,8 +4265,8 @@
   var splashSchoolMedallionsHtml;
   var startNewAdventure;
   var state;
-  function registerViewContext(ctx) {
-    ({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml: escapeHtml3, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state } = ctx);
+  function registerViewContext(ctx2) {
+    ({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml: escapeHtml3, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state } = ctx2);
   }
   function renderSplash() {
     const canContinue = hasContinueSave();
@@ -4472,15 +4475,15 @@
         const typed = card.querySelector('[data-field="name"]').value.replace(/[<>]/g, "").trim();
         const prev = state.roster[i] || {};
         const start = START_RESOURCES[state.players]?.[i] || { cards: 5, gold: 3 };
-        const next = ensurePlayerTrack(
+        const next2 = ensurePlayerTrack(
           { ...prev, name: typed || fallback },
           start.cards,
           start.gold
         );
-        ensureCombatTrack(next);
-        state.roster[i] = next;
+        ensureCombatTrack(next2);
+        state.roster[i] = next2;
         const label = card.querySelector(".roster-card-label");
-        if (label) label.textContent = next.name;
+        if (label) label.textContent = next2.name;
       });
       saveState();
     }
@@ -4747,8 +4750,8 @@
   var schoolById;
   var shell2;
   var state2;
-  function registerViewContext2(ctx) {
-    ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx);
+  function registerViewContext2(ctx2) {
+    ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx2);
   }
   function renderBoard() {
     const board = state2.board;
@@ -4953,15 +4956,15 @@
         const i = Number(btn.dataset.idx);
         const p = state2.roster[i];
         if (!p || p.reputation >= 4) return;
-        const next = p.reputation + 1;
-        const lose = fatigueForReputation(next);
+        const next2 = p.reputation + 1;
+        const lose = fatigueForReputation(next2);
         if (!window.confirm(
-          next >= 4 ? `+1 reputacja \u2192 4: to koniec gry (wygrana walk\u0105), bez zm\u0119czenia.` : `+1 reputacja \u2192 ${next}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
+          next2 >= 4 ? `+1 reputacja \u2192 4: to koniec gry (wygrana walk\u0105), bez zm\u0119czenia.` : `+1 reputacja \u2192 ${next2}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
         )) {
           return;
         }
-        p.reputation = next;
-        noteReputationClaim(state2.board, p.schoolId, next);
+        p.reputation = next2;
+        noteReputationClaim(state2.board, p.schoolId, next2);
         p.cards = Math.max(0, (p.cards || 0) - lose);
         saveState2();
         render2();
@@ -4989,6 +4992,423 @@
       saveState2();
       render2();
     });
+  }
+
+  // js/dice-poker.js
+  var HANDS = [
+    { id: "none", name: "Brak uk\u0142adu" },
+    { id: "pair", name: "Para" },
+    { id: "twoPairs", name: "Dwie pary" },
+    { id: "three", name: "Tr\xF3jka" },
+    { id: "smallStraight", name: "Ma\u0142y strit" },
+    { id: "bigStraight", name: "Du\u017Cy strit" },
+    { id: "full", name: "Full" },
+    { id: "four", name: "Kareta" },
+    { id: "poker", name: "Poker" }
+  ];
+  var SOLO_REWARD = { none: 0, pair: 0, twoPairs: 1, three: 2, smallStraight: 3, bigStraight: 3, full: 4, four: 5, poker: 6 };
+  function evaluateHand(dice) {
+    if (!Array.isArray(dice) || dice.length !== 5) throw new Error("Potrzeba 5 ko\u015Bci");
+    const counts = /* @__PURE__ */ new Map();
+    for (const d of dice) counts.set(d, (counts.get(d) || 0) + 1);
+    const groups = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+    const sorted = [...dice].sort((a, b) => a - b).join("");
+    const shape = groups.map((g) => g[1]).join("");
+    let id = "none";
+    if (shape === "5") id = "poker";
+    else if (shape === "41") id = "four";
+    else if (shape === "32") id = "full";
+    else if (sorted === "23456") id = "bigStraight";
+    else if (sorted === "12345") id = "smallStraight";
+    else if (shape === "311") id = "three";
+    else if (shape === "221") id = "twoPairs";
+    else if (shape === "2111") id = "pair";
+    const rank = HANDS.findIndex((h) => h.id === id);
+    let faces = groups.map((g) => g[0]);
+    if (id === "none") faces = [...dice].sort((a, b) => b - a);
+    return { id, rank, name: HANDS[rank].name, key: [rank, ...faces] };
+  }
+  function compareHands(a, b) {
+    const ka = a.key, kb = b.key;
+    for (let i = 0; i < Math.max(ka.length, kb.length); i++) {
+      const d = (ka[i] || 0) - (kb[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  }
+  function duelWinner(activeDice, inactiveDice) {
+    const c = compareHands(evaluateHand(activeDice), evaluateHand(inactiveDice));
+    return c >= 0 ? "active" : "inactive";
+  }
+  function rollDice(n = 5, rng = Math.random) {
+    return Array.from({ length: n }, () => 1 + Math.floor(rng() * 6));
+  }
+  function rerollDice(dice, mask, rng = Math.random) {
+    return dice.map((d, i) => mask[i] ? 1 + Math.floor(rng() * 6) : d);
+  }
+  var keyValue = (key) => key.reduce((acc, v, i) => acc + v * 7 ** (5 - i), 0);
+  var _cdf = null;
+  function cdf() {
+    if (_cdf) return _cdf;
+    const vals = [];
+    for (let n = 0; n < 7776; n++) {
+      const d = [0, 1, 2, 3, 4].map((i) => 1 + Math.floor(n / 6 ** i) % 6);
+      vals.push(keyValue(evaluateHand(d).key));
+    }
+    vals.sort((a, b) => a - b);
+    _cdf = vals;
+    return vals;
+  }
+  function percentile(v) {
+    const a = cdf();
+    let lo = 0, hi = a.length;
+    while (lo < hi) {
+      const m = lo + hi >> 1;
+      if (a[m] <= v) lo = m + 1;
+      else hi = m;
+    }
+    return lo / a.length;
+  }
+  function botChooseReroll(dice) {
+    let best = { score: -1, mask: [false, false, false, false, false], rerolls: 0 };
+    for (let m = 0; m < 32; m++) {
+      const mask = [0, 1, 2, 3, 4].map((i) => !!(m & 1 << i));
+      const idx = mask.map((x, i) => x ? i : -1).filter((i) => i >= 0);
+      const total = 6 ** idx.length;
+      let sum = 0;
+      for (let n = 0; n < total; n++) {
+        const d = [...dice];
+        idx.forEach((di, j) => {
+          d[di] = 1 + Math.floor(n / 6 ** j) % 6;
+        });
+        sum += percentile(keyValue(evaluateHand(d).key));
+      }
+      const score = sum / total;
+      if (score > best.score + 1e-9 || Math.abs(score - best.score) < 1e-9 && idx.length < best.rerolls) {
+        best = { score, mask, rerolls: idx.length };
+      }
+    }
+    return best.mask;
+  }
+
+  // js/views/poker.js
+  var ctx = {};
+  function registerPokerContext(c) {
+    ctx = c;
+  }
+  var S = null;
+  var timer = 0;
+  var NO_MASK = () => [false, false, false, false, false];
+  var esc3 = (s) => esc(s);
+  var zlotych = (n) => `${n} ${n === 1 ? "z\u0142oto" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "z\u0142ota" : "z\u0142otych"}`;
+  var root = null;
+  function overlay(inner) {
+    if (!root || !root.isConnected) {
+      root = document.createElement("div");
+      root.id = "pk-root";
+      document.body.appendChild(root);
+    }
+    root.innerHTML = `<div class="pk-overlay" role="dialog" aria-label="Ko\u015Bciany poker"><button type="button" class="pk-close" id="pk-close" aria-label="Wr\xF3\u0107 do tury">\u2715</button>${inner}</div>`;
+    root.querySelector("#pk-close").addEventListener("click", () => leave());
+    return root;
+  }
+  function closePokerOverlay() {
+    clearTimeout(timer);
+    root?.remove();
+    root = null;
+  }
+  function pokerOptions() {
+    const { state: state5, activePlayer: activePlayer4, isSolo: isSolo5 } = ctx;
+    const p = activePlayer4();
+    const log = state5.pokerLog || [];
+    const loc = p?.locationId ? locById(p.locationId) : null;
+    const gold = p?.gold || 0;
+    const opts = [];
+    if (isSolo5()) {
+      if (loc?.actionKey === "dicePoker") {
+        const used = log.includes("solo");
+        opts.push({ mode: "solo", title: "Poker z miejscowymi", cap: used ? "Ju\u017C dzi\u015B gra\u0142e\u015B" : gold < 1 ? "Brak z\u0142ota (potrzeba 1)" : "Wp\u0142acasz 1, nagroda z tabeli", disabled: used || gold < 1 });
+      }
+    } else {
+      if (loc?.actionKey === "dicePoker") {
+        const used = log.includes("locals:" + loc.id);
+        opts.push({ mode: "locals", title: "Miejscowi", cap: used ? "Ju\u017C dzi\u015B gra\u0142e\u015B" : gold < 1 ? "Brak z\u0142ota (potrzeba 1)" : "Wp\u0142acasz 1, bank dok\u0142ada 2", disabled: used || gold < 1 });
+      }
+      state5.roster.forEach((r, i) => {
+        if (!r || r === p || !p?.locationId || r.locationId !== p.locationId) return;
+        const used = log.includes("w:" + i);
+        const poor = gold < 1 || (r.gold || 0) < 1;
+        opts.push({ mode: "witcher", opp: i, title: r.name, cap: used ? "Ju\u017C dzi\u015B gra\u0142e\u015B" : poor ? "Kto\u015B nie ma z\u0142ota" : "Ka\u017Cdy 1 + 1 z banku", disabled: used || poor });
+      });
+    }
+    opts.push({ mode: "practice", title: "Trening z botem", cap: "Bez z\u0142ota, do wy\u0107wiczenia", disabled: false });
+    return opts;
+  }
+  function logKey() {
+    const loc = ctx.activePlayer()?.locationId;
+    if (S.mode === "solo") return "solo";
+    if (S.mode === "locals") return "locals:" + loc;
+    if (S.mode === "witcher") return "w:" + S.opp;
+    return null;
+  }
+  function startSession(mode, opp) {
+    clearTimeout(timer);
+    S = { player: ctx.state.activeIndex, mode, opp: opp ?? null, stage: "ready", a: null, b: null, mask: NO_MASK(), fresh: NO_MASK(), token: Math.random(), result: null };
+  }
+  function oppIsBot() {
+    return S.mode === "locals" || S.mode === "practice";
+  }
+  function oppName() {
+    const { state: state5 } = ctx;
+    if (S.mode === "locals") return "Miejscowi";
+    if (S.mode === "practice") return "Bot";
+    return state5.roster[S.opp]?.name || "Rywal";
+  }
+  function doRoll() {
+    S.a = rollDice();
+    S.fresh = [true, true, true, true, true];
+    S.freshWho = "both";
+    if (S.mode === "solo") {
+      S.stage = "active";
+    } else {
+      S.b = rollDice();
+      S.stage = "opp";
+    }
+    S.mask = NO_MASK();
+    next();
+  }
+  function finishReroll(side) {
+    const mask = S.mask;
+    if (side === "a") S.a = rerollDice(S.a, mask);
+    else S.b = rerollDice(S.b, mask);
+    S.fresh = [...mask];
+    S.freshWho = side;
+    S.mask = NO_MASK();
+    if (side === "b") S.stage = "active";
+    else finish();
+    next();
+  }
+  function finish() {
+    const { state: state5 } = ctx;
+    S.stage = "result";
+    const ha = evaluateHand(S.a);
+    const res = { ha, hb: S.b ? evaluateHand(S.b) : null, changes: [], applied: false };
+    const aIdx = state5.activeIndex;
+    if (S.mode === "solo") {
+      res.reward = SOLO_REWARD[ha.id];
+      res.changes.push({ idx: aIdx, delta: res.reward - 1 });
+    } else {
+      res.winner = duelWinner(S.a, S.b);
+      res.tie = compareHands(ha, res.hb) === 0;
+      if (S.mode === "witcher") {
+        const w = res.winner === "active" ? aIdx : S.opp;
+        const l = res.winner === "active" ? S.opp : aIdx;
+        res.changes.push({ idx: w, delta: 2 }, { idx: l, delta: -1 });
+      } else if (S.mode === "locals") {
+        res.changes.push({ idx: aIdx, delta: res.winner === "active" ? 2 : -1 });
+      }
+    }
+    S.result = res;
+    applyLedger(true);
+    const k = logKey();
+    if (k) {
+      state5.pokerLog = state5.pokerLog || [];
+      if (!state5.pokerLog.includes(k)) state5.pokerLog.push(k);
+    }
+  }
+  function applyLedger(on) {
+    const { state: state5, saveState: saveState5 } = ctx;
+    const r = S.result;
+    if (!r || r.applied === on) return;
+    for (const c of r.changes) {
+      const rp = state5.roster[c.idx];
+      if (!rp) continue;
+      rp.gold = Math.max(0, (rp.gold || 0) + (on ? c.delta : -c.delta));
+    }
+    r.applied = on;
+    saveState5();
+  }
+  function next() {
+    ctx.render();
+  }
+  function diceRow(dice, { who, pick, show } = {}) {
+    return `<div class="pk-dice">${dice.map(
+      (d, i) => `<button type="button" class="pk-die ${S.fresh[i] && (S.freshWho === "both" || S.freshWho === who) ? "is-new" : ""} ${(pick || show) && S.mask[i] ? "is-picked" : ""}" data-die="${i}" ${pick ? "" : "disabled"} aria-label="Ko\u015B\u0107 ${d}${pick && S.mask[i] ? ", do przerzutu" : ""}" style="--i:${i}">${dieFaceSvgHtml(d)}${(pick || show) && S.mask[i] ? '<span class="pk-die-tag">\u21BB</span>' : ""}</button>`
+    ).join("")}</div>`;
+  }
+  function seatHtml({ name, dice, pick, show, who, badge, hand, win, lose }) {
+    const h = dice ? evaluateHand(dice) : null;
+    return `<div class="pk-seat ${pick ? "is-turn" : ""} ${win ? "is-win" : ""} ${lose ? "is-lose" : ""}">
+    <div class="pk-who"><strong>${esc3(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
+      ${dice && hand !== false ? `<span class="pk-hand pk-hand--${h.id}">${h.name}</span>` : ""}
+      ${win ? '<span class="pk-crown" aria-label="Zwyci\u0119zca">\u265B</span>' : ""}</div>
+    ${dice ? diceRow(dice, { who, pick, show }) : '<div class="pk-dice pk-dice--empty"></div>'}
+  </div>`;
+  }
+  function potHtml() {
+    const bank = S.mode === "locals" ? 2 : S.mode === "witcher" ? 1 : 0;
+    const you = S.mode === "solo" ? 1 : 1;
+    const coin = (k, n, lab) => `<span class="pk-coins" title="${lab}">${Array.from({ length: n }, (_, i) => `<img src="./img/gold/coin-${k}.png" alt="" style="--i:${i}">`).join("")}</span>`;
+    if (S.mode === "practice") return `<div class="pk-pot"><span class="pk-pot-n">trening</span><small>bez z\u0142ota</small></div>`;
+    if (S.mode === "solo") return `<div class="pk-pot">${coin("gold", 1, "Twoje 1 z\u0142oto")}<small>wp\u0142ata 1 \xB7 nagroda z tabeli</small></div>`;
+    const opp = S.mode === "witcher" ? 1 : 0;
+    return `<div class="pk-pot">${coin("gold", you + opp, "wp\u0142aty graczy")}${coin("silver", bank, "bank dok\u0142ada")}<span class="pk-pot-n">pula 3</span><small>wygrany bierze wszystko</small></div>`;
+  }
+  function resultHtml() {
+    const { state: state5, escapeHtml: escapeHtml7 } = ctx;
+    const r = S.result;
+    const me = state5.roster[state5.activeIndex];
+    const goldNote = r.changes.map((c) => `${escapeHtml7(state5.roster[c.idx]?.name || "")} ${c.delta > 0 ? `dostaje ${zlotych(c.delta)}` : `traci ${zlotych(-c.delta)}`}`).join(" \xB7 ");
+    let banner;
+    if (S.mode === "solo") {
+      banner = `<strong>${r.ha.name}</strong> \u2014 nagroda z banku: <strong>${zlotych(r.reward)}</strong> (wp\u0142acone 1 z\u0142oto ju\u017C odj\u0119te)`;
+    } else {
+      const winName = r.winner === "active" ? me.name : oppName();
+      banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywaj\u0105" : "Wygrywa"} <strong>${escapeHtml7(winName)}</strong>${r.tie ? " \u2014 pe\u0142ny remis, wygrywa aktywny gracz" : ""}`;
+      if (S.mode === "locals" && r.winner !== "active") banner += " \xB7 pula wraca do banku";
+    }
+    return `<div class="pk-result ${S.mode !== "solo" && r.winner === "inactive" ? "is-lost" : "is-won"}">
+    <p class="pk-banner">${banner}</p>
+    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofni\u0119to \u2014 z\u0142oto bez zmian"}</p>` : ""}
+  </div>`;
+  }
+  function renderPoker() {
+    const { state: state5, activePlayer: activePlayer4, escapeHtml: escapeHtml7, isSolo: isSolo5 } = ctx;
+    const p = activePlayer4();
+    if (S && S.player !== state5.activeIndex) S = null;
+    if (!S) {
+      const opts = pokerOptions();
+      overlay(
+        `<h2 class="pk-title">Ko\u015Bciany poker</h2><p class="pk-sub">Z kim grasz? Ko\u015Bci rzuca poradnik, uk\u0142ady liczy sam.</p> 
+       <div class="tile-grid pk-pick">${opts.map(
+          (o, i) => `<button type="button" class="choice tile ${o.disabled ? "choice-disabled" : ""}" data-pk-pick="${i}" ${o.disabled ? "disabled" : ""}>
+             <span class="tile-art tile-art--icon pk-pick-art">${dieFaceSvgHtml([6, 4, 5, 3][i % 4])}${dieFaceSvgHtml([2, 5, 1, 6][i % 4])}</span>
+             <strong class="tile-title">${escapeHtml7(o.title)}</strong><span class="tile-cap">${o.cap}</span></button>`
+        ).join("")}</div>
+       <div class="pk-rules">${moreHtml("Zasady pokera", rulesHtml(isSolo5()))}</div>`
+      );
+      root.querySelectorAll("[data-pk-pick]").forEach(
+        (b) => b.addEventListener("click", () => {
+          const o = opts[Number(b.getAttribute("data-pk-pick"))];
+          startSession(o.mode, o.opp);
+          ctx.render();
+        })
+      );
+      return;
+    }
+    const solo = S.mode === "solo";
+    const st = S.stage;
+    const oppTurn = st === "opp";
+    const meTurn = st === "active";
+    const res = S.result;
+    const hint = {
+      ready: solo ? "Wp\u0142a\u0107 1 z\u0142oto i rzu\u0107 5 ko\u015B\u0107mi." : "Ka\u017Cdy wp\u0142aca z\u0142oto, bank dok\u0142ada. Oboje rzucacie naraz.",
+      opp: oppIsBot() ? `${oppName()} wybieraj\u0105 ko\u015Bci do przerzutu\u2026` : `${oppName()}: dotknij ko\u015Bci do przerzutu (raz), potem \u201EPrzerzu\u0107\u201D.`,
+      active: solo ? "Dotknij ko\u015Bci do przerzutu (raz) albo zostaw." : `${p.name}: dotknij ko\u015Bci do przerzutu (raz) albo zostaw.`,
+      "opp-show": `${oppName()} przerzucaj\u0105 zaznaczone ko\u015Bci\u2026`,
+      result: ""
+    }[st];
+    const picked = S.mask.filter(Boolean).length;
+    let actions = "";
+    if (st === "ready") actions = `<button type="button" class="btn btn-primary pk-go" id="pk-roll">Rzu\u0107 ko\u015B\u0107mi</button>`;
+    else if (oppTurn && !oppIsBot() || meTurn)
+      actions = `<button type="button" class="btn btn-primary pk-go" id="pk-reroll" ${picked ? "" : "disabled"}>Przerzu\u0107 ${picked ? picked : ""}</button>
+      <button type="button" class="btn btn-secondary" id="pk-keep">Zostaw</button>`;
+    else if (st === "result")
+      actions = `${res.changes.length ? `<button type="button" class="btn btn-secondary" id="pk-undo">${res.applied ? "Cofnij z\u0142oto" : "Dopisz z\u0142oto"}</button>` : ""}
+      ${S.mode === "practice" ? `<button type="button" class="btn btn-secondary" id="pk-again">Jeszcze raz</button>` : ""}
+      <button type="button" class="btn btn-primary pk-go" id="pk-done">Wr\xF3\u0107 do tury</button>`;
+    const topSeat = solo ? "" : seatHtml({
+      name: oppName(),
+      dice: S.b,
+      pick: oppTurn && !oppIsBot(),
+      show: st === "opp-show",
+      who: "b",
+      badge: oppIsBot() ? "bot" : "rywal",
+      win: res && res.winner === "inactive",
+      lose: res && res.winner === "active"
+    });
+    const meSeat = seatHtml({
+      name: p.name,
+      dice: S.a,
+      pick: meTurn,
+      who: "a",
+      badge: solo ? "" : "aktywny",
+      win: res && (solo || res.winner === "active"),
+      lose: res && !solo && res.winner === "inactive"
+    });
+    overlay(
+      `<div class="pk pk--${S.mode} pk--${st}">
+      <div class="pk-side">${potHtml()}<p class="pk-hint">${hint}</p><div class="pk-rules">${moreHtml("Zasady i uk\u0142ady", rulesHtml(isSolo5()))}</div></div>
+      <div class="pk-table">${topSeat}${meSeat}</div>
+      ${res ? resultHtml() : ""}
+      <div class="pk-actions">${actions}</div>
+    </div>`
+    );
+    S.fresh = NO_MASK();
+    const $ = (s) => root.querySelector(s);
+    const pickSide = oppTurn && !oppIsBot() ? "b" : meTurn ? "a" : null;
+    if (pickSide) {
+      root.querySelectorAll(".pk-die:not([disabled])").forEach(
+        (b) => b.addEventListener("click", () => {
+          const i = Number(b.getAttribute("data-die"));
+          S.mask[i] = !S.mask[i];
+          ctx.render();
+        })
+      );
+    }
+    $("#pk-roll")?.addEventListener("click", () => doRoll());
+    $("#pk-reroll")?.addEventListener("click", () => finishReroll(pickSide));
+    $("#pk-keep")?.addEventListener("click", () => {
+      S.mask = NO_MASK();
+      finishReroll(pickSide);
+    });
+    $("#pk-undo")?.addEventListener("click", () => {
+      applyLedger(!S.result.applied);
+      ctx.render();
+    });
+    $("#pk-again")?.addEventListener("click", () => {
+      startSession("practice");
+      ctx.render();
+    });
+    $("#pk-done")?.addEventListener("click", () => leave());
+    if (oppTurn && oppIsBot()) {
+      const tok = S.token;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!S || S.token !== tok || S.stage !== "opp") return;
+        S.mask = botChooseReroll(S.b);
+        S.stage = "opp-show";
+        ctx.render();
+      }, 900);
+    }
+    if (st === "opp-show") {
+      const tok = S.token;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!S || S.token !== tok) return;
+        finishReroll("b");
+      }, 900);
+    }
+  }
+  function leave() {
+    closePokerOverlay();
+    S = null;
+    const { state: state5, setTurn: setTurn3 } = ctx;
+    setTurn3("I", "after-move");
+  }
+  function rulesHtml(solo) {
+    return `<ul class="checklist">
+    <li>Poker to <strong>opcjonalna akcja fazy I</strong>, raz na tur\u0119 z ka\u017Cdym wied\u017Aminem; potrzebujecie po min. 1 z\u0142ocie.</li>
+    <li><strong>Z wied\u017Aminem:</strong> ka\u017Cdy wp\u0142aca 1 z\u0142oto, bank dok\u0142ada 1 (pula 3). <strong>Z miejscowymi</strong> (Novigrad, Loc Ichaer): wp\u0142acasz 1, bank dok\u0142ada 2; wygrana = 3 z\u0142ota, przegrana = pula wraca do banku.</li>
+    <li>Oboje rzucacie 5 ko\u015B\u0107mi naraz. Potem <strong>nieaktywny</strong> raz przerzuca wybrane ko\u015Bci, potem <strong>aktywny</strong> (nowe warto\u015Bci s\u0105 wi\u0105\u017C\u0105ce).</li>
+    <li>Uk\u0142ady od najni\u017Cszego: ${HANDS.slice(1).map((h) => h.name).join(" \u2192 ")}. Ma\u0142y strit = 1\u20135, du\u017Cy = 2\u20136.</li>
+    <li>Ten sam uk\u0142ad: wygrywa wy\u017Csza warto\u015B\u0107 (para pi\u0105tek &gt; para tr\xF3jek), potem kolejne ko\u015Bci. Full: najpierw tr\xF3jka, potem para. Pe\u0142ny remis: wygrywa <strong>aktywny</strong> gracz.</li>
+    <li>Po pokerze z kim\u015B nie walczysz z nim w fazie II tej tury.</li>
+    <li class="note">Za\u0142o\u017Cenia spoza instrukcji: pozosta\u0142e ko\u015Bci por\xF3wnujemy od najwy\u017Cszej, dwie pary \u2014 najpierw wy\u017Csza para; bez uk\u0142adu \u2014 ko\u015Bci od najwy\u017Cszej. Miejscowych prowadzi bot (instrukcja ka\u017Ce rzuca\u0107 za nich graczowi po prawej).</li>
+    ${solo ? `<li class="note">Solo: wp\u0142acona 1 z\u0142oto jest tracona (to nasza interpretacja \u2014 instrukcja podaje tylko nagrod\u0119 z banku).</li>` : ""}
+  </ul>
+  ${solo ? SOLO_POKER_TABLE : ""}`;
   }
 
   // js/views/turn.js
@@ -5115,11 +5535,13 @@
   var setTurn;
   var state3;
   var turnShell;
-  function registerViewContext3(ctx) {
-    ({ activePlayer: activePlayer2, addTurnButtons, appEl: appEl3, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml: escapeHtml5, fightOptionsFor, go: go3, isSolo: isSolo3, nextPlayer, render: render3, resourcesTable, saveState: saveState3, schoolById: schoolById2, setTurn, state: state3, turnShell } = ctx);
+  function registerViewContext3(ctx2) {
+    registerPokerContext(ctx2);
+    ({ activePlayer: activePlayer2, addTurnButtons, appEl: appEl3, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml: escapeHtml5, fightOptionsFor, go: go3, isSolo: isSolo3, nextPlayer, render: render3, resourcesTable, saveState: saveState3, schoolById: schoolById2, setTurn, state: state3, turnShell } = ctx2);
   }
   function renderTurn() {
     const { screen } = state3.turn;
+    if (screen !== "poker") closePokerOverlay();
     const solo = isSolo3();
     const p = activePlayer2();
     if (screen === "hub") {
@@ -5171,6 +5593,10 @@
           onClick: () => go3("board")
         }
       ]);
+      return;
+    }
+    if (screen === "poker") {
+      renderPoker();
       return;
     }
     if (screen === "phase1-start") {
@@ -5361,6 +5787,7 @@
         ${locationActionGuideHtml(here)}
         ${tileGridHtml([
           { goto: "move", title: "Ruszam si\u0119 znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
+          { goto: "poker", title: "Ko\u015Bciany poker", cap: pokerOptions().some((o) => o.mode !== "practice" && !o.disabled) ? "Mo\u017Cna zagra\u0107 tutaj!" : "Rzu\u0107 ko\u015B\u0107mi w aplikacji", icon: dieFaceSvgHtml(5) },
           { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() }
         ])}
         ${moreHtml("Co jeszcze mog\u0119 w fazie I?", phase1AfterMove(solo))}
@@ -5863,7 +6290,7 @@
     }
     if (screen === "turn-summary") {
       const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
-      const next = state3.roster[(state3.activeIndex + 1) % state3.players];
+      const next2 = state3.roster[(state3.activeIndex + 1) % state3.players];
       turnShell(
         solo ? `Podsumowanie \xB7 tura ${state3.turnNumber || 1}` : "Podsumowanie tury",
         turnSummaryHtml(p, {
@@ -5877,7 +6304,7 @@
       addTurnButtons([
         {
           id: "next",
-          label: solo ? `Koniec tury ${state3.turnNumber || 1} \u2192 start tury ${(state3.turnNumber || 1) + 1}` : `Koniec tury \u2192 ${escapeHtml5(next.name)}`,
+          label: solo ? `Koniec tury ${state3.turnNumber || 1} \u2192 start tury ${(state3.turnNumber || 1) + 1}` : `Koniec tury \u2192 ${escapeHtml5(next2.name)}`,
           primary: true,
           onClick: () => nextPlayer()
         },
@@ -6197,7 +6624,7 @@
   function sleep(ms) {
     return new Promise((r) => window.setTimeout(r, ms));
   }
-  function remixActionShuffleFaces(root) {
+  function remixActionShuffleFaces(root2) {
     const pool = [...guideActionDeckShuffleSrcs()];
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -6205,14 +6632,14 @@
     }
     const v = ACTION_DECK_ASSET_V;
     const fb = guideActionDeckFallbackSrc();
-    root.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
+    root2.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
       const src = pool[i % pool.length];
       img.src = `${src}?v=${v}`;
       img.setAttribute("data-fallback", `${fb}?v=${v}`);
     });
   }
-  function bindPrepCardImages(root) {
-    root.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
+  function bindPrepCardImages(root2) {
+    root2.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
       img.addEventListener(
         "error",
         () => {
@@ -6223,11 +6650,11 @@
       );
     });
   }
-  function bindActionDeckLayoutSync(root) {
-    const stack = root.querySelector(".player-board-scan__stack--action-deck");
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    const wrap = root.querySelector(".player-board-action-shuffle-wrap");
-    const zone = root.querySelector(".player-board-action-deck-zone");
+  function bindActionDeckLayoutSync(root2) {
+    const stack = root2.querySelector(".player-board-scan__stack--action-deck");
+    const shuffle = root2.querySelector("#pb-action-shuffle");
+    const wrap = root2.querySelector(".player-board-action-shuffle-wrap");
+    const zone = root2.querySelector(".player-board-action-deck-zone");
     if (!stack || !shuffle || !wrap) return () => {
     };
     const img = stack.querySelector(".player-board-scan__img");
@@ -6255,11 +6682,11 @@
         const shiftLeftPx = boardW * ACTION_DECK_CARDS_SHIFT_LEFT_FRAC + cardW * ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC;
         const shiftDownPx = boardH * ACTION_DECK_CARDS_SHIFT_DOWN_FRAC;
         zone.style.transform = `translate(${-shiftLeftPx}px, calc(-50% + ${shiftDownPx}px))`;
-        const hintAside = root.querySelector(".pb-action-school-mark--deck-corner");
+        const hintAside = root2.querySelector(".pb-action-school-mark--deck-corner");
         if (hintAside) hintAside.style.transform = "";
         requestAnimationFrame(() => {
-          const caption = root.querySelector(".player-board-prep-panel--action-caption");
-          const hint = root.querySelector(".pb-action-school-mark__sample");
+          const caption = root2.querySelector(".player-board-prep-panel--action-caption");
+          const hint = root2.querySelector(".pb-action-school-mark__sample");
           if (!caption || !hint || !hintAside) return;
           const delta = Math.round(hint.getBoundingClientRect().left - caption.getBoundingClientRect().left);
           if (Math.abs(delta) > 1) {
@@ -6278,11 +6705,11 @@
     requestAnimationFrame(sync);
     return () => ro.disconnect();
   }
-  function bindSchoolActionDeckStep(root) {
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    bindPrepCardImages(root);
-    remixActionShuffleFaces(root);
-    const disconnectLayout = bindActionDeckLayoutSync(root);
+  function bindSchoolActionDeckStep(root2) {
+    const shuffle = root2.querySelector("#pb-action-shuffle");
+    bindPrepCardImages(root2);
+    remixActionShuffleFaces(root2);
+    const disconnectLayout = bindActionDeckLayoutSync(root2);
     if (!shuffle) {
       disconnectLayout();
       return disconnectLayout;
@@ -6295,7 +6722,7 @@
     }
     async function runShufflePasses() {
       for (let pass = 0; pass < 3 && !stop; pass++) {
-        remixActionShuffleFaces(root);
+        remixActionShuffleFaces(root2);
         shuffle.classList.remove("is-shuffling");
         void shuffle.offsetWidth;
         shuffle.classList.add("is-shuffling");
@@ -6375,15 +6802,15 @@
   function waitTransition(el, prop = "transform") {
     return new Promise((resolve) => {
       let done = false;
-      const finish = (ev) => {
+      const finish2 = (ev) => {
         if (ev && ev.propertyName && ev.propertyName !== prop) return;
         if (done) return;
         done = true;
-        el.removeEventListener("transitionend", finish);
+        el.removeEventListener("transitionend", finish2);
         resolve();
       };
-      el.addEventListener("transitionend", finish);
-      window.setTimeout(finish, 820);
+      el.addEventListener("transitionend", finish2);
+      window.setTimeout(finish2, 820);
     });
   }
   function layoutFlyCard(card, from, to, w, h, { fly = false } = {}) {
@@ -6406,8 +6833,8 @@
     const slotW = sl.width;
     return { sr, deckX, deckY, edgeY, slotLeft, slotW };
   }
-  function bindTrophyCardImages(root) {
-    root.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
+  function bindTrophyCardImages(root2) {
+    root2.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
       img.addEventListener(
         "error",
         () => {
@@ -6418,15 +6845,15 @@
       );
     });
   }
-  function bindSchoolTrophyStep(root, opts) {
-    const layout = root.querySelector("#pb-trophy-layout");
-    const shuffle = root.querySelector("#pb-trophy-shuffle");
-    const stack = root.querySelector(".player-board-scan__stack--trophy");
-    const slot = root.querySelector("#pb-trophy-insert-slot");
-    const fly = root.querySelector("#pb-trophy-fly");
-    const under = root.querySelector("#pb-trophy-under");
-    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") || TROPHY_BACK_FALLBACK;
-    bindTrophyCardImages(root);
+  function bindSchoolTrophyStep(root2, opts) {
+    const layout = root2.querySelector("#pb-trophy-layout");
+    const shuffle = root2.querySelector("#pb-trophy-shuffle");
+    const stack = root2.querySelector(".player-board-scan__stack--trophy");
+    const slot = root2.querySelector("#pb-trophy-insert-slot");
+    const fly = root2.querySelector("#pb-trophy-fly");
+    const under = root2.querySelector("#pb-trophy-under");
+    const back = root2.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") || TROPHY_BACK_FALLBACK;
+    bindTrophyCardImages(root2);
     if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
       return;
     }
@@ -6581,8 +7008,8 @@
       </div>
     </div>`;
   }
-  function bindPlayerBoardFigureStep(root) {
-    root.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
+  function bindPlayerBoardFigureStep(root2) {
+    root2.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
       img.addEventListener(
         "error",
         () => {
@@ -6646,17 +7073,17 @@
   function viewTransitionsSupported() {
     return typeof document.startViewTransition === "function";
   }
-  function legacyPanelLeaveThen(next) {
+  function legacyPanelLeaveThen(next2) {
     const appEl5 = document.getElementById("app");
     const panel = appEl5?.querySelector(".panel");
     if (!panel || !motionEnabled()) {
-      next();
+      next2();
       return Promise.resolve();
     }
     if (panel.classList.contains("is-leaving")) {
       return new Promise((resolve) => {
         window.setTimeout(() => {
-          next();
+          next2();
           resolve();
         }, FLOW_DURATION_MS + 30);
       });
@@ -6664,18 +7091,18 @@
     panel.classList.add("is-leaving");
     return new Promise((resolve) => {
       let finished = false;
-      const finish = () => {
+      const finish2 = () => {
         if (finished) return;
         finished = true;
         panel.removeEventListener("animationend", onEnd);
-        next();
+        next2();
         resolve();
       };
       const onEnd = (event) => {
-        if (event.target === panel) finish();
+        if (event.target === panel) finish2();
       };
       panel.addEventListener("animationend", onEnd);
-      window.setTimeout(finish, FLOW_DURATION_MS + 40);
+      window.setTimeout(finish2, FLOW_DURATION_MS + 40);
     });
   }
   function markPanelEntering() {
@@ -6696,12 +7123,12 @@
     window.setTimeout(done, FLOW_DURATION_MS + 50);
   }
   function runScreenTransition(update, { direction = "forward" } = {}) {
-    const root = document.documentElement;
+    const root2 = document.documentElement;
     if (!motionEnabled()) {
       update();
       return Promise.resolve();
     }
-    root.dataset.vtDir = direction;
+    root2.dataset.vtDir = direction;
     if (viewTransitionsSupported()) {
       try {
         const vt = document.startViewTransition(() => {
@@ -6709,16 +7136,16 @@
         });
         return vt.finished.catch(() => {
         }).finally(() => {
-          delete root.dataset.vtDir;
+          delete root2.dataset.vtDir;
         });
       } catch {
-        delete root.dataset.vtDir;
+        delete root2.dataset.vtDir;
       }
     }
     return legacyPanelLeaveThen(() => {
       update();
       markPanelEntering();
-      delete root.dataset.vtDir;
+      delete root2.dataset.vtDir;
     });
   }
 
@@ -6967,15 +7394,15 @@
   }
   function mountCoachOverlays(preview) {
     const mapWrap = preview?.querySelector?.(".map-wrap") ?? null;
-    const overlay2 = getMapOverlayLayer(mapWrap);
+    const overlay3 = getMapOverlayLayer(mapWrap);
     const positionRoot = getMapPositionRoot(mapWrap);
-    if (!preview || !overlay2) {
-      return { mapWrap, overlay: overlay2, positionRoot };
+    if (!preview || !overlay3) {
+      return { mapWrap, overlay: overlay3, positionRoot };
     }
     preview.querySelectorAll(".setup-deal").forEach((el) => {
-      if (el.parentElement !== overlay2) overlay2.appendChild(el);
+      if (el.parentElement !== overlay3) overlay3.appendChild(el);
     });
-    return { mapWrap, overlay: overlay2, positionRoot };
+    return { mapWrap, overlay: overlay3, positionRoot };
   }
   function queryActionDeckSlot2(searchRoot) {
     return queryMapSlot(searchRoot, MAP_SLOT.ACTION_POOL) || searchRoot?.querySelector?.(".map-action-deck-slot") || searchRoot?.querySelector?.('.map-card-slot[data-slot="6"]') || null;
@@ -6983,9 +7410,9 @@
 
   // js/map/action-deck-mount.js
   function unmountMainDeckToOverlay(preview, dealRoot) {
-    const overlay2 = preview?.querySelector?.('[data-map-layer="overlay"]');
-    if (!overlay2 || !dealRoot) return;
-    if (dealRoot.parentElement !== overlay2) overlay2.appendChild(dealRoot);
+    const overlay3 = preview?.querySelector?.('[data-map-layer="overlay"]');
+    if (!overlay3 || !dealRoot) return;
+    if (dealRoot.parentElement !== overlay3) overlay3.appendChild(dealRoot);
     dealRoot.classList.remove("is-svg-anchored");
   }
   function isMainDeckSvgAnchored(dealRoot) {
@@ -7044,7 +7471,7 @@
   }
   function setupPotionTrophyDecksHtml({ settled = false, elixirArt, trophyArt, elixirHint, trophyHint } = {}) {
     const done = settled ? " is-dealt is-revealed is-settled is-slot-horizontal" : "";
-    const esc2 = (t) => String(t || "").replace(/"/g, "&quot;");
+    const esc4 = (t) => String(t || "").replace(/"/g, "&quot;");
     const decks = [
       { deal: 0, id: "elixir", slot: "elixir", name: "Eliksiry", art: elixirArt, hint: elixirHint },
       { deal: 1, id: "trophy", slot: "trophy", name: "Trofea", art: trophyArt, hint: trophyHint }
@@ -7053,7 +7480,7 @@
     <div class="setup-deal setup-deal--explore setup-deal--potions${settled ? " is-ready is-settled-layer is-positioned" : ""}" id="setup-deal-potions" aria-hidden="true">
       ${decks.map(
       (d) => `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc2(d.hint)}">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc4(d.hint)}">
           <div class="setup-deal-explore-unit">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${Array.from(
         { length: COMMON_ACTION_DECK_STACK_SIZE },
@@ -7084,11 +7511,11 @@
 
   // js/zoom.js
   var SELECTOR = ".school-board-scan img, .player-board-scan img";
-  var overlay = null;
+  var overlay2 = null;
   function close() {
-    if (!overlay) return;
-    overlay.remove();
-    overlay = null;
+    if (!overlay2) return;
+    overlay2.remove();
+    overlay2 = null;
     document.removeEventListener("keydown", onKey);
   }
   function onKey(e) {
@@ -7098,12 +7525,12 @@
     const svg2 = document.querySelector(".map-svg");
     if (!svg2) return;
     close();
-    overlay = document.createElement("div");
-    overlay.className = "wp-zoom";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Powi\u0119kszona mapa");
-    overlay.innerHTML = `
+    overlay2 = document.createElement("div");
+    overlay2.className = "wp-zoom";
+    overlay2.setAttribute("role", "dialog");
+    overlay2.setAttribute("aria-modal", "true");
+    overlay2.setAttribute("aria-label", "Powi\u0119kszona mapa");
+    overlay2.innerHTML = `
     <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij \u2715</button>
     <div class="wp-zoom__scroll"><div class="wp-zoom__map"></div></div>
     <p class="wp-zoom__hint">Przesuwaj palcem, by obejrze\u0107 ca\u0142\u0105 map\u0119</p>`;
@@ -7115,34 +7542,34 @@
     copy.style.maxHeight = "none";
     const art = copy.querySelector(".map-board-art");
     if (art && !svg2.closest(".setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
-    overlay.querySelector(".wp-zoom__map").appendChild(copy);
-    overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
-    overlay.addEventListener("click", close);
-    document.body.appendChild(overlay);
-    overlay.querySelector("button").focus();
+    overlay2.querySelector(".wp-zoom__map").appendChild(copy);
+    overlay2.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
+    overlay2.addEventListener("click", close);
+    document.body.appendChild(overlay2);
+    overlay2.querySelector("button").focus();
     document.addEventListener("keydown", onKey);
   }
   function open(src, alt) {
     close();
-    overlay = document.createElement("div");
-    overlay.className = "wp-zoom";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", alt || "Powi\u0119kszony skan");
-    overlay.innerHTML = `
+    overlay2 = document.createElement("div");
+    overlay2.className = "wp-zoom";
+    overlay2.setAttribute("role", "dialog");
+    overlay2.setAttribute("aria-modal", "true");
+    overlay2.setAttribute("aria-label", alt || "Powi\u0119kszony skan");
+    overlay2.innerHTML = `
     <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij \u2715</button>
     <div class="wp-zoom__scroll"><img class="wp-zoom__img" alt="" /></div>
     <p class="wp-zoom__hint">Dotknij skan, by przybli\u017Cy\u0107 lub oddali\u0107</p>`;
-    const img = overlay.querySelector("img");
+    const img = overlay2.querySelector("img");
     img.src = src;
     img.alt = alt || "";
     img.addEventListener("click", (e) => {
       e.stopPropagation();
       img.classList.toggle("is-large");
     });
-    overlay.addEventListener("click", close);
-    document.body.appendChild(overlay);
-    overlay.querySelector("button").focus();
+    overlay2.addEventListener("click", close);
+    document.body.appendChild(overlay2);
+    overlay2.querySelector("button").focus();
     document.addEventListener("keydown", onKey);
   }
   function initScanZoom() {
@@ -7180,11 +7607,11 @@
   var ACTION_HINT = "Karta akcji \u2014 z nich sk\u0142ada si\u0119 talia Twojej szko\u0142y. Co robi konkretna karta, sprawd\u017A na jej skanie (dotknij, by powi\u0119kszy\u0107).";
   function initCardHints() {
     let tip = null;
-    let timer = 0;
+    let timer2 = 0;
     let watch = 0;
     const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
     const hide = () => {
-      clearTimeout(timer);
+      clearTimeout(timer2);
       clearInterval(watch);
       if (tip) tip.remove();
       tip = null;
@@ -7224,7 +7651,7 @@
       const el = e.target.closest?.(CARD_HINT_SEL);
       if (!el) return hide();
       show(el);
-      timer = setTimeout(hide, 3500);
+      timer2 = setTimeout(hide, 3500);
     });
     document.addEventListener("click", (e) => {
       if (!e.target.closest?.(CARD_HINT_SEL)) hide();
@@ -7247,14 +7674,14 @@
     }
   }
   function applyUiScale2(scale) {
-    let next = scale === "xl" ? "lg" : scale;
-    next = UI_SCALES.includes(next) ? next : "md";
-    document.documentElement.setAttribute("data-ui-scale", next);
+    let next2 = scale === "xl" ? "lg" : scale;
+    next2 = UI_SCALES.includes(next2) ? next2 : "md";
+    document.documentElement.setAttribute("data-ui-scale", next2);
     try {
-      localStorage.setItem(UI_SCALE_KEY, next);
+      localStorage.setItem(UI_SCALE_KEY, next2);
     } catch {
     }
-    return next;
+    return next2;
   }
   applyUiScale2(loadUiScale2());
   if (!window.__wiedzminKeysBound) {
@@ -7274,8 +7701,8 @@
             opts.findIndex((el) => el.classList.contains("is-selected") || el.getAttribute("aria-checked") === "true")
           );
           const delta = e.key === "ArrowRight" ? 1 : -1;
-          const next = opts[(cur + delta + opts.length) % opts.length];
-          next?.click();
+          const next2 = opts[(cur + delta + opts.length) % opts.length];
+          next2?.click();
           return;
         }
       }
@@ -7402,7 +7829,8 @@
       savedAt,
       turn,
       board,
-      orderDice: Array.isArray(raw.orderDice) ? raw.orderDice.map(Number) : []
+      orderDice: Array.isArray(raw.orderDice) ? raw.orderDice.map(Number) : [],
+      pokerLog: Array.isArray(raw.pokerLog) ? raw.pokerLog.map(String) : []
     };
   }
   function locByIdSafe(id) {
@@ -7481,33 +7909,33 @@
     </ul>`;
   }
   var splashLeaving = false;
-  function leaveSplashThen(next) {
+  function leaveSplashThen(next2) {
     if (splashLeaving) return;
-    const root = appEl4.querySelector(".splash-screen");
+    const root2 = appEl4.querySelector(".splash-screen");
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!root || reduce) {
-      next();
+    if (!root2 || reduce) {
+      next2();
       return;
     }
     splashLeaving = true;
-    root.classList.add("is-leaving");
-    root.querySelectorAll("button").forEach((btn) => {
+    root2.classList.add("is-leaving");
+    root2.querySelectorAll("button").forEach((btn) => {
       btn.disabled = true;
     });
     let finished = false;
-    const finish = () => {
+    const finish2 = () => {
       if (finished) return;
       finished = true;
       splashLeaving = false;
-      root.removeEventListener("animationend", onEnd);
-      next();
+      root2.removeEventListener("animationend", onEnd);
+      next2();
     };
     const onEnd = (event) => {
-      if (event.target !== root) return;
-      finish();
+      if (event.target !== root2) return;
+      finish2();
     };
-    root.addEventListener("animationend", onEnd);
-    window.setTimeout(finish, 420);
+    root2.addEventListener("animationend", onEnd);
+    window.setTimeout(finish2, 420);
   }
   function startNewAdventure2() {
     leaveSplashThen(() => {
@@ -8089,10 +8517,10 @@
         item.classList.remove("is-drop-target");
         const to = Number(item.dataset.idx);
         if (dragFrom === null || dragFrom === to) return;
-        const next = [...state4.roster];
-        const [moved] = next.splice(dragFrom, 1);
-        next.splice(to, 0, moved);
-        applyOrderRoster(list, next);
+        const next2 = [...state4.roster];
+        const [moved] = next2.splice(dragFrom, 1);
+        next2.splice(to, 0, moved);
+        applyOrderRoster(list, next2);
         dragFrom = null;
       });
     });
@@ -8104,12 +8532,12 @@
         btn.classList.add("is-rolling");
       }
       if (state4.roster.length < 2) return;
-      const next = [...state4.roster];
-      for (let i = next.length - 1; i > 0; i--) {
+      const next2 = [...state4.roster];
+      for (let i = next2.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [next[i], next[j]] = [next[j], next[i]];
+        [next2[i], next2[j]] = [next2[j], next2[i]];
       }
-      applyOrderRoster(list, next);
+      applyOrderRoster(list, next2);
     });
     appEl4.querySelector("#back-roster").addEventListener("click", () => {
       goBack2("roster");
@@ -8180,15 +8608,15 @@
   ];
   var SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
   var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck", "map-pawns"]);
-  function leaveCoachThen(next, { keepDeals = false } = {}) {
+  function leaveCoachThen(next2, { keepDeals = false } = {}) {
     const coach = appEl4.querySelector(".setup-coach");
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!coach || reduce) {
-      next();
+      next2();
       return;
     }
     if (coach.classList.contains("is-leaving")) {
-      window.setTimeout(next, keepDeals ? 160 : 280);
+      window.setTimeout(next2, keepDeals ? 160 : 280);
       return;
     }
     coach.classList.add("is-leaving");
@@ -8203,7 +8631,7 @@
     if (!keepDeals) {
       appEl4.querySelectorAll(".setup-deal").forEach((el) => el.classList.add("is-leaving"));
     }
-    window.setTimeout(next, keepDeals ? 140 : 260);
+    window.setTimeout(next2, keepDeals ? 140 : 260);
   }
   function setPoolDealCardCost(card, cost) {
     const el = card?.querySelector(".setup-deal-card__cost");
@@ -8486,11 +8914,11 @@
       }
     });
   }
-  function settleCoachDealRoot(root) {
-    if (!root) return;
-    root.classList.add("is-ready", "is-settled-layer", "is-positioned");
-    root.classList.remove("is-leaving");
-    root.querySelectorAll(".setup-deal-card").forEach((c) => {
+  function settleCoachDealRoot(root2) {
+    if (!root2) return;
+    root2.classList.add("is-ready", "is-settled-layer", "is-positioned");
+    root2.classList.remove("is-leaving");
+    root2.querySelectorAll(".setup-deal-card").forEach((c) => {
       const horiz = c.classList.contains("setup-deal-card--pool");
       const explore = c.classList.contains("setup-deal-card--explore");
       c.classList.add("is-dealt", "is-flipped", "is-settled");
@@ -8501,16 +8929,16 @@
       if (horiz) {
         c.classList.add("is-slot-horizontal");
         const i = Number(c.getAttribute("data-deal"));
-        if (root.id === "setup-deal-zero" && Number.isFinite(i)) {
+        if (root2.id === "setup-deal-zero" && Number.isFinite(i)) {
           setPoolDealCardCost(c, SETUP_POOL_ZERO_FINAL_COSTS[i] ?? 0);
         }
       }
     });
-    root.querySelectorAll(
+    root2.querySelectorAll(
       ".setup-loc-token-chip, .setup-monster-token-chip, .setup-gold-chip, .setup-die-chip, .setup-area-card-chip, .setup-spawn-token-chip"
     ).forEach((c) => c.classList.add("is-dealt"));
-    if (root.id === "setup-deal-gold-dice") {
-      root.classList.add("is-revealed-svg");
+    if (root2.id === "setup-deal-gold-dice") {
+      root2.classList.add("is-revealed-svg");
     }
   }
   function coachDealBuilders() {
@@ -8905,9 +9333,9 @@
   var TROPHY_BACK_ART = cardArt("trophy-back");
   var ELIXIR_HINT = "Karta eliksiru \u2014 wypijasz j\u0105 w walce. Eliksiry wypijasz \u0142\u0105cznie do wysoko\u015Bci swojej alchemii w ca\u0142ej walce. Mo\u017Cesz mie\u0107 maksymalnie 4 karty eliksir\xF3w.";
   var TROPHY_DECK_HINT = `Trofea atrybut\xF3w (poziom V) \u2014 ${ATTRIBUTE_TROPHIES.map((t) => `${t.name}: ${t.effect}`).join(" ")}`;
-  function applyMainDeckLandedState(root, { stackOnSlot = true } = {}) {
-    if (!root) return;
-    const cards = [...root.querySelectorAll(".setup-deal-card--main-deck")];
+  function applyMainDeckLandedState(root2, { stackOnSlot = true } = {}) {
+    if (!root2) return;
+    const cards = [...root2.querySelectorAll(".setup-deal-card--main-deck")];
     cards.forEach((c, i) => {
       c.classList.add("is-dealt", "is-settled", "is-slot-horizontal");
       c.classList.remove("is-landing");
@@ -8915,17 +9343,17 @@
     });
     appEl4.querySelector(".setup-screen")?.classList.add("setup-screen--main-deck-settled");
     const preview = appEl4.querySelector(".setup-board-preview--coach");
-    if (preview) unmountMainDeckToOverlay(preview, root);
+    if (preview) unmountMainDeckToOverlay(preview, root2);
     if (!_setupMainDeckPlaced) {
       _setupMainDeckPlaced = true;
       queryActionDeckSlot2(appEl4)?.classList.add("is-coach-deck");
     }
   }
-  function settleMainDeckRoot(root) {
-    if (!root) return;
-    root.classList.add("is-ready", "is-settled-layer", "is-positioned", "is-idle");
-    root.classList.remove("is-leaving", "is-shuffling", "is-flying", "is-seating", "is-loop-out");
-    applyMainDeckLandedState(root);
+  function settleMainDeckRoot(root2) {
+    if (!root2) return;
+    root2.classList.add("is-ready", "is-settled-layer", "is-positioned", "is-idle");
+    root2.classList.remove("is-leaving", "is-shuffling", "is-flying", "is-seating", "is-loop-out");
+    applyMainDeckLandedState(root2);
   }
   function snapMainDeckToSlot(preview) {
     const dealRoot = preview?.querySelector("#setup-deal-main-deck");
@@ -9186,7 +9614,7 @@
       bindSetupMonsterMapClicks();
     }
     const prev = appEl4.querySelector("#prev");
-    const next = appEl4.querySelector("#next");
+    const next2 = appEl4.querySelector("#next");
     const toTurn = appEl4.querySelector("#to-turn");
     if (prev) {
       prev.addEventListener("click", () => {
@@ -9223,8 +9651,8 @@
         else goPrevStep();
       });
     }
-    if (next) {
-      next.addEventListener("click", () => {
+    if (next2) {
+      next2.addEventListener("click", () => {
         if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
           _setupCoachRestored = false;
           leaveCoachThen(
@@ -9749,12 +10177,12 @@
           const pauseBeforeDeckReset = motionOk ? 520 : 0;
           const pauseAfterCardsOnDeck = motionOk ? 720 : 0;
           while (bindGen === _coachBindGen && _setupDeckCoachPhase === coachPhaseNum) {
-            const root = appEl4.querySelector(rootId);
-            if (!root || root.classList.contains("is-settled-layer")) break;
-            await runPoolDealRound(root, targetSlots, coachPhaseNum, { rejectThird });
+            const root2 = appEl4.querySelector(rootId);
+            if (!root2 || root2.classList.contains("is-settled-layer")) break;
+            await runPoolDealRound(root2, targetSlots, coachPhaseNum, { rejectThird });
             if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) break;
             if (pauseBeforeDeckReset > 0) await sleep3(pauseBeforeDeckReset);
-            resetPoolDealCycle(root, targetSlots, dealCosts);
+            resetPoolDealCycle(root2, targetSlots, dealCosts);
             if (pauseAfterCardsOnDeck > 0) await sleep3(pauseAfterCardsOnDeck);
           }
         } finally {
@@ -9992,23 +10420,23 @@
           const motionOk = !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
           const pauseBetweenDecks = motionOk ? 380 : 0;
           while (bindGen === _coachBindGen && _setupDeckCoachPhase === phaseNum) {
-            const root = appEl4.querySelector(rootSel);
-            if (!root || root.classList.contains("is-settled-layer")) break;
-            resetExploreDealCycle(root);
+            const root2 = appEl4.querySelector(rootSel);
+            if (!root2 || root2.classList.contains("is-settled-layer")) break;
+            resetExploreDealCycle(root2);
             for (const card of orderedCards) {
               if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
               const isEvents = card.classList.contains("setup-deal-card--explore-events");
-              await prepareExploreFromLeft(root, card);
+              await prepareExploreFromLeft(root2, card);
               for (let pass = 0; pass < 3; pass++) {
                 if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
-                await runExploreShufflePass(root, card);
+                await runExploreShufflePass(root2, card);
               }
-              await runExploreFlyToSlot(root, card);
+              await runExploreFlyToSlot(root2, card);
               if (isEvents) {
-                await runExploreSeatShell(root, card);
-                await runExploreEventsStack(root, card);
+                await runExploreSeatShell(root2, card);
+                await runExploreEventsStack(root2, card);
               } else {
-                await runExploreSeatPortrait(root, card);
+                await runExploreSeatPortrait(root2, card);
               }
               if (pauseBetweenDecks > 0) await sleep3(pauseBetweenDecks);
             }
@@ -10515,13 +10943,14 @@
   function nextPlayer2() {
     const finished = activePlayer3();
     if (finished) delete finished.phase3Target;
+    state4.pokerLog = [];
     if (isSolo4()) {
       state4.activeIndex = 0;
       state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
     } else {
-      const next = (state4.activeIndex + 1) % state4.players;
-      if (next === 0) state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
-      state4.activeIndex = next;
+      const next2 = (state4.activeIndex + 1) % state4.players;
+      if (next2 === 0) state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
+      state4.activeIndex = next2;
     }
     setTurn2("hub", "hub");
   }
@@ -10599,9 +11028,9 @@
     else render4();
   }
   function bindSetupMonsterMapClicks() {
-    const root = appEl4.querySelector(".setup-monsters-grid");
-    if (!root) return;
-    root.querySelectorAll(".map-node").forEach((g) => {
+    const root2 = appEl4.querySelector(".setup-monsters-grid");
+    if (!root2) return;
+    root2.querySelectorAll(".map-node").forEach((g) => {
       g.addEventListener("click", () => {
         state4.board.selectedLoc = g.getAttribute("data-loc");
         state4.board.placeError = null;
@@ -10676,7 +11105,8 @@
           if (ap && !ap.locationId) placeAtSchool(ap, { force: true });
           state4.board.highlightFrom = ap?.locationId || null;
           setTurn2("I", "move-pick", { clearMove: true });
-        } else if (goto === "fight") setTurn2("II", "fight");
+        } else if (goto === "poker") setTurn2("I", "poker");
+        else if (goto === "fight") setTurn2("II", "fight");
         else if (goto === "meditate") setTurn2("II", "meditate");
         else if (goto === "explore") setTurn2("II", "explore");
         else if (goto === "fight-monster") setTurn2("II", "fight-monster");
