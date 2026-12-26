@@ -171,7 +171,7 @@ export function renderTurn() {
           { goto: "move", title: "Ruszam się", cap: "Wybierz sąsiednie pole", img: "./img/pawns/witcher-figure.png" },
           { goto: "phase2", title: "Zostaję", cap: "Idę do fazy II", icon: ICO.phase2() },
         ])}
-        ${moreHtml("Jak się ruszyć i zasady", `<p>Ruch jest obowiązkowy albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz.</p>${MOVE_HELP}`)}
+        ${moreHtml("Jak się ruszyć i zasady", `<p>Ruch jest obowiązkowy albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz. Do fazy II możesz przejść w każdej chwili; bez kart na ręce musisz.</p>${MOVE_HELP}`)}
       `
     );
     bindChoices();
@@ -305,11 +305,11 @@ export function renderTurn() {
     turnShell(
       "Faza I — koszt ruchu",
       `
-        ${destinationPreviewHtml(to.id, {
+        ${moreHtml("Co jest na tym polu? (akcje, potwór, wiedźmini)", destinationPreviewHtml(to.id, {
           player: p,
           roster: state.roster,
           monsters: state.board.monsters,
-        })}
+        }))}
         ${moveCostChooserHtml({
           fromLoc: from,
           toLoc: to,
@@ -471,15 +471,15 @@ export function renderTurn() {
         ${attrsAdjustHtml(p)}
         ${trailsHtml(p, { editable: true, board: state.board })}
         ${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}
-        ${fightMonster(solo)}
+        ${moreHtml("Walka krok po kroku", fightMonster(solo))}
         <div class="guide-box" id="fight-result" style="margin-top:0.85rem">
           <p class="step-kicker" style="margin:0">Wynik walki</p>
-          <p class="lead" style="margin:0.35rem 0 0">Faza II = <strong>1 wybór</strong> (walka <em>albo</em> medytacja <em>albo</em> eksploracja). Po walce idziesz do <strong>fazy III</strong> — nie eksplorujesz w tej samej turze.</p>
-          <div class="choice-grid" style="margin-top:0.65rem">
-            <button type="button" class="choice" data-fight-outcome="defeat"><strong>Pokonany</strong><span>Talia potwora = 0</span></button>
-            <button type="button" class="choice" data-fight-outcome="drive"><strong>Odpędzony</strong><span>Ty padłeś, u potwora &lt; 2 kart</span></button>
-            <button type="button" class="choice" data-fight-outcome="loss"><strong>Klęska</strong><span>Ty padłeś, u potwora ≥ 2 kart</span></button>
-          </div>
+          <p class="note" style="margin:0.35rem 0 0">Po walce idziesz do fazy III.</p>
+          ${tileGridHtml([
+            { data: 'data-fight-outcome="defeat"', title: "Pokonany", cap: "Talia potwora = 0", icon: ICO.trophy() },
+            { data: 'data-fight-outcome="drive"', title: "Odpędzony", cap: "Ty padłeś, potworowi &lt; 2 kart", icon: ICO.monster() },
+            { data: 'data-fight-outcome="loss"', title: "Klęska", cap: "Ty padłeś, potworowi ≥ 2 kart", icon: ICO.shield() },
+          ])}
         </div>
       `
     );
@@ -795,16 +795,16 @@ export function renderTurn() {
             ? "Po wzięciu trofeum: +1 reputacji i zmęczenie (wg toru reputacji), potem faza III."
             : "Masz już 3 reputacji: dostajesz kartę trofeum i jej zdolność, ale bez +reputacji i bez zmęczenia. To nie kończy gry."
         }</p>
-        ${meditate(solo)}
+        ${tileGridHtml(
+          med.available.map((id) => ({
+            data: `data-take-trophy="${id}"`,
+            title: ATTR_KEYS.find((a) => a.id === id)?.label || id,
+            cap: "Weź trofeum",
+            img: `./img/trophy-cards/${{ attack: "atak", defense: "obrona", alchemy: "alchemia", specialty: "zdolnosc" }[id] || id}.jpg`,
+          }))
+        )}
+        ${moreHtml("Zasady medytacji", meditate(solo))}
         ${attrsAdjustHtml(p)}
-        <div class="actions" style="margin:0.6rem 0">
-          ${med.available
-            .map(
-              (id) =>
-                `<button type="button" class="btn btn-primary" data-take-trophy="${id}">Weź trofeum: ${ATTR_KEYS.find((a) => a.id === id)?.label || id}</button>`
-            )
-            .join("")}
-        </div>
         <p class="note">${escapeHtml(med.soloNote)}</p>
       `
     );

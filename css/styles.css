@@ -8714,3 +8714,10 @@ summary.monster-terrain-head {
 .p3-step strong { font-family: var(--font-display); font-size: clamp(0.9rem, 3.2vw, 1.1rem); }
 .p3-step .tile-cap { font-size: clamp(0.78rem, 2.6vw, 0.92rem); color: var(--ink-soft); }
 @media (max-width: 420px) { .tile-grid--3 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .p3-steps { grid-template-columns: 1fr; }
+  .p3-step { flex-direction: row; text-align: left; padding: 0.5rem 0.6rem 0.5rem 2.4rem; gap: 0.7rem; }
+  .p3-step .tile-art { width: 3.4rem; height: 3.4rem; flex: none; }
+  .p3-step .tile-art--icon svg { width: 2.6rem; height: 2.6rem; }
+  .p3-step .tile-num { top: 50%; transform: translateY(-50%); }
+}

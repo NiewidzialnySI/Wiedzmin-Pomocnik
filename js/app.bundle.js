@@ -908,7 +908,7 @@
     <li>${ICO.forest()}${ICO.mountain()}${ICO.water()} Odrzu\u0107 kart\u0119 z <strong>pasuj\u0105cym terenem</strong> (las / g\xF3ry / woda) na s\u0105siedni obszar.</li>
     <li>Albo <strong>2 dowolne</strong> karty \u2192 dowolny s\u0105siad.</li>
     <li>Albo <strong>1 karta + ${chip(ICO.gold, "1 z\u0142oto")}</strong> \u2192 dowolny s\u0105siad.</li>
-    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+g\xF3ry) = 1 karta na dowolny s\u0105siad \u2014 to nie \u017Ceton z pude\u0142ka.</li>
+    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+g\xF3ry) = 1 karta na dowolny s\u0105siad. Najwy\u017Cej <strong>1 taka karta na ruch</strong>.</li>
   </ul>
 `;
   function phase1AfterMove(isSolo5) {
@@ -928,7 +928,7 @@
           <li>Por\xF3wnaj uk\u0142ad z kart\u0105 pomocy solo / tabel\u0105 poni\u017Cej \u2014 we\u017A nagrod\u0119 z banku.</li>
         </ol>
         ${SOLO_POKER_TABLE}
-      </details>` : `<p class="warn">Poker z kim\u015B = <strong>nie walczysz</strong> z nim w fazie II tej tury.</p>`}
+      </details>` : `<p class="warn">Poker z kim\u015B = <strong>nie walczysz</strong> z nim w fazie II tej tury. Obaj dajecie po 1 z\u0142oto i bank dok\u0142ada 1 \u2014 pula to 3 z\u0142ota.</p>`}
 `;
   }
   function phase2Choices(isSolo5, {
@@ -1515,7 +1515,7 @@
       short: "Woda+las+g\xF3ry na karcie",
       cards: 1,
       gold: 0,
-      tip: "Symbol uniwersalny = woda + las + g\xF3ry w jednym okr\u0119gu. Liczy si\u0119 jak dowolny teren. To nie \u017Ceton z planszy."
+      tip: "Symbol uniwersalny = woda + las + g\xF3ry w jednym okr\u0119gu. Liczy si\u0119 jak dowolny teren. Najwy\u017Cej 1 taka karta na ruch."
     },
     {
       id: "two",
@@ -1567,22 +1567,22 @@
     const fromLine = from ? `Z: <strong>${escapeHtml(from.name)}</strong> (#${from.number})` : "";
     return `
     <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
-      <p class="step-kicker" style="margin:0">Ruch \u2014 prowadzenie</p>
-      <h3 style="margin:0.25rem 0 0.4rem">Dok\u0105d idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
+      <h3 style="margin:0.1rem 0 0.4rem">Dok\u0105d idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
       <p class="lead" style="margin:0">${terrainLine}</p>
       ${fromLine ? `<p class="note" style="margin:0.35rem 0 0">${fromLine}</p>` : ""}
-      <p class="tip" style="margin:0.65rem 0 0.4rem"><strong>Za ten ruch musisz co\u015B odda\u0107.</strong> Kliknij, co wybra\u0142e\u015B z r\u0119ki:</p>
-      <div class="choice-grid move-cost-grid">
+      <p class="tile-lead" style="margin:0.7rem 0 0.3rem"><strong>Czym p\u0142acisz?</strong> Kliknij:</p>
+      <div class="tile-grid">
         ${MOVE_COSTS.map(
-      (c) => `
-          <button type="button" class="choice ${selectedCostId === c.id ? "active" : ""}" data-move-cost="${c.id}">
-            <strong>${escapeHtml(c.title)}</strong>
-            <span>${escapeHtml(c.short)}</span>
-            <span class="note">${escapeHtml(c.tip)}</span>
-          </button>`
+      (c) => tileHtml({
+        data: `data-move-cost="${c.id}"`,
+        title: escapeHtml(c.title),
+        cap: escapeHtml(c.short),
+        active: selectedCostId === c.id,
+        icon: c.id === "match" ? to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild() : c.id === "wild" ? ICO.wild() : c.id === "two" ? ICO.cardBlue() + ICO.cardBlue() : ICO.cardBlue() + ICO.gold()
+      })
     ).join("")}
       </div>
-      <p class="note" style="margin:0.55rem 0 0">Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz potem poprawi\u0107 r\u0119cznie).</p>
+      ${moreHtml("Zasady ruchu", MOVE_COSTS.map((c) => `<p><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.tip)}</p>`).join("") + `<p>Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz poprawi\u0107 r\u0119cznie).</p>`)}
     </div>
   `;
   }
@@ -4952,7 +4952,7 @@
           { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: "./img/pawns/witcher-figure.png" },
           { goto: "phase2", title: "Zostaj\u0119", cap: "Id\u0119 do fazy II", icon: ICO.phase2() }
         ])}
-        ${moreHtml("Jak si\u0119 ruszy\u0107 i zasady", `<p>Ruch jest obowi\u0105zkowy albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz.</p>${MOVE_HELP}`)}
+        ${moreHtml("Jak si\u0119 ruszy\u0107 i zasady", `<p>Ruch jest obowi\u0105zkowy albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz. Do fazy II mo\u017Cesz przej\u015B\u0107 w ka\u017Cdej chwili; bez kart na r\u0119ce musisz.</p>${MOVE_HELP}`)}
       `
       );
       bindChoices();
@@ -5072,11 +5072,11 @@
       turnShell(
         "Faza I \u2014 koszt ruchu",
         `
-        ${destinationPreviewHtml(to.id, {
+        ${moreHtml("Co jest na tym polu? (akcje, potw\xF3r, wied\u017Amini)", destinationPreviewHtml(to.id, {
           player: p,
           roster: state3.roster,
           monsters: state3.board.monsters
-        })}
+        }))}
         ${moveCostChooserHtml({
           fromLoc: from,
           toLoc: to,
@@ -5214,15 +5214,15 @@
         ${attrsAdjustHtml(p)}
         ${trailsHtml(p, { editable: true, board: state3.board })}
         ${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}
-        ${fightMonster(solo)}
+        ${moreHtml("Walka krok po kroku", fightMonster(solo))}
         <div class="guide-box" id="fight-result" style="margin-top:0.85rem">
           <p class="step-kicker" style="margin:0">Wynik walki</p>
-          <p class="lead" style="margin:0.35rem 0 0">Faza II = <strong>1 wyb\xF3r</strong> (walka <em>albo</em> medytacja <em>albo</em> eksploracja). Po walce idziesz do <strong>fazy III</strong> \u2014 nie eksplorujesz w tej samej turze.</p>
-          <div class="choice-grid" style="margin-top:0.65rem">
-            <button type="button" class="choice" data-fight-outcome="defeat"><strong>Pokonany</strong><span>Talia potwora = 0</span></button>
-            <button type="button" class="choice" data-fight-outcome="drive"><strong>Odp\u0119dzony</strong><span>Ty pad\u0142e\u015B, u potwora &lt; 2 kart</span></button>
-            <button type="button" class="choice" data-fight-outcome="loss"><strong>Kl\u0119ska</strong><span>Ty pad\u0142e\u015B, u potwora \u2265 2 kart</span></button>
-          </div>
+          <p class="note" style="margin:0.35rem 0 0">Po walce idziesz do fazy III.</p>
+          ${tileGridHtml([
+          { data: 'data-fight-outcome="defeat"', title: "Pokonany", cap: "Talia potwora = 0", icon: ICO.trophy() },
+          { data: 'data-fight-outcome="drive"', title: "Odp\u0119dzony", cap: "Ty pad\u0142e\u015B, potworowi &lt; 2 kart", icon: ICO.monster() },
+          { data: 'data-fight-outcome="loss"', title: "Kl\u0119ska", cap: "Ty pad\u0142e\u015B, potworowi \u2265 2 kart", icon: ICO.shield() }
+        ])}
         </div>
       `
       );
@@ -5505,13 +5505,16 @@
         `
         <p class="tip"><strong>OK \u2014 mo\u017Cesz medytowa\u0107.</strong> ${escapeHtml5(med.reason)}</p>
         <p class="note">${(p.reputation || 0) < 3 ? "Po wzi\u0119ciu trofeum: +1 reputacji i zm\u0119czenie (wg toru reputacji), potem faza III." : "Masz ju\u017C 3 reputacji: dostajesz kart\u0119 trofeum i jej zdolno\u015B\u0107, ale bez +reputacji i bez zm\u0119czenia. To nie ko\u0144czy gry."}</p>
-        ${meditate(solo)}
+        ${tileGridHtml(
+          med.available.map((id) => ({
+            data: `data-take-trophy="${id}"`,
+            title: ATTR_KEYS.find((a) => a.id === id)?.label || id,
+            cap: "We\u017A trofeum",
+            img: `./img/trophy-cards/${{ attack: "atak", defense: "obrona", alchemy: "alchemia", specialty: "zdolnosc" }[id] || id}.jpg`
+          }))
+        )}
+        ${moreHtml("Zasady medytacji", meditate(solo))}
         ${attrsAdjustHtml(p)}
-        <div class="actions" style="margin:0.6rem 0">
-          ${med.available.map(
-          (id) => `<button type="button" class="btn btn-primary" data-take-trophy="${id}">We\u017A trofeum: ${ATTR_KEYS.find((a) => a.id === id)?.label || id}</button>`
-        ).join("")}
-        </div>
         <p class="note">${escapeHtml5(med.soloNote)}</p>
       `
       );

@@ -431,7 +431,7 @@ export const MOVE_HELP = `
     <li>${ICO.forest()}${ICO.mountain()}${ICO.water()} Odrzuć kartę z <strong>pasującym terenem</strong> (las / góry / woda) na sąsiedni obszar.</li>
     <li>Albo <strong>2 dowolne</strong> karty → dowolny sąsiad.</li>
     <li>Albo <strong>1 karta + ${chip(ICO.gold, "1 złoto")}</strong> → dowolny sąsiad.</li>
-    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+góry) = 1 karta na dowolny sąsiad — to nie żeton z pudełka.</li>
+    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+góry) = 1 karta na dowolny sąsiad. Najwyżej <strong>1 taka karta na ruch</strong>.</li>
   </ul>
 `;
 
@@ -459,7 +459,7 @@ export function phase1AfterMove(isSolo) {
         </ol>
         ${SOLO_POKER_TABLE}
       </details>`
-      : `<p class="warn">Poker z kimś = <strong>nie walczysz</strong> z nim w fazie II tej tury.</p>`
+      : `<p class="warn">Poker z kimś = <strong>nie walczysz</strong> z nim w fazie II tej tury. Obaj dajecie po 1 złoto i bank dokłada 1 — pula to 3 złota.</p>`
   }
 `;
 }
