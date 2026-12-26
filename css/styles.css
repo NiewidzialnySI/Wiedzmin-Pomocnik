@@ -8993,3 +8993,75 @@ summary.monster-terrain-head {
 .p3-scene:has(.p3-pool) { gap: 0.9rem; }
 .p3-scene:has(.p3-pool) .p3-deck { height: 4rem; }
 @media (max-width: 560px) { .p3-pool__c img { height: 3.2rem; } .p3-scene:has(.p3-pool) .p3-deck { height: 3.6rem; } }
+
+/* ===== Kościany poker (js/views/poker.js) — stół jak w grze, poziomo najpierw ===== */
+.pk-overlay { position: fixed; inset: 0; z-index: 200; overflow: auto; padding: clamp(.4rem, 1.5vh, 1rem) clamp(.5rem, 2vw, 1.2rem); color: #f3ead4;
+  background: radial-gradient(120% 140% at 50% 0%, #2f523c 0%, #1a2e22 60%, #0d1711 100%); }
+.pk-close { position: absolute; top: .4rem; right: .5rem; z-index: 2; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--brass); background: rgba(0,0,0,.45); color: var(--brass-bright); font-size: 1.1rem; cursor: pointer; }
+.pk-title { padding: 0 2.8rem; margin: 0; text-align: center; font-family: var(--font-display); color: var(--brass-bright); font-size: clamp(1.2rem, 4vh, 1.8rem); }
+.pk-sub { text-align: center; margin: .2rem 0 .5rem; }
+.pk-pick .tile { background: rgba(240,230,210,.95); }
+.pk-rules .tile-more { background: rgba(0,0,0,.35); border-color: rgba(212,176,90,.4); color: #f3ead4; }
+.pk-rules .tile-more summary { color: var(--brass-bright); font-size: .95rem; }
+.pk-rules .tile-more-body { max-height: 40vh; overflow: auto; font-size: .92rem; }
+.pk-rules table { color: #f3ead4; }
+.pk { --pk-die: clamp(2.7rem, 15vw, 4.6rem); display: grid; gap: 0.6rem; grid-template-columns: 1fr; padding: 0.2rem 0 0; }
+.pk-side { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.pk-pot { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(0,0,0,.4); border: 1px solid var(--brass); flex-wrap: wrap; }
+.pk-pot small { color: #d9ccaa; font-size: 0.8rem; }
+.pk-pot-n { font-family: var(--font-display); color: var(--brass-bright); font-size: 1.1rem; letter-spacing: .04em; }
+.pk-coins { display: inline-flex; }
+.pk-coins img { width: 1.9rem; height: 1.9rem; margin-left: -0.45rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); animation: pk-coin .5s ease-out both; animation-delay: calc(var(--i) * .1s); }
+.pk-coins img:first-child { margin-left: 0; }
+@keyframes pk-coin { from { transform: translateY(-1.2rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.pk-hint { margin: 0; font-size: 1.05rem; color: #f3ead4; flex: 1 1 14rem; }
+.pk-table { display: grid; gap: 0.5rem; }
+.pk-seat { padding: 0.45rem 0.7rem 0.6rem; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(212,176,90,.25); transition: box-shadow .2s, border-color .2s; }
+.pk-seat.is-turn { border-color: var(--brass-bright); box-shadow: 0 0 0 2px rgba(212,176,90,.35), 0 0 18px rgba(212,176,90,.35); }
+.pk-seat.is-win { border-color: #7fd69a; box-shadow: 0 0 0 2px rgba(127,214,154,.45), 0 0 22px rgba(127,214,154,.4); }
+.pk-seat.is-lose { opacity: .78; }
+.pk-who { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-family: var(--font-display); margin-bottom: 0.3rem; }
+.pk-badge { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; padding: .05rem .45rem; border-radius: 999px; background: rgba(212,176,90,.2); color: var(--brass-bright); }
+.pk-hand { margin-left: auto; padding: .1rem .7rem; border-radius: 8px; background: #3a3022; border: 1px solid var(--brass); color: var(--brass-bright); font-size: 1rem; }
+.pk-hand--none, .pk-hand--pair { color: #cfc6ad; border-color: #6d6552; }
+.pk-hand--full, .pk-hand--four, .pk-hand--poker, .pk-hand--bigStraight, .pk-hand--smallStraight { background: #5a4414; color: #ffe9a6; }
+.pk-crown { font-size: 1.5rem; color: #ffd86b; text-shadow: 0 0 8px rgba(255,216,107,.8); }
+.pk-dice { display: flex; justify-content: center; gap: clamp(.3rem, 1.6vw, .8rem); min-height: var(--pk-die); }
+.pk-dice--empty::before { content: "rzut"; align-self: center; color: #8f8a78; font-size: .9rem; }
+.pk-die { position: relative; width: var(--pk-die); height: var(--pk-die); padding: 0; border: 0; background: none; cursor: default; filter: drop-shadow(0 4px 5px rgba(0,0,0,.6)); transition: translate .15s; font-size: inherit; }
+.pk-die:not([disabled]) { cursor: pointer; }
+.pk-die .die-face-svg { width: 100%; height: 100%; }
+.pk-die.is-new { animation: wp-die-roll .7s cubic-bezier(.3,.6,.3,1) both; animation-delay: calc(var(--i) * .07s); }
+.pk-die.is-picked { translate: 0 -0.5rem; filter: drop-shadow(0 0 8px #e0a84a) drop-shadow(0 4px 5px rgba(0,0,0,.6)); }
+.pk-die-tag { position: absolute; right: -.25rem; top: -.35rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--brass-bright); color: #1a1814; display: grid; place-items: center; font-weight: 700; }
+.pk-result { padding: .5rem .8rem; border-radius: 12px; text-align: center; background: rgba(47,107,69,.45); border: 1px solid #7fd69a; }
+.pk-result.is-lost { background: rgba(139,58,47,.45); border-color: #e08b7e; }
+.pk-banner { margin: 0; font-family: var(--font-display); font-size: 1.2rem; }
+.pk-gold { margin: .2rem 0 0; color: #ffe9a6; }
+.pk-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+.pk-go { min-width: 10rem; font-size: 1.15rem; }
+.pk-pick-art { display: flex; gap: .3rem; }
+.pk-pick-art svg { width: 3.2rem; height: 3.2rem; }
+.pk-pick-art svg:nth-child(2) { rotate: 12deg; }
+.pk .btn-secondary { background: rgba(0,0,0,.4); color: #f3ead4; border: 1px solid var(--brass); }
+.pk .btn[disabled] { opacity: .55; cursor: default; }
+@media (orientation: portrait) { .pk-overlay { padding-top: 3rem; } .pk-title { position: absolute; top: .5rem; left: 0; right: 0; } }
+/* Telefon poziomo: stół zajmuje cały ekran — pula i podpowiedź po lewej, kości po prawej, przyciski pod spodem. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .pk-pick .tile-art { height: 3.4rem; }
+  .pk-pick { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+  .pk-sub { display: none; }
+  .pk { --pk-die: clamp(2.2rem, 11vh, 3.4rem); margin-right: 2.4rem; grid-template-columns: minmax(9rem, 14rem) 1fr; grid-template-areas: "side table" "result table" "act act"; grid-template-rows: auto 1fr auto; gap: .35rem .6rem; padding: .45rem; }
+  .pk-side { grid-area: side; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+  .pk-table { grid-area: table; gap: .3rem; align-content: start; }
+  .pk-result { grid-area: result; align-self: start; padding: .25rem .5rem; }
+  .pk--result .pk-hint { display: none; }
+  .pk-banner { font-size: 1rem; }
+  .pk-actions { grid-area: act; }
+  .pk-seat { padding: .25rem .5rem .35rem; }
+  .pk-who { margin-bottom: .15rem; font-size: .95rem; }
+  .pk-hint { font-size: .92rem; flex: 0 0 auto; }
+  .pk-go { min-width: 8rem; font-size: 1rem; }
+  .pk-coins img { width: 1.5rem; height: 1.5rem; }
+}
+@media (min-width: 900px) and (min-height: 700px) { .pk { --pk-die: clamp(4rem, 8vw, 6rem); } }

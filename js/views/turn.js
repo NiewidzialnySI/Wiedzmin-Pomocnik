@@ -4,6 +4,8 @@ import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locBy
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
 import { ICO } from "../icons.js";
+import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
+import { dieFaceSvgHtml } from "../die-faces.js";
 import { tileGridHtml, moreHtml } from "../tiles.js";
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation } from "../map-data.js";
@@ -130,11 +132,13 @@ function p3SceneBuy() {
 // Zależności z app.js (ustawiane raz przez registerViewContext).
 let activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell;
 export function registerViewContext(ctx) {
+  registerPokerContext(ctx);
   ({ activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell } = ctx);
 }
 
 export function renderTurn() {
   const { screen } = state.turn;
+  if (screen !== "poker") closePokerOverlay();
   const solo = isSolo();
   const p = activePlayer();
 
@@ -194,6 +198,11 @@ export function renderTurn() {
         onClick: () => go("board"),
       },
     ]);
+    return;
+  }
+
+  if (screen === "poker") {
+    renderPoker();
     return;
   }
 
@@ -394,6 +403,7 @@ export function renderTurn() {
         ${locationActionGuideHtml(here)}
         ${tileGridHtml([
           { goto: "move", title: "Ruszam się znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
+          { goto: "poker", title: "Kościany poker", cap: pokerOptions().some((o) => o.mode !== "practice" && !o.disabled) ? "Można zagrać tutaj!" : "Rzuć kośćmi w aplikacji", icon: dieFaceSvgHtml(5) },
           { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() },
         ])}
         ${moreHtml("Co jeszcze mogę w fazie I?", phase1AfterMove(solo))}

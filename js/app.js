@@ -335,6 +335,7 @@ function normalizeState(raw) {
     turn,
     board,
     orderDice: Array.isArray(raw.orderDice) ? raw.orderDice.map(Number) : [],
+    pokerLog: Array.isArray(raw.pokerLog) ? raw.pokerLog.map(String) : [],
   };
 }
 
@@ -4075,6 +4076,7 @@ function setTurn(phase, screen, extra = {}) {
 function nextPlayer() {
   const finished = activePlayer();
   if (finished) delete finished.phase3Target;
+  state.pokerLog = [];
   if (isSolo()) {
     state.activeIndex = 0;
     state.turnNumber = Math.min(999, (state.turnNumber || 1) + 1);
@@ -4241,6 +4243,7 @@ function bindChoices() {
         state.board.highlightFrom = ap?.locationId || null;
         setTurn("I", "move-pick", { clearMove: true });
       }
+      else if (goto === "poker") setTurn("I", "poker");
       else if (goto === "fight") setTurn("II", "fight");
       else if (goto === "meditate") setTurn("II", "meditate");
       else if (goto === "explore") setTurn("II", "explore");
