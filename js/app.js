@@ -22,6 +22,7 @@ import {
   bindSchoolActionDeckStep,
   playerBoardActionDeckMainHtml,
 } from "./player-board-action-deck.js";
+import { bindPlayerConsole } from "./player-console.js";
 import { bindSchoolTrophyStep, playerBoardTrophyMainHtml } from "./player-board-trophies.js";
 import {
   bindPlayerBoardFigureStep,
@@ -2427,6 +2428,7 @@ function renderSetup() {
     monsterSpawnActive ? "setup-screen--coach-spawn" : "",
     step.id === "monsters" ? "setup-screen--monsters" : "",
     step.id === "map-pawns" ? "setup-screen--map-pawns" : "",
+    step.console ? "setup-screen--console" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -2474,6 +2476,7 @@ function renderSetup() {
     </section>
   `);
 
+  if (step.console) bindPlayerConsole(appEl);
   if (step.id === "monsters") {
     bindMonsterPanelControls();
     bindSetupMonsterMapClicks();
