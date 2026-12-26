@@ -1233,6 +1233,7 @@ let _setupMainDeckPlaced = false;
 /** 0..8 jak wcześniej; 9 = żetony obszaru na polach kart; 10 = potwory na kartach + mapie */
 let _setupDeckCoachPhase = 0;
 const SETUP_DECK_COACH_LAST = 8;
+let _setupCoachRestored = false;
 /** Od góry przy lewej kolumnie: las → woda → góry */
 const SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
 let _coachBindGen = 0;
@@ -2377,7 +2378,7 @@ function renderSetup() {
               ${elixirActive ? setupPotionTrophyDecksHtml({ settled: coachPhase > 4, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT }) : ""}
               ${monsterActive ? setupMonsterStacksHtml({ settled: false }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
-              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
+              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 || _setupCoachRestored }) : ""}
               ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: false }) : ""}
               ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}`
             : ""
@@ -2491,6 +2492,7 @@ function renderSetup() {
         return;
       }
       if (step.id === "action-deck" && _setupDeckCoachPhase > 0) {
+        _setupCoachRestored = false;
         leaveCoachThen(
           () => {
             const prevPhase = _setupDeckCoachPhase === 7 ? 4 : _setupDeckCoachPhase - 1;
@@ -2505,8 +2507,11 @@ function renderSetup() {
       }
       const fromCoach =
         step.id === "action-deck" && steps[index - 1]?.id === "board";
+      const backToCoachEnd = steps[index - 1]?.id === "action-deck";
       const after = () => {
-        _setupDeckCoachPhase = 0;
+        /* Wstecz z „Potwory na start” wraca do ostatniego stanu coacha — wszystko leży, bez powtórki animacji. */
+        _setupDeckCoachPhase = backToCoachEnd ? SETUP_DECK_COACH_LAST : 0;
+        _setupCoachRestored = backToCoachEnd;
         state.setupIndex = index - 1;
       };
       const goPrevStep = () => transitionRender(after, { direction: "back" });
@@ -2517,6 +2522,7 @@ function renderSetup() {
   if (next) {
     next.addEventListener("click", () => {
       if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
+        _setupCoachRestored = false;
         leaveCoachThen(
           () => {
             const nextPhase = _setupDeckCoachPhase === 4 ? 7 : _setupDeckCoachPhase + 1;
