@@ -8922,4 +8922,6 @@ summary.monster-terrain-head {
   .setup-board-preview--coach .setup-coach { flex-basis: 30%; }
 
   .setup-screen--monsters .setup-monsters-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); }
+
+  .setup-board-preview--coach:not(.table-static) .map-svg { pointer-events: auto; cursor: zoom-in; }
 }

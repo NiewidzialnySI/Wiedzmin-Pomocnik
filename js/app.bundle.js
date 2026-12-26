@@ -6874,8 +6874,9 @@
     copy.style.width = "220vw";
     copy.style.maxWidth = "none";
     copy.style.height = "auto";
+    copy.style.maxHeight = "none";
     const art = copy.querySelector(".map-board-art");
-    if (art) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
+    if (art && !svg2.closest(".setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
     overlay.querySelector(".wp-zoom__map").appendChild(copy);
     overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
     overlay.addEventListener("click", close);
@@ -6909,6 +6910,10 @@
   function initScanZoom() {
     document.addEventListener("click", (e) => {
       if (e.target instanceof Element && e.target.closest("[data-zoom-map]")) {
+        openMap();
+        return;
+      }
+      if (e.target instanceof Element && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches && e.target.closest(".setup-board-preview--coach:not(.table-static) .map-svg") && !e.target.closest("[data-card-hint], .setup-deal, button, input, a, .wp-zoom")) {
         openMap();
         return;
       }
@@ -6982,6 +6987,9 @@
       if (!el) return hide();
       show(el);
       timer = setTimeout(hide, 3500);
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest?.(CARD_HINT_SEL)) hide();
     });
     window.addEventListener("scroll", hide, { passive: true });
   }
