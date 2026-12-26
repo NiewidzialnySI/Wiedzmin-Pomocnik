@@ -22,7 +22,7 @@ export function monsterLevelStacksSvg() {
   const stacks = monsterFlagLayout().map((f, i) => {
     const cardX = f.cx - cardW / 2;
     const cardY = yTop - cardH - 0.35;
-    const tokenCx = f.cx + cardW / 2 + tokenR[f.level] + 0.85;
+    const tokenCx = f.cx + cardW / 2 + tokenR[f.level] + 2.6;
     const tokenCy = cardY + cardH * 0.55;
     return `
       <g class="map-monster-stack" style="--i:${i}" data-monster-level="${f.level}" data-slot="monster-${f.level}" aria-label="Potwory ${f.roman}">

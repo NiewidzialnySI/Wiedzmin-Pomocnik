@@ -90,7 +90,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:16, ledgerApply:30, ledgerUndo:45, ledgerBoxHtml:63, bindLedger:89, handFaces:103, fanHtml:107, deckHtml:113, p3SceneDiscard:116, p3SceneDraw:121, p3SceneBuy:125, registerViewContext:134, renderTurn:139
 
-## css/styles.css (9134 linii) — sekcje
+## css/styles.css (9143 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -175,6 +175,7 @@ buildLedger:16, ledgerApply:30, ledgerUndo:45, ledgerBoxHtml:63, bindLedger:89, 
 - 8988: ===== Kościany poker (js/views/poker.js) — stół jak w grze, poziomo najpierw =====
 - 9079: Stosy: równe, pionowo jeden nad drugim; dolny leży na polu, wierzch najwyżej
 - 9086: Krok „Żetony i figurki”: wszystkie żetony szkół leżą na polu 0 toru reputacji (bez najechania myszą)
+- 9134: Talie rysuje HTML — puste ramki SVG za nimi dawały „drugi obrys”
 
 ## Inne
 

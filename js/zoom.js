@@ -78,8 +78,8 @@ export function initScanZoom() {
     if (
       e.target instanceof Element &&
       window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches &&
-      e.target.closest(".setup-board-preview--coach:not(.table-static) .map-svg") &&
-      !e.target.closest("[data-card-hint], .setup-deal, button, input, a, .wp-zoom")
+      e.target.closest(".setup-board-preview--coach .map-svg") &&
+      !e.target.closest(".board-panel, .setup-screen--monsters .map-node, [data-card-hint], .setup-deal, button, input, a, .wp-zoom")
     ) {
       openMap();
       return;
