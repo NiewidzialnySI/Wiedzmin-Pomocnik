@@ -3083,7 +3083,7 @@
           level
         )}). Przy nast\u0119pnej walce ma pe\u0142n\u0105 tali\u0119. We\u017A trop terenu \u201E${escapeHtml2(
           terrainLabel
-        )}\u201D (je\u015Bli go nie masz) i 1 kart\u0119 kosztu 0 na odrzucone; w tej turze w fazie III dobierasz o 1 mniej.`,
+        )}\u201D (je\u015Bli go nie masz) i 1 kart\u0119 kosztu 0 na odrzucone; w tej turze w fazie III dobierasz do 2 kart (zamiast 3). Bez z\u0142ota, trofeum i reputacji.`,
         spawnHint: null
       };
     }
@@ -3097,12 +3097,12 @@
         terrainLabel,
         oldLevel: level,
         title: "Odp\u0119dzenie",
-        summary: `Zdejmij \u017Ceton z <strong>${escapeHtml2(locName)}</strong>. +2 z\u0142ota; \u017Ceton na stos odp\u0119dzonych; 1 karta kosztu 0 na odrzucone.`,
+        summary: `Zdejmij \u017Ceton z <strong>${escapeHtml2(locName)}</strong>. +2 z\u0142ota; \u017Ceton na stos odp\u0119dzonych; karta potwora na wsp\xF3lny stos odrzuconych potwor\xF3w; 1 karta kosztu 0 z puli na odrzucone. Bez trofeum, reputacji i zm\u0119czenia.`,
         spawnHint: `Nowy potw\xF3r: <strong>poziom ${escapeHtml2(
           level
         )}</strong> (ten sam), teren <strong>${escapeHtml2(
           terrainLabel
-        )}</strong> \u2014 dobierz \u017Ceton obszaru tego terenu i wpisz jego numer poni\u017Cej.`
+        )}</strong> \u2014 dobierz \u017Ceton obszaru tego terenu i wpisz jego numer poni\u017Cej. Gdy stos tego poziomu jest pusty, zr\xF3b nowy z \u017Ceton\xF3w odp\u0119dzonych.`
       };
     }
     if (isSolo5) {
@@ -3133,14 +3133,14 @@
       title: "Pokonanie",
       summary: `Zdejmij \u017Ceton z <strong>${escapeHtml2(
         locName
-      )}</strong>. +2 z\u0142ota, trofeum, +reputacja, zm\u0119czenie.`,
+      )}</strong>. +2 z\u0142ota, karta potwora pod planszetk\u0119 jako trofeum, +reputacja, zm\u0119czenie. \u017Beton potwora do pude\u0142ka; jego \u017Ceton obszaru, powi\u0105zane tropy i zadania tropienia wracaj\u0105 zakryte do stos\xF3w i tasujesz je.`,
       spawnHint: `Nowy potw\xF3r: <strong>poziom ${escapeHtml2(
         nextLv
       )}</strong> (${escapeHtml2(level)}\u2192${escapeHtml2(
         nextLv
       )}), teren <strong>${escapeHtml2(
         terrainLabel
-      )}</strong> \u2014 dobierz \u017Ceton obszaru tego samego terenu i wpisz numer poni\u017Cej.`
+      )}</strong> \u2014 dobierz \u017Ceton obszaru tego samego terenu i wpisz numer poni\u017Cej. Przy 4\u20135 graczach, gdy pokona\u0142e\u015B poziom I i na dodatkowym stosie le\u017Cy \u017Ceton, wchodzi on zamiast poziomu II.`
     };
   }
   function monsterSpawnSlotHtml(board, { terrain, level }) {
@@ -3236,17 +3236,18 @@
     const after = Math.max(0, cards - lose);
     return { lose, after, before: cards };
   }
-  function phase3DrawHint(cardsInHand) {
-    const phase3Target = 3;
+  function phase3DrawHint(cardsInHand, target = 3) {
+    const phase3Target = target;
+    const discardTo = 3;
     const hardLimit = 7;
-    const afterDiscardAssume = Math.min(cardsInHand, phase3Target);
+    const afterDiscardAssume = Math.min(cardsInHand, discardTo);
     const need = Math.max(0, phase3Target - afterDiscardAssume);
     return {
       limit: hardLimit,
       phase3Target,
       drawUpTo: need,
-      afterDraw: phase3Target,
-      note: cardsInHand > phase3Target ? `Masz ${cardsInHand} \u2192 w fazie III najpierw odrzucasz ${cardsInHand - phase3Target} (zostaje 3), nic nie dobierasz, potem kupujesz 1 (limit r\u0119ki nadal 7).` : cardsInHand < phase3Target ? `Dobierz do 3 na r\u0119ce: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : "Masz 3 \u2014 nic nie odrzucasz ani nie dobierasz, tylko kupujesz 1."
+      afterDraw: Math.min(afterDiscardAssume, phase3Target) + need,
+      note: cardsInHand > discardTo ? `Masz ${cardsInHand} \u2192 najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit r\u0119ki 7).` : cardsInHand < phase3Target ? `Dobierz do ${phase3Target} na r\u0119ce: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : `Masz ${cardsInHand} \u2014 nic nie odrzucasz ani nie dobierasz, tylko kupujesz 1.`
     };
   }
   function escapeXml(s) {
@@ -4789,7 +4790,7 @@
         const i = Number(btn.dataset.idx);
         const p = state2.roster[i];
         if (!p) return;
-        const hint = phase3DrawHint(p.cards || 0);
+        const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
         p.cards = hint.afterDraw;
         saveState2();
         render2();
@@ -5257,6 +5258,7 @@
       appEl3.querySelectorAll("[data-fight-outcome]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const kind = btn.getAttribute("data-fight-outcome");
+          if (kind === "loss") p.phase3Target = 2;
           const plan = monsterFightOutcomePlan({
             kind,
             isSolo: solo,
@@ -5422,6 +5424,7 @@
           if (!opp) return;
           ensureCombatTrack(opp);
           const attackerWins = kind === "win";
+          if (!attackerWins) p.phase3Target = 2;
           const winner = attackerWins ? p : opp;
           const loser = attackerWins ? opp : p;
           const gold = GOLD_VS_WITCHER_BY_REP[Math.min(3, loser.reputation || 0)] ?? 1;
@@ -5604,20 +5607,20 @@
       return;
     }
     if (screen === "phase3") {
-      const hint = phase3DrawHint(p.cards || 0);
+      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
       turnShell(
         "Faza III \u2014 dob\xF3r i zakup",
         `
         <ol class="p3-steps">
           <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Masz wi\u0119cej ni\u017C 3? Zostaw 3. Inaczej nic.</span></li>
-          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do 3 na r\u0119ce</strong><span class="tile-cap">Pusta talia: potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do ${p.phase3Target || 3} na r\u0119ce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Pusta talia: potasuj odrzucone.</span></li>
           <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki, nie z\u0142otem.</span></li>
         </ol>
         ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie \u2014 ustaw tracker" })}
         <p class="tip">${escapeHtml5(hint.note)}</p>
         <div class="actions" style="margin:0.5rem 0">
-          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na 3 (po doborze i odrzuceniu)</button>
+          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na ${p.phase3Target || 3} (po doborze i odrzuceniu)</button>
         </div>
       `
       );
@@ -5625,7 +5628,7 @@
       const setHand = appEl3.querySelector("#phase3-set-hand");
       if (setHand) {
         setHand.addEventListener("click", () => {
-          p.cards = 3;
+          p.cards = p.phase3Target || 3;
           saveState3();
           render3();
         });
@@ -5646,7 +5649,7 @@
       return;
     }
     if (screen === "turn-summary") {
-      const hint = phase3DrawHint(p.cards || 0);
+      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
       const next = state3.roster[(state3.activeIndex + 1) % state3.players];
       turnShell(
         solo ? `Podsumowanie \xB7 tura ${state3.turnNumber || 1}` : "Podsumowanie tury",
@@ -10262,6 +10265,8 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function nextPlayer2() {
+    const finished = activePlayer3();
+    if (finished) delete finished.phase3Target;
     if (isSolo4()) {
       state4.activeIndex = 0;
       state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);

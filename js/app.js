@@ -4067,6 +4067,8 @@ function setTurn(phase, screen, extra = {}) {
 }
 
 function nextPlayer() {
+  const finished = activePlayer();
+  if (finished) delete finished.phase3Target;
   if (isSolo()) {
     state.activeIndex = 0;
     state.turnNumber = Math.min(999, (state.turnNumber || 1) + 1);
