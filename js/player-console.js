@@ -55,11 +55,12 @@ function areaCropHtml(sid) {
   const col = SCHOOL_COLOR[sid] || "#b8923e";
   const label = `${loc.name} ${loc.number}`;
   const lw = Math.max(9, label.length * 1.15 + 5);
+  const W = 5.6;
   return mapCrop(
     [vx, vy, w, h],
-    `<circle cx="${x}" cy="${y}" r="3.6" class="pc-area"/>
-     <g transform="translate(${x - lw / 2} ${y + 4.4})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
-     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 1.15}" rx="2.4" ry="1" fill="${col}" stroke="rgba(0,0,0,.6)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + .85}" rx="2.4" ry="1" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 1.9}" y="${y - 6}" width="3.8" height="7.2" preserveAspectRatio="xMidYMid meet"/></g>`
+    `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
+     <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
+     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 0.55}" rx="${(W * 0.34).toFixed(2)}" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.65)" stroke-width=".22"/><ellipse cx="${x}" cy="${y + 0.3}" rx="${(W * 0.34).toFixed(2)}" ry="1.0" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
   );
 }
 
@@ -83,7 +84,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
   const faces = SCHOOL_FACES[sid] || FALLBACK_FACES;
   const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
   const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
-  const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/cards/trophy-back.webp" alt="" /><img class="pc-trophy__sign" src="${logo(sid)}" alt="" /></span>`).join("");
+  const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/trophy-cards/back-${sid}.webp" alt="" /></span>`).join("");
   const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
   const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
   const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
@@ -115,7 +116,6 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
           </div>
         </div>
         <div class="pc-right">
-          <div class="pc-help" data-pc-piece="cards"><span>Pomoc</span><span>Pomoc</span></div>
           <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
         </div>
       </div>

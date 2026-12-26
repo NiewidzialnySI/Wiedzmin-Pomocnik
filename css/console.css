@@ -62,10 +62,8 @@
 
 /* trofea: kaskada rewersów, widać ~18% wysokości karty spod górnej krawędzi planszetki, nad portretem po lewej */
 .pc-trophies { position: absolute; left: 3%; bottom: 0; width: 0; height: 0; z-index: 1; }
-.pc-trophy { --w: calc(var(--bw) * .115); position: absolute; left: calc(var(--i) * var(--bw) * .018); bottom: calc(var(--bw) * -.0 - var(--w) * 1.535 + var(--w) * 1.535 * .18 + var(--i) * var(--bw) * .004); width: var(--w); aspect-ratio: 417/640; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 3px #000c; opacity: 0; transform: translateY(40%); transition: transform .5s, opacity .3s; }
+.pc-trophy { --w: calc(var(--bw) * .115); position: absolute; left: calc(var(--i) * var(--bw) * .018); bottom: calc(var(--bw) * -.0 - var(--w) * 1.4125 + var(--w) * 1.4125 * .18 + var(--i) * var(--bw) * .004); width: var(--w); aspect-ratio: 400/565; border-radius: 4.5% / 3.2%; overflow: hidden; box-shadow: 0 1px 3px #000c; opacity: 0; transform: translateY(40%); transition: transform .5s, opacity .3s; }
 .pc-trophy img { width: 100%; height: 100%; display: block; }
-.pc-trophy::after { content: ""; position: absolute; inset: 0; background: var(--pc-col); mix-blend-mode: color; opacity: .75; }
-.pc-trophy__sign { position: absolute !important; left: 50%; top: 6%; width: 36% !important; height: auto !important; transform: translateX(-50%); z-index: 1; }
 .pc--has-trophies .pc-trophy { opacity: 1; transform: none; }
 .pc:not(.pc--has-trophies) .pc-trophies { outline: 2px dashed rgba(212,176,90,.55); width: calc(var(--bw) * .17); height: calc(var(--bw) * .035); border-radius: 3px; bottom: 0; }
 
@@ -78,14 +76,18 @@
 
 /* elementy drewniane na skanie */
 .pc-cubes { position: absolute; inset: 0; }
-.pc-cube { position: absolute; width: 2.55%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0); opacity: 0;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--pc-col) 70%, #fff) 0%, var(--pc-col) 45%, color-mix(in srgb, var(--pc-col) 62%, #000) 100%);
-  border-radius: 12%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset -2px -3px 4px rgba(0,0,0,.35), 1.5px 2.5px 3px rgba(0,0,0,.65); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
-.pc-cube--lvl { width: 2.0%; }
+.pc-cube { position: absolute; width: 2.7%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0); opacity: 0; border-radius: 9%;
+  background:
+    repeating-linear-gradient(100deg, rgba(0,0,0,.07) 0 1.5px, rgba(255,255,255,.05) 1.5px 3.5px),
+    linear-gradient(150deg, color-mix(in srgb, var(--pc-col) 62%, #fff) 0%, var(--pc-col) 42%, color-mix(in srgb, var(--pc-col) 58%, #000) 100%);
+  box-shadow: inset 1px 1.5px 1px rgba(255,255,255,.4), inset -1.5px -2px 2px rgba(0,0,0,.45), 0 0 0 .6px rgba(0,0,0,.55), 2px 3px 3px rgba(0,0,0,.6); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.pc-cube--lvl { width: 2.15%; }
 .pc--has-cubes .pc-cube { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .pc--has-cubes .pc-cube--lvl { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
-.pc-shield { position: absolute; width: 2.75%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0); opacity: 0; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--pc-col) 70%, #fff), var(--pc-col) 50%, color-mix(in srgb, var(--pc-col) 60%, #000)); filter: drop-shadow(1.5px 2.5px 2px rgba(0,0,0,.7)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.pc-shield { position: absolute; width: 3.5%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0); opacity: 0; filter: drop-shadow(2px 3px 2px rgba(0,0,0,.7)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.pc-shield::before, .pc-shield::after { content: ""; position: absolute; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+.pc-shield::before { inset: 0; background: color-mix(in srgb, var(--pc-col) 45%, #000); }
+.pc-shield::after { inset: 6% 6% 10% 6%; background: repeating-linear-gradient(100deg, rgba(0,0,0,.07) 0 1.5px, rgba(255,255,255,.05) 1.5px 3.5px), linear-gradient(150deg, color-mix(in srgb, var(--pc-col) 62%, #fff), var(--pc-col) 50%, color-mix(in srgb, var(--pc-col) 70%, #000)); }
 .pc--has-shield .pc-shield { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .pc:not(.pc--has-cubes) .pc-cubes.is-next, .pc:not(.pc--has-shield) .pc-shield.is-next { }
 .pc .is-next { animation: pc-pulse 1.3s infinite; }
@@ -93,15 +95,11 @@
 
 /* prawa strona: ręka wachlarzem przed planszetką, karty pomocy za nią */
 .pc-right { position: relative; width: calc(var(--bw) * .4); height: calc(var(--bh) * .95); margin-left: calc(var(--bw) * .01); flex: none; z-index: 3; align-self: flex-end; }
-.pc-help { position: absolute; right: 0; top: 4%; display: flex; z-index: 0; }
-.pc-help span { width: calc(var(--bh) * .36); aspect-ratio: 5/7; margin-left: calc(var(--bh) * -.2); border: 1.5px solid #e7cf88; border-radius: 5px; background: linear-gradient(160deg, #4a5a48, #263127); color: #f3e6c3; font-family: var(--font-display); font-size: clamp(.5rem, 1.6cqh, .85rem); display: grid; place-items: center; box-shadow: 0 2px 4px #000a; }
 .pc-hand { position: absolute; left: 0; bottom: 0; right: 0; height: 80%; z-index: 1; opacity: 0; transition: opacity .3s; }
 .pc--has-cards .pc-hand { opacity: 1; }
 .pc-hand img { position: absolute; bottom: 0; left: calc(8% + var(--i) * (62% / max(var(--n), 1))); height: 68%; aspect-ratio: 763/1174; object-fit: cover; border-radius: 4px; box-shadow: -1px 2px 4px #000b; transform-origin: 50% 120%; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg)); }
 .pc-hand b { position: absolute; right: 0; top: 0; font-family: var(--font-display); color: #f3e6c3; font-size: clamp(.7rem, 2.4cqh, 1.1rem); }
-.pc-help { opacity: .0; }
-.pc--has-cards .pc-help { opacity: 1; }
-.pc:not(.pc--has-deck) .pc-pile--deck .pc-deck { opacity: .15; filter: grayscale(1); }
+.pc--has-cards .pc:not(.pc--has-deck) .pc-pile--deck .pc-deck { opacity: .15; filter: grayscale(1); }
 .pc:not(.pc--has-deck) .pc-pile--deck { border: 2px dashed rgba(212,176,90,.45); border-radius: 6px; }
 
 /* plansza główna: tor reputacji i obszar szkoły (kadry prawdziwej mapy) */
@@ -152,5 +150,4 @@
   .pc[data-view="table"] .pc-mapview, .pc[data-view="map"] .pc-mapview { display: flex; top: 62cqh; --mh: calc(38cqh - 2.2rem); }
   .pc-viewbtn { display: none; }
 }
-.pc-help span:first-child { color: transparent; }
 .pc-hand b { top: auto; bottom: -1.1em; }
