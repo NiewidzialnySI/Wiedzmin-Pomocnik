@@ -94,7 +94,7 @@ import {
   unmountMainDeckToOverlay,
   isMainDeckSvgAnchored,
 } from "./map/action-deck-mount.js";
-import { setupExploreDecksHtml } from "./explore-deck-prep.js";
+import { setupExploreDecksHtml, setupPotionTrophyDecksHtml } from "./explore-deck-prep.js";
 import {
   neighborPickerHtml,
   moveCostChooserHtml,
@@ -1646,8 +1646,13 @@ function coachDealBuilders() {
         { costs: SETUP_POOL_REST_DEAL_COSTS, useCommonBack: true }
       )}</div>`,
     3: () => setupExploreDecksHtml(),
-    4: () => setupElixirDeckHtml(),
-    5: () => setupTrophyDeckHtml(),
+    4: () =>
+      setupPotionTrophyDecksHtml({
+        elixirArt: ELIXIR_BACK_ART.src,
+        trophyArt: TROPHY_BACK_ART.src,
+        elixirHint: ELIXIR_HINT,
+        trophyHint: TROPHY_DECK_HINT,
+      }),
     6: () => setupMonsterStacksHtml(),
     7: () => setupLocFightHtml(),
     8: () => setupGoldDiceHtml(),
@@ -1660,8 +1665,7 @@ const COACH_DEAL_SELECTORS = {
   1: "#setup-deal-zero",
   2: "#setup-deal-rest",
   3: "#setup-deal-explore",
-  4: "#setup-deal-elixir",
-  5: "#setup-deal-trophy",
+  4: "#setup-deal-potions",
   6: "#setup-deal-monsters",
   7: "#setup-deal-loc-fight",
   8: "#setup-deal-gold-dice",
@@ -1857,8 +1861,10 @@ function setupDeckCoachCopy(phase) {
   }
   if (phase === 4) {
     return {
-      kicker: "Eliksiry",
-      text: `Potasujcie karty <strong>eliksirów</strong> i połóżcie zakrytą talię.`,
+      kicker: "Eliksiry i trofea",
+      text: isSolo()
+        ? `Potasujcie karty <strong>eliksirów</strong> i połóżcie zakrytą talię. Trofea atrybutów: weź po 1 (4 karty), potasuj, <strong>wylosuj 1</strong> i połóż odkrytą. Resztę do pudełka.`
+        : `Potasujcie karty <strong>eliksirów</strong> i połóżcie zakrytą talię. Potem <strong>trofea atrybutów</strong> w zakrytym stosie (2–3 graczy: po 1 na atrybut; 4–5: wszystkie).`,
     };
   }
   if (phase === 5) {
@@ -1923,7 +1929,7 @@ function setupDeckCoachTitle(phase, fallback) {
   if (phase === 7) return "Żetony obszarów i talia walki";
   if (phase === 6) return "Karty i żetony potworów";
   if (phase === 5) return "Trofea atrybutów";
-  if (phase === 4) return "Talia eliksirów";
+  if (phase === 4) return "Eliksiry i trofea";
   if (phase === 3) return "Zdarzenia i eksploracja";
   if (phase >= 1) return "Wspólna talia akcji";
   return fallback;
@@ -2380,8 +2386,7 @@ function renderSetup() {
                   : ""
               }
               ${exploreActive ? setupExploreDecksHtml({ settled: coachPhase > 3 }) : ""}
-              ${elixirActive ? setupElixirDeckHtml({ settled: coachPhase > 4 }) : ""}
-              ${trophyActive ? setupTrophyDeckHtml({ settled: coachPhase > 5 }) : ""}
+              ${elixirActive ? setupPotionTrophyDecksHtml({ settled: coachPhase > 4, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT }) : ""}
               ${monsterActive ? setupMonsterStacksHtml({ settled: coachPhase > 6 }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
               ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
@@ -2484,8 +2489,9 @@ function renderSetup() {
       if (step.id === "action-deck" && _setupDeckCoachPhase > 0) {
         leaveCoachThen(
           () => {
-            if (!softSetCoachPhase(_setupDeckCoachPhase - 1)) {
-              _setupDeckCoachPhase -= 1;
+            const prevPhase = _setupDeckCoachPhase === 6 ? 4 : _setupDeckCoachPhase - 1;
+            if (!softSetCoachPhase(prevPhase)) {
+              _setupDeckCoachPhase = prevPhase;
               render();
             }
           },
@@ -2509,8 +2515,9 @@ function renderSetup() {
       if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
         leaveCoachThen(
           () => {
-            if (!softSetCoachPhase(_setupDeckCoachPhase + 1)) {
-              _setupDeckCoachPhase += 1;
+            const nextPhase = _setupDeckCoachPhase === 4 ? 6 : _setupDeckCoachPhase + 1;
+            if (!softSetCoachPhase(nextPhase)) {
+              _setupDeckCoachPhase = nextPhase;
               render();
             }
           },
@@ -2620,15 +2627,9 @@ function bindSetupDeckCoach(phase = 0) {
             ? [...locTokenSlots, ...(fightSlot ? [fightSlot] : [])]
             : phase === 6
               ? [...monsterCardSlots, ...monsterTokenSlots]
-              : phase === 5
-                ? trophySlot
-                  ? [trophySlot]
-                  : []
-                : phase === 4
-                  ? elixirSlot
-                    ? [elixirSlot]
-                    : []
-                  : phase === 3
+              : phase === 4
+                ? [elixirSlot, trophySlot].filter(Boolean)
+                : phase === 3
                     ? exploreSlots
                     : phase === 2
                       ? restSlots
@@ -3210,7 +3211,10 @@ function bindSetupDeckCoach(phase = 0) {
     });
 
   const slotForExploreCard = (card) => {
-    const id = Number(card.getAttribute("data-slot-target"));
+    const rawId = card.getAttribute("data-slot-target");
+    if (rawId === "elixir") return elixirSlot;
+    if (rawId === "trophy") return trophySlot;
+    const id = Number(rawId);
     return exploreSlots.find((s) => Number(s?.getAttribute("data-slot")) === id) || null;
   };
 
@@ -3424,8 +3428,8 @@ function bindSetupDeckCoach(phase = 0) {
 
   let exploreDealLoopBusy = false;
 
-  const runExploreDecksDeal = () => {
-    const dealRoot = appEl.querySelector("#setup-deal-explore");
+  const runExploreDecksDeal = (rootSel = "#setup-deal-explore", phaseNum = 3) => {
+    const dealRoot = appEl.querySelector(rootSel);
     if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
     const reduce =
       typeof window.matchMedia === "function" &&
@@ -3444,9 +3448,9 @@ function bindSetupDeckCoach(phase = 0) {
     dealRoot.classList.add("is-ready");
     dealRoot.classList.remove("is-settled-layer", "is-flying", "is-shuffling", "is-stacking");
 
-    const orderedCards = SETUP_EXPLORE_DECKS.map((d) =>
-      dealRoot.querySelector(`.setup-deal-card--explore[data-deck="${d.id}"]`)
-    ).filter(Boolean);
+    const orderedCards = [...dealRoot.querySelectorAll(".setup-deal-card--explore")].sort(
+      (a, b) => Number(a.dataset.deal) - Number(b.dataset.deal)
+    );
 
     (async () => {
       try {
@@ -3455,16 +3459,16 @@ function bindSetupDeckCoach(phase = 0) {
           window.matchMedia("(prefers-reduced-motion: reduce)").matches
         );
         const pauseBetweenDecks = motionOk ? 380 : 0;
-        while (bindGen === _coachBindGen && _setupDeckCoachPhase === 3) {
-          const root = appEl.querySelector("#setup-deal-explore");
+        while (bindGen === _coachBindGen && _setupDeckCoachPhase === phaseNum) {
+          const root = appEl.querySelector(rootSel);
           if (!root || root.classList.contains("is-settled-layer")) break;
           resetExploreDealCycle(root);
           for (const card of orderedCards) {
-            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
             const isEvents = card.classList.contains("setup-deal-card--explore-events");
             await prepareExploreFromLeft(root, card);
             for (let pass = 0; pass < 3; pass++) {
-              if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+              if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
               await runExploreShufflePass(root, card);
             }
             await runExploreFlyToSlot(root, card);
@@ -3476,9 +3480,9 @@ function bindSetupDeckCoach(phase = 0) {
             }
             if (pauseBetweenDecks > 0) await sleep(pauseBetweenDecks);
           }
-          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
           /* Jedno przejście i koniec: karty zostają na polach (wcześniej pętla czyściła je i zaczynała od nowa). */
-          settleCoachDealRoot(appEl.querySelector("#setup-deal-explore"));
+          settleCoachDealRoot(appEl.querySelector(rootSel));
           break;
         }
       } finally {
@@ -3493,7 +3497,7 @@ function bindSetupDeckCoach(phase = 0) {
       layoutPoolGroup(dealRoot, targetSlots);
       return;
     }
-    if (dealRoot.id === "setup-deal-explore") {
+    if (dealRoot.id === "setup-deal-explore" || dealRoot.id === "setup-deal-potions") {
       layoutExploreGroup(dealRoot);
       return;
     }
@@ -3736,11 +3740,8 @@ function bindSetupDeckCoach(phase = 0) {
     layoutDealGroup(appEl.querySelector("#setup-deal-zero"), zeroSlots);
     layoutDealGroup(appEl.querySelector("#setup-deal-rest"), restSlots);
     layoutDealGroup(appEl.querySelector("#setup-deal-explore"), exploreSlots);
-    if (elixirSlot) {
-      layoutDealGroup(appEl.querySelector("#setup-deal-elixir"), [elixirSlot]);
-    }
-    if (trophySlot) {
-      layoutDealGroup(appEl.querySelector("#setup-deal-trophy"), [trophySlot]);
+    if (elixirSlot && trophySlot) {
+      layoutDealGroup(appEl.querySelector("#setup-deal-potions"), [elixirSlot, trophySlot]);
     }
     layoutMonsterStacks();
     layoutLocFight();
@@ -3897,11 +3898,9 @@ function bindSetupDeckCoach(phase = 0) {
             ? locTokenSlots[1] || fightSlot || highlight[0]
             : phase === 6
               ? monsterCardSlots[1] || monsterCardSlots[0] || highlight[0]
-              : phase === 5
-                ? trophySlot || highlight[0]
-                : phase === 4
-                  ? elixirSlot || highlight[0]
-                  : phase === 3
+              : phase === 4
+                ? elixirSlot || highlight[0]
+                : phase === 3
                     ? exploreSlots[1] || exploreSlots[0]
                     : phase >= 1
                       ? highlight[1] || highlight[0]
@@ -3925,9 +3924,7 @@ function bindSetupDeckCoach(phase = 0) {
   } else if (phase === 3) {
     afterLayout(() => runExploreDecksDeal());
   } else if (phase === 4) {
-    afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-elixir")));
-  } else if (phase === 5) {
-    afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-trophy")));
+    afterLayout(() => runExploreDecksDeal("#setup-deal-potions", 4));
   } else if (phase === 6) {
     afterLayout(() => runMonsterStacks());
   } else if (phase === 7) {

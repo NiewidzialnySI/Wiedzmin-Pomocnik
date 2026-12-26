@@ -60,6 +60,44 @@ export function setupExploreDecksHtml({ settled = false } = {}) {
     </div>`;
 }
 
+/**
+ * Eliksiry i trofea: te same karty co przy eksploracji (ten sam rozmiar, tasowanie, lot na pole),
+ * pokazywane jedna po drugiej w jednym kroku.
+ */
+export function setupPotionTrophyDecksHtml({ settled = false, elixirArt, trophyArt, elixirHint, trophyHint } = {}) {
+  const done = settled ? " is-dealt is-revealed is-settled is-slot-horizontal" : "";
+  const esc = (t) => String(t || "").replace(/"/g, "&quot;");
+  const decks = [
+    { deal: 0, id: "elixir", slot: "elixir", name: "Eliksiry", art: elixirArt, hint: elixirHint },
+    { deal: 1, id: "trophy", slot: "trophy", name: "Trofea", art: trophyArt, hint: trophyHint },
+  ];
+  return `
+    <div class="setup-deal setup-deal--explore setup-deal--potions${settled ? " is-ready is-settled-layer is-positioned" : ""}" id="setup-deal-potions" aria-hidden="true">
+      ${decks
+        .map(
+          (d) => `
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc(d.hint)}">
+          <div class="setup-deal-explore-unit">
+            <div class="setup-deal-explore-shuffle" aria-hidden="true">${Array.from(
+              { length: COMMON_ACTION_DECK_STACK_SIZE },
+              (_, i) => `
+              <div class="setup-deal-explore-stack-card setup-deal-explore-stack-card--deck-cover" data-stack="${i}" style="--stack-i: ${i}">
+                <div class="setup-deal-explore-stack-card__inner"><img src="${d.art}" alt="" decoding="async" /></div>
+              </div>`
+            ).join("")}</div>
+            <div class="setup-deal-card__inner setup-deal-card__inner--explore">
+              <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--explore-scan">
+                <img src="${d.art}" alt="" decoding="async" />
+                <span class="setup-deal-card__deck-name">${d.name}</span>
+              </div>
+            </div>
+          </div>
+        </div>`
+        )
+        .join("")}
+    </div>`;
+}
+
 /** Okładki talii są małe (WebP), ale i tak ładujemy je z wyprzedzeniem, żeby animacja nie startowała z pustymi kartami. */
 if (typeof Image !== "undefined") {
   Object.values(EXPLORE_DECK_ART).forEach((src) => {

@@ -6666,6 +6666,37 @@
     }).join("")}
     </div>`;
   }
+  function setupPotionTrophyDecksHtml({ settled = false, elixirArt, trophyArt, elixirHint, trophyHint } = {}) {
+    const done = settled ? " is-dealt is-revealed is-settled is-slot-horizontal" : "";
+    const esc = (t) => String(t || "").replace(/"/g, "&quot;");
+    const decks = [
+      { deal: 0, id: "elixir", slot: "elixir", name: "Eliksiry", art: elixirArt, hint: elixirHint },
+      { deal: 1, id: "trophy", slot: "trophy", name: "Trofea", art: trophyArt, hint: trophyHint }
+    ];
+    return `
+    <div class="setup-deal setup-deal--explore setup-deal--potions${settled ? " is-ready is-settled-layer is-positioned" : ""}" id="setup-deal-potions" aria-hidden="true">
+      ${decks.map(
+      (d) => `
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc(d.hint)}">
+          <div class="setup-deal-explore-unit">
+            <div class="setup-deal-explore-shuffle" aria-hidden="true">${Array.from(
+        { length: COMMON_ACTION_DECK_STACK_SIZE },
+        (_, i) => `
+              <div class="setup-deal-explore-stack-card setup-deal-explore-stack-card--deck-cover" data-stack="${i}" style="--stack-i: ${i}">
+                <div class="setup-deal-explore-stack-card__inner"><img src="${d.art}" alt="" decoding="async" /></div>
+              </div>`
+      ).join("")}</div>
+            <div class="setup-deal-card__inner setup-deal-card__inner--explore">
+              <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--explore-scan">
+                <img src="${d.art}" alt="" decoding="async" />
+                <span class="setup-deal-card__deck-name">${d.name}</span>
+              </div>
+            </div>
+          </div>
+        </div>`
+    ).join("")}
+    </div>`;
+  }
   if (typeof Image !== "undefined") {
     Object.values(EXPLORE_DECK_ART).forEach((src) => {
       const img = new Image();
@@ -8101,8 +8132,12 @@
         { costs: SETUP_POOL_REST_DEAL_COSTS, useCommonBack: true }
       )}</div>`,
       3: () => setupExploreDecksHtml(),
-      4: () => setupElixirDeckHtml(),
-      5: () => setupTrophyDeckHtml(),
+      4: () => setupPotionTrophyDecksHtml({
+        elixirArt: ELIXIR_BACK_ART.src,
+        trophyArt: TROPHY_BACK_ART.src,
+        elixirHint: ELIXIR_HINT,
+        trophyHint: TROPHY_DECK_HINT
+      }),
       6: () => setupMonsterStacksHtml(),
       7: () => setupLocFightHtml(),
       8: () => setupGoldDiceHtml(),
@@ -8114,8 +8149,7 @@
     1: "#setup-deal-zero",
     2: "#setup-deal-rest",
     3: "#setup-deal-explore",
-    4: "#setup-deal-elixir",
-    5: "#setup-deal-trophy",
+    4: "#setup-deal-potions",
     6: "#setup-deal-monsters",
     7: "#setup-deal-loc-fight",
     8: "#setup-deal-gold-dice",
@@ -8289,8 +8323,8 @@
     }
     if (phase === 4) {
       return {
-        kicker: "Eliksiry",
-        text: `Potasujcie karty <strong>eliksir\xF3w</strong> i po\u0142\xF3\u017Ccie zakryt\u0105 tali\u0119.`
+        kicker: "Eliksiry i trofea",
+        text: isSolo4() ? `Potasujcie karty <strong>eliksir\xF3w</strong> i po\u0142\xF3\u017Ccie zakryt\u0105 tali\u0119. Trofea atrybut\xF3w: we\u017A po 1 (4 karty), potasuj, <strong>wylosuj 1</strong> i po\u0142\xF3\u017C odkryt\u0105. Reszt\u0119 do pude\u0142ka.` : `Potasujcie karty <strong>eliksir\xF3w</strong> i po\u0142\xF3\u017Ccie zakryt\u0105 tali\u0119. Potem <strong>trofea atrybut\xF3w</strong> w zakrytym stosie (2\u20133 graczy: po 1 na atrybut; 4\u20135: wszystkie).`
       };
     }
     if (phase === 5) {
@@ -8350,7 +8384,7 @@
     if (phase === 7) return "\u017Betony obszar\xF3w i talia walki";
     if (phase === 6) return "Karty i \u017Cetony potwor\xF3w";
     if (phase === 5) return "Trofea atrybut\xF3w";
-    if (phase === 4) return "Talia eliksir\xF3w";
+    if (phase === 4) return "Eliksiry i trofea";
     if (phase === 3) return "Zdarzenia i eksploracja";
     if (phase >= 1) return "Wsp\xF3lna talia akcji";
     return fallback;
@@ -8480,36 +8514,6 @@
   var TROPHY_BACK_ART = cardArt("trophy-back");
   var ELIXIR_HINT = "Karta eliksiru \u2014 wypijasz j\u0105 w walce. Eliksiry wypijasz \u0142\u0105cznie do wysoko\u015Bci swojej alchemii w ca\u0142ej walce. Mo\u017Cesz mie\u0107 maksymalnie 4 karty eliksir\xF3w.";
   var TROPHY_DECK_HINT = `Trofea atrybut\xF3w (poziom V) \u2014 ${ATTRIBUTE_TROPHIES.map((t) => `${t.name}: ${t.effect}`).join(" ")}`;
-  function setupElixirDeckHtml({ settled = false } = {}) {
-    return `
-    <div class="setup-deal setup-deal--elixir${dealRootClass(settled)}" id="setup-deal-elixir" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0" data-card-hint="${ELIXIR_HINT}">
-        <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true">
-            ${deckArtImgHtml(ELIXIR_BACK_ART.src, ELIXIR_BACK_ART.fallback)}
-          </div>
-          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--elixir">
-            ${deckArtImgHtml(ELIXIR_BACK_ART.src, ELIXIR_BACK_ART.fallback)}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function setupTrophyDeckHtml({ settled = false } = {}) {
-    return `
-    <div class="setup-deal setup-deal--trophy${dealRootClass(settled)}" id="setup-deal-trophy" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0" data-card-hint="${TROPHY_DECK_HINT.replace(/"/g, "&quot;")}">
-        <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true">
-            ${deckArtImgHtml(TROPHY_BACK_ART.src, TROPHY_BACK_ART.fallback)}
-          </div>
-          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--trophy">
-            ${deckArtImgHtml(TROPHY_BACK_ART.src, TROPHY_BACK_ART.fallback)}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
   function applyMainDeckLandedState(root, { stackOnSlot = true } = {}) {
     if (!root) return;
     const cards = [...root.querySelectorAll(".setup-deal-card--main-deck")];
@@ -8722,8 +8726,7 @@
     })}
                     </div>` : ""}
               ${exploreActive ? setupExploreDecksHtml({ settled: coachPhase > 3 }) : ""}
-              ${elixirActive ? setupElixirDeckHtml({ settled: coachPhase > 4 }) : ""}
-              ${trophyActive ? setupTrophyDeckHtml({ settled: coachPhase > 5 }) : ""}
+              ${elixirActive ? setupPotionTrophyDecksHtml({ settled: coachPhase > 4, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT }) : ""}
               ${monsterActive ? setupMonsterStacksHtml({ settled: coachPhase > 6 }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
               ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
@@ -8797,8 +8800,9 @@
         if (step.id === "action-deck" && _setupDeckCoachPhase > 0) {
           leaveCoachThen(
             () => {
-              if (!softSetCoachPhase(_setupDeckCoachPhase - 1)) {
-                _setupDeckCoachPhase -= 1;
+              const prevPhase = _setupDeckCoachPhase === 6 ? 4 : _setupDeckCoachPhase - 1;
+              if (!softSetCoachPhase(prevPhase)) {
+                _setupDeckCoachPhase = prevPhase;
                 render4();
               }
             },
@@ -8821,8 +8825,9 @@
         if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
           leaveCoachThen(
             () => {
-              if (!softSetCoachPhase(_setupDeckCoachPhase + 1)) {
-                _setupDeckCoachPhase += 1;
+              const nextPhase = _setupDeckCoachPhase === 4 ? 6 : _setupDeckCoachPhase + 1;
+              if (!softSetCoachPhase(nextPhase)) {
+                _setupDeckCoachPhase = nextPhase;
                 render4();
               }
             },
@@ -8896,7 +8901,7 @@
     const cardTokenSlots = [0, 1, 2].map((i) => preview.querySelector(`[data-slot="card-token-${i}"]`)).filter(Boolean);
     const spawnCardSlots = [0, 1, 2].map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
     const spawnLocNodes = demoMonsterSetupRows().map((r) => preview.querySelector(`.map-node[data-loc="${r.loc.id}"]`)).filter(Boolean);
-    const highlight = phase === 10 ? [...spawnCardSlots, ...spawnLocNodes] : phase === 9 ? cardTokenSlots : phase === 8 ? [...goldBank ? [goldBank] : [], ...diceTray ? [diceTray] : [], ...dieSlots] : phase === 7 ? [...locTokenSlots, ...fightSlot ? [fightSlot] : []] : phase === 6 ? [...monsterCardSlots, ...monsterTokenSlots] : phase === 5 ? trophySlot ? [trophySlot] : [] : phase === 4 ? elixirSlot ? [elixirSlot] : [] : phase === 3 ? exploreSlots : phase === 2 ? restSlots : phase === 1 ? zeroSlots : deck ? [deck] : [];
+    const highlight = phase === 10 ? [...spawnCardSlots, ...spawnLocNodes] : phase === 9 ? cardTokenSlots : phase === 8 ? [...goldBank ? [goldBank] : [], ...diceTray ? [diceTray] : [], ...dieSlots] : phase === 7 ? [...locTokenSlots, ...fightSlot ? [fightSlot] : []] : phase === 6 ? [...monsterCardSlots, ...monsterTokenSlots] : phase === 4 ? [elixirSlot, trophySlot].filter(Boolean) : phase === 3 ? exploreSlots : phase === 2 ? restSlots : phase === 1 ? zeroSlots : deck ? [deck] : [];
     if (!highlight.length) return;
     highlight.forEach((t) => t.classList.add("is-coach-target"));
     if (phase >= 1 && phase <= 2 && deck || _setupMainDeckPlaced) {
@@ -9364,7 +9369,10 @@
       rejectThird: false
     });
     const slotForExploreCard = (card) => {
-      const id = Number(card.getAttribute("data-slot-target"));
+      const rawId = card.getAttribute("data-slot-target");
+      if (rawId === "elixir") return elixirSlot;
+      if (rawId === "trophy") return trophySlot;
+      const id = Number(rawId);
       return exploreSlots.find((s) => Number(s?.getAttribute("data-slot")) === id) || null;
     };
     const layoutExploreGroup = (dealRoot) => {
@@ -9550,8 +9558,8 @@
       }, endMs);
     });
     let exploreDealLoopBusy = false;
-    const runExploreDecksDeal = () => {
-      const dealRoot = appEl4.querySelector("#setup-deal-explore");
+    const runExploreDecksDeal = (rootSel = "#setup-deal-explore", phaseNum = 3) => {
+      const dealRoot = appEl4.querySelector(rootSel);
       if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       layoutExploreGroup(dealRoot);
@@ -9567,23 +9575,23 @@
       exploreDealLoopBusy = true;
       dealRoot.classList.add("is-ready");
       dealRoot.classList.remove("is-settled-layer", "is-flying", "is-shuffling", "is-stacking");
-      const orderedCards = SETUP_EXPLORE_DECKS.map(
-        (d) => dealRoot.querySelector(`.setup-deal-card--explore[data-deck="${d.id}"]`)
-      ).filter(Boolean);
+      const orderedCards = [...dealRoot.querySelectorAll(".setup-deal-card--explore")].sort(
+        (a, b) => Number(a.dataset.deal) - Number(b.dataset.deal)
+      );
       (async () => {
         try {
           const motionOk = !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
           const pauseBetweenDecks = motionOk ? 380 : 0;
-          while (bindGen === _coachBindGen && _setupDeckCoachPhase === 3) {
-            const root = appEl4.querySelector("#setup-deal-explore");
+          while (bindGen === _coachBindGen && _setupDeckCoachPhase === phaseNum) {
+            const root = appEl4.querySelector(rootSel);
             if (!root || root.classList.contains("is-settled-layer")) break;
             resetExploreDealCycle(root);
             for (const card of orderedCards) {
-              if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+              if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
               const isEvents = card.classList.contains("setup-deal-card--explore-events");
               await prepareExploreFromLeft(root, card);
               for (let pass = 0; pass < 3; pass++) {
-                if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+                if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
                 await runExploreShufflePass(root, card);
               }
               await runExploreFlyToSlot(root, card);
@@ -9595,8 +9603,8 @@
               }
               if (pauseBetweenDecks > 0) await sleep3(pauseBetweenDecks);
             }
-            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
-            settleCoachDealRoot(appEl4.querySelector("#setup-deal-explore"));
+            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== phaseNum) break;
+            settleCoachDealRoot(appEl4.querySelector(rootSel));
             break;
           }
         } finally {
@@ -9610,7 +9618,7 @@
         layoutPoolGroup(dealRoot, targetSlots);
         return;
       }
-      if (dealRoot.id === "setup-deal-explore") {
+      if (dealRoot.id === "setup-deal-explore" || dealRoot.id === "setup-deal-potions") {
         layoutExploreGroup(dealRoot);
         return;
       }
@@ -9831,11 +9839,8 @@
       layoutDealGroup(appEl4.querySelector("#setup-deal-zero"), zeroSlots);
       layoutDealGroup(appEl4.querySelector("#setup-deal-rest"), restSlots);
       layoutDealGroup(appEl4.querySelector("#setup-deal-explore"), exploreSlots);
-      if (elixirSlot) {
-        layoutDealGroup(appEl4.querySelector("#setup-deal-elixir"), [elixirSlot]);
-      }
-      if (trophySlot) {
-        layoutDealGroup(appEl4.querySelector("#setup-deal-trophy"), [trophySlot]);
+      if (elixirSlot && trophySlot) {
+        layoutDealGroup(appEl4.querySelector("#setup-deal-potions"), [elixirSlot, trophySlot]);
       }
       layoutMonsterStacks();
       layoutLocFight();
@@ -9963,7 +9968,7 @@
       });
       window.setTimeout(() => applyDemoMonstersToBoard(), 420 + chips.length * 200 + 200);
     };
-    const anchor = phase === 10 ? spawnCardSlots[1] || spawnLocNodes[0] || highlight[0] : phase === 9 ? cardTokenSlots[1] || cardTokenSlots[0] || highlight[0] : phase === 8 ? diceTray || goldBank || highlight[0] : phase === 7 ? locTokenSlots[1] || fightSlot || highlight[0] : phase === 6 ? monsterCardSlots[1] || monsterCardSlots[0] || highlight[0] : phase === 5 ? trophySlot || highlight[0] : phase === 4 ? elixirSlot || highlight[0] : phase === 3 ? exploreSlots[1] || exploreSlots[0] : phase >= 1 ? highlight[1] || highlight[0] : highlight[0];
+    const anchor = phase === 10 ? spawnCardSlots[1] || spawnLocNodes[0] || highlight[0] : phase === 9 ? cardTokenSlots[1] || cardTokenSlots[0] || highlight[0] : phase === 8 ? diceTray || goldBank || highlight[0] : phase === 7 ? locTokenSlots[1] || fightSlot || highlight[0] : phase === 6 ? monsterCardSlots[1] || monsterCardSlots[0] || highlight[0] : phase === 4 ? elixirSlot || highlight[0] : phase === 3 ? exploreSlots[1] || exploreSlots[0] : phase >= 1 ? highlight[1] || highlight[0] : highlight[0];
     const syncCoachLayout = (run) => {
       if (bindGen !== _coachBindGen) return;
       layoutAll();
@@ -9983,9 +9988,7 @@
     } else if (phase === 3) {
       afterLayout(() => runExploreDecksDeal());
     } else if (phase === 4) {
-      afterLayout(() => runDealGroup(appEl4.querySelector("#setup-deal-elixir")));
-    } else if (phase === 5) {
-      afterLayout(() => runDealGroup(appEl4.querySelector("#setup-deal-trophy")));
+      afterLayout(() => runExploreDecksDeal("#setup-deal-potions", 4));
     } else if (phase === 6) {
       afterLayout(() => runMonsterStacks());
     } else if (phase === 7) {
