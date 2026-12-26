@@ -658,7 +658,7 @@ export function mapSvgHtml(
           <g class="map-board-united" clip-path="url(#${uid}-shell)">
             <g class="map-land" data-map-layer="land">
               <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-land)"/>
-              <rect x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-mist)"/>
+              <rect class="map-board-face-mist" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-mist)" pointer-events="none"/>
               <ellipse cx="14" cy="16" rx="22" ry="16" fill="url(#${uid}-water)"/>
               <ellipse cx="86" cy="14" rx="18" ry="14" fill="url(#${uid}-peak)"/>
               <ellipse cx="78" cy="70" rx="20" ry="14" fill="url(#${uid}-peak)" opacity="0.7"/>

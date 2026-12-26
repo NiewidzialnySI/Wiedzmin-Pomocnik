@@ -1,3 +1,7 @@
+import * as homeViews from "./views/splash-home.js";
+import * as boardView from "./views/board.js";
+import * as turnView from "./views/turn.js";
+import * as refViews from "./views/reference.js";
 import {
   START_RESOURCES,
   PLAYER_LABELS,
@@ -30,6 +34,7 @@ import {
   COMMON_ACTION_DECK_STACK_SIZE,
   ACTION_CARD_ASPECT_W,
   ACTION_CARD_ASPECT_H,
+  commonActionCardFaceSrc,
 } from "./school-action-deck-prep.js";
 import { startResourcesDealIntro, startResourcesDealListHtml } from "./start-resources-screen.js";
 import { runScreenTransition } from "./screen-transition.js";
@@ -73,6 +78,7 @@ import {
   LOCATIONS,
 } from "./board.js";
 import {
+  coachLeftShufflePadBox,
   mountCoachOverlays,
   measureActionDeckLipBox,
   measureSlotBoxInLayer,
@@ -88,6 +94,7 @@ import {
   unmountMainDeckToOverlay,
   isMainDeckSvgAnchored,
 } from "./map/action-deck-mount.js";
+import { setupExploreDecksHtml } from "./explore-deck-prep.js";
 import {
   neighborPickerHtml,
   moveCostChooserHtml,
@@ -593,25 +600,29 @@ function transitionRender(mutate, { direction = "forward" } = {}) {
   }, { direction });
 }
 
+function viewCtx() {
+  return { appEl, shell, go, isSolo, activePlayer, escapeHtml, startNewAdventure };
+}
+
 function render() {
   if (bootGate) {
-    renderSplash();
+    homeViews.renderSplash();
     return;
   }
   ensureRoster();
-  if (state.view === "home") renderHome();
-  else if (state.view === "roster") renderRoster();
+  if (state.view === "home") homeViews.renderHome();
+  else if (state.view === "roster") homeViews.renderRoster();
   else if (state.view === "playerboard") renderPlayerBoard();
   else if (state.view === "order") renderOrder();
   else if (state.view === "deal") renderDeal();
   else if (state.view === "setup") renderSetup();
-  else if (state.view === "board") renderBoard();
-  else if (state.view === "turn") renderTurn();
-  else if (state.view === "ref") renderRef();
-  else if (state.view === "icons") renderIcons();
-  else if (state.view === "lexicon") renderLexicon();
-  else if (state.view === "sources") renderSources();
-  else renderHome();
+  else if (state.view === "board") boardView.renderBoard();
+  else if (state.view === "turn") turnView.renderTurn();
+  else if (state.view === "ref") refViews.renderRef(viewCtx());
+  else if (state.view === "icons") refViews.renderIcons(viewCtx());
+  else if (state.view === "lexicon") refViews.renderLexicon(viewCtx());
+  else if (state.view === "sources") refViews.renderSources(viewCtx());
+  else homeViews.renderHome();
 }
 
 function schoolIcon(schoolId) {
@@ -689,305 +700,12 @@ function shell(inner) {
   });
 }
 
-function renderSplash() {
-  const canContinue = hasContinueSave();
-  const summary = continueSummaryParts();
-  const scale = loadUiScale();
-  appEl.innerHTML = `
-    <div class="splash-screen">
-      <header class="splash-chrome">
-        <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
-          ${[
-            ["sm", "A−", "Mniejszy"],
-            ["md", "A", "Domyślny"],
-            ["lg", "A+", "Większy"],
-          ]
-            .map(
-              ([id, label, title]) =>
-                `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
-            )
-            .join("")}
-        </div>
-      </header>
 
-      <section class="splash-stage" aria-label="Ekran tytułowy">
-        <p class="splash-kicker">Pomocnik przy stole</p>
-        <h1 class="splash-brand">Wiedźmin<span>Stary Świat</span></h1>
-        <div class="splash-rule" aria-hidden="true"></div>
-        ${splashSchoolMedallionsHtml()}
-
-        <div class="splash-paths">
-          <button type="button" class="splash-path splash-path-new" id="new-adventure">
-            <span class="splash-path-kicker">Nowa ścieżka</span>
-            <strong>Rozpocznij nową przygodę</strong>
-          </button>
-
-          <button type="button" class="splash-path splash-path-continue" id="continue-adventure" ${canContinue ? "" : "disabled"}>
-            <span class="splash-path-kicker">Zapisana historia</span>
-            <strong>Kontynuuj historię</strong>
-            ${
-              summary
-                ? `<span class="splash-path-meta"><b>${escapeHtml(summary.who)}</b>${escapeHtml(summary.bits)}</span>`
-                : ""
-            }
-          </button>
-        </div>
-      </section>
-
-      <p class="footer-note">Fanowski przewodnik</p>
-    </div>
-  `;
-
-  appEl.querySelectorAll("[data-ui-scale]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyUiScale(btn.getAttribute("data-ui-scale"));
-      render();
-    });
-  });
-  appEl.querySelector("#new-adventure").addEventListener("click", () => startNewAdventure());
-  appEl.querySelector("#continue-adventure")?.addEventListener("click", () => continueAdventure());
-}
-
-function renderHome() {
-  const options = [
-    { n: 1, title: "Solo" },
-    { n: 2, title: "Duet" },
-    { n: 3, title: "Trójka" },
-    { n: 4, title: "Czwórka" },
-    { n: 5, title: "Piątka" },
-  ];
-
-  shell(`
-    <section class="panel home-hero">
-      <div class="home-hero-stack">
-        <header class="home-hero-head">
-          <h1>Prowadzę Cię przez grę</h1>
-        </header>
-        <div class="home-hero-rule" aria-hidden="true"></div>
-        <h3 class="home-section-title" id="player-count-label">Ile osób gra?</h3>
-        <div class="player-count" role="radiogroup" aria-labelledby="player-count-label">
-          ${options
-            .map(
-              (o) => `
-            <button type="button" role="radio" class="player-count-opt ${state.players === o.n ? "is-selected" : ""}" data-players="${o.n}" aria-checked="${state.players === o.n ? "true" : "false"}">
-              <span class="player-count-num">${o.n}</span>
-              <span class="player-count-title">${o.title}</span>
-            </button>`
-            )
-            .join("")}
-        </div>
-        <div class="actions flow-actions home-hero-actions">
-          <button type="button" class="btn btn-primary" id="to-roster">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-
-  const opts = [...appEl.querySelectorAll("[data-players]")];
-  const selectPlayers = (n) => {
-    setPlayers(n, { rerender: false });
-    opts.forEach((el) => {
-      const on = Number(el.dataset.players) === n;
-      el.classList.toggle("is-selected", on);
-      el.setAttribute("aria-checked", on ? "true" : "false");
-    });
-  };
-  opts.forEach((btn) => {
-    btn.addEventListener("click", () => selectPlayers(Number(btn.dataset.players)));
-  });
-  appEl.querySelector("#to-roster").addEventListener("click", () => {
-    go("roster");
-  });
-}
 
 function schoolArtSrc(id) {
   return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
 }
 
-function renderRoster() {
-  ensureRoster();
-
-  shell(`
-    <section class="panel roster-screen">
-      <div class="roster-stack">
-        <header class="roster-head">
-          <div class="roster-title-row">
-            <h1>Imiona i szkoły</h1>
-            <button type="button" class="btn btn-ghost btn-roster-dice" id="roll-schools" title="Wylosuj szkoły dla wszystkich" aria-label="Wylosuj szkoły">
-              ${ICO.dice()}
-            </button>
-          </div>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-        <div class="roster-grid" id="roster-forms" data-count="${state.players}" style="--roster-cols:${state.players}">
-          ${state.roster
-            .map((p, i) => {
-              const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-              const label = (p.name || "").trim() || fallback;
-              const sid = p.schoolId || SCHOOLS[0].id;
-              return `
-              <div class="roster-card" data-idx="${i}">
-                <div class="roster-card-top">
-                  <span class="splash-medal-disc splash-medal-disc--${sid} roster-medal" data-medal>
-                    <img class="school-art school-art--${sid}" src="${schoolArtSrc(sid)}" alt="" width="64" height="64" decoding="async" />
-                  </span>
-                  <strong class="roster-card-label">${escapeHtml(label)}</strong>
-                </div>
-                <label>Imię
-                  <input type="text" data-field="name" value="${escapeAttr(p.name)}" maxlength="24" />
-                </label>
-                <label>Szkoła
-                  <select data-field="schoolId">
-                    ${SCHOOLS.map(
-                      (s) =>
-                        `<option value="${s.id}" ${sid === s.id ? "selected" : ""}>${s.name}</option>`
-                    ).join("")}
-                  </select>
-                </label>
-                <p class="roster-start school-start-hint">Start: <strong>${escapeHtml(
-                  locById(schoolStartId(sid))?.name || "—"
-                )}</strong></p>
-              </div>`;
-            })
-            .join("")}
-        </div>
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="back-home">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="to-order">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-
-  function paintRosterCard(card, p, i) {
-    const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-    const name = (p.name || "").trim() || fallback;
-    const schoolId = p.schoolId || SCHOOLS[0].id;
-    const label = card.querySelector(".roster-card-label");
-    if (label) label.textContent = name;
-    const nameInput = card.querySelector('[data-field="name"]');
-    if (nameInput && document.activeElement !== nameInput) nameInput.value = p.name || "";
-    const select = card.querySelector('[data-field="schoolId"]');
-    if (select) select.value = schoolId;
-    const hintStrong = card.querySelector(".school-start-hint strong");
-    if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "—";
-    const medal = card.querySelector("[data-medal]");
-    const img = medal?.querySelector("img");
-    if (medal) {
-      medal.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
-      medal.setAttribute("data-medal", "");
-    }
-    if (img) {
-      img.className = `school-art school-art--${schoolId}`;
-      img.src = schoolArtSrc(schoolId);
-    }
-  }
-
-  function assignSchool(player, schoolId) {
-    const prevId = player.schoolId;
-    player.schoolId = schoolId;
-    if (!player.locationId || prevId !== schoolId) {
-      placeAtSchool(player, { force: true });
-    }
-    player._prevSchoolId = schoolId;
-  }
-
-  function rollSchoolsForAll() {
-    const ids = SCHOOLS.map((s) => s.id);
-    for (let i = ids.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = ids[i];
-      ids[i] = ids[j];
-      ids[j] = tmp;
-    }
-    state.roster.forEach((p, i) => assignSchool(p, ids[i % ids.length]));
-    applySchoolStarts();
-    appEl.querySelectorAll(".roster-card").forEach((card) => {
-      const idx = Number(card.dataset.idx);
-      paintRosterCard(card, state.roster[idx], idx);
-    });
-    const btn = appEl.querySelector("#roll-schools");
-    if (btn) {
-      btn.classList.remove("is-rolling");
-      void btn.offsetWidth;
-      btn.classList.add("is-rolling");
-    }
-    saveState();
-  }
-
-  function syncNamesFromDom() {
-    appEl.querySelectorAll(".roster-card").forEach((card) => {
-      const i = Number(card.dataset.idx);
-      const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-      const typed = card
-        .querySelector('[data-field="name"]')
-        .value.replace(/[<>]/g, "")
-        .trim();
-      const prev = state.roster[i] || {};
-      const start = START_RESOURCES[state.players]?.[i] || { cards: 5, gold: 3 };
-      const next = ensurePlayerTrack(
-        { ...prev, name: typed || fallback },
-        start.cards,
-        start.gold
-      );
-      ensureCombatTrack(next);
-      state.roster[i] = next;
-      const label = card.querySelector(".roster-card-label");
-      if (label) label.textContent = next.name;
-    });
-    saveState();
-  }
-
-  function onSchoolPick(i, schoolId) {
-    const player = state.roster[i];
-    if (!player || player.schoolId === schoolId) return;
-    if (!isSolo()) {
-      const other = state.roster.findIndex((p, j) => j !== i && p.schoolId === schoolId);
-      if (other >= 0) {
-        const previous = player.schoolId;
-        assignSchool(player, schoolId);
-        assignSchool(state.roster[other], previous);
-      } else {
-        assignSchool(player, schoolId);
-      }
-    } else {
-      assignSchool(player, schoolId);
-    }
-    applySchoolStarts();
-    appEl.querySelectorAll(".roster-card").forEach((card) => {
-      const idx = Number(card.dataset.idx);
-      paintRosterCard(card, state.roster[idx], idx);
-    });
-    saveState();
-  }
-
-  appEl.querySelectorAll('.roster-card [data-field="name"]').forEach((el) => {
-    el.addEventListener("input", syncNamesFromDom);
-    el.addEventListener("change", syncNamesFromDom);
-  });
-  appEl.querySelectorAll('.roster-card [data-field="schoolId"]').forEach((el) => {
-    el.addEventListener("change", () => {
-      const card = el.closest(".roster-card");
-      onSchoolPick(Number(card.dataset.idx), el.value);
-    });
-  });
-  appEl.querySelector("#roll-schools")?.addEventListener("click", () => rollSchoolsForAll());
-
-  appEl.querySelector("#back-home").addEventListener("click", () => {
-    goBack("home");
-  });
-  appEl.querySelector("#to-order").addEventListener("click", () => {
-    syncNamesFromDom();
-    applySchoolStarts();
-    state.playerBoardIndex = 0;
-    if (isSolo()) {
-      go("playerboard");
-    } else {
-      state.orderDice = [];
-      go("order");
-    }
-  });
-}
 
 function playerBoardStepIndex(steps, stepId) {
   const i = steps.findIndex((s) => s.id === stepId);
@@ -1476,13 +1194,22 @@ const SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
 let _coachBindGen = 0;
 let _coachResizeAbort = null;
 
-const SETUP_POOL_ZERO_SLOTS = [10, 11, 12];
-const SETUP_POOL_REST_SLOTS = [7, 8, 9];
+/** Od dołu prawej kolumny: 12 = dół, potem 11, 10 (zgodnie z zasadami setupu). */
+const SETUP_POOL_ZERO_SLOTS = [12, 11, 10];
+/** Trzecie pole od dołu — tu karta koszt ≠ 0 wraca na stos. */
+const SETUP_POOL_ZERO_EXCHANGE_SLOT = 10;
+/** Faza 1: trzecia odkrywa koszt 2, wraca na stos, czwarte losowanie = 0 */
+const SETUP_POOL_ZERO_DEAL_COSTS = [0, 0, 2];
+const SETUP_POOL_ZERO_FINAL_COSTS = [0, 0, 0];
+/** Od dołu prawej kolumny: 9 = 4. pole, potem 8, 7 (jak faza 1: od najniższego w górę). */
+const SETUP_POOL_REST_SLOTS = [9, 8, 7];
+/** Faza 2: dowolny koszt (demo: 1, 2, 1). */
+const SETUP_POOL_REST_DEAL_COSTS = [1, 2, 1];
 /** Lewa kolumna 6 pól — od dołu: zdarzenia, ostępy, miasta */
 const SETUP_EXPLORE_DECKS = [
   { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.png" },
   { slot: 4, id: "wilds", name: "Dzikie ostępy", art: "./img/explore/wilds.png" },
-  { slot: 5, id: "events", name: "Zdarzenia", art: "" },
+  { slot: 5, id: "events", name: "Zdarzenia", art: "./img/explore/events.png" },
 ];
 const SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
 
@@ -1519,14 +1246,342 @@ function leaveCoachThen(next, { keepDeals = false } = {}) {
   window.setTimeout(next, keepDeals ? 140 : 260);
 }
 
+function setPoolDealCardCost(card, cost) {
+  const el = card?.querySelector(".setup-deal-card__cost");
+  if (el) el.textContent = String(cost);
+  card?.setAttribute("data-pool-cost", String(cost));
+  const deal = Number(card?.getAttribute("data-deal"));
+  const img = card?.querySelector(".setup-deal-card__face--action-front img");
+  if (img) {
+    const src = commonActionCardFaceSrc(cost, deal);
+    img.src = `${src}?v=${COMMON_ACTION_DECK_ASSET_V}`;
+  }
+}
+
+function mapBoardFaceBoundsEl(preview) {
+  return (
+    preview.querySelector(".map-board-face") ||
+    preview.querySelector(".map-board-face-mist")
+  );
+}
+
+function syncZeroPoolPreviewToBoardFace(host, preview) {
+  const mapWrap = preview.querySelector(".map-wrap");
+  const face = mapBoardFaceBoundsEl(preview);
+  if (!mapWrap || !face || !host) return;
+  const faceBox = face.getBoundingClientRect();
+  const wrapBox = mapWrap.getBoundingClientRect();
+  host.style.left = `${faceBox.left - wrapBox.left}px`;
+  host.style.top = `${faceBox.top - wrapBox.top}px`;
+  host.style.width = `${faceBox.width}px`;
+  host.style.height = `${faceBox.height}px`;
+}
+
+function ensureZeroPoolSlotPreviewHost(preview) {
+  document.getElementById("setup-pool-slot-preview")?.remove();
+  const mapWrap = preview.querySelector(".map-wrap") || preview;
+  let host = mapWrap.querySelector("#setup-pool-slot-preview");
+  if (!host) {
+    mapWrap.insertAdjacentHTML(
+      "beforeend",
+      `<div id="setup-pool-slot-preview" class="setup-pool-slot-preview setup-pool-slot-preview--board-face" hidden>
+        <div class="setup-pool-slot-preview__scrim" aria-hidden="true"></div>
+        <div class="setup-pool-slot-preview__panel">
+          <div class="setup-pool-slot-preview__body"></div>
+        </div>
+      </div>`
+    );
+    host = mapWrap.querySelector("#setup-pool-slot-preview");
+  }
+  return host;
+}
+
+function addZeroPoolSlotHitArea(slotG) {
+  if (!slotG || slotG.querySelector(".map-card-slot-hit")) return;
+  const well = slotG.querySelector(".map-card-slot-well");
+  if (!well) return;
+  const x = Number(well.getAttribute("x"));
+  const y = Number(well.getAttribute("y"));
+  const w = Number(well.getAttribute("width"));
+  const h = Number(well.getAttribute("height"));
+  if (![x, y, w, h].every(Number.isFinite)) return;
+  const pad = 2.4;
+  const hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  hit.setAttribute("class", "map-card-slot-hit");
+  hit.setAttribute("x", String(x - pad));
+  hit.setAttribute("y", String(y - pad));
+  hit.setAttribute("width", String(w + pad * 2));
+  hit.setAttribute("height", String(h + pad * 2));
+  hit.setAttribute("fill", "rgba(0,0,0,0.001)");
+  hit.setAttribute("pointer-events", "all");
+  slotG.appendChild(hit);
+}
+
+function poolPreviewCardImg(cost, dealIndex) {
+  const src = commonActionCardFaceSrc(cost, dealIndex);
+  return `<img class="setup-pool-slot-preview__card" src="${src}?v=${COMMON_ACTION_DECK_ASSET_V}" alt="" decoding="async" />`;
+}
+
+const ZERO_POOL_PREVIEW_HIDE_MS = 420;
+
+function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { renderBody, exchangeSlotId, signal }) {
+  const host = ensureZeroPoolSlotPreviewHost(preview);
+  const body = host.querySelector(".setup-pool-slot-preview__body");
+  const panel = host.querySelector(".setup-pool-slot-preview__panel");
+  const dealRoot = preview.querySelector(dealRootId);
+  let hideTimer = 0;
+  let activeSlotId = null;
+
+  const poolDealAnimating = () =>
+    Boolean(
+      dealRoot?.classList.contains("is-flying") ||
+        dealRoot?.classList.contains("is-seating")
+    );
+
+  const hide = () => {
+    if (poolDealAnimating() && host.dataset.previewPinned === "1") return;
+    host.hidden = true;
+    host.classList.remove("setup-pool-slot-preview--exchange");
+    delete host.dataset.previewPinned;
+    activeSlotId = null;
+    poolSlots.forEach((s) => s?.classList.remove("is-coach-pool-previewing"));
+  };
+
+  const cancelHide = () => {
+    window.clearTimeout(hideTimer);
+    hideTimer = 0;
+  };
+
+  const scheduleHide = () => {
+    if (poolDealAnimating()) return;
+    cancelHide();
+    hideTimer = window.setTimeout(() => {
+      if (poolDealAnimating()) return;
+      hide();
+    }, ZERO_POOL_PREVIEW_HIDE_MS);
+  };
+
+  const canOpenPreview = (fromEl) => {
+    if (poolDealAnimating()) {
+      return !host.hidden && Boolean(activeSlotId);
+    }
+    if (
+      fromEl?.classList?.contains("setup-deal-card--pool") &&
+      !fromEl.classList.contains("is-settled")
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  const show = (slotEl) => {
+    const slotId = Number(slotEl.getAttribute("data-slot"));
+    if (poolDealAnimating() && !host.hidden && activeSlotId === String(slotId)) {
+      cancelHide();
+      return;
+    }
+    if (poolDealAnimating() && host.hidden) return;
+    host.classList.toggle(
+      "setup-pool-slot-preview--exchange",
+      exchangeSlotId != null && slotId === exchangeSlotId
+    );
+    const html = renderBody(slotId);
+    if (!html) return;
+    body.innerHTML = html;
+    activeSlotId = String(slotId);
+    poolSlots.forEach((s) => s?.classList.remove("is-coach-pool-previewing"));
+    slotEl.classList.add("is-coach-pool-previewing");
+    host.hidden = false;
+    host.dataset.previewPinned = "1";
+    syncZeroPoolPreviewToBoardFace(host, preview);
+    requestAnimationFrame(() => syncZeroPoolPreviewToBoardFace(host, preview));
+  };
+
+  const pointerInSlotZone = (target, slotEl, dealIndex) => {
+    if (!target) return false;
+    if (slotEl.contains(target)) return true;
+    const card = dealRoot?.querySelector(`.setup-deal-card--pool[data-deal="${dealIndex}"]`);
+    if (card?.contains(target)) return true;
+    if (
+      !host.hidden &&
+      activeSlotId === slotEl.getAttribute("data-slot") &&
+      host.contains(target)
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  const armHover = (el, slotEl, dealIndex) => {
+    if (!el) return;
+    el.addEventListener(
+      "pointerenter",
+      () => {
+        if (!canOpenPreview(el)) return;
+        cancelHide();
+        show(slotEl);
+      },
+      { signal }
+    );
+    el.addEventListener(
+      "pointerleave",
+      (e) => {
+        if (poolDealAnimating()) {
+          cancelHide();
+          return;
+        }
+        if (el.classList?.contains("setup-deal-card--pool") && !el.classList.contains("is-settled")) {
+          return;
+        }
+        if (pointerInSlotZone(e.relatedTarget, slotEl, dealIndex)) {
+          cancelHide();
+          return;
+        }
+        scheduleHide();
+      },
+      { signal }
+    );
+  };
+
+  panel?.addEventListener(
+    "pointerenter",
+    () => {
+      cancelHide();
+    },
+    { signal }
+  );
+  panel?.addEventListener(
+    "pointerleave",
+    (e) => {
+      if (poolDealAnimating()) {
+        cancelHide();
+        return;
+      }
+      const slotEl = poolSlots.find((s) => s?.getAttribute("data-slot") === activeSlotId);
+      const dealIndex = slotOrder.indexOf(Number(activeSlotId));
+      if (slotEl && dealIndex >= 0 && pointerInSlotZone(e.relatedTarget, slotEl, dealIndex)) {
+        cancelHide();
+        return;
+      }
+      scheduleHide();
+    },
+    { signal }
+  );
+
+  if (signal.aborted) hide();
+  else signal.addEventListener("abort", hide);
+
+  if (dealRoot) {
+    const onDealMotion = () => {
+      if (poolDealAnimating()) {
+        cancelHide();
+        return;
+      }
+      if (!host.hidden && hideTimer) return;
+    };
+    const motionObs = new MutationObserver(onDealMotion);
+    motionObs.observe(dealRoot, { attributes: true, attributeFilter: ["class"] });
+    signal.addEventListener("abort", () => motionObs.disconnect());
+  }
+
+  const onLayout = () => {
+    if (!host.hidden) syncZeroPoolPreviewToBoardFace(host, preview);
+  };
+  window.addEventListener("resize", onLayout, { passive: true, signal });
+
+  poolSlots.forEach((slot, dealIndex) => {
+    if (!slot) return;
+    slot.classList.add("is-coach-pool-hover");
+    addZeroPoolSlotHitArea(slot);
+    const hit = slot.querySelector(".map-card-slot-hit");
+    if (hit) armHover(hit, slot, dealIndex);
+    const card = dealRoot?.querySelector(`.setup-deal-card--pool[data-deal="${dealIndex}"]`);
+    armHover(card, slot, dealIndex);
+  });
+}
+
+function bindZeroPoolSlotPreviews(preview, zeroSlots, signal) {
+  bindPoolSlotPreviews(preview, zeroSlots, SETUP_POOL_ZERO_SLOTS, "#setup-deal-zero", {
+    exchangeSlotId: SETUP_POOL_ZERO_EXCHANGE_SLOT,
+    signal,
+    renderBody(slotId) {
+      if (slotId === SETUP_POOL_ZERO_EXCHANGE_SLOT) {
+        return `
+        <div class="setup-pool-slot-preview__exchange">
+          <p class="setup-pool-slot-preview__exchange-title">Wymiana karty</p>
+          <div class="setup-pool-slot-preview__pair">
+            <div class="setup-pool-slot-preview__card-cell setup-pool-slot-preview__card-cell--reject">
+              ${poolPreviewCardImg(2, 2)}
+            </div>
+            <span class="setup-pool-slot-preview__arrow" aria-hidden="true">→</span>
+            <div class="setup-pool-slot-preview__card-cell setup-pool-slot-preview__card-cell--keep">
+              ${poolPreviewCardImg(0, 2)}
+            </div>
+          </div>
+          <div class="setup-pool-slot-preview__tag-row">
+            <span class="setup-pool-slot-preview__tag setup-pool-slot-preview__tag--reject">odrzucona · koszt 2</span>
+            <span class="setup-pool-slot-preview__tag-gap" aria-hidden="true"></span>
+            <span class="setup-pool-slot-preview__tag setup-pool-slot-preview__tag--keep">na polu · koszt 0</span>
+          </div>
+          <p class="setup-pool-slot-preview__note setup-pool-slot-preview__note--exchange">Karta wróciła na stos i została <strong>wymieniona</strong>, bo miała <strong>koszt inny niż 0</strong>. Tu musi leżeć karta <strong>koszt 0</strong>.</p>
+        </div>`;
+      }
+      if (slotId === 12) {
+        return `
+        <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 0)}</div>
+        <p class="setup-pool-slot-preview__note">Pierwsze pole od dołu — karta <strong>koszt 0</strong>.</p>`;
+      }
+      if (slotId === 11) {
+        return `
+        <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 1)}</div>
+        <p class="setup-pool-slot-preview__note">Drugie pole od dołu — karta <strong>koszt 0</strong>.</p>`;
+      }
+      return null;
+    },
+  });
+}
+
+const SETUP_POOL_REST_PREVIEW_NOTES = {
+  9: "Czwarte pole od dołu — karta z puli (<strong>dowolny koszt</strong>).",
+  8: "Piąte pole od dołu — karta z puli (<strong>dowolny koszt</strong>).",
+  7: "Szóste pole od dołu — karta z puli (<strong>dowolny koszt</strong>).",
+};
+
+function bindRestPoolSlotPreviews(preview, restSlots, signal) {
+  bindPoolSlotPreviews(preview, restSlots, SETUP_POOL_REST_SLOTS, "#setup-deal-rest", {
+    signal,
+    renderBody(slotId) {
+      const dealIndex = SETUP_POOL_REST_SLOTS.indexOf(slotId);
+      if (dealIndex < 0) return null;
+      const cost = SETUP_POOL_REST_DEAL_COSTS[dealIndex];
+      const note = SETUP_POOL_REST_PREVIEW_NOTES[slotId];
+      if (!note) return null;
+      return `
+        <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(cost, dealIndex)}</div>
+        <p class="setup-pool-slot-preview__note">${note}</p>`;
+    },
+  });
+}
+
 function settleCoachDealRoot(root) {
   if (!root) return;
   root.classList.add("is-ready", "is-settled-layer", "is-positioned");
   root.classList.remove("is-leaving");
   root.querySelectorAll(".setup-deal-card").forEach((c) => {
     const horiz = c.classList.contains("setup-deal-card--pool");
+    const explore = c.classList.contains("setup-deal-card--explore");
     c.classList.add("is-dealt", "is-flipped", "is-settled");
-    if (horiz) c.classList.add("is-slot-horizontal");
+    if (explore) {
+      c.classList.add("is-slot-horizontal", "is-revealed");
+      c.querySelectorAll(".setup-deal-events-layer").forEach((l) => l.classList.add("is-placed"));
+    }
+    if (horiz) {
+      c.classList.add("is-slot-horizontal");
+      const i = Number(c.getAttribute("data-deal"));
+      if (root.id === "setup-deal-zero" && Number.isFinite(i)) {
+        setPoolDealCardCost(c, SETUP_POOL_ZERO_FINAL_COSTS[i] ?? 0);
+      }
+    }
   });
   root
     .querySelectorAll(
@@ -1542,11 +1597,11 @@ function coachDealBuilders() {
   return {
     1: () =>
       `<div class="setup-deal setup-deal--zero" id="setup-deal-zero" data-slots="zero" aria-hidden="true">${setupDealCardsHtml(
-        { costs: [0, 0, 0], useCommonBack: true }
+        { costs: SETUP_POOL_ZERO_DEAL_COSTS, useCommonBack: true }
       )}</div>`,
     2: () =>
       `<div class="setup-deal setup-deal--rest" id="setup-deal-rest" data-slots="rest" aria-hidden="true">${setupDealCardsHtml(
-        { costs: [1, 2, 1] }
+        { costs: SETUP_POOL_REST_DEAL_COSTS, useCommonBack: true }
       )}</div>`,
     3: () => setupExploreDecksHtml(),
     4: () => setupElixirDeckHtml(),
@@ -1666,6 +1721,10 @@ function applyCoachPhaseDom(phase) {
   }
   coach.classList.remove("is-leaving");
 
+  if (phase >= 1) {
+    snapMainDeckToSlot(preview);
+  }
+
   preview
     .querySelectorAll(
       ".is-coach-target, .is-coach-deck, .is-coach-filled, .is-coach-leaving"
@@ -1675,7 +1734,8 @@ function applyCoachPhaseDom(phase) {
         "is-coach-target",
         "is-coach-deck",
         "is-coach-filled",
-        "is-coach-leaving"
+        "is-coach-leaving",
+        "is-coach-pool-hover"
       );
     });
 
@@ -1696,14 +1756,19 @@ function applyCoachPhaseDom(phase) {
     else {
       node.classList.remove("is-settled-layer", "is-positioned", "is-ready", "is-leaving");
       node.querySelectorAll(".setup-deal-card").forEach((c) => {
+        const poolHoriz = c.classList.contains("setup-deal-card--pool");
         c.classList.remove(
           "is-dealt",
           "is-flipped",
           "is-settled",
-          "is-slot-horizontal",
           "is-landing",
           "is-seating"
         );
+        if (!poolHoriz) {
+          c.classList.remove("is-slot-horizontal");
+        } else {
+          c.classList.add("is-slot-horizontal");
+        }
       });
       node
         .querySelectorAll(
@@ -1995,28 +2060,6 @@ function setupTrophyDeckHtml({ settled = false } = {}) {
     </div>`;
 }
 
-function setupExploreDecksHtml({ settled = false } = {}) {
-  return `
-    <div class="setup-deal setup-deal--explore${dealRootClass(settled)}" id="setup-deal-explore" aria-hidden="true">
-      ${SETUP_EXPLORE_DECKS.map(
-        (d, i) => `
-        <div class="setup-deal-card setup-deal-card--explore${dealSettledClass(settled)}" data-deal="${i}" data-deck="${d.id}" data-slot-target="${d.slot}">
-          <div class="setup-deal-card__inner">
-            <div class="setup-deal-card__face setup-deal-card__face--back" aria-hidden="true"></div>
-            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--${d.id}">
-              ${
-                d.art
-                  ? `<img class="setup-deal-card__art" src="${d.art}" alt="" decoding="async" />`
-                  : `<span class="setup-deal-card__nums"><span>1</span><span>2</span><span>3</span></span>`
-              }
-              <span class="setup-deal-card__deck-name">${d.name}</span>
-            </div>
-          </div>
-        </div>`
-      ).join("")}
-    </div>`;
-}
-
 function applyMainDeckLandedState(root, { stackOnSlot = true } = {}) {
   if (!root) return;
   const cards = [...root.querySelectorAll(".setup-deal-card--main-deck")];
@@ -2026,6 +2069,8 @@ function applyMainDeckLandedState(root, { stackOnSlot = true } = {}) {
     if (stackOnSlot && i < cards.length - 1) c.classList.add("is-stack-hidden");
   });
   appEl.querySelector(".setup-screen")?.classList.add("setup-screen--main-deck-settled");
+  const preview = appEl.querySelector(".setup-board-preview--coach");
+  if (preview) unmountMainDeckToOverlay(preview, root);
   if (!_setupMainDeckPlaced) {
     _setupMainDeckPlaced = true;
     queryActionDeckSlot(appEl)?.classList.add("is-coach-deck");
@@ -2037,6 +2082,26 @@ function settleMainDeckRoot(root) {
   root.classList.add("is-ready", "is-settled-layer", "is-positioned", "is-idle");
   root.classList.remove("is-leaving", "is-shuffling", "is-flying", "is-seating", "is-loop-out");
   applyMainDeckLandedState(root);
+}
+
+/** Przerwanie pętli tasowania — talia od razu na polu (np. „Dalej” w trakcie animacji). */
+function snapMainDeckToSlot(preview) {
+  const dealRoot = preview?.querySelector("#setup-deal-main-deck");
+  if (!dealRoot) return;
+  delete dealRoot.dataset.enterRunning;
+  dealRoot.classList.remove(
+    "is-shuffling",
+    "is-flying",
+    "is-seating",
+    "is-deck-entering",
+    "is-deck-entered",
+    "is-loop-out"
+  );
+  [...dealRoot.querySelectorAll(".setup-deal-card--main-deck")].forEach((c) => {
+    c.classList.remove("is-landing", "is-seating", "is-seated-visual");
+  });
+  if (_setupMainDeckPlaced) return;
+  settleMainDeckRoot(dealRoot);
 }
 
 function resetMainDeckCycle(dealRoot, cards, { keepSvgSettled = false } = {}) {
@@ -2095,30 +2160,33 @@ function setupDealCardsHtml({ costs, settled = false, useCommonBack = false } = 
   const back = COMMON_ACTION_DECK_BACK_SRC;
   return costs
     .map(
-      (cost, i) => `
+      (cost, i) => {
+        const face = commonActionCardFaceSrc(cost, i);
+        return `
         <div class="setup-deal-card${
-          useCommonBack ? " setup-deal-card--pool setup-deal-card--portrait" : ""
+          useCommonBack ? " setup-deal-card--pool is-slot-horizontal" : ""
         }${
           settled
             ? useCommonBack
-              ? " is-dealt is-flipped is-slot-horizontal is-settled"
+              ? " is-dealt is-flipped is-settled"
               : " is-dealt is-flipped is-settled"
             : ""
-        }" data-deal="${i}">
-          ${useCommonBack ? `<div class="setup-deal-card__rot">` : ""}
+        }" data-deal="${i}" data-pool-cost="${cost}">
           <div class="setup-deal-card__inner">
             <div class="setup-deal-card__face setup-deal-card__face--back${
               useCommonBack ? " setup-deal-card__face--scan" : ""
             }" aria-hidden="true">${
-        useCommonBack ? `<img src="${back}?v=${v}" alt="" decoding="async" />` : ""
-      }</div>
-            <div class="setup-deal-card__face setup-deal-card__face--front">
-              <span class="setup-deal-card__cost">${cost}</span>
-              <span class="setup-deal-card__label">koszt</span>
+          useCommonBack ? `<img src="${back}?v=${v}" alt="" decoding="async" />` : ""
+        }</div>
+            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--action-front${
+          useCommonBack ? " setup-deal-card__face--scan-front" : ""
+        }">
+              <img src="${face}?v=${v}" alt="" decoding="async" />
+              <span class="setup-deal-card__cost visually-hidden">${cost}</span>
             </div>
           </div>
-          ${useCommonBack ? `</div>` : ""}
-        </div>`
+        </div>`;
+      }
     )
     .join("");
 }
@@ -2235,7 +2303,9 @@ function renderSetup() {
                 coachPhase >= 1
                   ? `<div class="setup-deal setup-deal--zero${dealRootClass(coachPhase > 1)}" id="setup-deal-zero" data-slots="zero" aria-hidden="true">
                       ${setupDealCardsHtml({
-                        costs: [0, 0, 0],
+                        costs: coachPhase > 1
+                          ? SETUP_POOL_ZERO_FINAL_COSTS
+                          : SETUP_POOL_ZERO_DEAL_COSTS,
                         settled: coachPhase > 1,
                         useCommonBack: true,
                       })}
@@ -2246,8 +2316,9 @@ function renderSetup() {
                 coachPhase >= 2
                   ? `<div class="setup-deal setup-deal--rest${dealRootClass(coachPhase > 2)}" id="setup-deal-rest" data-slots="rest" aria-hidden="true">
                       ${setupDealCardsHtml({
-                        costs: [1, 2, 1],
+                        costs: SETUP_POOL_REST_DEAL_COSTS,
                         settled: coachPhase > 2,
+                        useCommonBack: true,
                       })}
                     </div>`
                   : ""
@@ -2281,7 +2352,9 @@ function renderSetup() {
     showDeckCoach && (coachPhase > 0 || _setupMainDeckPlaced)
       ? "setup-screen--main-deck-settled"
       : "",
-    dealActive ? "setup-screen--deal-zero" : "",
+    dealActive ? "setup-screen--deal-pool" : "",
+    coachPhase === 1 ? "setup-screen--deal-zero" : "",
+    coachPhase >= 2 ? "setup-screen--deal-rest" : "",
     exploreActive ? "setup-screen--explore-decks" : "",
     notchActive ? "setup-screen--elixir-deck" : "",
     topActive ? "setup-screen--monster-stacks" : "",
@@ -2651,6 +2724,9 @@ function bindSetupDeckCoach(phase = 0) {
     const dealRoot = appEl.querySelector("#setup-deal-main-deck");
     const pxRoot = positionRoot || mapWrap;
     if (!dealRoot || !deck || !pxRoot || !mapWrap) return;
+    if (_setupMainDeckPlaced && dealRoot.classList.contains("is-settled-layer")) {
+      return;
+    }
     const origin = pxRoot.getBoundingClientRect();
     const svg = mapWrap.querySelector(".map-svg");
     const united = svg?.querySelector(".map-board-united");
@@ -2837,32 +2913,38 @@ function bindSetupDeckCoach(phase = 0) {
       });
 
     (async () => {
-      dealRoot.classList.remove("is-settled-layer", "is-positioned");
-      while (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
-        await prepareDeckFromLeft();
-        await waitFrame();
-        for (let pass = 0; pass < 3; pass++) {
-          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
-          await runShufflePass();
+      try {
+        dealRoot.classList.remove("is-settled-layer", "is-positioned");
+        if (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
+          await prepareDeckFromLeft();
+          await waitFrame();
+          for (let pass = 0; pass < 3; pass++) {
+            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
+            await runShufflePass();
+          }
+          if (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
+            dealRoot.classList.remove("is-shuffling");
+            await runFlyToSlot();
+            await runSeatOnSlot();
+            await waitFrame();
+            applyMainDeckLandedState(dealRoot);
+          }
         }
-        if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
-        dealRoot.classList.remove("is-shuffling");
-        await runFlyToSlot();
-        await runSeatOnSlot();
-        await waitFrame();
-        applyMainDeckLandedState(dealRoot);
-        await sleep(1700);
-        if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
+      } finally {
+        delete dealRoot.dataset.enterRunning;
+        if (bindGen !== _coachBindGen) return;
+        if (_setupDeckCoachPhase === 0) {
+          layoutMainDeck();
+          settleMainDeckRoot(dealRoot);
+        } else if (!_setupMainDeckPlaced) {
+          layoutMainDeck();
+          snapMainDeckToSlot(preview);
+        }
       }
-      if (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
-        layoutMainDeck();
-        settleMainDeckRoot(dealRoot);
-      }
-      delete dealRoot.dataset.enterRunning;
     })();
   };
 
-  const layoutZeroPoolGroup = (dealRoot, targetSlots) => {
+  const layoutPoolGroup = (dealRoot, targetSlots) => {
     if (!dealRoot || !deck || !targetSlots.length || !positionRoot) return;
     const deckBox =
       measureActionDeckLipBox(positionRoot, preview) ||
@@ -2875,27 +2957,27 @@ function bindSetupDeckCoach(phase = 0) {
       const slotBox = measureSlotBoxInLayer(positionRoot, slot, { metric: "lip" });
       if (!slotBox?.width) return;
 
-      const landW = slotBox.width;
-      const landH = slotBox.height;
-      const { unrotated } = cardFitInLipRect({
-        x: 0,
-        y: 0,
-        w: landW,
-        h: landH,
-      });
-      const portraitW = unrotated.w;
-      const portraitH = unrotated.h;
+      let landW = slotBox.width;
+      let landH = slotBox.height;
+      let deckW = deckBox.width;
+      let deckH = deckBox.height;
+      if (landH > landW) [landW, landH] = [landH, landW];
+      if (deckH > deckW) [deckW, deckH] = [deckH, deckW];
+
+      const slotFit = cardFitInLipRect({ x: 0, y: 0, w: landW, h: landH });
+      const portraitW = slotFit.unrotated.w;
+      const portraitH = slotFit.unrotated.h;
 
       const fanX = i * 1.2;
       const fanY = i * -0.9;
-      /* Wylot z talii — cały czas pionowa karta (nie obrót −90° do końca animacji). */
-      const x0 = deckBox.left + deckBox.width / 2 - portraitW / 2 + fanX;
-      const y0 = deckBox.top - portraitH * 0.72 + fanY;
+      /* Poziomy shell = prostokąt lip (jak osadzona talia). */
+      const x0 = deckBox.left + (deckW - landW) / 2 + fanX;
+      const y0 = deckBox.top + (deckH - landH) / 2 + fanY;
 
       const x1 = slotBox.left;
       const y1 = slotBox.top;
-      const x1Fly = slotBox.left + slotBox.width / 2 - portraitW / 2;
-      const y1Fly = slotBox.top + slotBox.height / 2 - portraitH / 2;
+      const x1Fly = slotBox.left;
+      const y1Fly = slotBox.top;
       const seatScale = mainDeckSeatScaleForPortraitInLip(
         { width: landW, height: landH },
         portraitW,
@@ -2903,8 +2985,8 @@ function bindSetupDeckCoach(phase = 0) {
       );
       const { fitRotW, fitRotH } = htmlCardFitVarsForLip({ width: landW, height: landH });
 
-      card.style.setProperty("--w", `${portraitW}px`);
-      card.style.setProperty("--h", `${portraitH}px`);
+      card.style.setProperty("--w", `${landW}px`);
+      card.style.setProperty("--h", `${landH}px`);
       card.style.setProperty("--w1", `${landW}px`);
       card.style.setProperty("--h1", `${landH}px`);
       card.style.setProperty("--x0", `${x0}px`);
@@ -2920,62 +3002,431 @@ function bindSetupDeckCoach(phase = 0) {
     });
   };
 
-  const runZeroPoolDeal = () => {
-    const dealRoot = appEl.querySelector("#setup-deal-zero");
+  const dealOneZeroPoolCard = async (dealRoot, card) => {
+    dealRoot.classList.add("is-flying");
+    card.classList.add("is-dealt", "is-landing");
+    await sleep(540);
+    dealRoot.classList.remove("is-flying");
+    card.classList.remove("is-landing");
+    card.classList.add("is-flipped");
+    await sleep(480);
+    card.classList.add("is-settled");
+    await sleep(80);
+  };
+
+  const returnZeroPoolCardToDeck = async (dealRoot, card, { keepFaceRevealed = false } = {}) => {
+    if (!keepFaceRevealed) {
+      card.classList.remove("is-flipped");
+      await sleep(480);
+    }
+    card.classList.remove("is-dealt", "is-settled", "is-landing");
+    layoutPoolGroup(dealRoot, zeroSlots);
+    card.style.zIndex = "44";
+    dealRoot.classList.add("is-flying");
+    await sleep(540);
+    dealRoot.classList.remove("is-flying");
+    card.style.zIndex = "";
+    await sleep(80);
+  };
+
+  const runZeroPoolRejectThird = async (dealRoot, card) => {
+    await returnZeroPoolCardToDeck(dealRoot, card, { keepFaceRevealed: true });
+    if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 1) return;
+    card.classList.remove("is-flipped");
+    await sleep(480);
+    setPoolDealCardCost(card, 0);
+    await sleep(220);
+    layoutPoolGroup(dealRoot, zeroSlots);
+    await dealOneZeroPoolCard(dealRoot, card);
+  };
+
+  const resetPoolDealCycle = (dealRoot, targetSlots, dealCosts) => {
+    dealRoot.classList.remove("is-settled-layer", "is-positioned", "is-flying", "is-seating");
+    dealRoot.classList.add("is-ready");
+    [...dealRoot.querySelectorAll(".setup-deal-card--pool")].forEach((c, i) => {
+      c.classList.remove(
+        "is-dealt",
+        "is-flipped",
+        "is-settled",
+        "is-landing",
+        "is-seating"
+      );
+      c.classList.add("is-slot-horizontal");
+      c.style.zIndex = "";
+      setPoolDealCardCost(c, dealCosts[i] ?? 0);
+    });
+    layoutPoolGroup(dealRoot, targetSlots);
+  };
+
+  const runPoolDealRound = async (dealRoot, targetSlots, coachPhaseNum, { rejectThird = false } = {}) => {
+    const cards = [...dealRoot.querySelectorAll(".setup-deal-card--pool")];
+    for (let i = 0; i < cards.length; i++) {
+      if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) return;
+      const card = cards[i];
+      layoutPoolGroup(dealRoot, targetSlots);
+      await dealOneZeroPoolCard(dealRoot, card);
+      if (rejectThird && i === 2) {
+        await runZeroPoolRejectThird(dealRoot, card);
+      }
+    }
+  };
+
+  let poolDealLoopBusy = false;
+
+  const runCoachPoolDealLoop = ({
+    rootId,
+    targetSlots,
+    dealCosts,
+    finalCosts,
+    coachPhaseNum,
+    rejectThird = false,
+  }) => {
+    const dealRoot = appEl.querySelector(rootId);
     if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cards = [...dealRoot.querySelectorAll(".setup-deal-card--pool")].filter(
-      (c) => !c.classList.contains("is-settled") && !c.classList.contains("is-dealt")
-    );
-    layoutZeroPoolGroup(dealRoot, zeroSlots);
+    const cards = [...dealRoot.querySelectorAll(".setup-deal-card--pool")];
+    cards.forEach((c) => c.classList.add("is-slot-horizontal"));
+    layoutPoolGroup(dealRoot, targetSlots);
     if (reduce) {
-      cards.forEach((c) =>
-        c.classList.add("is-dealt", "is-flipped", "is-slot-horizontal", "is-settled")
-      );
+      cards.forEach((c, i) => {
+        setPoolDealCardCost(c, (finalCosts ?? dealCosts)[i] ?? 0);
+        c.classList.add("is-dealt", "is-flipped", "is-settled");
+      });
       dealRoot.classList.add("is-ready", "is-settled-layer", "is-positioned");
       return;
     }
     if (!cards.length) return;
+    if (poolDealLoopBusy) return;
+    poolDealLoopBusy = true;
     dealRoot.classList.add("is-ready");
     dealRoot.classList.remove("is-settled-layer", "is-flying", "is-seating");
 
     (async () => {
-      for (let i = 0; i < cards.length; i++) {
-        if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 1) break;
-        const card = cards[i];
-        layoutZeroPoolGroup(dealRoot, zeroSlots);
-        dealRoot.classList.add("is-flying");
-        card.classList.add("is-dealt", "is-landing");
-        await sleep(540);
-        dealRoot.classList.remove("is-flying");
-        card.classList.remove("is-landing");
-        card.classList.add("is-flipped");
-        await sleep(480);
-        layoutZeroPoolGroup(dealRoot, zeroSlots);
-        dealRoot.classList.add("is-seating");
-        void card.offsetWidth;
-        requestAnimationFrame(() => {
-          card.classList.add("is-seating", "is-slot-horizontal");
-        });
-        await sleep(760);
-        dealRoot.classList.remove("is-seating");
-        card.classList.remove("is-seating");
-        card.classList.add("is-settled");
-        await sleep(140);
+      try {
+        const motionOk = !(
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        );
+        const pauseBeforeDeckReset = motionOk ? 520 : 0;
+        const pauseAfterCardsOnDeck = motionOk ? 720 : 0;
+        while (bindGen === _coachBindGen && _setupDeckCoachPhase === coachPhaseNum) {
+          const root = appEl.querySelector(rootId);
+          if (!root || root.classList.contains("is-settled-layer")) break;
+          await runPoolDealRound(root, targetSlots, coachPhaseNum, { rejectThird });
+          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) break;
+          if (pauseBeforeDeckReset > 0) await sleep(pauseBeforeDeckReset);
+          resetPoolDealCycle(root, targetSlots, dealCosts);
+          if (pauseAfterCardsOnDeck > 0) await sleep(pauseAfterCardsOnDeck);
+        }
+      } finally {
+        poolDealLoopBusy = false;
       }
-      if (bindGen === _coachBindGen && _setupDeckCoachPhase === 1) {
-        dealRoot.classList.add("is-settled-layer", "is-positioned");
-        dealRoot.classList.remove("is-flying", "is-seating");
+    })();
+  };
+
+  const runZeroPoolDeal = () =>
+    runCoachPoolDealLoop({
+      rootId: "#setup-deal-zero",
+      targetSlots: zeroSlots,
+      dealCosts: SETUP_POOL_ZERO_DEAL_COSTS,
+      finalCosts: SETUP_POOL_ZERO_FINAL_COSTS,
+      coachPhaseNum: 1,
+      rejectThird: true,
+    });
+
+  const runRestPoolDeal = () =>
+    runCoachPoolDealLoop({
+      rootId: "#setup-deal-rest",
+      targetSlots: restSlots,
+      dealCosts: SETUP_POOL_REST_DEAL_COSTS,
+      coachPhaseNum: 2,
+      rejectThird: false,
+    });
+
+  const slotForExploreCard = (card) => {
+    const id = Number(card.getAttribute("data-slot-target"));
+    return exploreSlots.find((s) => Number(s?.getAttribute("data-slot")) === id) || null;
+  };
+
+  const layoutExploreGroup = (dealRoot) => {
+    if (!dealRoot || !positionRoot) return;
+    const pad = coachLeftShufflePadBox(positionRoot, preview);
+    if (!pad) return;
+    const { portraitW, portraitH, x0Base, y0Base } = pad;
+
+    [...dealRoot.querySelectorAll(".setup-deal-card--explore")].forEach((card, i) => {
+      const slot = slotForExploreCard(card);
+      if (!slot) return;
+      const slotBox = measureSlotBoxInLayer(positionRoot, slot, { metric: "lip" });
+      if (!slotBox?.width) return;
+
+      let landW = slotBox.width;
+      let landH = slotBox.height;
+      if (landH > landW) [landW, landH] = [landH, landW];
+      const slotFit = cardFitInLipRect({ x: 0, y: 0, w: landW, h: landH });
+      const lipPortraitW = slotFit.unrotated.w;
+      const lipPortraitH = slotFit.unrotated.h;
+
+      const fanX = 0.55;
+      const fanY = -1.35;
+      const x1 = slotBox.left;
+      const y1 = slotBox.top;
+      const seatScale = mainDeckSeatScaleForPortraitInLip(
+        { width: landW, height: landH },
+        portraitW,
+        portraitH
+      );
+      const { fitRotW, fitRotH } = htmlCardFitVarsForLip({ width: landW, height: landH });
+
+      card.style.setProperty("--w", `${portraitW}px`);
+      card.style.setProperty("--h", `${portraitH}px`);
+      card.style.setProperty("--w1", `${landW}px`);
+      card.style.setProperty("--h1", `${landH}px`);
+      card.style.setProperty("--x0", `${x0Base + fanX}px`);
+      card.style.setProperty("--y0", `${y0Base + fanY}px`);
+      card.style.setProperty("--x-enter", `${x0Base + fanX - portraitW - 96}px`);
+      card.style.setProperty("--y-enter", `${y0Base + fanY}px`);
+      card.style.setProperty("--x1", `${x1}px`);
+      card.style.setProperty("--y1", `${y1}px`);
+      card.style.setProperty("--x1-fly", `${x1 + landW / 2 - portraitW / 2}px`);
+      card.style.setProperty("--y1-fly", `${y1 + landH / 2 - portraitH / 2}px`);
+      card.style.setProperty("--seat-scale", `${seatScale}`);
+      card.style.setProperty("--fit-rot-w", `${fitRotW}px`);
+      card.style.setProperty("--fit-rot-h", `${fitRotH}px`);
+      card.style.setProperty("--lip-fit-w", `${lipPortraitW}px`);
+      card.style.setProperty("--lip-fit-h", `${lipPortraitH}px`);
+
+      const dealIndex = Number(card.getAttribute("data-deal"));
+      const isSettled = card.classList.contains("is-settled");
+      const isActive = card.classList.contains("is-cycle-active");
+
+      if (isSettled) {
+        card.style.zIndex = String(26 + (Number.isFinite(dealIndex) ? dealIndex : i));
+        card.style.setProperty("--w1", `${landW}px`);
+        card.style.setProperty("--h1", `${landH}px`);
+      } else if (isActive) {
+        card.style.zIndex = "58";
+      } else {
+        /* Czekające talie poza sceną — nie nakładają się na tasowanie (np. zdarzenia nad miastami). */
+        card.style.zIndex = "2";
+        card.style.setProperty(
+          "--x0",
+          `${x0Base + fanX - portraitW - 160}px`
+        );
+        card.style.setProperty("--y0", `${y0Base + fanY}px`);
+      }
+    });
+  };
+
+  const resetExploreDealCycle = (dealRoot) => {
+    if (!dealRoot) return;
+    dealRoot.classList.remove("is-flying", "is-shuffling", "is-seating", "is-stacking");
+    dealRoot.querySelectorAll(".setup-deal-card--explore").forEach((card) => {
+      card.classList.remove(
+        "is-dealt",
+        "is-settled",
+        "is-landing",
+        "is-shuffling",
+        "is-revealed",
+        "is-seating",
+        "is-slot-horizontal",
+        "is-explore-entering",
+        "is-explore-entered"
+      );
+      card.querySelectorAll(".setup-deal-events-layer").forEach((layer) => {
+        layer.classList.remove("is-placed", "is-flying-layer");
+      });
+      card.querySelectorAll(".setup-deal-explore-stack-card").forEach((c) => {
+        c.classList.remove("is-stack-hidden");
+      });
+      card.classList.remove("is-cycle-active");
+    });
+    layoutExploreGroup(dealRoot);
+  };
+
+  const runExploreShufflePass = (dealRoot, card) =>
+    new Promise((resolve) => {
+      dealRoot.classList.remove("is-shuffling");
+      card?.classList.remove("is-shuffling");
+      void dealRoot.offsetWidth;
+      dealRoot.classList.add("is-shuffling");
+      card?.classList.add("is-shuffling");
+      window.setTimeout(() => {
+        dealRoot.classList.remove("is-shuffling");
+        card?.classList.remove("is-shuffling");
+        resolve();
+      }, 860);
+    });
+
+  const prepareExploreFromLeft = (dealRoot, card) =>
+    new Promise((resolve) => {
+      layoutExploreGroup(dealRoot);
+      card.classList.remove("is-dealt", "is-explore-entered", "is-slot-horizontal");
+      card.classList.add("is-explore-entering", "is-cycle-active");
+      layoutExploreGroup(dealRoot);
+      void card.offsetWidth;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          card.classList.add("is-explore-entered");
+          window.setTimeout(() => {
+            card.classList.remove("is-explore-entering", "is-explore-entered");
+            resolve();
+          }, 720);
+        });
+      });
+    });
+
+  const runExploreFlyToSlot = (dealRoot, card) =>
+    new Promise((resolve) => {
+      layoutExploreGroup(dealRoot);
+      dealRoot.classList.add("is-flying");
+      card.classList.add("is-dealt", "is-landing");
+      window.setTimeout(() => {
+        layoutExploreGroup(dealRoot);
+        card.classList.remove("is-landing");
+        dealRoot.classList.remove("is-flying");
+        resolve();
+      }, 780);
+    });
+
+  /** Zmniejszenie shella na lip (bez odkrywania awersu) — np. przed układaniem zdarzeń. */
+  const runExploreSeatShell = (dealRoot, card) =>
+    new Promise((resolve) => {
+      layoutExploreGroup(dealRoot);
+      dealRoot.classList.add("is-seating");
+      card.classList.add("is-seating", "is-slot-horizontal");
+      window.setTimeout(() => {
+        dealRoot.classList.remove("is-seating");
+        card.classList.remove("is-seating", "is-dealt");
+        layoutExploreGroup(dealRoot);
+        resolve();
+      }, 760);
+    });
+
+  const runExploreSeatPortrait = (dealRoot, card) =>
+    new Promise((resolve) => {
+      const reduce =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      layoutExploreGroup(dealRoot);
+      if (reduce) {
+        card.classList.remove("is-dealt", "is-cycle-active");
+        card.classList.add("is-revealed", "is-settled", "is-slot-horizontal");
+        layoutExploreGroup(dealRoot);
+        resolve();
+        return;
+      }
+      dealRoot.classList.add("is-seating");
+      card.classList.add("is-seating", "is-slot-horizontal");
+      requestAnimationFrame(() => {
+        void card.offsetWidth;
+      });
+      window.setTimeout(() => {
+        dealRoot.classList.remove("is-seating");
+        card.classList.remove("is-seating", "is-dealt", "is-cycle-active");
+        card.classList.add("is-revealed", "is-settled");
+        layoutExploreGroup(dealRoot);
+        resolve();
+      }, 760);
+    });
+
+  const runExploreEventsStack = (dealRoot, card) =>
+    new Promise((resolve) => {
+      const layers = [...card.querySelectorAll(".setup-deal-events-layer")];
+      dealRoot.classList.add("is-stacking");
+      layers.forEach((layer, i) => {
+        window.setTimeout(() => {
+          layer.classList.add("is-flying-layer");
+          window.setTimeout(() => {
+            layer.classList.add("is-placed");
+            layer.classList.remove("is-flying-layer");
+          }, 420);
+        }, 120 + i * 240);
+      });
+      const endMs = 120 + layers.length * 240 + 520;
+      window.setTimeout(() => {
+        dealRoot.classList.remove("is-stacking");
+        card.classList.remove("is-cycle-active");
+        card.classList.add("is-revealed", "is-settled");
+        layoutExploreGroup(dealRoot);
+        resolve();
+      }, endMs);
+    });
+
+  let exploreDealLoopBusy = false;
+
+  const runExploreDecksDeal = () => {
+    const dealRoot = appEl.querySelector("#setup-deal-explore");
+    if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    layoutExploreGroup(dealRoot);
+    if (reduce) {
+      dealRoot.querySelectorAll(".setup-deal-card--explore").forEach((c) => {
+        c.classList.add("is-dealt", "is-revealed", "is-settled", "is-slot-horizontal");
+        c.querySelectorAll(".setup-deal-events-layer").forEach((l) => l.classList.add("is-placed"));
+      });
+      dealRoot.classList.add("is-ready", "is-settled-layer", "is-positioned");
+      return;
+    }
+    if (exploreDealLoopBusy) return;
+    exploreDealLoopBusy = true;
+    dealRoot.classList.add("is-ready");
+    dealRoot.classList.remove("is-settled-layer", "is-flying", "is-shuffling", "is-stacking");
+
+    const orderedCards = SETUP_EXPLORE_DECKS.map((d) =>
+      dealRoot.querySelector(`.setup-deal-card--explore[data-deck="${d.id}"]`)
+    ).filter(Boolean);
+
+    (async () => {
+      try {
+        const motionOk = !(
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        );
+        const pauseBetweenDecks = motionOk ? 380 : 0;
+        const pauseBeforeReset = motionOk ? 640 : 0;
+        while (bindGen === _coachBindGen && _setupDeckCoachPhase === 3) {
+          const root = appEl.querySelector("#setup-deal-explore");
+          if (!root || root.classList.contains("is-settled-layer")) break;
+          resetExploreDealCycle(root);
+          for (const card of orderedCards) {
+            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+            const isEvents = card.classList.contains("setup-deal-card--explore-events");
+            await prepareExploreFromLeft(root, card);
+            for (let pass = 0; pass < 3; pass++) {
+              if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+              await runExploreShufflePass(root, card);
+            }
+            await runExploreFlyToSlot(root, card);
+            if (isEvents) {
+              await runExploreSeatShell(root, card);
+              await runExploreEventsStack(root, card);
+            } else {
+              await runExploreSeatPortrait(root, card);
+            }
+            if (pauseBetweenDecks > 0) await sleep(pauseBetweenDecks);
+          }
+          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 3) break;
+          if (pauseBeforeReset > 0) await sleep(pauseBeforeReset);
+        }
+      } finally {
+        exploreDealLoopBusy = false;
       }
     })();
   };
 
   const layoutDealGroup = (dealRoot, targetSlots) => {
     if (!dealRoot || !deck || !targetSlots.length) return;
-    if (dealRoot.id === "setup-deal-zero") {
-      layoutZeroPoolGroup(dealRoot, targetSlots);
+    if (dealRoot.id === "setup-deal-zero" || dealRoot.id === "setup-deal-rest") {
+      layoutPoolGroup(dealRoot, targetSlots);
+      return;
+    }
+    if (dealRoot.id === "setup-deal-explore") {
+      layoutExploreGroup(dealRoot);
       return;
     }
     const pr = preview.getBoundingClientRect();
@@ -3398,11 +3849,13 @@ function bindSetupDeckCoach(phase = 0) {
     window.setTimeout(() => syncCoachLayout(), 440);
   };
   if (phase === 1) {
+    bindZeroPoolSlotPreviews(preview, zeroSlots, _coachResizeAbort.signal);
     afterLayout(() => runZeroPoolDeal());
   } else if (phase === 2) {
-    afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-rest")));
+    bindRestPoolSlotPreviews(preview, restSlots, _coachResizeAbort.signal);
+    afterLayout(() => runRestPoolDeal());
   } else if (phase === 3) {
-    afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-explore")));
+    afterLayout(() => runExploreDecksDeal());
   } else if (phase === 4) {
     afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-elixir")));
   } else if (phase === 5) {
@@ -3878,981 +4331,7 @@ function addTurnButtons(buttons) {
   });
 }
 
-function renderTurn() {
-  const { screen } = state.turn;
-  const solo = isSolo();
-  const p = activePlayer();
 
-  if (screen === "hub") {
-    const picker = solo
-      ? ""
-      : `<h3>Aktywny gracz</h3>
-         <div class="choice-grid">
-           ${state.roster
-             .map(
-               (r, i) => `
-             <button class="choice ${i === state.activeIndex ? "active" : ""}" data-active="${i}">
-               <strong>${escapeHtml(r.name)}</strong>
-               <span>${schoolById(r.schoolId).name}${i === 0 ? " · pierwszy" : ""}</span>
-             </button>`
-             )
-             .join("")}
-         </div>`;
-
-    turnShell(
-      solo ? `Twoja tura · nr ${state.turnNumber || 1}` : `Tura: ${escapeHtml(p.name)}`,
-      `
-        ${picker}
-        <p class="lead">${
-          solo
-            ? "Fazy I → II → III. Licznik tur liczy się automatycznie (po „Koniec tury”). Start: 5 kart, 3 złota."
-            : "Aktywny rozgrywa I → II → III. Kolejność zgodnie z zegarem (pierwszy = index 0 w składzie)."
-        }</p>
-        ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
-      `
-    );
-
-    if (!solo) {
-      appEl.querySelectorAll("[data-active]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.activeIndex = Number(btn.dataset.active);
-          saveState();
-          render();
-        });
-      });
-    }
-
-    addTurnButtons([
-      {
-        id: "go-i",
-        label: `Zaczynam fazę I (${escapeHtml(p.name)})`,
-        primary: true,
-        onClick: () => {
-          p.nowDoing = "faza1";
-          saveState();
-          setTurn("I", "phase1-start");
-        },
-      },
-      {
-        id: "to-board",
-        label: "Stół — mapa / reputacja / karty",
-        onClick: () => go("board"),
-      },
-    ]);
-    return;
-  }
-
-  if (screen === "phase1-start") {
-    turnShell(
-      "Faza I — start",
-      `
-        <p class="lead"><strong>${escapeHtml(p.name)}</strong>: <em>obowiązkowy ruch</em> albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz.</p>
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam się</strong><span>Mapa — kliknij sąsiada</span></button>
-          <button class="choice" data-goto="phase2"><strong>Idę do fazy II</strong><span>Bez ruchu</span></button>
-        </div>
-      `
-    );
-    bindChoices();
-    return;
-  }
-
-  if (screen === "move-pick") {
-    if (!p.locationId) {
-      placeAtSchool(p, { force: true });
-      p._prevSchoolId = p.schoolId;
-    }
-    const fromId = p.locationId;
-    state.board.highlightFrom = fromId;
-    if (!state.turn.moveTo) state.board.selectedLoc = fromId;
-    const destOk =
-      state.turn.moveTo && neighborsOf(fromId).includes(state.turn.moveTo);
-    if (destOk) state.board.selectedLoc = state.turn.moveTo;
-    const popupInner = destOk
-      ? mapLocPopupHtml(state.turn.moveTo, {
-          player: p,
-          roster: state.roster,
-          monsters: state.board.monsters,
-        })
-      : null;
-    turnShell(
-      "Faza I — ruch na mapie",
-      `
-        <p class="lead"><strong>${escapeHtml(p.name)}</strong> · kliknij sąsiada (złota obwódka). Opis wyskoczy nad mapą — bez przeładowania strony.</p>
-        ${mapSvgHtml(state.board, state.roster, {
-          schoolById,
-          highlightFromId: fromId,
-          popupHtml: popupInner,
-        })}
-        <div id="move-pick-footer">
-          ${
-            destOk
-              ? `<p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml(
-                  locById(state.turn.moveTo)?.name || "?"
-                )}</strong></p>
-                 <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Idę tutaj — wybór kosztu</button></div>`
-              : `<p class="tip">Kliknij <strong>podświetlone</strong> pole — krótki opis pojawi się nad mapą (3 s / klik poza).</p>`
-          }
-        </div>
-      `
-    );
-    if (destOk) bindMapLocPopup(appEl);
-
-    const updateMovePickSelection = (toId) => {
-      if (!neighborsOf(fromId).includes(toId)) return;
-      state.board.selectedLoc = toId;
-      state.turn = {
-        ...(state.turn || {}),
-        phase: "I",
-        screen: "move-pick",
-        moveTo: toId,
-        moveCost: null,
-        exploreDeck: state.turn?.exploreDeck || null,
-      };
-      saveState();
-
-      appEl.querySelectorAll(".map-node").forEach((g) => {
-        g.classList.toggle("map-node-selected", g.getAttribute("data-loc") === toId);
-      });
-
-      const stage = appEl.querySelector(".map-stage");
-      if (stage) {
-        stage.classList.add("map-stage--has-popup");
-        let popup = stage.querySelector("#map-loc-popup");
-        if (!popup) {
-          popup = document.createElement("div");
-          popup.id = "map-loc-popup";
-          popup.className = "map-loc-popup";
-          popup.setAttribute("role", "dialog");
-          popup.setAttribute("aria-live", "polite");
-          stage.appendChild(popup);
-        }
-        popup.classList.remove("map-loc-popup--gone");
-        popup.innerHTML = mapLocPopupHtml(toId, {
-          player: p,
-          roster: state.roster,
-          monsters: state.board.monsters,
-        });
-        bindMapLocPopup(appEl);
-      }
-
-      const footer = appEl.querySelector("#move-pick-footer");
-      if (footer) {
-        const name = locById(toId)?.name || "?";
-        footer.innerHTML = `
-          <p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml(name)}</strong></p>
-          <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Idę tutaj — wybór kosztu</button></div>`;
-        footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
-          if (!state.turn.moveTo) return;
-          setTurn("I", "move-cost", { moveTo: state.turn.moveTo, moveCost: null });
-        });
-      }
-    };
-
-    appEl.querySelectorAll(".map-node-reach").forEach((g) => {
-      g.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const toId = g.getAttribute("data-loc");
-        if (toId) updateMovePickSelection(toId);
-      });
-    });
-    appEl.querySelector("#confirm-dest")?.addEventListener("click", () => {
-      if (!state.turn.moveTo) return;
-      setTurn("I", "move-cost", { moveTo: state.turn.moveTo, moveCost: null });
-    });
-    addTurnButtons([
-      {
-        id: "back",
-        label: "Wróć",
-        onClick: () => {
-          state.board.highlightFrom = null;
-          setTurn("I", "phase1-start", { clearMove: true });
-        },
-      },
-    ]);
-    return;
-  }
-
-  if (screen === "move-cost") {
-    const to = locById(state.turn.moveTo);
-    const from = locById(p.locationId);
-    if (!to) {
-      setTurn("I", "move-pick", { clearMove: true });
-      return;
-    }
-    turnShell(
-      "Faza I — koszt ruchu",
-      `
-        ${destinationPreviewHtml(to.id, {
-          player: p,
-          roster: state.roster,
-          monsters: state.board.monsters,
-        })}
-        ${moveCostChooserHtml({
-          fromLoc: from,
-          toLoc: to,
-          playerName: p.name,
-          selectedCostId: state.turn.moveCost,
-        })}
-        <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart · <strong>${p.gold ?? 0}</strong> złota — po wyborze odejmiemy koszt.</p>
-      `
-    );
-    bindMoveCostTurn();
-    addTurnButtons([
-      { id: "back", label: "Inny cel", onClick: () => setTurn("I", "move-pick", { clearMove: true }) },
-    ]);
-    return;
-  }
-
-  if (screen === "field-confirm") {
-    const here = locById(p.locationId) || locById(state.turn.moveTo);
-    if (!here) {
-      setTurn("I", "move-pick", { clearMove: true });
-      return;
-    }
-    ensureCombatTrack(p);
-    turnShell(
-      "Faza I — zmiany na planszetce",
-      `
-        ${questArrivalHtml(p, here.id)}
-        <p class="lead">Weszłeś na <strong>${escapeHtml(here.name)}</strong>. Potwierdź, co zmieniasz (atrybuty / złoto / eliksir / poziom).</p>
-        ${fieldChangeModalHtml(p, here)}
-      `
-    );
-    bindQuestForms(p);
-    bindFieldChangeModal(p);
-    return;
-  }
-
-  if (screen === "after-move") {
-    const here = locById(p.locationId);
-    const mon = monsterAt(state.board, p.locationId);
-    turnShell(
-      "Faza I — po ruchu",
-      `
-        ${questArrivalHtml(p, p.locationId)}
-        ${mon && here ? monsterEncounterHtml(here, mon) : ""}
-        <p class="lead">Jesteś na <strong>${here ? escapeHtml(here.name) : "—"}</strong>. Możesz zrobić akcje obszaru, rozwiązać zadanie, ruszyć się znowu albo przejść do fazy II.</p>
-        ${locationActionGuideHtml(here)}
-        ${phase1AfterMove(solo)}
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam się znowu</strong><span>Znowu wybór celu + koszt kart</span></button>
-          <button class="choice" data-goto="phase2"><strong>Przechodzę do fazy II</strong><span>Walka / medytacja / eksploracja — wybór 1</span></button>
-        </div>
-        <details style="margin-top:1rem"><summary><strong>Ściąga wszystkich akcji obszarów</strong></summary>${LOCATION_ACTIONS}</details>
-      `
-    );
-    bindChoices();
-    bindQuestForms(p);
-    return;
-  }
-
-  if (screen === "phase2") {
-    ensureCombatTrack(p);
-    const med = meditationStatus(p, { isSolo: solo });
-    const fight = fightOptionsFor(p);
-    // Bez celu walki i bez medytacji → od razu eksploracja
-    if (!fight.can && !med.can) {
-      p.nowDoing = "eksploracja";
-      saveState();
-      setTurn("II", "explore");
-      return;
-    }
-    turnShell(
-      "Faza II — wybór",
-      `
-        ${
-          med.can
-            ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dostępna!</strong> ${escapeHtml(med.reason)}</p>`
-            : `<p class="note">${escapeHtml(med.reason)}</p>`
-        }
-        ${
-          fight.can
-            ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml(fight.reason)}</p>`
-            : `<p class="note">${escapeHtml(fight.reason)}</p>`
-        }
-        ${phase2Choices(solo, {
-          meditateEnabled: med.can,
-          meditateHint: med.reason,
-          fightEnabled: fight.can,
-          fightHint: fight.can
-            ? solo
-              ? "Na Twoim obszarze"
-              : "Z potworem lub wiedźminem"
-            : fight.reason,
-        })}
-      `
-    );
-    bindChoices();
-    return;
-  }
-
-  if (screen === "fight") {
-    const fight = fightOptionsFor(p);
-    if (!fight.can) {
-      setTurn("II", "phase2");
-      return;
-    }
-    if (solo) {
-      setTurn("II", fight.canMonster ? "fight-monster" : "phase2");
-      return;
-    }
-    // Multi: jeden możliwy typ → od razu tam
-    if (fight.canMonster && !fight.canWitcher) {
-      setTurn("II", "fight-monster");
-      return;
-    }
-    if (!fight.canMonster && fight.canWitcher) {
-      setTurn("II", "fight-witcher");
-      return;
-    }
-    turnShell(
-      "Walka — typ",
-      fightBranchHtml({
-        monsterEnabled: fight.canMonster,
-        witcherEnabled: fight.canWitcher,
-        hint: fight.reason,
-      })
-    );
-    bindChoices();
-    addTurnButtons([
-      { id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2") },
-    ]);
-    return;
-  }
-
-  if (screen === "fight-monster") {
-    const here = locById(p.locationId);
-    const mon = monsterAt(state.board, p.locationId);
-    if (!here || !mon) {
-      // Nie skacz do eksploracji — po walce jest faza III (albo wynik).
-      if (state.turn?.fightResult) {
-        setTurn("II", "fight-monster-result");
-        return;
-      }
-      setTurn("III", "phase3", { clearFightResult: true });
-      return;
-    }
-    ensureCombatTrack(p);
-    const hasTrail = hasTrailForMonster(p, here);
-    turnShell(
-      "Walka z potworem — co teraz?",
-      `
-        ${monsterEncounterHtml(here, mon)}
-        ${questArrivalHtml(p, p.locationId)}
-        <p class="${hasTrail ? "tip" : "warn"}"><strong>Żeton tropu:</strong> ${
-          hasTrail
-            ? `Masz trop terenu tego pola (${here?.terrain || "?"}) → <strong>Ty zaczynasz</strong> walkę.`
-            : `Brak tropu na ten teren → <strong>najpierw tura potwora</strong>.`
-        }</p>
-        ${attrsAdjustHtml(p)}
-        ${trailsHtml(p, { editable: true, board: state.board })}
-        ${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}
-        ${fightMonster(solo)}
-        <div class="guide-box" style="margin-top:0.85rem">
-          <p class="step-kicker" style="margin:0">Wynik walki</p>
-          <p class="lead" style="margin:0.35rem 0 0">Faza II = <strong>1 wybór</strong> (walka <em>albo</em> medytacja <em>albo</em> eksploracja). Po walce idziesz do <strong>fazy III</strong> — nie eksplorujesz w tej samej turze.</p>
-          <div class="choice-grid" style="margin-top:0.65rem">
-            <button type="button" class="choice" data-fight-outcome="defeat"><strong>Pokonany</strong><span>Talia potwora = 0</span></button>
-            <button type="button" class="choice" data-fight-outcome="drive"><strong>Odpędzony</strong><span>Ty padłeś, u potwora &lt; 2 kart</span></button>
-            <button type="button" class="choice" data-fight-outcome="loss"><strong>Klęska</strong><span>Ty padłeś, u potwora ≥ 2 kart</span></button>
-          </div>
-        </div>
-      `
-    );
-    bindQuestForms(p);
-    bindResourceAdjust(p);
-    bindAttrAdjust(p);
-    bindTrailForms(p);
-    appEl.querySelectorAll("[data-fight-outcome]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const kind = btn.getAttribute("data-fight-outcome");
-        const plan = monsterFightOutcomePlan({
-          kind,
-          isSolo: solo,
-          loc: here,
-          monster: mon,
-        });
-        if (plan.removeMonster && p.locationId) {
-          delete state.board.monsters[p.locationId];
-        }
-        state.board.placeError = null;
-        setTurn("II", "fight-monster-result", { fightResult: plan });
-      });
-    });
-    addTurnButtons([
-      { id: "back", label: "Wróć", onClick: () => setTurn("II", solo ? "phase2" : "fight") },
-    ]);
-    return;
-  }
-
-  if (screen === "fight-monster-result") {
-    const plan = state.turn?.fightResult;
-    if (!plan) {
-      setTurn("III", "phase3");
-      return;
-    }
-    if (plan.needsSpawn && plan.terrain && plan.spawnLevel) {
-      // Utrzymaj wymagany poziom na slocie, jeśli już wybrano numer
-      const cur = state.board.monsters
-        ? Object.entries(state.board.monsters).find(([id, m]) => {
-            if (!m || !(m.count > 0)) return false;
-            const loc = locById(id);
-            return loc?.terrain === plan.terrain;
-          })
-        : null;
-      if (cur) {
-        const [id] = cur;
-        state.board.monsters[id] = {
-          count: 1,
-          level: normalizeMonsterLevel(plan.spawnLevel),
-          label: `Poz. ${normalizeMonsterLevel(plan.spawnLevel)}`,
-        };
-      }
-    }
-    const spawnReady =
-      !plan.needsSpawn ||
-      Boolean(
-        plan.terrain &&
-          Object.entries(state.board.monsters || {}).some(([id, m]) => {
-            if (!m || !(m.count > 0)) return false;
-            return locById(id)?.terrain === plan.terrain;
-          })
-      );
-    turnShell(
-      `Po walce — ${plan.title}`,
-      `
-        <div class="guide-box">
-          <p class="lead" style="margin:0">${plan.summary}</p>
-          ${
-            plan.spawnHint
-              ? `<p class="tip" style="margin:0.55rem 0 0">${plan.spawnHint}</p>`
-              : ""
-          }
-          <p class="note" style="margin:0.55rem 0 0">Dalej: <strong>faza III</strong> (dobór / kupno). Eksploracja to osobny wybór fazy II — nie robisz jej po walce w tej turze.</p>
-        </div>
-        ${
-          plan.needsSpawn && plan.terrain
-            ? monsterSpawnSlotHtml(state.board, {
-                terrain: plan.terrain,
-                level: plan.spawnLevel,
-              })
-            : ""
-        }
-        ${
-          plan.needsSpawn && !spawnReady
-            ? `<p class="warn" style="margin-top:0.6rem">Ustaw numer obszaru strzałkami (teren „${escapeHtml(
-                plan.terrainLabel || ""
-              )}”), potem przejdź do fazy III.</p>`
-            : ""
-        }
-      `
-    );
-    if (plan.needsSpawn) {
-      // cycle/num with locked level
-      appEl.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const terrain = btn.getAttribute("data-monster-cycle");
-          const delta = Number(btn.getAttribute("data-delta") || 1);
-          const result = cycleMonsterTerrain(state.board, terrain, delta);
-          if (result.ok && plan.spawnLevel) {
-            setMonsterTerrainLevel(state.board, terrain, normalizeMonsterLevel(plan.spawnLevel));
-          }
-          if (!result.ok) state.board.placeError = result.reason;
-          saveState();
-          render();
-        });
-      });
-      appEl.querySelectorAll("[data-monster-num]").forEach((input) => {
-        const apply = () => {
-          const terrain = input.getAttribute("data-monster-num");
-          const raw = String(input.value || "").trim();
-          if (raw === "") return;
-          const result = setMonsterTerrainByNumber(state.board, terrain, raw, {
-            level: normalizeMonsterLevel(plan.spawnLevel),
-          });
-          if (!result.ok) state.board.placeError = result.reason;
-          saveState();
-          render();
-        };
-        input.addEventListener("change", apply);
-        input.addEventListener("keydown", (ev) => {
-          if (ev.key === "Enter") {
-            ev.preventDefault();
-            apply();
-          }
-        });
-      });
-    }
-    addTurnButtons([
-      {
-        id: "to3",
-        label: spawnReady ? "Dalej → faza III" : "Pomiń spawn → faza III",
-        primary: true,
-        onClick: () => {
-          p.nowDoing = "faza3";
-          setTurn("III", "phase3", { clearFightResult: true });
-        },
-      },
-    ]);
-    return;
-  }
-
-  if (screen === "fight-witcher") {
-    const fight = fightOptionsFor(p);
-    if (!fight.canWitcher) {
-      setTurn("II", "phase2");
-      return;
-    }
-    ensureCombatTrack(p);
-    turnShell(
-      "Walka z wiedźminem",
-      `
-        ${attrsAdjustHtml(p)}
-        ${resourceAdjustHtml(p, { title: "Karty / złoto" })}
-        ${FIGHT_WITCHER}
-      `
-    );
-    bindResourceAdjust(p);
-    bindAttrAdjust(p);
-    addTurnButtons([
-      { id: "to3", label: "Koniec walki → faza III", primary: true, onClick: () => setTurn("III", "phase3") },
-      { id: "back", label: "Wróć", onClick: () => setTurn("II", "fight") },
-    ]);
-    return;
-  }
-
-  if (screen === "meditate") {
-    ensureCombatTrack(p);
-    const med = meditationStatus(p, { isSolo: solo });
-    if (!med.can) {
-      turnShell(
-        "Medytacja — niedostępna",
-        `
-          <p class="warn">${escapeHtml(med.reason)}</p>
-          ${meditate(solo)}
-          ${attrsAdjustHtml(p)}
-          <p class="note">${escapeHtml(med.soloNote)}</p>
-        `
-      );
-      bindAttrAdjust(p);
-      addTurnButtons([{ id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2") }]);
-      return;
-    }
-    turnShell(
-      "Medytacja",
-      `
-        <p class="tip"><strong>OK — możesz medytować.</strong> ${escapeHtml(med.reason)}</p>
-        ${meditate(solo)}
-        ${attrsAdjustHtml(p)}
-        <div class="actions" style="margin:0.6rem 0">
-          ${med.available
-            .map(
-              (id) =>
-                `<button type="button" class="btn btn-primary" data-take-trophy="${id}">Weź trofeum: ${ATTR_KEYS.find((a) => a.id === id)?.label || id}</button>`
-            )
-            .join("")}
-        </div>
-        <p class="note">${escapeHtml(med.soloNote)}</p>
-      `
-    );
-    bindAttrAdjust(p);
-    appEl.querySelectorAll("[data-take-trophy]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-take-trophy");
-        ensureCombatTrack(p);
-        if (!p.attrTrophies.includes(id)) p.attrTrophies.push(id);
-        if ((p.reputation || 0) < 3) {
-          p.reputation = Math.min(4, (p.reputation || 0) + 1);
-          noteReputationClaim(state.board, p.schoolId, p.reputation);
-        }
-        saveState();
-        render();
-      });
-    });
-    addTurnButtons([
-      { id: "to3", label: "Dalej → faza III", primary: true, onClick: () => setTurn("III", "phase3") },
-      { id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2") },
-    ]);
-    return;
-  }
-
-  if (screen === "explore") {
-    // nic nie zaznaczone na starcie — dopiero klik w kartę
-    if (state.turn) state.turn.exploreDeck = null;
-    turnShell(
-      "Eksploracja",
-      exploreDeckChooserHtml({ selected: null })
-    );
-    appEl.querySelectorAll("[data-explore-deck]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const deck = btn.getAttribute("data-explore-deck");
-        setTurn("II", "explore-resolve", { exploreDeck: deck });
-      });
-    });
-    addTurnButtons([
-      { id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2", { clearExplore: true }) },
-    ]);
-    return;
-  }
-
-  if (screen === "explore-resolve") {
-    const deck = state.turn.exploreDeck || "city";
-    turnShell(
-      "Eksploracja — po karcie",
-      `
-        ${exploreResolveHtml({ deck, isSolo: solo, player: p })}
-        ${trailsHtml(p, { editable: true, board: state.board })}
-      `
-    );
-    bindResourceAdjust(p);
-    bindQuestForms(p);
-    bindTrailForms(p);
-    addTurnButtons([
-      {
-        id: "to3",
-        label: "Dalej → faza III",
-        primary: true,
-        onClick: () => setTurn("III", "phase3", { clearExplore: true }),
-      },
-      {
-        id: "back-deck",
-        label: "Inna talia",
-        onClick: () => setTurn("II", "explore", { clearExplore: true }),
-      },
-    ]);
-    return;
-  }
-
-  if (screen === "phase3") {
-    const hint = phase3DrawHint(p.cards || 0);
-    turnShell(
-      "Faza III — dobór i zakup",
-      `
-        ${phase3(solo)}
-        ${resourceAdjustHtml(p, { title: "Po doborze / kupnie — ustaw tracker" })}
-        <p class="tip">${escapeHtml(hint.note)}</p>
-        <div class="actions" style="margin:0.5rem 0">
-          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw rękę na 3 (po doborze)</button>
-        </div>
-      `
-    );
-    bindResourceAdjust(p);
-    const setHand = appEl.querySelector("#phase3-set-hand");
-    if (setHand) {
-      setHand.addEventListener("click", () => {
-        p.cards = 3;
-        saveState();
-        render();
-      });
-    }
-    addTurnButtons([
-      {
-        id: "summary",
-        label: "Podsumowanie tury",
-        primary: true,
-        onClick: () => setTurn("III", "turn-summary"),
-      },
-      {
-        id: "to-board",
-        label: "Stół — mapa / reputacja / karty",
-        onClick: () => go("board"),
-      },
-    ]);
-    return;
-  }
-
-  if (screen === "turn-summary") {
-    const hint = phase3DrawHint(p.cards || 0);
-    const next = state.roster[(state.activeIndex + 1) % state.players];
-    turnShell(
-      solo ? `Podsumowanie · tura ${state.turnNumber || 1}` : "Podsumowanie tury",
-      turnSummaryHtml(p, {
-        phase3Hint: hint,
-        schoolName: schoolById(p.schoolId).short,
-        turnNumber: state.turnNumber || 1,
-        isSolo: solo,
-      })
-    );
-    bindQuestForms(p);
-    addTurnButtons([
-      {
-        id: "next",
-        label: solo
-          ? `Koniec tury ${state.turnNumber || 1} → start tury ${(state.turnNumber || 1) + 1}`
-          : `Koniec tury → ${escapeHtml(next.name)}`,
-        primary: true,
-        onClick: () => nextPlayer(),
-      },
-      {
-        id: "back-p3",
-        label: "Wróć do fazy III",
-        onClick: () => setTurn("III", "phase3"),
-      },
-    ]);
-  }
-}
-
-function renderBoard() {
-  const board = state.board;
-  shell(`
-    <section class="panel board-panel">
-      <p class="step-kicker">Przy stole · mapa i status</p>
-      <h1>Stół</h1>
-      <p class="lead">Schemat mapy do oznaczania potworów i wiedźminów (możesz obracać). Jak przesuniesz wiedźmina na sąsiada — wyskoczy wybór kosztu ruchu (1 karta / 2 karty / 1+złoto). Przyciski „co robi teraz” prowadzą za rękę (m.in. eksploracja wg znaków pola).</p>
-
-      <h2>Mapa (schemat)</h2>
-      ${mapToolbarHtml(board, state.roster)}
-      ${mapSvgHtml(board, state.roster, {
-        schoolById,
-        highlightFromId:
-          board.highlightFrom ||
-          board.movePrompt?.fromId ||
-          (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null),
-      })}
-      ${selectedLocPanel(board, state.roster)}
-      ${
-        (board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId
-          ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
-              player: activePlayer(),
-              monsters: board.monsters,
-            })
-          : ""
-      }
-      ${movePromptHtml(board, state.roster)}
-      ${
-        board.movePrompt
-          ? `<div class="actions" style="margin:0.5rem 0 1rem">
-              <button type="button" class="btn btn-secondary" id="dismiss-move-prompt">Anuluj ten ruch (cofnij pionek)</button>
-            </div>`
-          : ""
-      }
-
-      ${monstersPanelHtml(board)}
-
-      <h2>Gracze — reputacja i karty</h2>
-      <div class="tracker-list">
-        ${playerTrackerHtml(state.roster, {
-          schoolById,
-          isSolo: isSolo(),
-          activeIndex: state.activeIndex,
-          START_RESOURCES,
-          players: state.players,
-        })}
-      </div>
-
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Prowadź turę</button>
-        <button class="btn btn-secondary" id="to-icons">Co oznaczają symbole?</button>
-        <button class="btn btn-secondary" id="reset-board">Wyczyść tylko mapę</button>
-      </div>
-    </section>
-  `);
-
-  bindMonsterPanelControls();
-
-  appEl.querySelectorAll(".map-node").forEach((g) => {
-    g.addEventListener("click", () => {
-      state.board.selectedLoc = g.getAttribute("data-loc");
-      state.board.placeError = null;
-      saveState();
-      render();
-    });
-  });
-
-  const dismissMove = appEl.querySelector("#dismiss-move-prompt");
-  if (dismissMove) {
-    dismissMove.addEventListener("click", () => {
-      const mp = state.board.movePrompt;
-      if (mp && state.roster[mp.playerIdx]) {
-        state.roster[mp.playerIdx].locationId = mp.fromId;
-        state.board.selectedLoc = mp.fromId;
-      }
-      state.board.movePrompt = null;
-      saveState();
-      render();
-    });
-  }
-
-  appEl.querySelectorAll("[data-move-to]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const toId = btn.getAttribute("data-move-to");
-      const pl = activePlayer();
-      if (!pl?.locationId || !toId) return;
-      const fromId = pl.locationId;
-      if (!neighborsOf(fromId).includes(toId)) {
-        window.alert("To nie jest sąsiad po ścieżce.");
-        return;
-      }
-      pl.locationId = toId;
-      pl.nowDoing = "faza1";
-      state.board.selectedLoc = toId;
-      state.board.highlightFrom = fromId;
-      state.board.movePrompt = {
-        playerIdx: state.activeIndex,
-        fromId,
-        toId,
-        costId: null,
-      };
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll("[data-move-cost]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const mp = state.board.movePrompt;
-      if (!mp) return;
-      const pl = state.roster[mp.playerIdx];
-      if (!pl) return;
-      const costId = btn.getAttribute("data-move-cost");
-      const result = applyMoveCost(pl, costId);
-      if (!result.ok) {
-        window.alert(result.reason);
-        return;
-      }
-      mp.costId = costId;
-      state.board.movePrompt = null;
-      state.board.highlightFrom = null;
-      state.board.selectedLoc = mp.toId;
-      pl.locationId = mp.toId;
-      state.activeIndex = mp.playerIdx;
-      pl.nowDoing = "faza1";
-      saveState();
-      go("turn");
-      finishMoveTo(pl, mp.toId, costId);
-    });
-  });
-
-  appEl.querySelectorAll("[data-rep]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const n = Number(btn.dataset.rep);
-      const p = state.roster[i];
-      if (p) {
-        p.reputation = n;
-        noteReputationClaim(state.board, p.schoolId, n);
-      }
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll("[data-cards-delta]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const d = Number(btn.dataset.cardsDelta);
-      const p = state.roster[i];
-      if (!p) return;
-      p.cards = Math.max(0, Math.min(20, (p.cards || 0) + d));
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll("[data-gold-delta]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const d = Number(btn.dataset.goldDelta);
-      const p = state.roster[i];
-      if (!p) return;
-      p.gold = Math.max(0, Math.min(99, (p.gold || 0) + d));
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll("[data-elixir-delta]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const d = Number(btn.dataset.elixirDelta);
-      const p = state.roster[i];
-      if (!p) return;
-      p.elixirs = Math.max(0, Math.min(4, (p.elixirs || 0) + d));
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll(".tracker-card [data-quest-done]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const id = btn.getAttribute("data-quest-done");
-      const p = state.roster[i];
-      if (!p || !id) return;
-      ensureQuests(p);
-      p.quests = p.quests.filter((q) => q.id !== id);
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll("[data-now]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const now = btn.dataset.now;
-      if (state.roster[i]) {
-        state.roster[i].nowDoing = now;
-        if (now !== "czekam") state.activeIndex = i;
-        if (now === "faza1") {
-          if (!state.roster[i].locationId) placeAtSchool(state.roster[i], { force: true });
-          state.board.highlightFrom = state.roster[i].locationId;
-        } else {
-          state.board.highlightFrom = null;
-        }
-      }
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll("[data-apply-fatigue]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const p = state.roster[i];
-      if (!p || p.reputation >= 4) return;
-      const next = p.reputation + 1;
-      const lose = fatigueForReputation(next);
-      if (
-        !window.confirm(
-          `+1 reputacja → ${next}. Usunąć z gry ${lose} kart(y) z ręki (uproszczenie trackera)? Na stole możesz brać też z talii/odrzuconych.`
-        )
-      ) {
-        return;
-      }
-      p.reputation = next;
-      noteReputationClaim(state.board, p.schoolId, next);
-      p.cards = Math.max(0, (p.cards || 0) - lose);
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelectorAll("[data-apply-draw7]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      const p = state.roster[i];
-      if (!p) return;
-      const hint = phase3DrawHint(p.cards || 0);
-      p.cards = hint.afterDraw;
-      saveState();
-      render();
-    });
-  });
-
-  appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-  appEl.querySelector("#to-icons").addEventListener("click", () => go("icons"));
-  appEl.querySelector("#reset-board").addEventListener("click", () => {
-    if (!window.confirm("Wyczyścić tylko mapę (potwory i pozycje wiedźminów)?")) return;
-    state.board = defaultBoard();
-    state.roster.forEach((p) => {
-      p.locationId = null;
-    });
-    saveState();
-    render();
-  });
-}
 
 function resourcesTable(n) {
   const rows = START_RESOURCES[n]
@@ -4868,79 +4347,7 @@ function resourcesTable(n) {
   return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Złoto</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function renderRef() {
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Na szybko</p>
-      <h1>Ściąga${isSolo() ? " · solo" : ""}</h1>
-      ${quickRef(isSolo())}
-      ${LOCATION_ACTIONS}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Wróć do tury</button>
-        <button class="btn btn-secondary" id="to-sources">Źródła i FAQ</button>
-        <button class="btn btn-secondary" id="reset">Wyczyść zapis</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-  appEl.querySelector("#to-sources").addEventListener("click", () => go("sources"));
-  appEl.querySelector("#reset").addEventListener("click", () => {
-    if (!window.confirm("Wyczyścić cały zapis helpera (gracze, mapa, reputacja)?")) return;
-    startNewAdventure();
-  });
-}
-
-function renderIcons() {
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Ściąga symboli</p>
-      <h1>Ikony</h1>
-      ${iconsLegendHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-lexicon">Leksykon szkół</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-  appEl.querySelector("#to-lexicon").addEventListener("click", () => go("lexicon"));
-}
-
-function renderLexicon() {
-  const schoolId = activePlayer()?.schoolId;
-  const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Podstawka · przy stole</p>
-      <h1>Leksykon</h1>
-      ${
-        mine
-          ? `<p class="tip"><strong>Aktywny (${escapeHtml(activePlayer().name)}):</strong> ${mine.name}<br>${mine.body}</p>`
-          : ""
-      }
-      ${lexiconHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-sources">Źródła / FAQ</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-  appEl.querySelector("#to-sources").addEventListener("click", () => go("sources"));
-}
-
-function renderSources() {
-  shell(`
-    <section class="panel">
-      <p class="step-kicker">Weryfikacja zasad</p>
-      <h1>Źródła, filmy, FAQ</h1>
-      ${sourcesHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-home">Wróć</button>
-      </div>
-    </section>
-  `);
-  appEl.querySelector("#to-home").addEventListener("click", () => go("home"));
-}
-
+boardView.registerViewContext({ activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state });
+turnView.registerViewContext({ activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell });
+homeViews.registerViewContext({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state });
 render();

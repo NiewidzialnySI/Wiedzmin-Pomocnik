@@ -1,0 +1,728 @@
+/** Widoki wydzielone z app.js. Zależności przez registerViewContext(). */
+import { phase1AfterMove, phase2Choices, fightBranchHtml, fightMonster, FIGHT_WITCHER, meditate, phase3, LOCATION_ACTIONS } from "../content.js";
+import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locById, neighborsOf, placeAtSchool, monsterAt, monsterEncounterHtml, monsterSpawnSlotHtml, monsterFightOutcomePlan, normalizeMonsterLevel, cycleMonsterTerrain, setMonsterTerrainByNumber, setMonsterTerrainLevel } from "../board.js";
+import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
+import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
+import { ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
+
+// Zależności z app.js (ustawiane raz przez registerViewContext).
+let activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell;
+export function registerViewContext(ctx) {
+  ({ activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell } = ctx);
+}
+
+export function renderTurn() {
+  const { screen } = state.turn;
+  const solo = isSolo();
+  const p = activePlayer();
+
+  if (screen === "hub") {
+    const picker = solo
+      ? ""
+      : `<h3>Aktywny gracz</h3>
+         <div class="choice-grid">
+           ${state.roster
+             .map(
+               (r, i) => `
+             <button class="choice ${i === state.activeIndex ? "active" : ""}" data-active="${i}">
+               <strong>${escapeHtml(r.name)}</strong>
+               <span>${schoolById(r.schoolId).name}${i === 0 ? " · pierwszy" : ""}</span>
+             </button>`
+             )
+             .join("")}
+         </div>`;
+
+    turnShell(
+      solo ? `Twoja tura · nr ${state.turnNumber || 1}` : `Tura: ${escapeHtml(p.name)}`,
+      `
+        ${picker}
+        <p class="lead">${
+          solo
+            ? "Fazy I → II → III. Licznik tur liczy się automatycznie (po „Koniec tury”). Start: 5 kart, 3 złota."
+            : "Aktywny rozgrywa I → II → III. Kolejność zgodnie z zegarem (pierwszy = index 0 w składzie)."
+        }</p>
+        ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
+      `
+    );
+
+    if (!solo) {
+      appEl.querySelectorAll("[data-active]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeIndex = Number(btn.dataset.active);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    addTurnButtons([
+      {
+        id: "go-i",
+        label: `Zaczynam fazę I (${escapeHtml(p.name)})`,
+        primary: true,
+        onClick: () => {
+          p.nowDoing = "faza1";
+          saveState();
+          setTurn("I", "phase1-start");
+        },
+      },
+      {
+        id: "to-board",
+        label: "Stół — mapa / reputacja / karty",
+        onClick: () => go("board"),
+      },
+    ]);
+    return;
+  }
+
+  if (screen === "phase1-start") {
+    turnShell(
+      "Faza I — start",
+      `
+        <p class="lead"><strong>${escapeHtml(p.name)}</strong>: <em>obowiązkowy ruch</em> albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz.</p>
+        <div class="choice-grid">
+          <button class="choice" data-goto="move"><strong>Ruszam się</strong><span>Mapa — kliknij sąsiada</span></button>
+          <button class="choice" data-goto="phase2"><strong>Idę do fazy II</strong><span>Bez ruchu</span></button>
+        </div>
+      `
+    );
+    bindChoices();
+    return;
+  }
+
+  if (screen === "move-pick") {
+    if (!p.locationId) {
+      placeAtSchool(p, { force: true });
+      p._prevSchoolId = p.schoolId;
+    }
+    const fromId = p.locationId;
+    state.board.highlightFrom = fromId;
+    if (!state.turn.moveTo) state.board.selectedLoc = fromId;
+    const destOk =
+      state.turn.moveTo && neighborsOf(fromId).includes(state.turn.moveTo);
+    if (destOk) state.board.selectedLoc = state.turn.moveTo;
+    const popupInner = destOk
+      ? mapLocPopupHtml(state.turn.moveTo, {
+          player: p,
+          roster: state.roster,
+          monsters: state.board.monsters,
+        })
+      : null;
+    turnShell(
+      "Faza I — ruch na mapie",
+      `
+        <p class="lead"><strong>${escapeHtml(p.name)}</strong> · kliknij sąsiada (złota obwódka). Opis wyskoczy nad mapą — bez przeładowania strony.</p>
+        ${mapSvgHtml(state.board, state.roster, {
+          schoolById,
+          highlightFromId: fromId,
+          popupHtml: popupInner,
+        })}
+        <div id="move-pick-footer">
+          ${
+            destOk
+              ? `<p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml(
+                  locById(state.turn.moveTo)?.name || "?"
+                )}</strong></p>
+                 <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Idę tutaj — wybór kosztu</button></div>`
+              : `<p class="tip">Kliknij <strong>podświetlone</strong> pole — krótki opis pojawi się nad mapą (3 s / klik poza).</p>`
+          }
+        </div>
+      `
+    );
+    if (destOk) bindMapLocPopup(appEl);
+
+    const updateMovePickSelection = (toId) => {
+      if (!neighborsOf(fromId).includes(toId)) return;
+      state.board.selectedLoc = toId;
+      state.turn = {
+        ...(state.turn || {}),
+        phase: "I",
+        screen: "move-pick",
+        moveTo: toId,
+        moveCost: null,
+        exploreDeck: state.turn?.exploreDeck || null,
+      };
+      saveState();
+
+      appEl.querySelectorAll(".map-node").forEach((g) => {
+        g.classList.toggle("map-node-selected", g.getAttribute("data-loc") === toId);
+      });
+
+      const stage = appEl.querySelector(".map-stage");
+      if (stage) {
+        stage.classList.add("map-stage--has-popup");
+        let popup = stage.querySelector("#map-loc-popup");
+        if (!popup) {
+          popup = document.createElement("div");
+          popup.id = "map-loc-popup";
+          popup.className = "map-loc-popup";
+          popup.setAttribute("role", "dialog");
+          popup.setAttribute("aria-live", "polite");
+          stage.appendChild(popup);
+        }
+        popup.classList.remove("map-loc-popup--gone");
+        popup.innerHTML = mapLocPopupHtml(toId, {
+          player: p,
+          roster: state.roster,
+          monsters: state.board.monsters,
+        });
+        bindMapLocPopup(appEl);
+      }
+
+      const footer = appEl.querySelector("#move-pick-footer");
+      if (footer) {
+        const name = locById(toId)?.name || "?";
+        footer.innerHTML = `
+          <p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml(name)}</strong></p>
+          <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Idę tutaj — wybór kosztu</button></div>`;
+        footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
+          if (!state.turn.moveTo) return;
+          setTurn("I", "move-cost", { moveTo: state.turn.moveTo, moveCost: null });
+        });
+      }
+    };
+
+    appEl.querySelectorAll(".map-node-reach").forEach((g) => {
+      g.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const toId = g.getAttribute("data-loc");
+        if (toId) updateMovePickSelection(toId);
+      });
+    });
+    appEl.querySelector("#confirm-dest")?.addEventListener("click", () => {
+      if (!state.turn.moveTo) return;
+      setTurn("I", "move-cost", { moveTo: state.turn.moveTo, moveCost: null });
+    });
+    addTurnButtons([
+      {
+        id: "back",
+        label: "Wróć",
+        onClick: () => {
+          state.board.highlightFrom = null;
+          setTurn("I", "phase1-start", { clearMove: true });
+        },
+      },
+    ]);
+    return;
+  }
+
+  if (screen === "move-cost") {
+    const to = locById(state.turn.moveTo);
+    const from = locById(p.locationId);
+    if (!to) {
+      setTurn("I", "move-pick", { clearMove: true });
+      return;
+    }
+    turnShell(
+      "Faza I — koszt ruchu",
+      `
+        ${destinationPreviewHtml(to.id, {
+          player: p,
+          roster: state.roster,
+          monsters: state.board.monsters,
+        })}
+        ${moveCostChooserHtml({
+          fromLoc: from,
+          toLoc: to,
+          playerName: p.name,
+          selectedCostId: state.turn.moveCost,
+        })}
+        <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart · <strong>${p.gold ?? 0}</strong> złota — po wyborze odejmiemy koszt.</p>
+      `
+    );
+    bindMoveCostTurn();
+    addTurnButtons([
+      { id: "back", label: "Inny cel", onClick: () => setTurn("I", "move-pick", { clearMove: true }) },
+    ]);
+    return;
+  }
+
+  if (screen === "field-confirm") {
+    const here = locById(p.locationId) || locById(state.turn.moveTo);
+    if (!here) {
+      setTurn("I", "move-pick", { clearMove: true });
+      return;
+    }
+    ensureCombatTrack(p);
+    turnShell(
+      "Faza I — zmiany na planszetce",
+      `
+        ${questArrivalHtml(p, here.id)}
+        <p class="lead">Weszłeś na <strong>${escapeHtml(here.name)}</strong>. Potwierdź, co zmieniasz (atrybuty / złoto / eliksir / poziom).</p>
+        ${fieldChangeModalHtml(p, here)}
+      `
+    );
+    bindQuestForms(p);
+    bindFieldChangeModal(p);
+    return;
+  }
+
+  if (screen === "after-move") {
+    const here = locById(p.locationId);
+    const mon = monsterAt(state.board, p.locationId);
+    turnShell(
+      "Faza I — po ruchu",
+      `
+        ${questArrivalHtml(p, p.locationId)}
+        ${mon && here ? monsterEncounterHtml(here, mon) : ""}
+        <p class="lead">Jesteś na <strong>${here ? escapeHtml(here.name) : "—"}</strong>. Możesz zrobić akcje obszaru, rozwiązać zadanie, ruszyć się znowu albo przejść do fazy II.</p>
+        ${locationActionGuideHtml(here)}
+        ${phase1AfterMove(solo)}
+        <div class="choice-grid">
+          <button class="choice" data-goto="move"><strong>Ruszam się znowu</strong><span>Znowu wybór celu + koszt kart</span></button>
+          <button class="choice" data-goto="phase2"><strong>Przechodzę do fazy II</strong><span>Walka / medytacja / eksploracja — wybór 1</span></button>
+        </div>
+        <details style="margin-top:1rem"><summary><strong>Ściąga wszystkich akcji obszarów</strong></summary>${LOCATION_ACTIONS}</details>
+      `
+    );
+    bindChoices();
+    bindQuestForms(p);
+    return;
+  }
+
+  if (screen === "phase2") {
+    ensureCombatTrack(p);
+    const med = meditationStatus(p, { isSolo: solo });
+    const fight = fightOptionsFor(p);
+    // Bez celu walki i bez medytacji → od razu eksploracja
+    if (!fight.can && !med.can) {
+      p.nowDoing = "eksploracja";
+      saveState();
+      setTurn("II", "explore");
+      return;
+    }
+    turnShell(
+      "Faza II — wybór",
+      `
+        ${
+          med.can
+            ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dostępna!</strong> ${escapeHtml(med.reason)}</p>`
+            : `<p class="note">${escapeHtml(med.reason)}</p>`
+        }
+        ${
+          fight.can
+            ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml(fight.reason)}</p>`
+            : `<p class="note">${escapeHtml(fight.reason)}</p>`
+        }
+        ${phase2Choices(solo, {
+          meditateEnabled: med.can,
+          meditateHint: med.reason,
+          fightEnabled: fight.can,
+          fightHint: fight.can
+            ? solo
+              ? "Na Twoim obszarze"
+              : "Z potworem lub wiedźminem"
+            : fight.reason,
+        })}
+      `
+    );
+    bindChoices();
+    return;
+  }
+
+  if (screen === "fight") {
+    const fight = fightOptionsFor(p);
+    if (!fight.can) {
+      setTurn("II", "phase2");
+      return;
+    }
+    if (solo) {
+      setTurn("II", fight.canMonster ? "fight-monster" : "phase2");
+      return;
+    }
+    // Multi: jeden możliwy typ → od razu tam
+    if (fight.canMonster && !fight.canWitcher) {
+      setTurn("II", "fight-monster");
+      return;
+    }
+    if (!fight.canMonster && fight.canWitcher) {
+      setTurn("II", "fight-witcher");
+      return;
+    }
+    turnShell(
+      "Walka — typ",
+      fightBranchHtml({
+        monsterEnabled: fight.canMonster,
+        witcherEnabled: fight.canWitcher,
+        hint: fight.reason,
+      })
+    );
+    bindChoices();
+    addTurnButtons([
+      { id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2") },
+    ]);
+    return;
+  }
+
+  if (screen === "fight-monster") {
+    const here = locById(p.locationId);
+    const mon = monsterAt(state.board, p.locationId);
+    if (!here || !mon) {
+      // Nie skacz do eksploracji — po walce jest faza III (albo wynik).
+      if (state.turn?.fightResult) {
+        setTurn("II", "fight-monster-result");
+        return;
+      }
+      setTurn("III", "phase3", { clearFightResult: true });
+      return;
+    }
+    ensureCombatTrack(p);
+    const hasTrail = hasTrailForMonster(p, here);
+    turnShell(
+      "Walka z potworem — co teraz?",
+      `
+        ${monsterEncounterHtml(here, mon)}
+        ${questArrivalHtml(p, p.locationId)}
+        <p class="${hasTrail ? "tip" : "warn"}"><strong>Żeton tropu:</strong> ${
+          hasTrail
+            ? `Masz trop terenu tego pola (${here?.terrain || "?"}) → <strong>Ty zaczynasz</strong> walkę.`
+            : `Brak tropu na ten teren → <strong>najpierw tura potwora</strong>.`
+        }</p>
+        ${attrsAdjustHtml(p)}
+        ${trailsHtml(p, { editable: true, board: state.board })}
+        ${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}
+        ${fightMonster(solo)}
+        <div class="guide-box" style="margin-top:0.85rem">
+          <p class="step-kicker" style="margin:0">Wynik walki</p>
+          <p class="lead" style="margin:0.35rem 0 0">Faza II = <strong>1 wybór</strong> (walka <em>albo</em> medytacja <em>albo</em> eksploracja). Po walce idziesz do <strong>fazy III</strong> — nie eksplorujesz w tej samej turze.</p>
+          <div class="choice-grid" style="margin-top:0.65rem">
+            <button type="button" class="choice" data-fight-outcome="defeat"><strong>Pokonany</strong><span>Talia potwora = 0</span></button>
+            <button type="button" class="choice" data-fight-outcome="drive"><strong>Odpędzony</strong><span>Ty padłeś, u potwora &lt; 2 kart</span></button>
+            <button type="button" class="choice" data-fight-outcome="loss"><strong>Klęska</strong><span>Ty padłeś, u potwora ≥ 2 kart</span></button>
+          </div>
+        </div>
+      `
+    );
+    bindQuestForms(p);
+    bindResourceAdjust(p);
+    bindAttrAdjust(p);
+    bindTrailForms(p);
+    appEl.querySelectorAll("[data-fight-outcome]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.getAttribute("data-fight-outcome");
+        const plan = monsterFightOutcomePlan({
+          kind,
+          isSolo: solo,
+          loc: here,
+          monster: mon,
+        });
+        if (plan.removeMonster && p.locationId) {
+          delete state.board.monsters[p.locationId];
+        }
+        state.board.placeError = null;
+        setTurn("II", "fight-monster-result", { fightResult: plan });
+      });
+    });
+    addTurnButtons([
+      { id: "back", label: "Wróć", onClick: () => setTurn("II", solo ? "phase2" : "fight") },
+    ]);
+    return;
+  }
+
+  if (screen === "fight-monster-result") {
+    const plan = state.turn?.fightResult;
+    if (!plan) {
+      setTurn("III", "phase3");
+      return;
+    }
+    if (plan.needsSpawn && plan.terrain && plan.spawnLevel) {
+      // Utrzymaj wymagany poziom na slocie, jeśli już wybrano numer
+      const cur = state.board.monsters
+        ? Object.entries(state.board.monsters).find(([id, m]) => {
+            if (!m || !(m.count > 0)) return false;
+            const loc = locById(id);
+            return loc?.terrain === plan.terrain;
+          })
+        : null;
+      if (cur) {
+        const [id] = cur;
+        state.board.monsters[id] = {
+          count: 1,
+          level: normalizeMonsterLevel(plan.spawnLevel),
+          label: `Poz. ${normalizeMonsterLevel(plan.spawnLevel)}`,
+        };
+      }
+    }
+    const spawnReady =
+      !plan.needsSpawn ||
+      Boolean(
+        plan.terrain &&
+          Object.entries(state.board.monsters || {}).some(([id, m]) => {
+            if (!m || !(m.count > 0)) return false;
+            return locById(id)?.terrain === plan.terrain;
+          })
+      );
+    turnShell(
+      `Po walce — ${plan.title}`,
+      `
+        <div class="guide-box">
+          <p class="lead" style="margin:0">${plan.summary}</p>
+          ${
+            plan.spawnHint
+              ? `<p class="tip" style="margin:0.55rem 0 0">${plan.spawnHint}</p>`
+              : ""
+          }
+          <p class="note" style="margin:0.55rem 0 0">Dalej: <strong>faza III</strong> (dobór / kupno). Eksploracja to osobny wybór fazy II — nie robisz jej po walce w tej turze.</p>
+        </div>
+        ${
+          plan.needsSpawn && plan.terrain
+            ? monsterSpawnSlotHtml(state.board, {
+                terrain: plan.terrain,
+                level: plan.spawnLevel,
+              })
+            : ""
+        }
+        ${
+          plan.needsSpawn && !spawnReady
+            ? `<p class="warn" style="margin-top:0.6rem">Ustaw numer obszaru strzałkami (teren „${escapeHtml(
+                plan.terrainLabel || ""
+              )}”), potem przejdź do fazy III.</p>`
+            : ""
+        }
+      `
+    );
+    if (plan.needsSpawn) {
+      // cycle/num with locked level
+      appEl.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const terrain = btn.getAttribute("data-monster-cycle");
+          const delta = Number(btn.getAttribute("data-delta") || 1);
+          const result = cycleMonsterTerrain(state.board, terrain, delta);
+          if (result.ok && plan.spawnLevel) {
+            setMonsterTerrainLevel(state.board, terrain, normalizeMonsterLevel(plan.spawnLevel));
+          }
+          if (!result.ok) state.board.placeError = result.reason;
+          saveState();
+          render();
+        });
+      });
+      appEl.querySelectorAll("[data-monster-num]").forEach((input) => {
+        const apply = () => {
+          const terrain = input.getAttribute("data-monster-num");
+          const raw = String(input.value || "").trim();
+          if (raw === "") return;
+          const result = setMonsterTerrainByNumber(state.board, terrain, raw, {
+            level: normalizeMonsterLevel(plan.spawnLevel),
+          });
+          if (!result.ok) state.board.placeError = result.reason;
+          saveState();
+          render();
+        };
+        input.addEventListener("change", apply);
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            apply();
+          }
+        });
+      });
+    }
+    addTurnButtons([
+      {
+        id: "to3",
+        label: spawnReady ? "Dalej → faza III" : "Pomiń spawn → faza III",
+        primary: true,
+        onClick: () => {
+          p.nowDoing = "faza3";
+          setTurn("III", "phase3", { clearFightResult: true });
+        },
+      },
+    ]);
+    return;
+  }
+
+  if (screen === "fight-witcher") {
+    const fight = fightOptionsFor(p);
+    if (!fight.canWitcher) {
+      setTurn("II", "phase2");
+      return;
+    }
+    ensureCombatTrack(p);
+    turnShell(
+      "Walka z wiedźminem",
+      `
+        ${attrsAdjustHtml(p)}
+        ${resourceAdjustHtml(p, { title: "Karty / złoto" })}
+        ${FIGHT_WITCHER}
+      `
+    );
+    bindResourceAdjust(p);
+    bindAttrAdjust(p);
+    addTurnButtons([
+      { id: "to3", label: "Koniec walki → faza III", primary: true, onClick: () => setTurn("III", "phase3") },
+      { id: "back", label: "Wróć", onClick: () => setTurn("II", "fight") },
+    ]);
+    return;
+  }
+
+  if (screen === "meditate") {
+    ensureCombatTrack(p);
+    const med = meditationStatus(p, { isSolo: solo });
+    if (!med.can) {
+      turnShell(
+        "Medytacja — niedostępna",
+        `
+          <p class="warn">${escapeHtml(med.reason)}</p>
+          ${meditate(solo)}
+          ${attrsAdjustHtml(p)}
+          <p class="note">${escapeHtml(med.soloNote)}</p>
+        `
+      );
+      bindAttrAdjust(p);
+      addTurnButtons([{ id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2") }]);
+      return;
+    }
+    turnShell(
+      "Medytacja",
+      `
+        <p class="tip"><strong>OK — możesz medytować.</strong> ${escapeHtml(med.reason)}</p>
+        ${meditate(solo)}
+        ${attrsAdjustHtml(p)}
+        <div class="actions" style="margin:0.6rem 0">
+          ${med.available
+            .map(
+              (id) =>
+                `<button type="button" class="btn btn-primary" data-take-trophy="${id}">Weź trofeum: ${ATTR_KEYS.find((a) => a.id === id)?.label || id}</button>`
+            )
+            .join("")}
+        </div>
+        <p class="note">${escapeHtml(med.soloNote)}</p>
+      `
+    );
+    bindAttrAdjust(p);
+    appEl.querySelectorAll("[data-take-trophy]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-take-trophy");
+        ensureCombatTrack(p);
+        if (!p.attrTrophies.includes(id)) p.attrTrophies.push(id);
+        if ((p.reputation || 0) < 3) {
+          p.reputation = Math.min(4, (p.reputation || 0) + 1);
+          noteReputationClaim(state.board, p.schoolId, p.reputation);
+        }
+        saveState();
+        render();
+      });
+    });
+    addTurnButtons([
+      { id: "to3", label: "Dalej → faza III", primary: true, onClick: () => setTurn("III", "phase3") },
+      { id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2") },
+    ]);
+    return;
+  }
+
+  if (screen === "explore") {
+    // nic nie zaznaczone na starcie — dopiero klik w kartę
+    if (state.turn) state.turn.exploreDeck = null;
+    turnShell(
+      "Eksploracja",
+      exploreDeckChooserHtml({ selected: null })
+    );
+    appEl.querySelectorAll("[data-explore-deck]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const deck = btn.getAttribute("data-explore-deck");
+        setTurn("II", "explore-resolve", { exploreDeck: deck });
+      });
+    });
+    addTurnButtons([
+      { id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2", { clearExplore: true }) },
+    ]);
+    return;
+  }
+
+  if (screen === "explore-resolve") {
+    const deck = state.turn.exploreDeck || "city";
+    turnShell(
+      "Eksploracja — po karcie",
+      `
+        ${exploreResolveHtml({ deck, isSolo: solo, player: p })}
+        ${trailsHtml(p, { editable: true, board: state.board })}
+      `
+    );
+    bindResourceAdjust(p);
+    bindQuestForms(p);
+    bindTrailForms(p);
+    addTurnButtons([
+      {
+        id: "to3",
+        label: "Dalej → faza III",
+        primary: true,
+        onClick: () => setTurn("III", "phase3", { clearExplore: true }),
+      },
+      {
+        id: "back-deck",
+        label: "Inna talia",
+        onClick: () => setTurn("II", "explore", { clearExplore: true }),
+      },
+    ]);
+    return;
+  }
+
+  if (screen === "phase3") {
+    const hint = phase3DrawHint(p.cards || 0);
+    turnShell(
+      "Faza III — dobór i zakup",
+      `
+        ${phase3(solo)}
+        ${resourceAdjustHtml(p, { title: "Po doborze / kupnie — ustaw tracker" })}
+        <p class="tip">${escapeHtml(hint.note)}</p>
+        <div class="actions" style="margin:0.5rem 0">
+          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw rękę na 3 (po doborze)</button>
+        </div>
+      `
+    );
+    bindResourceAdjust(p);
+    const setHand = appEl.querySelector("#phase3-set-hand");
+    if (setHand) {
+      setHand.addEventListener("click", () => {
+        p.cards = 3;
+        saveState();
+        render();
+      });
+    }
+    addTurnButtons([
+      {
+        id: "summary",
+        label: "Podsumowanie tury",
+        primary: true,
+        onClick: () => setTurn("III", "turn-summary"),
+      },
+      {
+        id: "to-board",
+        label: "Stół — mapa / reputacja / karty",
+        onClick: () => go("board"),
+      },
+    ]);
+    return;
+  }
+
+  if (screen === "turn-summary") {
+    const hint = phase3DrawHint(p.cards || 0);
+    const next = state.roster[(state.activeIndex + 1) % state.players];
+    turnShell(
+      solo ? `Podsumowanie · tura ${state.turnNumber || 1}` : "Podsumowanie tury",
+      turnSummaryHtml(p, {
+        phase3Hint: hint,
+        schoolName: schoolById(p.schoolId).short,
+        turnNumber: state.turnNumber || 1,
+        isSolo: solo,
+      })
+    );
+    bindQuestForms(p);
+    addTurnButtons([
+      {
+        id: "next",
+        label: solo
+          ? `Koniec tury ${state.turnNumber || 1} → start tury ${(state.turnNumber || 1) + 1}`
+          : `Koniec tury → ${escapeHtml(next.name)}`,
+        primary: true,
+        onClick: () => nextPlayer(),
+      },
+      {
+        id: "back-p3",
+        label: "Wróć do fazy III",
+        onClick: () => setTurn("III", "phase3"),
+      },
+    ]);
+  }
+}
