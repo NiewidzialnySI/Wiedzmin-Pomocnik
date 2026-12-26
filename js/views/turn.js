@@ -6,6 +6,90 @@ import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questAr
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation } from "../map-data.js";
 import { ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
 
+
+// ---- Nagrody za walkę: jednorazowo dopisane w trackerze, z możliwością cofnięcia ----
+function buildLedger({ goldIdx, gold, repIdx, trophyIdx, trophySchool }) {
+  const ledger = { applied: false };
+  if (goldIdx != null && gold) ledger.gold = { idx: goldIdx, amount: gold };
+  if (repIdx != null) {
+    const rp = state.roster[repIdx];
+    if (rp && (rp.reputation || 0) < 4) {
+      const before = rp.reputation || 0;
+      ledger.rep = { idx: repIdx, before, after: before + 1, claimBefore: state.board?.repClaim?.[before + 1] ?? null };
+    }
+  }
+  if (trophyIdx != null && trophySchool) ledger.trophy = { idx: trophyIdx, school: trophySchool };
+  return ledger;
+}
+
+function ledgerApply(l) {
+  if (!l || l.applied) return;
+  if (l.gold) state.roster[l.gold.idx].gold = (state.roster[l.gold.idx].gold || 0) + l.gold.amount;
+  if (l.rep) {
+    const rp = state.roster[l.rep.idx];
+    rp.reputation = l.rep.after;
+    noteReputationClaim(state.board, rp.schoolId, l.rep.after);
+  }
+  if (l.trophy) {
+    const tp = state.roster[l.trophy.idx];
+    if (!tp.schoolTrophies.includes(l.trophy.school)) tp.schoolTrophies.push(l.trophy.school);
+  }
+  l.applied = true;
+}
+
+function ledgerUndo(l) {
+  if (!l || !l.applied) return;
+  if (l.gold) {
+    const gp = state.roster[l.gold.idx];
+    gp.gold = Math.max(0, (gp.gold || 0) - l.gold.amount);
+  }
+  if (l.rep) {
+    const rp = state.roster[l.rep.idx];
+    rp.reputation = l.rep.before;
+    if (state.board?.repClaim) state.board.repClaim[l.rep.after] = l.rep.claimBefore;
+  }
+  if (l.trophy) {
+    const tp = state.roster[l.trophy.idx];
+    tp.schoolTrophies = tp.schoolTrophies.filter((x) => x !== l.trophy.school);
+  }
+  l.applied = false;
+}
+
+function ledgerBoxHtml(l, escapeHtml) {
+  if (!l) return "";
+  const parts = [];
+  if (l.gold) parts.push(`+${l.gold.amount} złota`);
+  if (l.rep) {
+    const who = state.roster[l.rep.idx]?.name || "";
+    parts.push(`reputacja ${escapeHtml(who)}: ${l.rep.before} → ${l.rep.after}`);
+  }
+  if (!parts.length) return "";
+  const goldWho = l.gold ? state.roster[l.gold.idx]?.name || "" : "";
+  const fat = l.rep ? fatigueForReputation(l.rep.after) : 0;
+  const won = l.applied && l.rep && l.rep.after >= 4;
+  return `
+    <div class="guide-box" id="ledger-box" style="margin-top:0.7rem">
+      <p class="step-kicker" style="margin:0">Tracker</p>
+      <p class="lead" style="margin:0.25rem 0 0">${
+        l.applied
+          ? `<strong>Dopisano:</strong> ${l.gold ? `${escapeHtml(goldWho)} ${parts[0]}` : ""}${l.gold && l.rep ? "; " : ""}${l.rep ? parts[parts.length - 1] : ""}.`
+          : `<strong>Cofnięto</strong> — tracker bez zmian. Dopisz sam albo użyj przycisku poniżej.`
+      }</p>
+      ${l.applied && fat ? `<p class="note" style="margin:0.3rem 0 0">Zmęczenie: usuń z gry ${fat} kart(y) akcji (tracker ich nie zdejmuje).</p>` : ""}
+      ${won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja — wygrana! Koniec gry.</strong></p>` : ""}
+      <p style="margin:0.5rem 0 0"><button type="button" class="btn btn-secondary" id="ledger-toggle">${l.applied ? "Cofnij dopisanie" : "Dopisz ponownie"}</button></p>
+    </div>`;
+}
+
+function bindLedger(ledger) {
+  appEl.querySelector("#ledger-toggle")?.addEventListener("click", () => {
+    if (ledger.applied) ledgerUndo(ledger);
+    else ledgerApply(ledger);
+    saveState();
+    render();
+  });
+}
+
 // Zależności z app.js (ustawiane raz przez registerViewContext).
 let activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell;
 export function registerViewContext(ctx) {
@@ -415,6 +499,14 @@ export function renderTurn() {
         if (plan.removeMonster && p.locationId) {
           delete state.board.monsters[p.locationId];
         }
+        const pIdx = state.roster.indexOf(p);
+        plan.ledger = buildLedger({
+          goldIdx: kind === "defeat" || kind === "drive" ? pIdx : null,
+          gold: 2,
+          repIdx: kind === "defeat" ? pIdx : null,
+        });
+        ledgerApply(plan.ledger);
+        saveState();
         state.board.placeError = null;
         setTurn("II", "fight-monster-result", { fightResult: plan });
       });
@@ -471,6 +563,7 @@ export function renderTurn() {
           }
           <p class="note" style="margin:0.55rem 0 0">Dalej: <strong>faza III</strong> (dobór / kupno). Eksploracja to osobny wybór fazy II — nie robisz jej po walce w tej turze.</p>
         </div>
+        ${ledgerBoxHtml(plan.ledger, escapeHtml)}
         ${
           plan.needsSpawn && plan.terrain
             ? monsterSpawnSlotHtml(state.board, {
@@ -488,6 +581,7 @@ export function renderTurn() {
         }
       `
     );
+    bindLedger(plan.ledger || {});
     if (plan.needsSpawn) {
       // cycle/num with locked level
       appEl.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
@@ -540,6 +634,10 @@ export function renderTurn() {
 
   if (screen === "fight-witcher") {
     const fight = fightOptionsFor(p);
+    if (state.turn?.witcherResult) {
+      setTurn("II", "fight-witcher-result");
+      return;
+    }
     if (!fight.canWitcher) {
       setTurn("II", "phase2");
       return;
@@ -583,23 +681,19 @@ export function renderTurn() {
         const winner = attackerWins ? p : opp;
         const loser = attackerWins ? opp : p;
         const gold = GOLD_VS_WITCHER_BY_REP[Math.min(3, loser.reputation || 0)] ?? 1;
-        winner.gold = (winner.gold || 0) + gold;
         const plan = { kind, opponent: opp.name, opponentSchool: opp.schoolId, gold, winnerName: winner.name, loserName: loser.name };
-        if (attackerWins) {
-          if ((p.schoolTrophies || []).includes(opp.schoolId)) {
-            plan.trophy = "duplicate";
-          } else {
-            p.schoolTrophies.push(opp.schoolId);
-            plan.trophy = "new";
-            if ((p.reputation || 0) < 4) {
-              p.reputation = (p.reputation || 0) + 1;
-              noteReputationClaim(state.board, p.schoolId, p.reputation);
-              plan.newRep = p.reputation;
-              plan.fatigue = fatigueForReputation(p.reputation);
-              plan.won = p.reputation >= 4;
-            }
-          }
-        }
+        const winnerIdx = state.roster.indexOf(winner);
+        const pIdx = state.roster.indexOf(p);
+        const hasTrophy = (p.schoolTrophies || []).includes(opp.schoolId);
+        if (attackerWins) plan.trophy = hasTrophy ? "duplicate" : "new";
+        plan.ledger = buildLedger({
+          goldIdx: winnerIdx,
+          gold,
+          repIdx: attackerWins && !hasTrophy ? pIdx : null,
+          trophyIdx: attackerWins && !hasTrophy ? pIdx : null,
+          trophySchool: opp.schoolId,
+        });
+        ledgerApply(plan.ledger);
         saveState();
         setTurn("II", "fight-witcher-result", { witcherResult: plan });
       });
@@ -623,34 +717,32 @@ export function renderTurn() {
       const trophyText =
         plan.trophy === "duplicate"
           ? `Trofeum szkoły <strong>${escapeHtml(oppSchool.name || "")}</strong> już masz — z każdej szkoły tylko 1, więc nie bierzesz drugiego i <strong>nie dostajesz reputacji ani zmęczenia</strong>.`
-          : `Bierzesz trofeum szkoły <strong>${escapeHtml(oppSchool.name || "")}</strong> (przeczytaj je głośno, wsuń pod górną krawędź planszetki). <strong>+1 reputacji</strong> (teraz: ${plan.newRep ?? p.reputation}).${
-              plan.fatigue ? ` Zmęczenie: usuń z gry <strong>${plan.fatigue}</strong> kart(y) akcji.` : plan.newRep >= 4 ? "" : ""
-            }`;
+          : `Bierzesz trofeum szkoły <strong>${escapeHtml(oppSchool.name || "")}</strong> (przeczytaj je głośno, wsuń pod górną krawędź planszetki). <strong>+1 reputacji</strong> i zmęczenie wg toru (szczegóły w ramce „Tracker” niżej).`;
       body = `
         <div class="guide-box">
           <p class="lead" style="margin:0"><strong>${escapeHtml(plan.winnerName)} wygrywa jako atakujący.</strong></p>
           <ul class="checklist">
             <li>${trophyText}</li>
-            <li>Złoto: <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze). Dopisane w trackerze.</li>
+            <li>Złoto z banku: <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze).</li>
             <li>${escapeHtml(plan.loserName)} (obrońca): bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
             <li>Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca.</li>
             <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
           </ul>
-          ${plan.won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja — wygrana! Koniec gry.</strong></p>` : ""}
         </div>`;
     } else {
       body = `
         <div class="guide-box">
           <p class="lead" style="margin:0"><strong>${escapeHtml(plan.winnerName)} wygrywa jako obrońca.</strong> Nikt nie zabiera trofeum.</p>
           <ul class="checklist">
-            <li>${escapeHtml(plan.winnerName)}: złoto <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze, dopisane w trackerze), tasuje talię akcji i dobiera 4 karty.</li>
+            <li>${escapeHtml(plan.winnerName)}: złoto z banku <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze), tasuje talię akcji i dobiera 4 karty.</li>
             <li>${escapeHtml(plan.loserName)} (atakujący): bierze kartę kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
             <li>Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca.</li>
             <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
           </ul>
         </div>`;
     }
-    turnShell("Po walce z wiedźminem", body);
+    turnShell("Po walce z wiedźminem", body + ledgerBoxHtml(plan.ledger, escapeHtml));
+    bindLedger(plan.ledger || {});
     addTurnButtons([
       {
         id: "to3",

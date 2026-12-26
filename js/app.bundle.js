@@ -4358,6 +4358,79 @@
   }
 
   // js/views/turn.js
+  function buildLedger({ goldIdx, gold, repIdx, trophyIdx, trophySchool }) {
+    const ledger = { applied: false };
+    if (goldIdx != null && gold) ledger.gold = { idx: goldIdx, amount: gold };
+    if (repIdx != null) {
+      const rp = state3.roster[repIdx];
+      if (rp && (rp.reputation || 0) < 4) {
+        const before = rp.reputation || 0;
+        ledger.rep = { idx: repIdx, before, after: before + 1, claimBefore: state3.board?.repClaim?.[before + 1] ?? null };
+      }
+    }
+    if (trophyIdx != null && trophySchool) ledger.trophy = { idx: trophyIdx, school: trophySchool };
+    return ledger;
+  }
+  function ledgerApply(l) {
+    if (!l || l.applied) return;
+    if (l.gold) state3.roster[l.gold.idx].gold = (state3.roster[l.gold.idx].gold || 0) + l.gold.amount;
+    if (l.rep) {
+      const rp = state3.roster[l.rep.idx];
+      rp.reputation = l.rep.after;
+      noteReputationClaim(state3.board, rp.schoolId, l.rep.after);
+    }
+    if (l.trophy) {
+      const tp = state3.roster[l.trophy.idx];
+      if (!tp.schoolTrophies.includes(l.trophy.school)) tp.schoolTrophies.push(l.trophy.school);
+    }
+    l.applied = true;
+  }
+  function ledgerUndo(l) {
+    if (!l || !l.applied) return;
+    if (l.gold) {
+      const gp = state3.roster[l.gold.idx];
+      gp.gold = Math.max(0, (gp.gold || 0) - l.gold.amount);
+    }
+    if (l.rep) {
+      const rp = state3.roster[l.rep.idx];
+      rp.reputation = l.rep.before;
+      if (state3.board?.repClaim) state3.board.repClaim[l.rep.after] = l.rep.claimBefore;
+    }
+    if (l.trophy) {
+      const tp = state3.roster[l.trophy.idx];
+      tp.schoolTrophies = tp.schoolTrophies.filter((x) => x !== l.trophy.school);
+    }
+    l.applied = false;
+  }
+  function ledgerBoxHtml(l, escapeHtml7) {
+    if (!l) return "";
+    const parts = [];
+    if (l.gold) parts.push(`+${l.gold.amount} z\u0142ota`);
+    if (l.rep) {
+      const who = state3.roster[l.rep.idx]?.name || "";
+      parts.push(`reputacja ${escapeHtml7(who)}: ${l.rep.before} \u2192 ${l.rep.after}`);
+    }
+    if (!parts.length) return "";
+    const goldWho = l.gold ? state3.roster[l.gold.idx]?.name || "" : "";
+    const fat = l.rep ? fatigueForReputation(l.rep.after) : 0;
+    const won = l.applied && l.rep && l.rep.after >= 4;
+    return `
+    <div class="guide-box" id="ledger-box" style="margin-top:0.7rem">
+      <p class="step-kicker" style="margin:0">Tracker</p>
+      <p class="lead" style="margin:0.25rem 0 0">${l.applied ? `<strong>Dopisano:</strong> ${l.gold ? `${escapeHtml7(goldWho)} ${parts[0]}` : ""}${l.gold && l.rep ? "; " : ""}${l.rep ? parts[parts.length - 1] : ""}.` : `<strong>Cofni\u0119to</strong> \u2014 tracker bez zmian. Dopisz sam albo u\u017Cyj przycisku poni\u017Cej.`}</p>
+      ${l.applied && fat ? `<p class="note" style="margin:0.3rem 0 0">Zm\u0119czenie: usu\u0144 z gry ${fat} kart(y) akcji (tracker ich nie zdejmuje).</p>` : ""}
+      ${won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja \u2014 wygrana! Koniec gry.</strong></p>` : ""}
+      <p style="margin:0.5rem 0 0"><button type="button" class="btn btn-secondary" id="ledger-toggle">${l.applied ? "Cofnij dopisanie" : "Dopisz ponownie"}</button></p>
+    </div>`;
+  }
+  function bindLedger(ledger) {
+    appEl3.querySelector("#ledger-toggle")?.addEventListener("click", () => {
+      if (ledger.applied) ledgerUndo(ledger);
+      else ledgerApply(ledger);
+      saveState3();
+      render3();
+    });
+  }
   var activePlayer2;
   var addTurnButtons;
   var appEl3;
@@ -4736,6 +4809,14 @@
           if (plan.removeMonster && p.locationId) {
             delete state3.board.monsters[p.locationId];
           }
+          const pIdx = state3.roster.indexOf(p);
+          plan.ledger = buildLedger({
+            goldIdx: kind === "defeat" || kind === "drive" ? pIdx : null,
+            gold: 2,
+            repIdx: kind === "defeat" ? pIdx : null
+          });
+          ledgerApply(plan.ledger);
+          saveState3();
           state3.board.placeError = null;
           setTurn("II", "fight-monster-result", { fightResult: plan });
         });
@@ -4781,6 +4862,7 @@
           ${plan.spawnHint ? `<p class="tip" style="margin:0.55rem 0 0">${plan.spawnHint}</p>` : ""}
           <p class="note" style="margin:0.55rem 0 0">Dalej: <strong>faza III</strong> (dob\xF3r / kupno). Eksploracja to osobny wyb\xF3r fazy II \u2014 nie robisz jej po walce w tej turze.</p>
         </div>
+        ${ledgerBoxHtml(plan.ledger, escapeHtml5)}
         ${plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state3.board, {
           terrain: plan.terrain,
           level: plan.spawnLevel
@@ -4790,6 +4872,7 @@
         )}\u201D), potem przejd\u017A do fazy III.</p>` : ""}
       `
       );
+      bindLedger(plan.ledger || {});
       if (plan.needsSpawn) {
         appEl3.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -4840,6 +4923,10 @@
     }
     if (screen === "fight-witcher") {
       const fight = fightOptionsFor(p);
+      if (state3.turn?.witcherResult) {
+        setTurn("II", "fight-witcher-result");
+        return;
+      }
       if (!fight.canWitcher) {
         setTurn("II", "phase2");
         return;
@@ -4881,23 +4968,19 @@
           const winner = attackerWins ? p : opp;
           const loser = attackerWins ? opp : p;
           const gold = GOLD_VS_WITCHER_BY_REP[Math.min(3, loser.reputation || 0)] ?? 1;
-          winner.gold = (winner.gold || 0) + gold;
           const plan = { kind, opponent: opp.name, opponentSchool: opp.schoolId, gold, winnerName: winner.name, loserName: loser.name };
-          if (attackerWins) {
-            if ((p.schoolTrophies || []).includes(opp.schoolId)) {
-              plan.trophy = "duplicate";
-            } else {
-              p.schoolTrophies.push(opp.schoolId);
-              plan.trophy = "new";
-              if ((p.reputation || 0) < 4) {
-                p.reputation = (p.reputation || 0) + 1;
-                noteReputationClaim(state3.board, p.schoolId, p.reputation);
-                plan.newRep = p.reputation;
-                plan.fatigue = fatigueForReputation(p.reputation);
-                plan.won = p.reputation >= 4;
-              }
-            }
-          }
+          const winnerIdx = state3.roster.indexOf(winner);
+          const pIdx = state3.roster.indexOf(p);
+          const hasTrophy = (p.schoolTrophies || []).includes(opp.schoolId);
+          if (attackerWins) plan.trophy = hasTrophy ? "duplicate" : "new";
+          plan.ledger = buildLedger({
+            goldIdx: winnerIdx,
+            gold,
+            repIdx: attackerWins && !hasTrophy ? pIdx : null,
+            trophyIdx: attackerWins && !hasTrophy ? pIdx : null,
+            trophySchool: opp.schoolId
+          });
+          ledgerApply(plan.ledger);
           saveState3();
           setTurn("II", "fight-witcher-result", { witcherResult: plan });
         });
@@ -4917,32 +5000,32 @@
       const attackerWins = plan.kind === "win";
       let body;
       if (attackerWins) {
-        const trophyText = plan.trophy === "duplicate" ? `Trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> ju\u017C masz \u2014 z ka\u017Cdej szko\u0142y tylko 1, wi\u0119c nie bierzesz drugiego i <strong>nie dostajesz reputacji ani zm\u0119czenia</strong>.` : `Bierzesz trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> (przeczytaj je g\u0142o\u015Bno, wsu\u0144 pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki). <strong>+1 reputacji</strong> (teraz: ${plan.newRep ?? p.reputation}).${plan.fatigue ? ` Zm\u0119czenie: usu\u0144 z gry <strong>${plan.fatigue}</strong> kart(y) akcji.` : plan.newRep >= 4 ? "" : ""}`;
+        const trophyText = plan.trophy === "duplicate" ? `Trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> ju\u017C masz \u2014 z ka\u017Cdej szko\u0142y tylko 1, wi\u0119c nie bierzesz drugiego i <strong>nie dostajesz reputacji ani zm\u0119czenia</strong>.` : `Bierzesz trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> (przeczytaj je g\u0142o\u015Bno, wsu\u0144 pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki). <strong>+1 reputacji</strong> i zm\u0119czenie wg toru (szczeg\xF3\u0142y w ramce \u201ETracker\u201D ni\u017Cej).`;
         body = `
         <div class="guide-box">
           <p class="lead" style="margin:0"><strong>${escapeHtml5(plan.winnerName)} wygrywa jako atakuj\u0105cy.</strong></p>
           <ul class="checklist">
             <li>${trophyText}</li>
-            <li>Z\u0142oto: <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze). Dopisane w trackerze.</li>
+            <li>Z\u0142oto z banku: <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze).</li>
             <li>${escapeHtml5(plan.loserName)} (obro\u0144ca): bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
             <li>Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca.</li>
             <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
           </ul>
-          ${plan.won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja \u2014 wygrana! Koniec gry.</strong></p>` : ""}
         </div>`;
       } else {
         body = `
         <div class="guide-box">
           <p class="lead" style="margin:0"><strong>${escapeHtml5(plan.winnerName)} wygrywa jako obro\u0144ca.</strong> Nikt nie zabiera trofeum.</p>
           <ul class="checklist">
-            <li>${escapeHtml5(plan.winnerName)}: z\u0142oto <strong>+${plan.gold}</strong> (wg reputacji przeciwnika na torze, dopisane w trackerze), tasuje tali\u0119 akcji i dobiera 4 karty.</li>
+            <li>${escapeHtml5(plan.winnerName)}: z\u0142oto z banku <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze), tasuje tali\u0119 akcji i dobiera 4 karty.</li>
             <li>${escapeHtml5(plan.loserName)} (atakuj\u0105cy): bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
             <li>Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca.</li>
             <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
           </ul>
         </div>`;
       }
-      turnShell("Po walce z wied\u017Aminem", body);
+      turnShell("Po walce z wied\u017Aminem", body + ledgerBoxHtml(plan.ledger, escapeHtml5));
+      bindLedger(plan.ledger || {});
       addTurnButtons([
         {
           id: "to3",
@@ -6471,6 +6554,7 @@
       moveTo: raw.turn.moveTo ? String(raw.turn.moveTo) : null,
       moveCost: raw.turn.moveCost ? String(raw.turn.moveCost) : null,
       exploreDeck: raw.turn.exploreDeck ? String(raw.turn.exploreDeck) : null,
+      witcherResult: raw.turn.witcherResult && typeof raw.turn.witcherResult === "object" ? raw.turn.witcherResult : null,
       fightResult: raw.turn.fightResult && typeof raw.turn.fightResult === "object" ? raw.turn.fightResult : null
     } : base.turn;
     const board = raw.board && typeof raw.board === "object" ? {
