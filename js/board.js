@@ -663,7 +663,7 @@ export function mapSvgHtml(
          </g>`
       : "";
     const banner = `<g class="map-num-banner" transform="translate(${loc.x},${loc.y + 3.2})">
-        <path d="M-1.9 0 H1.9 V3.7 L0 2.7 L-1.9 3.7 Z" fill="#1d2c3d" stroke="#f4ebd6" stroke-width="0.25"/>
+        <path d="M-2.3 0 H2.3 V3.9 L0 2.8 L-2.3 3.9 Z" fill="#1d2c3d" stroke="#f4ebd6" stroke-width="0.25"/>
       </g>`;
     const disc = `<ellipse cx="${loc.x}" cy="${loc.y + 3}" rx="3.7" ry="1.1" fill="rgba(20,16,10,0.3)"/>
         <circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.6" fill="${isWild ? "#7a6b4a" : fill}" opacity="0.2"/>
@@ -681,7 +681,7 @@ export function mapSvgHtml(
             : ""
         }
         ${disc}
-        <text x="${loc.x}" y="${loc.y + 5.55}" text-anchor="middle" class="map-num map-num--banner">${escapeXml(numLabel)}</text>
+        <text x="${loc.x}" y="${loc.y + 5.7}" text-anchor="middle" class="map-num map-num--banner">${escapeXml(numLabel)}</text>
         <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 5.2}) rotate(${labelUpright})">
           <clipPath id="${clipId}"><rect x="${labelX + clipPad}" y="${labelY}" width="${labelW - clipPad * 2}" height="${labelH}" rx="0.25"/></clipPath>
           <rect class="map-label-bg" x="${labelX}" y="${labelY}" width="${labelW}" height="${labelH}" rx="0.35"/>

@@ -2240,8 +2240,14 @@ h3 {
 }
 
 .map-num--banner {
-  font-size: 1.9px;
+  font-size: 2.4px;
   stroke: none;
+}
+
+@media (max-width: 600px) {
+  .map-num--banner {
+    font-size: 3.05px;
+  }
 }
 
 .map-monster-lvl {
