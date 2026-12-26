@@ -1,5 +1,9 @@
 import { MAP_SLOT, queryMapSlot } from "./slot-registry.js";
-import { measureSlotBoxInLayer, measureActionDeckLipBox } from "./coach-slot-metrics.js";
+import {
+  coachLeftShufflePadBox,
+  measureSlotBoxInLayer,
+  measureActionDeckLipBox,
+} from "./coach-slot-metrics.js";
 
 /** @param {ParentNode|null} mapWrap */
 export function getMapOverlayLayer(mapWrap) {
@@ -45,4 +49,10 @@ export function measureMapSlot(searchRoot, slotEl, options) {
   return measureSlotBoxInLayer(root, slotEl, options);
 }
 
-export { measureSlotBoxInLayer, measureActionDeckLipBox, MAP_SLOT, queryMapSlot };
+export {
+  coachLeftShufflePadBox,
+  measureSlotBoxInLayer,
+  measureActionDeckLipBox,
+  MAP_SLOT,
+  queryMapSlot,
+};
