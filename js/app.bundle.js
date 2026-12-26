@@ -5064,6 +5064,7 @@
   var timer = 0;
   var NO_MASK = () => [false, false, false, false, false];
   var esc3 = (s) => esc(s);
+  var zlotych = (n) => `${n} ${n === 1 ? "z\u0142oto" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "z\u0142ota" : "z\u0142otych"}`;
   var root = null;
   function overlay(inner) {
     if (!root || !root.isConnected) {
@@ -5221,18 +5222,18 @@
     const { state: state5, escapeHtml: escapeHtml7 } = ctx;
     const r = S.result;
     const me = state5.roster[state5.activeIndex];
-    const goldNote = r.changes.map((c) => `${escapeHtml7(state5.roster[c.idx]?.name || "")} ${c.delta > 0 ? "+" : ""}${c.delta} z\u0142`).join(" \xB7 ");
+    const goldNote = r.changes.map((c) => `${escapeHtml7(state5.roster[c.idx]?.name || "")} ${c.delta > 0 ? `dostaje ${zlotych(c.delta)}` : `traci ${zlotych(-c.delta)}`}`).join(" \xB7 ");
     let banner;
     if (S.mode === "solo") {
-      banner = `<strong>${r.ha.name}</strong> \u2014 nagroda z banku: <strong>${r.reward}</strong> z\u0142 (wp\u0142ata 1 z\u0142 ju\u017C odj\u0119ta)`;
+      banner = `<strong>${r.ha.name}</strong> \u2014 nagroda z banku: <strong>${zlotych(r.reward)}</strong> (wp\u0142acone 1 z\u0142oto ju\u017C odj\u0119te)`;
     } else {
       const winName = r.winner === "active" ? me.name : oppName();
-      banner = `Wygrywa <strong>${escapeHtml7(winName)}</strong>${r.tie ? " \u2014 pe\u0142ny remis, wygrywa aktywny gracz" : ""}`;
+      banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywaj\u0105" : "Wygrywa"} <strong>${escapeHtml7(winName)}</strong>${r.tie ? " \u2014 pe\u0142ny remis, wygrywa aktywny gracz" : ""}`;
       if (S.mode === "locals" && r.winner !== "active") banner += " \xB7 pula wraca do banku";
     }
     return `<div class="pk-result ${S.mode !== "solo" && r.winner === "inactive" ? "is-lost" : "is-won"}">
     <p class="pk-banner">${banner}</p>
-    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `Z\u0142oto w trackerze: ${goldNote}` : "Cofni\u0119to \u2014 z\u0142oto bez zmian"}</p>` : ""}
+    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofni\u0119to \u2014 z\u0142oto bez zmian"}</p>` : ""}
   </div>`;
   }
   function renderPoker() {

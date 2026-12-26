@@ -16,6 +16,8 @@ let timer = 0;
 
 const NO_MASK = () => [false, false, false, false, false];
 const esc = (s) => tileEsc(s);
+/** 1 złoto, 2–4 złota, 0 i 5+ złotych. */
+const zlotych = (n) => `${n} ${n === 1 ? "złoto" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "złota" : "złotych"}`;
 
 /** Pełnoekranowy stół (jak ekran w grze) — osobny element na <body>, nad zwykłym widokiem tury. */
 let root = null;
@@ -194,19 +196,19 @@ function resultHtml() {
   const r = S.result;
   const me = state.roster[state.activeIndex];
   const goldNote = r.changes
-    .map((c) => `${escapeHtml(state.roster[c.idx]?.name || "")} ${c.delta > 0 ? "+" : ""}${c.delta} zł`)
+    .map((c) => `${escapeHtml(state.roster[c.idx]?.name || "")} ${c.delta > 0 ? `dostaje ${zlotych(c.delta)}` : `traci ${zlotych(-c.delta)}`}`)
     .join(" · ");
   let banner;
   if (S.mode === "solo") {
-    banner = `<strong>${r.ha.name}</strong> — nagroda z banku: <strong>${r.reward}</strong> zł (wpłata 1 zł już odjęta)`;
+    banner = `<strong>${r.ha.name}</strong> — nagroda z banku: <strong>${zlotych(r.reward)}</strong> (wpłacone 1 złoto już odjęte)`;
   } else {
     const winName = r.winner === "active" ? me.name : oppName();
-    banner = `Wygrywa <strong>${escapeHtml(winName)}</strong>${r.tie ? " — pełny remis, wygrywa aktywny gracz" : ""}`;
+    banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywają" : "Wygrywa"} <strong>${escapeHtml(winName)}</strong>${r.tie ? " — pełny remis, wygrywa aktywny gracz" : ""}`;
     if (S.mode === "locals" && r.winner !== "active") banner += " · pula wraca do banku";
   }
   return `<div class="pk-result ${S.mode !== "solo" && r.winner === "inactive" ? "is-lost" : "is-won"}">
     <p class="pk-banner">${banner}</p>
-    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `Złoto w trackerze: ${goldNote}` : "Cofnięto — złoto bez zmian"}</p>` : ""}
+    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofnięto — złoto bez zmian"}</p>` : ""}
   </div>`;
 }
 
