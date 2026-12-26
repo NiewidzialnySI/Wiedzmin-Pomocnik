@@ -8476,6 +8476,11 @@
       </div>
     </div>`;
   }
+  var MONSTER_CARD_EXAMPLES = {
+    1: { art: "monster-barghest", hint: "Barghest (poziom I, 11 zdrowia): Zanim gracz utworzy swoj\u0105 tali\u0119 wytrzyma\u0142o\u015Bci, obni\u017Ca sw\xF3j poziom tarczy o 1." },
+    2: { art: "monster-bies", hint: "Bies (poziom II, 13 zdrowia): Podczas ca\u0142ej walki fioletowe karty Znak\xF3w ofensywnych nie maj\u0105 \u017Cadnego efektu. Gracz mo\u017Ce z nich korzysta\u0107, aby przed\u0142u\u017Cy\u0107 kombinacj\u0119." },
+    3: { art: "monster-strzyga", hint: "Strzyga (poziom III, 18 zdrowia): Zanim gracz utworzy swoj\u0105 tali\u0119 wytrzyma\u0142o\u015Bci, obni\u017Ca sw\xF3j poziom tarczy o 1 za ka\u017Cd\u0105 kart\u0119, kt\xF3r\u0105 ma na r\u0119ce." }
+  };
   function setupMonsterStacksHtml({ settled = false } = {}) {
     const cardDone = dealSettledClass(settled);
     const chipDone = settled ? " is-dealt" : "";
@@ -8483,11 +8488,13 @@
     <div class="setup-deal setup-deal--monsters${dealRootClass(settled)}" id="setup-deal-monsters" aria-hidden="true">
       ${[1, 2, 3].map(
       (lvl) => `
-        <div class="setup-deal-card setup-deal-card--monster${cardDone}" data-deal="${lvl - 1}" data-monster-level="${lvl}">
+        <div class="setup-deal-card setup-deal-card--monster${cardDone}" data-deal="${lvl - 1}" data-monster-level="${lvl}" data-card-hint="${MONSTER_CARD_EXAMPLES[lvl].hint}">
           <div class="setup-deal-card__inner">
-            <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true"></div>
+            <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true">
+              ${deckArtImgHtml(cardArt("monster-back").src, cardArt("monster-back").fallback, "is-upright")}
+            </div>
             <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--monster">
-              <span class="setup-deal-card__monster-lvl">${["I", "II", "III"][lvl - 1]}</span>
+              ${deckArtImgHtml(cardArt(MONSTER_CARD_EXAMPLES[lvl].art).src, cardArt(MONSTER_CARD_EXAMPLES[lvl].art).fallback, "is-upright")}
             </div>
           </div>
         </div>
@@ -8500,21 +8507,25 @@
   function deckArtImgHtml(src, fallback, cls = "") {
     return `<img class="setup-deal-card__art-img ${cls}" src="${src}" data-art-fallback="${fallback}" alt="" decoding="async" draggable="false" />`;
   }
-  var ELIXIR_ART = { src: "./img/cards/elixir-back.png", fallback: "./img/cards/elixir-back.svg" };
-  var TROPHY_DECK_ART = {
-    src: "./img/trophies/school/niedzwiedz-back.png",
-    fallback: "./img/trophies/school/niedzwiedz-back.png"
-  };
+  var CARD_WEBP_AVAILABLE = /* @__PURE__ */ new Set(["elixir-back", "trophy-back", "monster-back", "monster-barghest", "monster-bies", "monster-strzyga"]);
+  var cardArt = (name) => ({
+    src: CARD_WEBP_AVAILABLE.has(name) ? `./img/cards/${name}.webp` : `./img/cards/${name}.svg`,
+    fallback: `./img/cards/${name}.svg`
+  });
+  var ELIXIR_BACK_ART = cardArt("elixir-back");
+  var TROPHY_BACK_ART = cardArt("trophy-back");
+  var ELIXIR_HINT = "Karta eliksiru \u2014 wypijasz j\u0105 w walce. Eliksiry wypijasz \u0142\u0105cznie do wysoko\u015Bci swojej alchemii w ca\u0142ej walce. Mo\u017Cesz mie\u0107 maksymalnie 4 karty eliksir\xF3w.";
+  var TROPHY_DECK_HINT = `Trofea atrybut\xF3w (poziom V) \u2014 ${ATTRIBUTE_TROPHIES.map((t) => `${t.name}: ${t.effect}`).join(" ")}`;
   function setupElixirDeckHtml({ settled = false } = {}) {
     return `
     <div class="setup-deal setup-deal--elixir${dealRootClass(settled)}" id="setup-deal-elixir" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0" data-card-hint="Karty eliksir\xF3w \u2014 jedna wsp\xF3lna talia. Skan kart wstawisz do img/cards/elixir-back.png.">
+      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0" data-card-hint="${ELIXIR_HINT}">
         <div class="setup-deal-card__inner">
           <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true">
-            ${deckArtImgHtml(ELIXIR_ART.src, ELIXIR_ART.fallback)}
+            ${deckArtImgHtml(ELIXIR_BACK_ART.src, ELIXIR_BACK_ART.fallback)}
           </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--elixir">
-            ${deckArtImgHtml(ELIXIR_ART.src, ELIXIR_ART.fallback)}
+            ${deckArtImgHtml(ELIXIR_BACK_ART.src, ELIXIR_BACK_ART.fallback)}
           </div>
         </div>
       </div>
@@ -8523,13 +8534,13 @@
   function setupTrophyDeckHtml({ settled = false } = {}) {
     return `
     <div class="setup-deal setup-deal--trophy${dealRootClass(settled)}" id="setup-deal-trophy" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0" data-card-hint="Trofea atrybut\xF3w \u2014 zdobywasz je medytacj\u0105, gdy atrybut jest na V.">
+      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0" data-card-hint="${TROPHY_DECK_HINT.replace(/"/g, "&quot;")}">
         <div class="setup-deal-card__inner">
           <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true">
-            ${deckArtImgHtml(TROPHY_DECK_ART.src, TROPHY_DECK_ART.fallback)}
+            ${deckArtImgHtml(TROPHY_BACK_ART.src, TROPHY_BACK_ART.fallback)}
           </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--trophy">
-            ${deckArtImgHtml(TROPHY_DECK_ART.src, TROPHY_DECK_ART.fallback)}
+            ${deckArtImgHtml(TROPHY_BACK_ART.src, TROPHY_BACK_ART.fallback)}
           </div>
         </div>
       </div>
