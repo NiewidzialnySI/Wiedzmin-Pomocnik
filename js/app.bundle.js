@@ -935,7 +935,7 @@
       <div>Potw\xF3r <strong>zrzuca z wierzchu swojej talii walki</strong> tyle kart (odkryte na bok). To \u201Erani\u201D potwora. Jak talia potwora spadnie do <strong>0</strong> \u2192 pokonany.</div>
     </li>
     <li>Inne symbole na kartach (tarcza, dob\xF3r \xB1, wr\xF3\u0107 kart\u0119 na r\u0119k\u0119\u2026) \u2014 rozpatrz wg ikon / karty pomocy.</li>
-    <li><strong>Dob\xF3r na koniec Twojej tury:</strong> dobierz z <em>talii wytrzyma\u0142o\u015Bci</em> tyle kart, ile wynosi Tw\xF3j <strong>Atak</strong> \xB1 modyfikatory z kombinacji. Trafiaj\u0105 na r\u0119k\u0119. Limit 7: przy 7 w walce nie dobierasz dalej. Zagrane karty \u2192 na Tw\xF3j stos odrzuconych.</li>
+    <li><strong>Dob\xF3r na koniec Twojej tury:</strong> dobierz z <em>talii wytrzyma\u0142o\u015Bci</em> tyle kart, ile wynosi Tw\xF3j <strong>Atak</strong> \xB1 modyfikatory z kombinacji. Trafiaj\u0105 na r\u0119k\u0119. Limit 7: przy 7 w walce nie dobierasz dalej. Wynik 0 albo mniej = nic nie dobierasz. <strong>Talia si\u0119 sko\u0144czy\u0142a? W walce jej nie tasujesz</strong> \u2014 po prostu ko\u0144czysz dobieranie. Zagrane karty \u2192 na Tw\xF3j stos odrzuconych.</li>
   </ol>
   <p class="warn"><strong>Przy 1 karcie na r\u0119ce:</strong> i tak musisz j\u0105 zagra\u0107 (masz karty = musisz zagra\u0107 kombinacj\u0119 \u22651). Potem dobierasz wg Ataku \u2014 r\u0119ka si\u0119 uzupe\u0142nia.</p>
   <p class="warn"><strong>Karta tylko z tarczami (0 mieczy)?</strong> Te\u017C grasz j\u0105. <em>Nie zadajesz obra\u017Ce\u0144</em> w tym ataku \u2014 tylko podnosisz tarcz\u0119 o symbole na karcie (tarcza nigdy &gt; obrona). Potem normalnie dobierasz wg Ataku. To nie jest \u201Ez\u0142a\u201D tura: prze\u017Cywasz i dobierasz lepsze karty.</p>
@@ -994,7 +994,7 @@
     return `
   <ol class="checklist">
     <li><strong>Opcjonalnie</strong> odrzu\u0107 dowoln\u0105 liczb\u0119 kart z r\u0119ki (instrukcja).</li>
-    <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 tasuj odrzucone.</li>
+    <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
     <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole \u22121/+1 \u2014 <em>nie p\u0142acisz z\u0142otem</em>. We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
     ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
   </ol>
@@ -5067,7 +5067,7 @@
     <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
     <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
     <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
-    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop.</li>
+    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop. Wynik 0 lub mniej = nic nie dobierasz. Sko\u0144czy\u0142a si\u0119 talia? <strong>W walce jej nie tasujesz</strong> \u2014 po prostu przestajesz dobiera\u0107.</li>
   </ol>
   <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
   <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
@@ -5103,6 +5103,19 @@
   </ul>
   <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
 `;
+  var FAQ_BASICS = `
+  <h3>Drobiazgi z FAQ, o kt\xF3re \u0142atwo si\u0119 potkn\u0105\u0107</h3>
+  <ul class="checklist">
+    <li><strong>Pusta talia akcji:</strong> kiedy musisz dobra\u0107 kart\u0119, a talia jest pusta, zawsze tasujesz swoje odrzucone i dobierasz dalej \u2014 nie tylko w fazie III. <em>Wyj\u0105tek: w walce nigdy nie tasujesz</em>, wtedy po prostu przestajesz dobiera\u0107.</li>
+    <li><strong>\u201EWe\u017A kart\u0119 z tym symbolem z powrotem na r\u0119k\u0119\u201D:</strong> je\u015Bli zagra\u0142e\u015B w kombinacji kilka takich kart, bierzesz z powrotem wszystkie.</li>
+    <li><strong>Kolejno\u015B\u0107 efekt\xF3w w kombinacji:</strong> mo\u017Cesz je rozpatrzy\u0107 w dowolnej kolejno\u015Bci.</li>
+    <li><strong>Gdzie odk\u0142ada\u0107 zu\u017Cyte karty:</strong> odrzucone eliksiry id\u0105 na stos odrzuconych eliksir\xF3w obok talii eliksir\xF3w. Odrzucone karty zdarze\u0144, eksploracji i potwor\xF3w odk\u0142adasz gdziekolwiek na st\xF3\u0142. Tylko Twoje karty akcji l\u0105duj\u0105 na Twoim stosie odrzuconych.</li>
+    <li><strong>Nagroda \u201Epodnie\u015B atrybut\u201D, a atrybut jest ju\u017C na V:</strong> po prostu nic si\u0119 nie dzieje. Ko\u015Bci\u0105 nie rzucasz drugi raz.</li>
+    <li><strong>Koszt karty z eksploracji:</strong> liczy si\u0119 koszt nadrukowany na karcie. Pola \u201E\u22121 / +1\u201D na planszy zmieniaj\u0105 koszt tylko przy kupowaniu w fazie III.</li>
+    <li><strong>Limit 7 kart na r\u0119ce:</strong> je\u015Bli dobranie ma Ci\u0119 przekroczy\u0107, najpierw odrzu\u0107 tyle kart, \u017Ceby\u015B si\u0119 zmie\u015Bci\u0142. W walce przy 7 kartach po prostu nie dobierasz.</li>
+    <li><strong>Karty \u201Eraz na walk\u0119\u201D:</strong> zawsze mo\u017Cesz z nich nie skorzysta\u0107.</li>
+  </ul>
+`;
   function lexiconHtml() {
     const attrs = ATTRIBUTES.map(
       (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
@@ -5120,6 +5133,7 @@
     <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
     ${TRAIL_LEXICON}
     ${COMBAT_STEPS}
+    ${FAQ_BASICS}
   `;
   }
 

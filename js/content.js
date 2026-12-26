@@ -492,7 +492,7 @@ export function fightMonster(isSolo) {
       <div>Potwór <strong>zrzuca z wierzchu swojej talii walki</strong> tyle kart (odkryte na bok). To „rani” potwora. Jak talia potwora spadnie do <strong>0</strong> → pokonany.</div>
     </li>
     <li>Inne symbole na kartach (tarcza, dobór ±, wróć kartę na rękę…) — rozpatrz wg ikon / karty pomocy.</li>
-    <li><strong>Dobór na koniec Twojej tury:</strong> dobierz z <em>talii wytrzymałości</em> tyle kart, ile wynosi Twój <strong>Atak</strong> ± modyfikatory z kombinacji. Trafiają na rękę. Limit 7: przy 7 w walce nie dobierasz dalej. Zagrane karty → na Twój stos odrzuconych.</li>
+    <li><strong>Dobór na koniec Twojej tury:</strong> dobierz z <em>talii wytrzymałości</em> tyle kart, ile wynosi Twój <strong>Atak</strong> ± modyfikatory z kombinacji. Trafiają na rękę. Limit 7: przy 7 w walce nie dobierasz dalej. Wynik 0 albo mniej = nic nie dobierasz. <strong>Talia się skończyła? W walce jej nie tasujesz</strong> — po prostu kończysz dobieranie. Zagrane karty → na Twój stos odrzuconych.</li>
   </ol>
   <p class="warn"><strong>Przy 1 karcie na ręce:</strong> i tak musisz ją zagrać (masz karty = musisz zagrać kombinację ≥1). Potem dobierasz wg Ataku — ręka się uzupełnia.</p>
   <p class="warn"><strong>Karta tylko z tarczami (0 mieczy)?</strong> Też grasz ją. <em>Nie zadajesz obrażeń</em> w tym ataku — tylko podnosisz tarczę o symbole na karcie (tarcza nigdy &gt; obrona). Potem normalnie dobierasz wg Ataku. To nie jest „zła” tura: przeżywasz i dobierasz lepsze karty.</p>
@@ -589,7 +589,7 @@ export function phase3(isSolo) {
   return `
   <ol class="checklist">
     <li><strong>Opcjonalnie</strong> odrzuć dowolną liczbę kart z ręki (instrukcja).</li>
-    <li>Dobierz tyle, by mieć <strong>dokładnie 3</strong> karty na ręce (nie mylić z limitem 7). Pusta talia → tasuj odrzucone.</li>
+    <li>Dobierz tyle, by mieć <strong>dokładnie 3</strong> karty na ręce (nie mylić z limitem 7). Pusta talia → potasuj odrzucone w nową talię i dobieraj dalej.</li>
     <li>Kup <strong>1 kartę</strong> z puli. <strong>Koszt = odrzucenie tylu kart z ręki</strong>, ile wynosi koszt nadrukowany ± pole −1/+1 — <em>nie płacisz złotem</em>. Weź kartę na rękę, przesuń pulę w prawo, odkryj nową na skrajne lewe.</li>
     ${
       isSolo
