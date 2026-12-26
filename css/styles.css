@@ -8666,3 +8666,31 @@ summary.monster-terrain-head {
 .pawn-chip__where { font-weight: 600; }
 .pawn-caption { margin: 0.4rem 0 0; text-align: center; font-size: 0.92rem; }
 @media (max-width: 760px) { .pawn-chip { width: 100%; } .pawn-chip__where { margin-left: auto; } }
+
+/* Kroki przygotowania — kafelki z obrazkami zamiast tekstu */
+.prep-lead { text-align: center; margin: 0.2rem 0 0.6rem; }
+.prep-lead--big { font-family: var(--font-display), serif; font-size: 1.5rem; }
+.prep-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 0.5rem; }
+.prep-tile { display: grid; grid-template-rows: 64px auto; justify-items: center; align-items: center; gap: 0.3rem; padding: 0.5rem 0.4rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.6); text-align: center; font-size: 0.88rem; line-height: 1.25; }
+.prep-tile--wide { grid-column: span 2; }
+.prep-tile__img { display: flex; align-items: center; justify-content: center; gap: 0.2rem; height: 64px; }
+.prep-img { max-height: 58px; width: auto; object-fit: contain; }
+.prep-img--medal { max-height: 60px; }
+.prep-img--card { max-height: 56px; border-radius: 3px; box-shadow: 0 1px 3px rgba(26, 24, 20, 0.35); margin-left: -8px; }
+.prep-img--card:first-child { margin-left: 0; }
+.prep-img--sm { max-height: 30px; }
+.prep-img--figure { max-height: 62px; filter: drop-shadow(0 2px 2px rgba(26, 24, 20, 0.35)); }
+.prep-shield { display: grid; place-items: center; width: 44px; height: 52px; border-radius: 6px 6px 22px 22px; background: linear-gradient(160deg, #6c7a8e, #38414f); color: #f3ead8; font-family: var(--font-display), serif; font-size: 1.5rem; }
+.prep-more { margin-top: 0.6rem; font-size: 0.9rem; }
+.prep-more summary { cursor: pointer; font-weight: 600; }
+
+.prep-hand { display: flex; align-items: center; gap: 0.8rem; }
+.prep-hand__cards { display: inline-flex; align-items: center; gap: 0.25rem; }
+.prep-hand__cards b { font-size: 1.1rem; }
+@media (max-width: 760px) {
+  .prep-tile { grid-template-rows: 48px auto; padding: 0.35rem 0.3rem; font-size: 0.82rem; }
+  .prep-tile__img { height: 48px; }
+  .prep-img, .prep-img--medal, .prep-img--figure { max-height: 46px; }
+  .prep-img--card { max-height: 44px; }
+  .prep-tiles { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
+}

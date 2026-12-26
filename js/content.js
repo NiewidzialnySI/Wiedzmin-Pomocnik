@@ -234,21 +234,49 @@ function buildMultiSetupSteps(n, roster = []) {
     });
   }
 
+  const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter(
+    (id) => !roster.some((r) => (r.schoolId || "") === id)
+  );
+  const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
+  const backTiles = [
+    prepTile(
+      unused.length ? unused.map((id) => imgc(schoolMedalSrc(id), "prep-img--medal")).join("") : "—",
+      "Zestawy nieużywanych graczy: planszetka, karty startowe, trofea szkoły, znaczniki, figurka, żeton reputacji"
+    ),
+    ...(n <= 3
+      ? [
+          prepTile(
+            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => imgc(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
+            "4 z 8 kart trofeów atrybutów (tyle, ile gracie z 2–3 osobami) — do pudełka"
+          ),
+        ]
+      : []),
+  ].join("");
   steps.push({
     id: "cleanup",
-    title: "Schować nadmiar",
+    title: "Do pudełka",
     body: `
-      <p>Niewykorzystane zestawy → do pudełka.</p>
-      <p class="tip"><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry — wygrywa tylko trofeum z walki.</p>
+      <p class="prep-lead">Co wraca do pudełka:</p>
+      <ul class="prep-tiles">${backTiles}</ul>
+      <details class="prep-more"><summary>Cel gry</summary>
+        <p><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry — wygrywa tylko trofeum z walki.</p>
+      </details>
     `,
   });
 
+  const order = roster
+    .map(
+      (r, i) =>
+        `<li class="pawn-chip">${r.schoolId ? imgc(schoolMedalSrc(r.schoolId), "pawn-chip__medal") : ""}<span class="pawn-chip__who"><strong>${escapeLite(r.name)}</strong><small>${i === 0 ? "zaczyna" : `${i + 1}. w kolejności`}</small></span></li>`
+    )
+    .join("");
   steps.push({
     id: "ready",
     title: "Gotowi do gry!",
     body: `
-      <p class="lead">Plansza gotowa. Prowadzę turę po turze.</p>
-      <p>Kolejność: zgodnie z zegarem, zaczyna <strong>pierwszy gracz</strong>.</p>
+      <p class="prep-lead prep-lead--big">Stół jest gotowy.</p>
+      <ul class="pawn-chips">${order}</ul>
+      <p class="prep-lead">Gracie zgodnie z ruchem wskazówek zegara, zaczyna <strong>pierwszy gracz</strong>. Dalej prowadzę Was turę po turze.</p>
     `,
     nextMode: "turn",
   });
@@ -284,41 +312,66 @@ function buildMonsterSetupHtml(n, firstName = "") {
   `;
 }
 
+function schoolMedalSrc(id) {
+  return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+}
+
+function prepTile(imgHtml, caption, { wide = false } = {}) {
+  return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
+}
+
 function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEntry) {
-  const label = PLAYER_LABELS[turnOrderIndex];
   const res = START_RESOURCES[playerCount][turnOrderIndex];
   const schoolTrophies = playerCount - 1;
   const isFirst = turnOrderIndex === 0;
-  const isLastPrep = prepNumber === playerCount;
-  const named = rosterEntry
-    ? ` <strong>${escapeLite(rosterEntry.name)}</strong>`
+  const sid = rosterEntry?.schoolId || "";
+  const who = rosterEntry ? escapeLite(rosterEntry.name) : `Gracz ${turnOrderIndex + 1}`;
+  const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
+  const trophyImgs = sid
+    ? Array.from({ length: schoolTrophies }, () => img(`./img/trophy-cards/${sid}.jpg`, "prep-img--card")).join("")
     : "";
+  const attrIcons = ["attack", "defense", "alchemy", "specialty"]
+    .map((k) => img(`./img/actions/attr-${k}.png`, "prep-img--sm"))
+    .join("");
+
+  const tiles = [
+    prepTile(sid ? img(schoolMedalSrc(sid), "prep-img--medal") : "", "Planszetka szkoły"),
+    prepTile(sid ? img(`./img/tokens/reputation/${sid}.png`) : "", "Żeton reputacji na <strong>0</strong>"),
+    prepTile(img("./img/pawns/witcher-figure.png", "prep-img--figure"), "Figurka na obszarze szkoły"),
+    prepTile(attrIcons, "5 znaczników na torach (4 atrybuty + poziom)"),
+    prepTile(trophyImgs || "—", `<strong>${schoolTrophies}</strong> trofeów szkoły, zakryte pod górną krawędzią`),
+    prepTile(`<span class="prep-shield">1</span>`, "Tarcza na „1”"),
+    prepTile(img("./img/cards/action/common-back.png", "prep-img--card"), "10 kart startowych szkoły — talia zakryta po lewej"),
+    prepTile(
+      `<span class="prep-hand">${goldCoinsHtml(res.gold, { size: 22 })}<span class="prep-hand__cards">${img("./img/cards/action/common-back.png", "prep-img--card")}<b>×${res.cards}</b></span></span>`,
+      `Złoto obok planszetki: <strong>${res.gold}</strong>, na rękę: <strong>${res.cards}</strong> kart`,
+      { wide: true }
+    ),
+  ].join("");
 
   return {
     id: `player-${turnOrderIndex}`,
-    title: `Gracz ${prepNumber}/${playerCount}: ${label}${rosterEntry ? ` — ${escapeLite(rosterEntry.name)}` : ""}`,
+    title: `Układa: ${who}`,
     body: `
-      <p class="lead">Teraz przygotowuje się:${named} (${label})${isFirst ? " — wybiera wiedźmina jako ostatni" : ""}.</p>
-      <ol class="checklist">
-        <li><strong>1. Planszetka:</strong> ${
-          rosterEntry
-            ? `Weź szkołę przypisaną w poradniku (albo zgodnie z wyborem przy stole).`
-            : isLastPrep && playerCount === 5
-              ? "Bierze ostatnią niewybraną."
-              : "Wybiera; potem los 2 z niewybranych, zatrzymuje 1."
-        }</li>
-        <li><strong>2.</strong> Żeton reputacji na 0.</li>
-        <li><strong>3.</strong> Figurka na obszarze swojej szkoły.</li>
-        <li><strong>4.</strong> 5 znaczników na torach atrybutów + poziomu.</li>
-        <li><strong>5.</strong> <strong>${schoolTrophies}</strong> trofeów szkoły (tylu przeciwników) — zakryte pod górną krawędzią.</li>
-        <li><strong>6.</strong> Tarcza na „1”.</li>
-        <li><strong>7.</strong> Talia 10 startowych kart szkoły.</li>
-        <li><strong>8.</strong> Z banku i talii: ${goldCoinsHtml(res.gold, { size: 28 })} + ${actionCardsHtml(res.cards, { height: 28 })} na rękę.</li>
-      </ol>
-      <p class="tip"><strong>Poradnik dopisał w trackerze:</strong> ${actionCardsHtml(res.cards, { height: 24 })} ${goldCoinsHtml(res.gold, { size: 24 })} (kolejność przy stole = pozycja gracza).</p>
+      <p class="prep-lead"><strong>${who}</strong>${
+        sid ? ` · ${escapeLite(schoolShortName(sid))}` : ""
+      } — ${prepNumber}. z ${playerCount} w kolejności przygotowania${
+        isFirst ? " (pierwszy gracz układa ostatni)" : ""
+      }.</p>
+      <ul class="prep-tiles">${tiles}</ul>
+      <details class="prep-more"><summary>Szczegóły i kolejność</summary>
+        <p>Przygotowanie zaczyna osoba po prawej od pierwszego gracza i idzie przeciwnie do ruchu wskazówek zegara — pierwszy gracz układa ostatni.</p>
+        <p>Planszetki: pozostałe tasujecie zakryte, losujecie 2, zatrzymujecie 1, drugą odkładacie. Przy 5 graczach ostatni bierze ostatnią.</p>
+        <p>Liczba złota i kart na ręce zależy od miejsca w kolejności (tabela w instrukcji, s. 8).</p>
+      </details>
     `,
   };
 }
+
+function schoolShortName(id) {
+  return (SCHOOLS_LITE[id] || id);
+}
+const SCHOOLS_LITE = { wilk: "Wilk", gryf: "Gryf", kot: "Kot", niedzwiedz: "Niedźwiedź", zmija: "Żmija", mantikora: "Mantikora" };
 
 /** Kroki ustawiania planszetki — podgląd grafiki + krótka wskazówka (fizyczna gra). */
 export function buildPlayerBoardSteps({ playerCount, solo }) {
