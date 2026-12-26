@@ -837,17 +837,17 @@
     <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+g\xF3ry) = 1 karta na dowolny s\u0105siad \u2014 to nie \u017Ceton z pude\u0142ka.</li>
   </ul>
 `;
-  function phase1AfterMove(isSolo4) {
+  function phase1AfterMove(isSolo5) {
     return `
   <h3>Po ruchu mo\u017Cesz (w dowolnej kolejno\u015Bci)</h3>
   <ul class="checklist">
     <li><strong>Akcja obszaru</strong> \u2014 ka\u017Cd\u0105 konkretn\u0105 akcj\u0119 obszaru najwy\u017Cej raz na tur\u0119 (nawet po wyj\u015Bciu i powrocie). Tropienie = zobacz \u015Bci\u0105g\u0119 \u201E\u017Beton tropu\u201D.</li>
-    <li><strong>Poker</strong> \u2014 ${isSolo4 ? "z miejscowymi (solo: vs tabela na karcie pomocy)" : "z wied\u017Aminem na tym samym obszarze (raz z ka\u017Cdym; oboje \u22651 z\u0142oto)"}.</li>
+    <li><strong>Poker</strong> \u2014 ${isSolo5 ? "z miejscowymi (solo: vs tabela na karcie pomocy)" : "z wied\u017Aminem na tym samym obszarze (raz z ka\u017Cdym; oboje \u22651 z\u0142oto)"}.</li>
     <li><strong>Zadanie tropienia:</strong> je\u015Bli wesz\u0142e\u015B na obszar z nazwy na \u017Cetonie \u2192 zbierz z\u0142oto i odwr\xF3\u0107 \u017Ceton (masz trop). Zapisz doj\u015Bcie jako <em>zadanie u g\xF3ry</em>.</li>
     <li><strong>Zadanie z eksploracji</strong> (Event #): opcjonalnie w fazie I \u2014 przeczytaj kart\u0119 zdarzenia o danym numerze.</li>
     <li><strong>Potw\xF3r na polu:</strong> wej\u015Bcie <em>nie</em> wymusza walki. W fazie II wybierasz 1 z: walka (opcjonalna) / medytacja / eksploracja.</li>
   </ul>
-  ${isSolo4 ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo \u2014 jak gra\u0107</strong></summary>
+  ${isSolo5 ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo \u2014 jak gra\u0107</strong></summary>
         <ol class="checklist">
           <li>Wp\u0142a\u0107 <strong>1 z\u0142oto</strong> do puli.</li>
           <li>Rzu\u0107 5 ko\u015B\u0107mi, raz przerzu\u0107 wybrane (opcjonalnie).</li>
@@ -857,7 +857,7 @@
       </details>` : `<p class="warn">Poker z kim\u015B = <strong>nie walczysz</strong> z nim w fazie II tej tury.</p>`}
 `;
   }
-  function phase2Choices(isSolo4, {
+  function phase2Choices(isSolo5, {
     meditateEnabled = true,
     meditateHint = "",
     fightEnabled = true,
@@ -866,8 +866,8 @@
     const medClass = meditateEnabled ? "choice choice-meditate-ready" : "choice choice-disabled";
     const medSpan = meditateEnabled ? meditateHint || "Atrybut na V \u2014 mo\u017Cesz wzi\u0105\u0107 trofeum" : meditateHint || "Zablokowane \u2014 \u017Caden atrybut nie jest na V";
     const fightClass = fightEnabled ? "choice" : "choice choice-disabled";
-    const fightSpan = fightEnabled ? fightHint || (isSolo4 ? "Je\u015Bli \u017Ceton na stole" : "Potw\xF3r (st\xF3\u0142) lub wied\u017Amin") : fightHint || "Brak lokacji";
-    if (isSolo4) {
+    const fightSpan = fightEnabled ? fightHint || (isSolo5 ? "Je\u015Bli \u017Ceton na stole" : "Potw\xF3r (st\xF3\u0142) lub wied\u017Amin") : fightHint || "Brak lokacji";
+    if (isSolo5) {
       return `
       <p class="lead">Wybierz <strong>dok\u0142adnie 1</strong> opcj\u0119. Potem nie wracasz do ruchu.</p>
       <div class="choice-grid" data-choices="phase2">
@@ -901,7 +901,7 @@
 `;
   }
   var FIGHT_BRANCH = fightBranchHtml();
-  function fightMonster(isSolo4) {
+  function fightMonster(isSolo5) {
     return `
   <div class="tip">
     <strong>Bardzo prosto (jak dla dziecka):</strong>
@@ -943,7 +943,7 @@
 
   <h3>2. Tura potwora</h3>
   <ol class="checklist">
-    <li>${isSolo4 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `Kontroluj\u0105cy potwora wybiera: <strong>szar\u017Ca</strong> albo <strong>ugryzienie</strong>.`}</li>
+    <li>${isSolo5 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `Kontroluj\u0105cy potwora wybiera: <strong>szar\u017Ca</strong> albo <strong>ugryzienie</strong>.`}</li>
     <li>Odkryj <strong>1 kart\u0119</strong> z wierzchu talii wytrzyma\u0142o\u015Bci potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
     <li><strong>Obra\u017Cenia na Ciebie</strong> (typowo): najpierw obni\u017C <strong>tarcz\u0119</strong>; jak zabraknie \u2014 zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzyma\u0142o\u015Bci (czasem te\u017C r\u0119ka \u2014 czytaj kart\u0119).</li>
   </ol>
@@ -955,7 +955,7 @@
   <h3>4. Wynik \u2014 gdy jeste\u015B powalony / potw\xF3r pada</h3>
   <ul class="checklist">
     <li><strong>Pokonanie</strong> (Ty stoisz, talia potwora = 0): <strong>2 z\u0142ota</strong>, odwr\xF3\u0107 kart\u0119 potwora, +reputacja, zm\u0119czenie, trofeum.
-      ${isSolo4 ? ` <strong>Solo: NIE dobieraj nowego potwora</strong>.` : ` Potem zwykle nowy potw\xF3r (poziom +1; III\u2192III).`}
+      ${isSolo5 ? ` <strong>Solo: NIE dobieraj nowego potwora</strong>.` : ` Potem zwykle nowy potw\xF3r (poziom +1; III\u2192III).`}
     </li>
     <li><strong>Odp\u0119dzenie</strong> (Ty powalony, a u potwora zosta\u0142o <strong>&lt; 2</strong> kart): +2 z\u0142ota; odrzu\u0107 kart\u0119 potwora / \u017Ceton na stos odp\u0119dzonych; we\u017A 1 kart\u0119 kosztu 0 z puli na swoje odrzucone; nowy potw\xF3r <strong>tego samego poziomu</strong>.</li>
     <li><strong>Kl\u0119ska</strong> (Ty powalony, a u potwora zosta\u0142o <strong>\u2265 2</strong> kart): we\u017A \u017Ceton tropu terenu potwora (je\u015Bli go nie masz); we\u017A 1 kart\u0119 kosztu 0 z puli na odrzucone; w tej turze w fazie III dobierasz o 1 mniej. Potw\xF3r zostaje (przy nast\u0119pnej walce z nim b\u0119dzie mocniejszy wg instrukcji).</li>
@@ -974,12 +974,12 @@
     <li>\u017Beton <strong>zamkni\u0119tej karczmy</strong> na obszarze.</li>
   </ol>
 `;
-  function meditate(isSolo4) {
+  function meditate(isSolo5) {
     return `
   <p>Medytacja tylko gdy:</p>
   <ul class="checklist">
     <li>Atrybut na poziomie <strong>V</strong>,</li>
-    <li>dost\u0119pne trofeum tego atrybutu${isSolo4 ? " (to odkryte obok planszy)" : ""},</li>
+    <li>dost\u0119pne trofeum tego atrybutu${isSolo5 ? " (to odkryte obok planszy)" : ""},</li>
     <li>nie masz ju\u017C takiego samego.</li>
   </ul>
   <ol class="checklist">
@@ -987,19 +987,19 @@
     <li>Je\u015Bli reputacja &lt; 3: +1 reputacja i <strong>zm\u0119czenie</strong>.</li>
     <li>Id\u017A do fazy III.</li>
   </ol>
-  <p class="warn">${isSolo4 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli to by\u0142oby 4. trofeum z medytacji \u2014 bierzesz kart\u0119, ale bez +reputacji / zm\u0119czenia i gra si\u0119 <strong>nie ko\u0144czy</strong>."}</p>
+  <p class="warn">${isSolo5 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli to by\u0142oby 4. trofeum z medytacji \u2014 bierzesz kart\u0119, ale bez +reputacji / zm\u0119czenia i gra si\u0119 <strong>nie ko\u0144czy</strong>."}</p>
 `;
   }
-  function phase3(isSolo4) {
+  function phase3(isSolo5) {
     return `
   <ol class="checklist">
     <li><strong>Opcjonalnie</strong> odrzu\u0107 dowoln\u0105 liczb\u0119 kart z r\u0119ki (instrukcja).</li>
     <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 tasuj odrzucone.</li>
     <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole \u22121/+1 \u2014 <em>nie p\u0142acisz z\u0142otem</em>. We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
-    ${isSolo4 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
+    ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
   </ol>
   <p class="tip">Limit r\u0119ki: <strong>7</strong>. Kupno jest standardowo obowi\u0105zkowe \u2014 <em>FAQ Rebel:</em> je\u015Bli obiektywnie nie mo\u017Cesz kupi\u0107, pomijasz.</p>
-  ${isSolo4 ? `<p class="lead">Koniec tury \u2014 zaznacz +1 tur\u0119, potem zn\xF3w Faza I.</p>
+  ${isSolo5 ? `<p class="lead">Koniec tury \u2014 zaznacz +1 tur\u0119, potem zn\xF3w Faza I.</p>
          <p class="tip">Wygrana: 3 pokonane potwory + trofeum atrybutu \u2192 tabela wyniku (\u0179r\xF3d\u0142a / \u015Aci\u0105ga).</p>` : `<p class="lead">Koniec tury \u2014 nast\u0119pny gracz zgodnie z zegarem.</p>`}
 `;
   }
@@ -1049,13 +1049,13 @@
   </ul>
   ${TRAIL_HELP}
 `;
-  function quickRef(isSolo4) {
+  function quickRef(isSolo5) {
     return `
   <h3>Z\u0142ota zasada</h3>
   <p>Tekst na kartach ma pierwsze\u0144stwo przed instrukcj\u0105.</p>
   <h3>Struktura tury</h3>
   <p><strong>I</strong> ruch i akcje \u2192 <strong>II</strong> walka / medytacja / eksploracja \u2192 <strong>III</strong> dob\xF3r i obowi\u0105zkowy zakup.</p>
-  ${isSolo4 ? `<h3>Solo \u2014 skr\xF3t r\xF3\u017Cnic</h3>
+  ${isSolo5 ? `<h3>Solo \u2014 skr\xF3t r\xF3\u017Cnic</h3>
          <ul class="checklist">
            <li>Start: 3 z\u0142ota, 5 kart; potwory I+II+III; 1 odkryte trofeum atrybutu.</li>
            <li>Poker: vs tabela nagr\xF3d.</li>
@@ -1729,11 +1729,11 @@
     </div>
   `;
   }
-  function exploreGuideHtml(loc, isSolo4) {
+  function exploreGuideHtml(loc, isSolo5) {
     const locBlock = loc ? locationActionGuideHtml(loc, {
       heading: "Znaki na Twoim polu (przypomnienie \u2014 to by\u0142a faza I)"
     }) : `<p class="note">Nie masz ustawionej lokacji \u2014 ustaw j\u0105 na Stole, \u017Ceby zobaczy\u0107 znaki pola.</p>`;
-    const phase2 = isSolo4 ? `
+    const phase2 = isSolo5 ? `
       <ol class="checklist">
         <li>Wybierz tali\u0119: <strong>miasto</strong> albo <strong>dzikie ost\u0119py</strong>.</li>
         <li>Dobierz kart\u0119 sam.</li>
@@ -1758,7 +1758,7 @@
     ${locBlock}
   `;
   }
-  function nowDoingGuideHtml(player, { isSolo: isSolo4 = false } = {}) {
+  function nowDoingGuideHtml(player, { isSolo: isSolo5 = false } = {}) {
     const loc = player?.locationId ? locById(player.locationId) : null;
     const now = player?.nowDoing || "czekam";
     if (now === "faza1") {
@@ -1780,7 +1780,7 @@
       </div>`;
     }
     if (now === "eksploracja") {
-      return `<div class="guide-inline">${exploreGuideHtml(loc, isSolo4)}</div>`;
+      return `<div class="guide-inline">${exploreGuideHtml(loc, isSolo5)}</div>`;
     }
     if (now === "walka") {
       return `<div class="guide-inline"><p class="tip">Id\u017A do zak\u0142adki <strong>Tura \u2192 Faza II \u2192 Walka</strong> \u2014 tam jest rozpisane krok po kroku (tarcza \u2260 \u015Bmier\u0107).</p></div>`;
@@ -2643,7 +2643,7 @@
     if (lv === "I") return "II";
     return "III";
   }
-  function monsterFightOutcomePlan({ kind, isSolo: isSolo4, loc, monster }) {
+  function monsterFightOutcomePlan({ kind, isSolo: isSolo5, loc, monster }) {
     const level = normalizeMonsterLevel(monster?.level);
     const terrain = loc?.terrain || null;
     const terrainLabel = terrain ? TERRAIN[terrain]?.label || terrain : "?";
@@ -2684,7 +2684,7 @@
         )}</strong> \u2014 dobierz \u017Ceton obszaru tego terenu i wpisz jego numer poni\u017Cej.`
       };
     }
-    if (isSolo4) {
+    if (isSolo5) {
       return {
         kind,
         removeMonster: true,
@@ -2830,7 +2830,7 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function mapSvgHtml(board, roster, {
-    schoolById: schoolById5,
+    schoolById: schoolById6,
     highlightFromId,
     showDisclaimer = false,
     popupHtml = null,
@@ -3090,9 +3090,9 @@
       selectedCostId: mp.costId || null
     });
   }
-  function playerTrackerHtml(roster, { schoolById: schoolById5, activeIndex, START_RESOURCES: START_RESOURCES2, players, isSolo: isSolo4 }) {
+  function playerTrackerHtml(roster, { schoolById: schoolById6, activeIndex, START_RESOURCES: START_RESOURCES2, players, isSolo: isSolo5 }) {
     return roster.map((p, i) => {
-      const school = schoolById5(p.schoolId);
+      const school = schoolById6(p.schoolId);
       const iconFn = SCHOOL_ICON[p.schoolId] || ICO.specialty;
       const loc = p.locationId ? locById(p.locationId) : null;
       const fat = fatigueForReputation(Math.min(4, (p.reputation || 0) + 1));
@@ -3100,7 +3100,7 @@
       const afterFat = handAfterFatigue(p.cards || 0, nextRep);
       const draw = phase3DrawHint(p.cards || 0);
       const start = START_RESOURCES2[players]?.[i] || { cards: 5, gold: 3 };
-      const guide = nowDoingGuideHtml(p, { isSolo: !!isSolo4 });
+      const guide = nowDoingGuideHtml(p, { isSolo: !!isSolo5 });
       return `
         <article class="tracker-card ${i === activeIndex ? "tracker-active" : ""}" data-track="${i}">
           <header>
@@ -3261,7 +3261,7 @@
   function startResourcesFor(players, index) {
     return START_RESOURCES[players]?.[index] || { cards: 5, gold: 3 };
   }
-  function meditationStatus(player, { isSolo: isSolo4 = false } = {}) {
+  function meditationStatus(player, { isSolo: isSolo5 = false } = {}) {
     ensureCombatTrack(player);
     const readyAttrs = ATTR_KEYS.filter((a) => (player.attrs[a.id] || 1) >= 5).map((a) => a.id);
     const owned = new Set(player.attrTrophies || []);
@@ -3273,17 +3273,17 @@
       available,
       owned: [...owned],
       reason: can ? `Mo\u017Cesz medytowa\u0107: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V.` : readyAttrs.length ? "Masz atrybut na V, ale to trofeum ju\u017C masz \u2014 medytacja zablokowana." : "Medytacja zablokowana: \u017Caden atrybut nie jest na poziomie V.",
-      soloNote: isSolo4 ? "Solo: we\u017A odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora." : "Multi: trofeum ze stosu atrybut\xF3w. 4. reputacja z medytacji nie ko\u0144czy gry."
+      soloNote: isSolo5 ? "Solo: we\u017A odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora." : "Multi: trofeum ze stosu atrybut\xF3w. 4. reputacja z medytacji nie ko\u0144czy gry."
     };
   }
-  function phase2FightOptions(player, { board, roster = [], isSolo: isSolo4 = false } = {}) {
+  function phase2FightOptions(player, { board, roster = [], isSolo: isSolo5 = false } = {}) {
     const locId = player?.locationId || null;
     const m = locId ? board?.monsters?.[locId] : null;
     const canMonster = Boolean(locId && m && m.count > 0);
     const others = (roster || []).filter(
       (r) => r && r !== player && r.locationId && locId && r.locationId === locId
     );
-    const canWitcher = !isSolo4 && others.length > 0;
+    const canWitcher = !isSolo5 && others.length > 0;
     const can = canMonster || canWitcher;
     let reason;
     if (!locId) {
@@ -3931,9 +3931,9 @@
     </div>
   `;
   }
-  function exploreResolveHtml({ deck, isSolo: isSolo4, player }) {
+  function exploreResolveHtml({ deck, isSolo: isSolo5, player }) {
     const deckLabel = deck === "wilds" ? "dzikie ost\u0119py" : "miasto";
-    const steps = isSolo4 ? `
+    const steps = isSolo5 ? `
       <ol class="checklist">
         <li>Dobierz kart\u0119 z talii <strong>${escapeHtml4(deckLabel)}</strong> (sam).</li>
         <li>Zakryj rezultaty \u2014 czytaj tylko wst\u0119p i 2 opcje.</li>
@@ -4065,7 +4065,7 @@
     </div>
   `;
   }
-  function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, isSolo: isSolo4 } = {}) {
+  function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, isSolo: isSolo5 } = {}) {
     if (!player) return "";
     const loc = player.locationId ? locById(player.locationId) : null;
     const quests = ensureQuests(player);
@@ -4073,7 +4073,7 @@
     const gold = player.gold ?? 0;
     const elixirs = player.elixirs ?? 0;
     const hint = phase3Hint || {};
-    const turnLine = turnNumber != null ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo4 ? ' <span class="note">(helper liczy automatycznie)</span>' : ""}</li>` : "";
+    const turnLine = turnNumber != null ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo5 ? ' <span class="note">(helper liczy automatycznie)</span>' : ""}</li>` : "";
     return `
     <div class="guide-box turn-summary">
       <p class="step-kicker" style="margin:0">Koniec tury \u2014 podsumowanie</p>
@@ -4345,3905 +4345,31 @@
     });
   }
 
-  // js/lexicon.js
-  var ATTRIBUTES = [
-    {
-      id: "atak",
-      name: "Atak",
-      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart."
-    },
-    {
-      id: "obrona",
-      name: "Obrona",
-      body: "Limit tarczy. +1 obrona \u2192 natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
-    },
-    {
-      id: "alchemia",
-      name: "Alchemia",
-      body: "+1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry."
-    },
-    {
-      id: "zdolnosc",
-      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
-      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
-    }
-  ];
-  var SCHOOL_SPECIALTIES = [
-    {
-      id: "wilk",
-      name: "Szko\u0142a Wilka \u2014 szermierka",
-      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty (wg ikon na torze)."
-    },
-    {
-      id: "gryf",
-      name: "Szko\u0142a Gryfa \u2014 magia",
-      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119."
-    },
-    {
-      id: "niedzwiedz",
-      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
-      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119 (wg ikon)."
-    },
-    {
-      id: "kot",
-      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
-      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce."
-    },
-    {
-      id: "zmija",
-      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
-      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107."
-    }
-  ];
-  var COMBAT_STEPS = `
-  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
-  <ol class="checklist">
-    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
-    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
-    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
-    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop.</li>
-  </ol>
-  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
-  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
-  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
-`;
-  var LEVEL_UP = `
-  <h3>Awans poziomu wied\u017Amina</h3>
-  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
-  <ul class="checklist">
-    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
-    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
-    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
-    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
-  </ul>
-`;
-  var TRAIL_LEXICON = `
-  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
-  <ul class="checklist">
-    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
-    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
-    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
-    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
-  </ul>
-`;
-  var WHAT_WE_DONT_HAVE = `
-  <h3>Czego helper NIE zast\u0105pi</h3>
-  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
-  <ul class="checklist">
-    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (helper prowadzi procedur\u0119 walki).</li>
-    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
-    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
-    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (helper m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
-  </ul>
-  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
-`;
-  function lexiconHtml() {
-    const attrs = ATTRIBUTES.map(
-      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
-    ).join("");
-    const schools = SCHOOL_SPECIALTIES.map(
-      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
-    ).join("");
-    return `
-    ${WHAT_WE_DONT_HAVE}
-    <h3>Atrybuty (wszyscy)</h3>
-    <ul class="checklist">${attrs}</ul>
-    ${LEVEL_UP}
-    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
-    <ul class="checklist">${schools}</ul>
-    <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
-    ${TRAIL_LEXICON}
-    ${COMBAT_STEPS}
-  `;
-  }
-
-  // js/views/reference.js
-  function renderRef(c) {
-    const { shell: shell4, isSolo: isSolo4, go: go4, startNewAdventure: startNewAdventure3, appEl: appEl4 } = c;
-    shell4(`
-    <section class="panel">
-      <p class="step-kicker">Na szybko</p>
-      <h1>\u015Aci\u0105ga${isSolo4() ? " \xB7 solo" : ""}</h1>
-      ${quickRef(isSolo4())}
-      ${LOCATION_ACTIONS}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Wr\xF3\u0107 do tury</button>
-        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a i FAQ</button>
-        <button class="btn btn-secondary" id="reset">Wyczy\u015B\u0107 zapis</button>
-      </div>
-    </section>
-  `);
-    appEl4.querySelector("#to-turn").addEventListener("click", () => go4("turn"));
-    appEl4.querySelector("#to-sources").addEventListener("click", () => go4("sources"));
-    appEl4.querySelector("#reset").addEventListener("click", () => {
-      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis helpera (gracze, mapa, reputacja)?")) return;
-      startNewAdventure3();
-    });
-  }
-  function renderIcons(c) {
-    const { shell: shell4, go: go4, appEl: appEl4 } = c;
-    shell4(`
-    <section class="panel">
-      <p class="step-kicker">\u015Aci\u0105ga symboli</p>
-      <h1>Ikony</h1>
-      ${iconsLegendHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-lexicon">Leksykon szk\xF3\u0142</button>
-      </div>
-    </section>
-  `);
-    appEl4.querySelector("#to-turn").addEventListener("click", () => go4("turn"));
-    appEl4.querySelector("#to-lexicon").addEventListener("click", () => go4("lexicon"));
-  }
-  function renderLexicon(c) {
-    const { shell: shell4, go: go4, appEl: appEl4, activePlayer: activePlayer3, escapeHtml: escapeHtml6 } = c;
-    const schoolId = activePlayer3()?.schoolId;
-    const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
-    shell4(`
-    <section class="panel">
-      <p class="step-kicker">Podstawka \xB7 przy stole</p>
-      <h1>Leksykon</h1>
-      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml6(activePlayer3().name)}):</strong> ${mine.name}<br>${mine.body}</p>` : ""}
-      ${lexiconHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a / FAQ</button>
-      </div>
-    </section>
-  `);
-    appEl4.querySelector("#to-turn").addEventListener("click", () => go4("turn"));
-    appEl4.querySelector("#to-sources").addEventListener("click", () => go4("sources"));
-  }
-  function renderSources(c) {
-    const { shell: shell4, go: go4, appEl: appEl4 } = c;
-    shell4(`
-    <section class="panel">
-      <p class="step-kicker">Weryfikacja zasad</p>
-      <h1>\u0179r\xF3d\u0142a, filmy, FAQ</h1>
-      ${sourcesHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-home">Wr\xF3\u0107</button>
-      </div>
-    </section>
-  `);
-    appEl4.querySelector("#to-home").addEventListener("click", () => go4("home"));
-  }
-
-  // js/player-board-action-deck.js
-  var CARD_ASPECT2 = ACTION_CARD_ASPECT_W / ACTION_CARD_ASPECT_H;
-  function deckCardImg(src, fallbackSrc) {
-    const v = ACTION_DECK_ASSET_V;
-    return `<img class="pb-prep-card__img" src="${src}?v=${v}" data-fallback="${fallbackSrc}?v=${v}" alt="" decoding="async" />`;
-  }
-  function playerBoardActionDeckMainHtml({ boardSrc, boardV }) {
-    const sc = schoolActionDeckPrepScenario();
-    const cardSrcs = guideActionDeckShuffleSrcs(sc.poolSize);
-    const cardFallback = guideActionDeckFallbackSrc();
-    const logoHint = guideActionDeckLogoHintSrc();
-    const hintCard = guideActionDeckHintCardSrc();
-    const logoHintBesideDeck = logoHint && hintCard ? `<aside class="pb-action-school-mark pb-action-school-mark--deck-corner" aria-hidden="true">
-        <div class="pb-action-school-mark__sample">
-          <img class="pb-action-school-mark__face" src="${hintCard}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
-          <img class="pb-action-school-mark__logo pb-action-school-mark__logo--pulse" src="${logoHint}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
-        </div>
-      </aside>` : "";
-    const shuffleCards = cardSrcs.map(
-      (src, i) => `
-    <div class="pb-prep-shuffle-card pb-action-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
-      ${deckCardImg(src, cardFallback)}
-    </div>`
-    ).join("");
-    return `
-    <div class="player-board-prep-layout player-board-action-layout" id="pb-action-layout">
-      <div class="player-board-prep-stage player-board-action-stage">
-        <header class="player-board-prep-panel player-board-prep-panel--action-caption">
-          <h2 class="player-board-prep-panel__title">${sc.title}</h2>
-          <p class="player-board-prep-panel__body">${sc.instruction}</p>
-        </header>
-        <div class="player-board-action-compose" style="--pb-board-width: ${ACTION_DECK_BOARD_WIDTH_FRAC}">
-          <figure class="player-board-scan" id="player-board-scan">
-            <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--action-deck">
-              <img
-                class="player-board-scan__img"
-                src="${boardSrc}?v=${boardV}"
-                alt=""
-                width="1024"
-                height="425"
-                loading="eager"
-                decoding="async"
-              />
-              <div class="player-board-action-deck-zone">
-                <div class="player-board-action-shuffle-wrap">
-                  ${logoHintBesideDeck}
-                  <div class="pb-prep-shuffle pb-action-shuffle" id="pb-action-shuffle" aria-hidden="true">
-                    ${shuffleCards}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </figure>
-        </div>
-      </div>
-    </div>`;
-  }
-  function sleep(ms) {
-    return new Promise((r) => window.setTimeout(r, ms));
-  }
-  function remixActionShuffleFaces(root) {
-    const pool = [...guideActionDeckShuffleSrcs()];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const v = ACTION_DECK_ASSET_V;
-    const fb = guideActionDeckFallbackSrc();
-    root.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
-      const src = pool[i % pool.length];
-      img.src = `${src}?v=${v}`;
-      img.setAttribute("data-fallback", `${fb}?v=${v}`);
-    });
-  }
-  function bindPrepCardImages(root) {
-    root.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
-      img.addEventListener(
-        "error",
-        () => {
-          const fb = img.getAttribute("data-fallback");
-          if (fb && img.src !== fb) img.src = fb;
-        },
-        { once: true }
-      );
-    });
-  }
-  function bindActionDeckLayoutSync(root) {
-    const stack = root.querySelector(".player-board-scan__stack--action-deck");
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    const wrap = root.querySelector(".player-board-action-shuffle-wrap");
-    const zone = root.querySelector(".player-board-action-deck-zone");
-    if (!stack || !shuffle || !wrap) return () => {
-    };
-    const img = stack.querySelector(".player-board-scan__img");
-    const sync = () => {
-      const boardRect = (img || stack).getBoundingClientRect();
-      const boardW = boardRect.width;
-      const boardH = boardRect.height;
-      if (boardH < 40 || boardW < 40) return;
-      let cardH = boardH * ACTION_DECK_CARD_BOARD_HEIGHT_FRAC;
-      let cardW = cardH * CARD_ASPECT2;
-      shuffle.style.setProperty("--pb-shuffle-w", `${cardW}px`);
-      shuffle.style.setProperty("--pb-shuffle-h", `${cardH}px`);
-      shuffle.style.width = `${cardW}px`;
-      shuffle.style.height = `${cardH}px`;
-      wrap.style.setProperty("--pb-shuffle-w", `${cardW}px`);
-      wrap.style.setProperty("--pb-shuffle-h", `${cardH}px`);
-      const hintGap = ACTION_DECK_HINT_GAP_PX + cardW * ACTION_DECK_HINT_EXTRA_GAP_CARD_W_FRAC;
-      wrap.style.setProperty("--pb-hint-gap", `${hintGap}px`);
-      if (zone) {
-        zone.style.left = `${ACTION_DECK_SLOT.leftFrac * 100}%`;
-        zone.style.top = "50%";
-        zone.style.width = "auto";
-        zone.style.height = "auto";
-        zone.style.bottom = "auto";
-        const shiftLeftPx = boardW * ACTION_DECK_CARDS_SHIFT_LEFT_FRAC + cardW * ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC;
-        const shiftDownPx = boardH * ACTION_DECK_CARDS_SHIFT_DOWN_FRAC;
-        zone.style.transform = `translate(${-shiftLeftPx}px, calc(-50% + ${shiftDownPx}px))`;
-        const hintAside = root.querySelector(".pb-action-school-mark--deck-corner");
-        if (hintAside) hintAside.style.transform = "";
-        requestAnimationFrame(() => {
-          const caption = root.querySelector(".player-board-prep-panel--action-caption");
-          const hint = root.querySelector(".pb-action-school-mark__sample");
-          if (!caption || !hint || !hintAside) return;
-          const delta = Math.round(hint.getBoundingClientRect().left - caption.getBoundingClientRect().left);
-          if (Math.abs(delta) > 1) {
-            hintAside.style.transform = `translateX(${-delta}px)`;
-          }
-        });
-      }
-    };
-    const ro = new ResizeObserver(() => sync());
-    ro.observe(stack);
-    if (img) {
-      ro.observe(img);
-      if (!img.complete) img.addEventListener("load", sync, { once: true });
-    }
-    sync();
-    requestAnimationFrame(sync);
-    return () => ro.disconnect();
-  }
-  function bindSchoolActionDeckStep(root) {
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    bindPrepCardImages(root);
-    remixActionShuffleFaces(root);
-    const disconnectLayout = bindActionDeckLayoutSync(root);
-    if (!shuffle) {
-      disconnectLayout();
-      return disconnectLayout;
-    }
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let stop = false;
-    if (reduce) {
-      shuffle.classList.add("is-idle");
-      return disconnectLayout;
-    }
-    async function runShufflePasses() {
-      for (let pass = 0; pass < 3 && !stop; pass++) {
-        remixActionShuffleFaces(root);
-        shuffle.classList.remove("is-shuffling");
-        void shuffle.offsetWidth;
-        shuffle.classList.add("is-shuffling");
-        await sleep(850);
-        shuffle.classList.remove("is-shuffling");
-        await sleep(180);
-      }
-    }
-    async function loop() {
-      shuffle.classList.add("is-idle");
-      while (!stop) {
-        await runShufflePasses();
-        if (stop) break;
-        await sleep(700);
-      }
-    }
-    loop();
-    return () => {
-      stop = true;
-      disconnectLayout();
-    };
-  }
-
-  // js/player-board-trophies.js
-  function trophyCardImg(back) {
-    return `<img class="pb-trophy-card__img" src="${back}?v=1" data-fallback="${TROPHY_BACK_FALLBACK}?v=1" alt="" decoding="async" />`;
-  }
-  function playerBoardTrophyMainHtml({
-    boardSrc,
-    boardV,
-    schoolId,
-    playerCount
-  }) {
-    const sc = schoolTrophyPrepScenario(playerCount);
-    const back = schoolTrophyBackSrc(schoolId);
-    const shuffleCards = Array.from({ length: sc.poolSize }, (_, i) => `
-    <div class="pb-trophy-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
-      ${trophyCardImg(back)}
-    </div>`).join("");
-    return `
-    <div class="player-board-trophy-layout" id="pb-trophy-layout" data-pick="${sc.pickCount}">
-      <div class="player-board-trophy-layout__mat">
-        <figure class="player-board-scan" id="player-board-scan">
-          <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--trophy">
-            <div class="pb-trophy-under" id="pb-trophy-under" aria-hidden="true"></div>
-            <div class="pb-trophy-fly-layer" id="pb-trophy-fly" aria-hidden="true"></div>
-            <img
-              class="player-board-scan__img"
-              src="${boardSrc}?v=${boardV}"
-              alt=""
-              width="1024"
-              height="425"
-              loading="eager"
-              decoding="async"
-            />
-            <div class="pb-trophy-insert-slot" id="pb-trophy-insert-slot" aria-hidden="true"></div>
-            <div class="pb-trophy-edge" id="pb-trophy-edge" aria-hidden="true"></div>
-          </div>
-        </figure>
-      </div>
-      <div class="player-board-trophy-aside">
-        <aside class="player-board-trophy-panel">
-          <h2 class="player-board-trophy-panel__title">${sc.title}</h2>
-          <p class="player-board-trophy-panel__body">${sc.instruction}</p>
-        </aside>
-        <div class="player-board-trophy-shuffle-col">
-          <div class="pb-trophy-shuffle" id="pb-trophy-shuffle" aria-hidden="true">
-            ${shuffleCards}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function sleep2(ms) {
-    return new Promise((r) => window.setTimeout(r, ms));
-  }
-  function waitTransition(el, prop = "transform") {
-    return new Promise((resolve) => {
-      let done = false;
-      const finish = (ev) => {
-        if (ev && ev.propertyName && ev.propertyName !== prop) return;
-        if (done) return;
-        done = true;
-        el.removeEventListener("transitionend", finish);
-        resolve();
-      };
-      el.addEventListener("transitionend", finish);
-      window.setTimeout(finish, 820);
-    });
-  }
-  function layoutFlyCard(card, from, to, w, h, { fly = false } = {}) {
-    card.style.setProperty("--w", `${w}px`);
-    card.style.setProperty("--h", `${h}px`);
-    card.style.setProperty("--x0", `${from.x}px`);
-    card.style.setProperty("--y0", `${from.y}px`);
-    card.style.setProperty("--x1", `${to.x}px`);
-    card.style.setProperty("--y1", `${to.y}px`);
-    card.classList.toggle("is-flying", Boolean(fly));
-  }
-  function measureTargets(stack, shuffle, slot) {
-    const sr = stack.getBoundingClientRect();
-    const dr = shuffle.getBoundingClientRect();
-    const sl = slot.getBoundingClientRect();
-    const deckX = dr.left - sr.left + dr.width / 2;
-    const deckY = dr.top - sr.top + dr.height / 2;
-    const edgeY = sl.bottom - sr.top;
-    const slotLeft = sl.left - sr.left;
-    const slotW = sl.width;
-    return { sr, deckX, deckY, edgeY, slotLeft, slotW };
-  }
-  function bindTrophyCardImages(root) {
-    root.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
-      img.addEventListener(
-        "error",
-        () => {
-          const fb = img.getAttribute("data-fallback");
-          if (fb && img.src !== fb) img.src = fb;
-        },
-        { once: true }
-      );
-    });
-  }
-  function bindSchoolTrophyStep(root, opts) {
-    const layout = root.querySelector("#pb-trophy-layout");
-    const shuffle = root.querySelector("#pb-trophy-shuffle");
-    const stack = root.querySelector(".player-board-scan__stack--trophy");
-    const slot = root.querySelector("#pb-trophy-insert-slot");
-    const fly = root.querySelector("#pb-trophy-fly");
-    const under = root.querySelector("#pb-trophy-under");
-    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src") || `${TROPHY_BACK_FALLBACK}?v=1`;
-    bindTrophyCardImages(root);
-    if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
-      return;
-    }
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let stop = false;
-    const pickCount = opts.pickCount;
-    async function runShufflePasses() {
-      for (let pass = 0; pass < 3 && !stop; pass++) {
-        shuffle.classList.remove("is-shuffling");
-        void shuffle.offsetWidth;
-        shuffle.classList.add("is-shuffling");
-        await sleep2(850);
-        shuffle.classList.remove("is-shuffling");
-        await sleep2(180);
-      }
-    }
-    async function flyCardsIn() {
-      fly.replaceChildren();
-      under.replaceChildren();
-      const { sr, deckX, deckY, edgeY, slotLeft, slotW } = measureTargets(
-        stack,
-        shuffle,
-        slot
-      );
-      const targetW = Math.min(sr.width * 0.2, slotW * 0.92);
-      const targetH = targetW * (819 / 532);
-      const startW = targetW * 0.42;
-      const startH = startW * (819 / 532);
-      const tx = slotLeft + (slotW - targetW) / 2;
-      const stackStep = pickCount > 1 ? Math.min(targetH * 0.17, 32) : 0;
-      for (let i = 0; i < pickCount && !stop; i++) {
-        const el = document.createElement("div");
-        el.className = "pb-trophy-fly-card";
-        el.style.setProperty("--stack-i", String(i));
-        el.innerHTML = trophyCardImg(back);
-        fly.appendChild(el);
-        bindTrophyCardImages(el);
-        const ty = edgeY - targetH / 2 + i * stackStep;
-        const from = { x: deckX - startW / 2, y: deckY - startH / 2 };
-        const midDeck = { x: deckX - targetW / 2, y: deckY - targetH / 2 };
-        const to = { x: tx, y: ty };
-        layoutFlyCard(el, from, from, startW, startH);
-        el.style.opacity = "1";
-        await sleep2(40);
-        void el.offsetWidth;
-        layoutFlyCard(el, midDeck, to, targetW, targetH, { fly: true });
-        await waitTransition(el);
-        if (stop) break;
-        el.classList.remove("is-flying");
-        el.classList.add("is-inserted");
-        under.appendChild(el);
-      }
-      await sleep2(2200);
-      fly.replaceChildren();
-      under.replaceChildren();
-    }
-    async function loop() {
-      shuffle.classList.add("is-idle");
-      if (reduce) {
-        slot.classList.add("is-static-demo");
-        return;
-      }
-      while (!stop) {
-        await runShufflePasses();
-        if (stop) break;
-        await flyCardsIn();
-        await sleep2(600);
-      }
-    }
-    loop();
-    return () => {
-      stop = true;
-    };
-  }
-
-  // js/player-board-figure-prep.js
-  var PYRAMID_TOP_IDX = [0, 1];
-  var PYRAMID_BOT_IDX = [2, 3, 4];
-  function playerBoardFigurePrepScenario() {
-    return {
-      title: "Figurka, podstawka i \u017Ceton szko\u0142y",
-      instruction: "Wybierz figurk\u0119 wied\u017Amina z pude\u0142ka. Za\u0142\xF3\u017C na figurk\u0119 podstawk\u0119 w kolorze szko\u0142y oraz wyci\u0105gnij \u017Ceton szko\u0142y wied\u017Ami\u0144skiej."
-    };
-  }
-  function prepImg(src, fallback, className) {
-    const v = MAP_PREP_PAWN_ASSET_V;
-    return `<img class="pb-figure-prep-img ${className}" src="${src}?v=${v}" data-fallback="${fallback}?v=${v}" alt="" decoding="async" />`;
-  }
-  function pyramidHtml(cellFn) {
-    const row = (indices) => `<ul class="pb-figure-pyramid__row" role="list">${indices.map((i) => cellFn(SCHOOLS[i])).join("")}</ul>`;
-    return `
-    <div class="pb-figure-pyramid">
-      ${row(PYRAMID_TOP_IDX)}
-      ${row(PYRAMID_BOT_IDX)}
-    </div>`;
-  }
-  function basePlateHtml(school) {
-    const v = MAP_PREP_PAWN_ASSET_V;
-    return `
-    <li class="pb-figure-plate pb-figure-plate--base" data-school="${school.id}">
-      <img
-        class="pb-figure-prep-img pb-figure-base-plate-img pb-figure-base-plate-img--${school.id}"
-        src="${PAWN_BASE_RING_SRC}?v=${v}"
-        data-fallback="${PAWN_BASE_RING_SRC}?v=${v}"
-        alt=""
-        decoding="async"
-      />
-    </li>`;
-  }
-  function tokenPlateHtml(school, tokFb) {
-    return `
-    <li class="pb-figure-plate pb-figure-plate--token" data-school="${school.id}">
-      ${prepImg(schoolRepTokenSrc(school.id), tokFb, "pb-figure-plate__token")}
-    </li>`;
-  }
-  function basesPyramidHtml() {
-    return pyramidHtml((s) => basePlateHtml(s));
-  }
-  function tokensPyramidHtml(tokFb) {
-    return pyramidHtml((s) => tokenPlateHtml(s, tokFb));
-  }
-  function playerBoardFigureMainHtml({
-    schoolId,
-    schoolName,
-    playerName,
-    playerSlot,
-    solo
-  }) {
-    const sc = playerBoardFigurePrepScenario();
-    const tokFb = schoolRepTokenFallbackSrc();
-    return `
-    <div class="player-board-figure-layout" id="pb-figure-layout" data-school="${schoolId}">
-      <header class="player-board-prep-panel player-board-figure-caption">
-        <h2 class="player-board-prep-panel__title">${sc.title}</h2>
-        <p class="player-board-prep-panel__body">${sc.instruction}</p>
-      </header>
-      <div class="pb-figure-stage" aria-hidden="true">
-        <div class="pb-figure-col pb-figure-col--pick">
-          <p class="pb-figure-col__label">Figurka</p>
-          <div class="pb-figure-pick-frame">
-            ${prepImg(WITCHER_FIGURE_SRC, WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
-          </div>
-        </div>
-        <div class="pb-figure-col pb-figure-col--stand">
-          <p class="pb-figure-col__label">Podstawki</p>
-          <div class="pb-figure-stand">${basesPyramidHtml()}</div>
-        </div>
-        <div class="pb-figure-col pb-figure-col--tokens">
-          <p class="pb-figure-col__label">\u017Betony szk\xF3\u0142</p>
-          <div class="pb-figure-token-mount">${tokensPyramidHtml(tokFb)}</div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function bindPlayerBoardFigureStep(root) {
-    root.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
-      img.addEventListener(
-        "error",
-        () => {
-          const fb = img.getAttribute("data-fallback");
-          if (!fb) return;
-          if (img.src !== fb) img.src = fb;
-        },
-        { once: true }
-      );
-    });
-  }
-
-  // js/start-resources-screen.js
-  var RES_OPTS = { cardHeight: 140, coinSize: 56 };
-  function schoolById2(id) {
-    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
-  }
-  function schoolArtSrc2(id) {
-    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
-  }
-  function dealItemHtml(player, index, playerCount) {
-    const res = startResourcesFor(playerCount, index);
-    const sid = player.schoolId || SCHOOLS[0].id;
-    const school = schoolById2(sid);
-    return `
-    <li class="deal-item order-item" data-idx="${index}">
-      <span class="order-pos">${index + 1}</span>
-      <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" aria-hidden="true">
-        <img class="school-art school-art--${sid}" src="${schoolArtSrc2(sid)}" alt="" width="72" height="72" decoding="async" />
-      </span>
-      <strong class="order-name">${escapeHtmlLite(player.name)}</strong>
-      <span class="order-school">${escapeHtmlLite(school.short)}</span>
-      ${orderStartResourcesHtml(res.cards, res.gold, RES_OPTS)}
-    </li>`;
-  }
-  function startResourcesDealIntro(solo) {
-    if (solo) {
-      return {
-        title: "Dobierz karty i z\u0142oto",
-        lead: "We\u017A podane poni\u017Cej karty z talii akcji oraz z\u0142oto z banku i u\u0142\xF3\u017C je na planszecie."
-      };
-    }
-    return {
-      title: "Dobierz karty i z\u0142oto",
-      lead: ""
-    };
-  }
-  function startResourcesDealListHtml({ roster, playerCount }) {
-    const list = roster || [];
-    return `
-    <ul class="deal-list order-list" data-count="${list.length}" style="--order-cols:${list.length}">
-      ${list.map((p, i) => dealItemHtml(p, i, playerCount)).join("")}
-    </ul>`;
-  }
-
-  // js/screen-transition.js
-  var FLOW_DURATION_MS = 380;
-  function motionEnabled() {
-    return typeof window.matchMedia !== "function" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-  function viewTransitionsSupported() {
-    return typeof document.startViewTransition === "function";
-  }
-  function legacyPanelLeaveThen(next) {
-    const appEl4 = document.getElementById("app");
-    const panel = appEl4?.querySelector(".panel");
-    if (!panel || !motionEnabled()) {
-      next();
-      return Promise.resolve();
-    }
-    if (panel.classList.contains("is-leaving")) {
-      return new Promise((resolve) => {
-        window.setTimeout(() => {
-          next();
-          resolve();
-        }, FLOW_DURATION_MS + 30);
-      });
-    }
-    panel.classList.add("is-leaving");
-    return new Promise((resolve) => {
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        panel.removeEventListener("animationend", onEnd);
-        next();
-        resolve();
-      };
-      const onEnd = (event) => {
-        if (event.target === panel) finish();
-      };
-      panel.addEventListener("animationend", onEnd);
-      window.setTimeout(finish, FLOW_DURATION_MS + 40);
-    });
-  }
-  function markPanelEntering() {
-    if (viewTransitionsSupported() || !motionEnabled()) return;
-    const appEl4 = document.getElementById("app");
-    const panel = appEl4?.querySelector(".panel");
-    if (!panel) return;
-    panel.classList.remove("is-leaving");
-    panel.classList.add("is-entering");
-    const done = () => {
-      panel.classList.remove("is-entering");
-      panel.removeEventListener("animationend", onEnd);
-    };
-    const onEnd = (event) => {
-      if (event.target === panel) done();
-    };
-    panel.addEventListener("animationend", onEnd);
-    window.setTimeout(done, FLOW_DURATION_MS + 50);
-  }
-  function runScreenTransition(update, { direction = "forward" } = {}) {
-    const root = document.documentElement;
-    if (!motionEnabled()) {
-      update();
-      return Promise.resolve();
-    }
-    root.dataset.vtDir = direction;
-    if (viewTransitionsSupported()) {
-      try {
-        const vt = document.startViewTransition(() => {
-          update();
-        });
-        return vt.finished.catch(() => {
-        }).finally(() => {
-          delete root.dataset.vtDir;
-        });
-      } catch {
-        delete root.dataset.vtDir;
-      }
-    }
-    return legacyPanelLeaveThen(() => {
-      update();
-      markPanelEntering();
-      delete root.dataset.vtDir;
-    });
-  }
-
-  // js/map-setup-pawns.js
-  function schoolById3(id) {
-    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
-  }
-  function mapPawnsPrepCopy() {
-    return {
-      title: "\u017Betony i figurki na mapie",
-      lead: "Po\u0142\xF3\u017C \u017Ceton szko\u0142y na polu <strong>0</strong> toru reputacji (lewy dolny r\xF3g mapy). Figurki wied\u017Amin\xF3w ustaw na obszarach startowych szk\xF3\u0142 \u2014 jak na podgl\u0105dzie."
-    };
-  }
-  function mapPawnsRosterHintHtml(roster) {
-    return (roster || []).map((p, i) => {
-      const sid = p.schoolId || SCHOOLS[0].id;
-      const school = schoolById3(sid);
-      const start = locById(schoolStartId(sid));
-      const where = start?.name || "\u2014";
-      return `<li><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong> \xB7 ${escapeHtmlLite(school.short)} \u2192 ${escapeHtmlLite(where)}</li>`;
-    }).join("");
-  }
-  function mapPawnsPrepPanelHtml({ roster }) {
-    const sc = mapPawnsPrepCopy();
-    const list = mapPawnsRosterHintHtml(roster);
-    return `
-    <div class="map-pawns-prep-caption player-board-prep-panel">
-      <h2 class="player-board-prep-panel__title">${sc.title}</h2>
-      <p class="player-board-prep-panel__body">${sc.lead}</p>
-      ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
-    </div>`;
-  }
-
-  // js/map/svg-projection.js
-  function projectSvgElementToHost(geomEl, hostEl) {
-    if (!geomEl || !hostEl || typeof geomEl.getBBox !== "function") return null;
-    const ctm = geomEl.getScreenCTM?.();
-    if (!ctm) return null;
-    let bb;
-    try {
-      bb = geomEl.getBBox();
-    } catch {
-      return null;
-    }
-    if (!(bb.width > 0) || !(bb.height > 0)) return null;
-    const hostR = hostEl.getBoundingClientRect();
-    const corners = [
-      [bb.x, bb.y],
-      [bb.x + bb.width, bb.y],
-      [bb.x + bb.width, bb.y + bb.height],
-      [bb.x, bb.y + bb.height]
-    ];
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const [x, y] of corners) {
-      const sx = ctm.a * x + ctm.c * y + ctm.e;
-      const sy = ctm.b * x + ctm.d * y + ctm.f;
-      minX = Math.min(minX, sx);
-      minY = Math.min(minY, sy);
-      maxX = Math.max(maxX, sx);
-      maxY = Math.max(maxY, sy);
-    }
-    if (!Number.isFinite(minX)) return null;
-    return {
-      left: minX - hostR.left,
-      top: minY - hostR.top,
-      width: maxX - minX,
-      height: maxY - minY
-    };
-  }
-
-  // js/map/coach-slot-metrics.js
-  function queryActionDeckSlot(searchRoot) {
-    if (!searchRoot) return null;
-    return queryMapSlot(searchRoot, MAP_SLOT.ACTION_POOL) || searchRoot.querySelector(".map-action-deck-slot") || searchRoot.querySelector(`.map-card-slot[data-slot="${ACTION_DECK_SLOT_ID}"]`);
-  }
-  function queryActionDeckLip(searchRoot) {
-    const slot = queryActionDeckSlot(searchRoot);
-    return slot?.querySelector(".map-action-deck-lip") || slot?.querySelector(".map-card-slot-lip") || null;
-  }
-  function resolveMapWrap(layerOrRoot) {
-    return layerOrRoot?.closest?.(".map-wrap") || layerOrRoot?.querySelector?.(".map-wrap") || null;
-  }
-  function pickSlotGeom(slotEl, metric) {
-    if (!slotEl) return null;
-    const lip = slotEl.querySelector?.(".map-card-slot-lip");
-    const well = slotEl.querySelector?.(".map-card-slot-well");
-    if (metric === "lip" && lip) return lip;
-    if (metric === "well" && well) return well;
-    return well || lip || slotEl;
-  }
-  function measureSvgGeomInLayer(positionRoot, geomEl) {
-    if (!positionRoot || !geomEl) return null;
-    const svg2 = geomEl.ownerSVGElement;
-    if (!svg2 || typeof geomEl.getBBox !== "function") return null;
-    let bb;
-    try {
-      bb = geomEl.getBBox();
-    } catch {
-      return null;
-    }
-    if (!(bb.width > 0) || !(bb.height > 0)) return null;
-    const ctm = geomEl.getScreenCTM?.();
-    if (!ctm) return null;
-    const pt = svg2.createSVGPoint();
-    const layerR = positionRoot.getBoundingClientRect();
-    const corners = [
-      [bb.x, bb.y],
-      [bb.x + bb.width, bb.y],
-      [bb.x + bb.width, bb.y + bb.height],
-      [bb.x, bb.y + bb.height]
-    ];
-    const xs = [];
-    const ys = [];
-    for (const [x, y] of corners) {
-      pt.x = x;
-      pt.y = y;
-      const sc = pt.matrixTransform(ctm);
-      xs.push(sc.x - layerR.left);
-      ys.push(sc.y - layerR.top);
-    }
-    const left = Math.min(...xs);
-    const top = Math.min(...ys);
-    const width = Math.max(...xs) - left;
-    const height = Math.max(...ys) - top;
-    if (width < 1 || height < 1) return null;
-    return { left, top, width, height };
-  }
-  function measureActionDeckLipFromViewBox(mapWrap, positionRoot) {
-    const svg2 = mapWrap?.querySelector?.(".map-svg");
-    if (!svg2 || !positionRoot) return null;
-    const ctm = svg2.getScreenCTM?.();
-    if (!ctm) return null;
-    const { x, y, w, h } = actionDeckLipSvgRect();
-    const pt = svg2.createSVGPoint();
-    const layerR = positionRoot.getBoundingClientRect();
-    const corners = [
-      [x, y],
-      [x + w, y],
-      [x + w, y + h],
-      [x, y + h]
-    ];
-    const xs = [];
-    const ys = [];
-    for (const [cx, cy] of corners) {
-      pt.x = cx;
-      pt.y = cy;
-      const sc = pt.matrixTransform(ctm);
-      xs.push(sc.x - layerR.left);
-      ys.push(sc.y - layerR.top);
-    }
-    const left = Math.min(...xs);
-    const top = Math.min(...ys);
-    const width = Math.max(...xs) - left;
-    const height = Math.max(...ys) - top;
-    if (width < 1 || height < 1) return null;
-    return { left, top, width, height };
-  }
-  function measureClientRectInLayer(positionRoot, target) {
-    const layerR = positionRoot.getBoundingClientRect();
-    const targetR = target.getBoundingClientRect();
-    if (layerR.width < 4 || targetR.width < 1) return null;
-    return {
-      left: targetR.left - layerR.left,
-      top: targetR.top - layerR.top,
-      width: targetR.width,
-      height: targetR.height
-    };
-  }
-  function measureSlotBoxInLayer(positionRoot, slotEl, { metric = "lip" } = {}) {
-    if (!positionRoot || !slotEl) return null;
-    const geom = pickSlotGeom(slotEl, metric);
-    if (geom instanceof SVGElement) {
-      const projected = projectSvgElementToHost(geom, positionRoot);
-      if (projected) return projected;
-    }
-    const fromSvg = measureSvgGeomInLayer(positionRoot, geom);
-    if (fromSvg) return fromSvg;
-    const mapWrap = resolveMapWrap(positionRoot);
-    if (metric === "lip" && slotEl.classList?.contains("map-action-deck-slot") && mapWrap) {
-      const fallback = measureActionDeckLipFromViewBox(mapWrap, positionRoot);
-      if (fallback) return fallback;
-    }
-    const target = geom || slotEl;
-    return measureClientRectInLayer(positionRoot, target);
-  }
-  function measureActionDeckLipBox(positionRoot, searchRoot) {
-    if (!positionRoot) return null;
-    const lip = queryActionDeckLip(searchRoot);
-    if (lip) {
-      const m = measureSvgGeomInLayer(positionRoot, lip);
-      if (m) return m;
-    }
-    const mapWrap = resolveMapWrap(positionRoot) || resolveMapWrap(searchRoot);
-    return mapWrap ? measureActionDeckLipFromViewBox(mapWrap, positionRoot) : null;
-  }
-
-  // js/map/overlay-layer.js
-  function getMapOverlayLayer(mapWrap) {
-    if (!mapWrap) return null;
-    return mapWrap.querySelector('[data-map-layer="overlay"]') || mapWrap;
-  }
-  function getMapPositionRoot(mapWrap) {
-    return getMapOverlayLayer(mapWrap) || mapWrap;
-  }
-  function mountCoachOverlays(preview) {
-    const mapWrap = preview?.querySelector?.(".map-wrap") ?? null;
-    const overlay = getMapOverlayLayer(mapWrap);
-    const positionRoot = getMapPositionRoot(mapWrap);
-    if (!preview || !overlay) {
-      return { mapWrap, overlay, positionRoot };
-    }
-    preview.querySelectorAll(".setup-deal").forEach((el) => {
-      if (el.parentElement !== overlay) overlay.appendChild(el);
-    });
-    return { mapWrap, overlay, positionRoot };
-  }
-  function queryActionDeckSlot2(searchRoot) {
-    return queryMapSlot(searchRoot, MAP_SLOT.ACTION_POOL) || searchRoot?.querySelector?.(".map-action-deck-slot") || searchRoot?.querySelector?.('.map-card-slot[data-slot="6"]') || null;
-  }
-
-  // js/map/action-deck-mount.js
-  function unmountMainDeckToOverlay(preview, dealRoot) {
-    const overlay = preview?.querySelector?.('[data-map-layer="overlay"]');
-    if (!overlay || !dealRoot) return;
-    if (dealRoot.parentElement !== overlay) overlay.appendChild(dealRoot);
-    dealRoot.classList.remove("is-svg-anchored");
-  }
-  function isMainDeckSvgAnchored(dealRoot) {
-    return Boolean(dealRoot?.classList?.contains("is-svg-anchored"));
-  }
-
-  // js/app.js
-  var STORAGE_KEY = "wiedzmin-stary-swiat-helper-v4";
-  var UI_SCALE_KEY = "wiedzmin-stary-swiat-ui-scale";
-  var UI_SCALES = ["sm", "md", "lg"];
-  var appEl3 = document.getElementById("app");
-  function loadUiScale2() {
-    try {
-      let raw = localStorage.getItem(UI_SCALE_KEY) || "md";
-      if (raw === "xl") raw = "lg";
-      return UI_SCALES.includes(raw) ? raw : "md";
-    } catch {
-      return "md";
-    }
-  }
-  function applyUiScale2(scale) {
-    let next = scale === "xl" ? "lg" : scale;
-    next = UI_SCALES.includes(next) ? next : "md";
-    document.documentElement.setAttribute("data-ui-scale", next);
-    try {
-      localStorage.setItem(UI_SCALE_KEY, next);
-    } catch {
-    }
-    return next;
-  }
-  applyUiScale2(loadUiScale2());
-  if (!window.__wiedzminKeysBound) {
-    window.__wiedzminKeysBound = true;
-    document.addEventListener("keydown", (e) => {
-      if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
-      const tag = e.target;
-      const typing = tag && (tag.closest && tag.closest("textarea") || tag.matches && tag.matches("input, textarea, select, [contenteditable=true]"));
-      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !typing) {
-        const group = appEl3?.querySelector(".player-count");
-        if (group) {
-          e.preventDefault();
-          const opts = [...group.querySelectorAll("[data-players]")];
-          if (!opts.length) return;
-          const cur = Math.max(
-            0,
-            opts.findIndex((el) => el.classList.contains("is-selected") || el.getAttribute("aria-checked") === "true")
-          );
-          const delta = e.key === "ArrowRight" ? 1 : -1;
-          const next = opts[(cur + delta + opts.length) % opts.length];
-          next?.click();
-          return;
-        }
-      }
-      if (e.key !== "Enter") return;
-      if (typing) return;
-      if (tag && tag.matches && tag.matches("button, [contenteditable=true]")) return;
-      const primary = appEl3?.querySelector(".flow-actions .btn-primary:not([disabled])") || appEl3?.querySelector(".btn-primary:not([disabled])") || appEl3?.querySelector("#next:not([disabled]), #pb-next:not([disabled]), #to-roster, #to-setup, #to-turn, #confirm-order, #deal-next");
-      if (!primary) return;
-      e.preventDefault();
-      primary.click();
-    });
-  }
-  function defaultState() {
-    return {
-      view: "home",
-      players: 3,
-      roster: [],
-      activeIndex: 0,
-      setupIndex: 0,
-      playerBoardIndex: 0,
-      turnNumber: 1,
-      adventureStarted: false,
-      savedAt: null,
-      turn: {
-        phase: "hub",
-        screen: "hub",
-        moveTo: null,
-        moveCost: null,
-        exploreDeck: null,
-        fightResult: null
-      },
-      board: defaultBoard(),
-      orderDice: []
-    };
-  }
-  function isSolo3() {
-    return state3.players === 1;
-  }
-  function normalizeState(raw) {
-    const base = defaultState();
-    if (!raw || typeof raw !== "object") return base;
-    const players = Math.min(5, Math.max(1, Number(raw.players) || 3));
-    const turn = raw.turn && typeof raw.turn === "object" ? {
-      phase: String(raw.turn.phase || "hub"),
-      screen: String(raw.turn.screen || "hub"),
-      moveTo: raw.turn.moveTo ? String(raw.turn.moveTo) : null,
-      moveCost: raw.turn.moveCost ? String(raw.turn.moveCost) : null,
-      exploreDeck: raw.turn.exploreDeck ? String(raw.turn.exploreDeck) : null,
-      fightResult: raw.turn.fightResult && typeof raw.turn.fightResult === "object" ? raw.turn.fightResult : null
-    } : base.turn;
-    const board = raw.board && typeof raw.board === "object" ? {
-      ...defaultBoard(),
-      ...raw.board,
-      monsters: raw.board.monsters || {},
-      movePrompt: raw.board.movePrompt || null,
-      highlightFrom: raw.board.highlightFrom || null,
-      tool: raw.board.tool === "player" ? "select" : raw.board.tool || "select"
-    } : defaultBoard();
-    if (board.monsters?.oxenfurt) {
-      board.monsters["loc-ichaer"] = board.monsters.oxenfurt;
-      delete board.monsters.oxenfurt;
-    }
-    if (board.monsters?.mantikora) {
-      board.monsters["behelt-nar"] = board.monsters.mantikora;
-      delete board.monsters.mantikora;
-    }
-    if (board.selectedLoc === "oxenfurt") board.selectedLoc = "loc-ichaer";
-    if (board.selectedLoc === "mantikora") board.selectedLoc = "behelt-nar";
-    sanitizeMonstersUniqueTerrain(board);
-    if (!board.pendingMonsterLevel) board.pendingMonsterLevel = "I";
-    if (!Array.isArray(board.repClaim) || board.repClaim.length !== 5) {
-      board.repClaim = [null, null, null, null, null];
-    }
-    const roster = Array.isArray(raw.roster) ? raw.roster.map((p) => {
-      const copy = { ...p || {} };
-      if (copy.locationId === "oxenfurt") copy.locationId = "loc-ichaer";
-      if (copy.locationId === "mantikora") copy.locationId = "behelt-nar";
-      if (copy.trails && typeof copy.trails === "object") {
-        for (const t of Object.keys(copy.trails)) {
-          const slot = copy.trails[t];
-          if (slot?.locId === "oxenfurt") slot.locId = "loc-ichaer";
-          if (slot?.locId === "mantikora") slot.locId = "behelt-nar";
-        }
-      }
-      if (copy.locationId && !locByIdSafe(copy.locationId)) copy.locationId = null;
-      if (copy.schoolId) copy.schoolId = canonicalSchoolId(copy.schoolId);
-      return copy;
-    }) : [];
-    const views = /* @__PURE__ */ new Set([
-      "home",
-      "roster",
-      "playerboard",
-      "order",
-      "deal",
-      "setup",
-      "board",
-      "turn",
-      "ref",
-      "icons",
-      "lexicon",
-      "sources"
-    ]);
-    roster.forEach((p) => ensureCombatTrack(ensurePlayerTrack(p)));
-    ensureReputationClaims(board, roster);
-    const turnNumber = Math.max(1, Math.min(999, Number(raw.turnNumber) || 1));
-    const setupIndex = Math.max(0, Number(raw.setupIndex) || 0);
-    const playerBoardIndex = Math.max(0, Number(raw.playerBoardIndex) || 0);
-    const view = views.has(raw.view) ? raw.view : "home";
-    const adventureStarted = Boolean(
-      raw.adventureStarted || view !== "home" && view !== "splash" || turnNumber > 1 || setupIndex > 0 || playerBoardIndex > 0 || Array.isArray(raw.orderDice) && raw.orderDice.length > 0
-    );
-    const savedAt = Number(raw.savedAt) || null;
-    return {
-      ...base,
-      view,
-      players,
-      roster,
-      activeIndex: Math.max(0, Number(raw.activeIndex) || 0),
-      setupIndex,
-      playerBoardIndex,
-      turnNumber,
-      adventureStarted,
-      savedAt,
-      turn,
-      board,
-      orderDice: Array.isArray(raw.orderDice) ? raw.orderDice.map(Number) : []
-    };
-  }
-  function locByIdSafe(id) {
-    return Boolean(locById(id));
-  }
-  function loadState() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      return normalizeState(raw);
-    } catch {
-      return defaultState();
-    }
-  }
-  var saveTimer = null;
-  var state3 = loadState();
-  var bootGate = !state3.adventureStarted;
-  function saveState3({ immediate = false } = {}) {
-    if (bootGate) return;
-    clearTimeout(saveTimer);
-    const write = () => {
-      try {
-        if (state3.adventureStarted) state3.savedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state3));
-      } catch {
-      }
-    };
-    if (immediate) write();
-    else saveTimer = setTimeout(write, 200);
-  }
-  function hasContinueSave2() {
-    return Boolean(state3.adventureStarted);
-  }
-  function formatSavedAt(ts) {
-    if (!ts) return "";
-    try {
-      return new Date(ts).toLocaleString("pl-PL", {
-        dateStyle: "short",
-        timeStyle: "short"
-      });
-    } catch {
-      return "";
-    }
-  }
-  function continueSummaryParts2() {
-    if (!hasContinueSave2()) return null;
-    const names = (state3.roster || []).slice(0, state3.players).map((p) => p?.name).filter(Boolean);
-    const who = names.length ? names.join(" \xB7 ") : playersLabel(state3.players);
-    const when = formatSavedAt(state3.savedAt);
-    const bits = [
-      playersLabel(state3.players),
-      state3.turnNumber > 1 ? `tura ${state3.turnNumber}` : null,
-      when ? `zapis ${when}` : null
-    ].filter(Boolean);
-    return { who, bits: bits.join(" \xB7 ") };
-  }
-  function splashSchoolMedallionsHtml2() {
-    const schools = [
-      ["wilk", "Wilk"],
-      ["gryf", "Gryf"],
-      ["niedzwiedz", "Nied\u017Awied\u017A"],
-      ["kot", "Kot"],
-      ["zmija", "\u017Bmija"],
-      ["mantikora", "Mantikora"]
-    ];
-    return `
-    <ul class="splash-medallions" aria-hidden="true">
-      ${schools.map(
-      ([id, label], i) => `
-        <li class="splash-medal" style="--i:${i}">
-          <span class="splash-medal-disc splash-medal-disc--${id}">
-            <img class="school-art school-art--${id}" src="./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10" alt="" width="96" height="96" decoding="async" />
-          </span>
-          <span>${label}</span>
-        </li>`
-    ).join("")}
-    </ul>`;
-  }
-  var splashLeaving = false;
-  function leaveSplashThen(next) {
-    if (splashLeaving) return;
-    const root = appEl3.querySelector(".splash-screen");
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!root || reduce) {
-      next();
-      return;
-    }
-    splashLeaving = true;
-    root.classList.add("is-leaving");
-    root.querySelectorAll("button").forEach((btn) => {
-      btn.disabled = true;
-    });
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      splashLeaving = false;
-      root.removeEventListener("animationend", onEnd);
-      next();
-    };
-    const onEnd = (event) => {
-      if (event.target !== root) return;
-      finish();
-    };
-    root.addEventListener("animationend", onEnd);
-    window.setTimeout(finish, 420);
-  }
-  function startNewAdventure2() {
-    leaveSplashThen(() => {
-      clearTimeout(saveTimer);
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {
-      }
-      Object.assign(state3, defaultState());
-      state3.adventureStarted = true;
-      state3.view = "home";
-      state3.savedAt = Date.now();
-      bootGate = false;
-      saveState3({ immediate: true });
-      render3();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-  function continueAdventure2() {
-    if (!hasContinueSave2() || splashLeaving) return;
-    leaveSplashThen(() => {
-      if (!state3.view || state3.view === "splash") state3.view = "home";
-      bootGate = false;
-      saveState3({ immediate: true });
-      render3();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-  function goToTitle() {
-    bootGate = true;
-    clearTimeout(saveTimer);
-    try {
-      if (state3.adventureStarted) {
-        state3.savedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state3));
-      }
-    } catch {
-    }
-    render3();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  function ensureRoster2() {
-    const n = state3.players;
-    if (!Array.isArray(state3.roster)) state3.roster = [];
-    if (!state3.board) state3.board = defaultBoard();
-    while (state3.roster.length < n) {
-      const i = state3.roster.length;
-      const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
-      const p = ensurePlayerTrack(
-        {
-          name: n === 1 ? "Ja" : `Gracz ${i + 1}`,
-          schoolId: SCHOOLS[i % SCHOOLS.length].id
-        },
-        start.cards,
-        start.gold
-      );
-      placeAtSchool(p, { force: true });
-      p._prevSchoolId = p.schoolId;
-      state3.roster.push(p);
-    }
-    if (state3.roster.length > n) state3.roster = state3.roster.slice(0, n);
-    state3.roster.forEach((p, i) => {
-      const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
-      ensurePlayerTrack(p, start.cards, start.gold);
-      ensureCombatTrack(p);
-      if (!p.locationId) {
-        placeAtSchool(p, { force: true });
-        p._prevSchoolId = p.schoolId;
-      }
-    });
-    if (state3.activeIndex >= n) state3.activeIndex = 0;
-    if (state3.board.placePlayer >= n) state3.board.placePlayer = 0;
-  }
-  function applySchoolStarts2() {
-    state3.roster.forEach((p) => {
-      const schoolChanged = p._prevSchoolId && p._prevSchoolId !== p.schoolId;
-      if (!p.locationId || schoolChanged) {
-        placeAtSchool(p, { force: true });
-      }
-      p._prevSchoolId = p.schoolId;
-    });
-  }
-  function schoolById4(id) {
-    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
-  }
-  function activePlayer2() {
-    ensureRoster2();
-    return state3.roster[state3.activeIndex] || state3.roster[0];
-  }
-  function setPlayers2(n, { rerender = true } = {}) {
-    if (state3.players === n && !rerender) return;
-    state3.players = n;
-    state3.setupIndex = 0;
-    state3.activeIndex = 0;
-    ensureRoster2();
-    saveState3();
-    if (rerender) render3();
-  }
-  function go3(view, extras = {}, { direction = "forward", animate = true } = {}) {
-    const apply = () => {
-      state3.view = view;
-      Object.assign(state3, extras);
-      if (view !== "splash") state3.adventureStarted = true;
-      saveState3({ immediate: true });
-      render3();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-    if (!animate) {
-      apply();
-      return;
-    }
-    runScreenTransition(apply, { direction });
-  }
-  function goBack2(view, extras = {}) {
-    go3(view, extras, { direction: "back" });
-  }
-  function transitionRender(mutate, { direction = "forward" } = {}) {
-    runScreenTransition(() => {
-      mutate();
-      saveState3();
-      render3();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, { direction });
-  }
-  function viewCtx() {
-    return { appEl: appEl3, shell: shell3, go: go3, isSolo: isSolo3, activePlayer: activePlayer2, escapeHtml: escapeHtml5, startNewAdventure: startNewAdventure2 };
-  }
-  function render3() {
-    if (bootGate) {
-      renderSplash();
-      return;
-    }
-    ensureRoster2();
-    if (state3.view === "home") renderHome();
-    else if (state3.view === "roster") renderRoster();
-    else if (state3.view === "playerboard") renderPlayerBoard();
-    else if (state3.view === "order") renderOrder();
-    else if (state3.view === "deal") renderDeal();
-    else if (state3.view === "setup") renderSetup();
-    else if (state3.view === "board") renderBoard();
-    else if (state3.view === "turn") renderTurn();
-    else if (state3.view === "ref") renderRef(viewCtx());
-    else if (state3.view === "icons") renderIcons(viewCtx());
-    else if (state3.view === "lexicon") renderLexicon(viewCtx());
-    else if (state3.view === "sources") renderSources(viewCtx());
-    else renderHome();
-  }
-  function schoolIcon(schoolId) {
-    const fn = SCHOOL_ICON[schoolId] || ICO.specialty;
-    return fn();
-  }
-  function playersLabel(n) {
-    if (n === 1) return "Solo";
-    return `${n} graczy`;
-  }
-  function shell3(inner) {
-    const scale = loadUiScale2();
-    appEl3.innerHTML = `
-    <header class="topbar">
-      <div class="brand-row">
-        <div class="brand">
-          Wied\u017Amin: Stary \u015Awiat
-          ${isSolo3() ? `<small>Solo</small>` : ""}
-        </div>
-        <button type="button" class="btn btn-ghost btn-exit" id="to-title" title="Wr\xF3\u0107 do ekranu startowego" aria-label="Wyj\u015Bcie">
-          <svg class="btn-exit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M7 20.5V10.1C7 7 9.2 4.5 12 3.6c2.8.9 5 3.4 5 6.5v10.4H7Z" opacity=".18"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7 20.5V10.1C7 7 9.2 4.5 12 3.6c2.8.9 5 3.4 5 6.5v10.4Z"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" d="M9.4 20.3V9.6M12 20.3V7.5M14.6 20.3V9.6"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M7.7 12.1h8.6M7.7 15.9h8.6"/>
-            <circle cx="14.55" cy="14" r="1.25" fill="none" stroke="currentColor" stroke-width="1.4"/>
-            <circle cx="14.55" cy="14" r="0.32" fill="currentColor"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" d="M6.4 20.5h11.2"/>
-          </svg>
-        </button>
-      </div>
-      <div class="top-actions">
-        ${[
-      ["roster", "Gracze"],
-      ["board", "St\xF3\u0142"]
-    ].map(
-      ([id, label]) => `<button class="btn btn-ghost ${state3.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
-    ).join("")}
-        <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
-          ${[
-      ["sm", "A\u2212", "Mniejszy"],
-      ["md", "A", "Domy\u015Blny"],
-      ["lg", "A+", "Wi\u0119kszy"]
-    ].map(
-      ([id, label, title]) => `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
-    ).join("")}
-        </div>
-      </div>
-    </header>
-    ${inner}
-    <p class="footer-note">Fanowski przewodnik</p>
-  `;
-    appEl3.querySelectorAll("[data-ui-scale]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyUiScale2(btn.getAttribute("data-ui-scale"));
-        render3();
-      });
-    });
-    appEl3.querySelector("#to-title")?.addEventListener("click", () => goToTitle());
-    appEl3.querySelectorAll("[data-nav]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        go3(btn.getAttribute("data-nav"));
-      });
-    });
-  }
-  function schoolArtSrc3(id) {
-    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
-  }
-  function playerBoardStepIndex(steps, stepId) {
-    const i = steps.findIndex((s) => s.id === stepId);
-    return i >= 0 ? i : Math.max(0, steps.length - 1);
-  }
-  function finishPlayerBoardPrep() {
-    runScreenTransition(() => {
-      applyStartResources(state3.roster, state3.players, { force: true });
-      state3.setupIndex = 0;
-      _setupEnterBoard = true;
-      state3.view = "setup";
-      saveState3({ immediate: true });
-      render3();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, { direction: "forward" });
-  }
-  function renderPlayerBoard() {
-    ensureRoster2();
-    const steps = buildPlayerBoardSteps({ playerCount: state3.players, solo: isSolo3() });
-    const index = Math.min(state3.playerBoardIndex, steps.length - 1);
-    const step = steps[index];
-    const isLast = index >= steps.length - 1;
-    const isDeckStep = step.id === "deck";
-    const isFigureStep = step.id === "figure-ring";
-    const boardSrc = step.boardImg || PLAYER_BOARD_SCAN_SRC;
-    const boardV = step.boardVer ?? 5;
-    const overlaySrc = step.boardOverlayImg || "";
-    const overlayV = step.boardOverlayVer ?? boardV;
-    const overlayPulse = step.boardOverlayPulse !== false && Boolean(overlaySrc);
-    const trophyStep = Boolean(step.schoolTrophyPrep);
-    const actionDeckStep = Boolean(step.schoolActionDeckPrep);
-    const figureStep = Boolean(step.figurePrep);
-    const active = activePlayer2();
-    const schoolId = canonicalSchoolId(active?.schoolId);
-    const school = schoolById4(schoolId);
-    const trophySc = trophyStep ? schoolTrophyPrepScenario(state3.players) : null;
-    shell3(`
-    <section class="panel player-board-screen" data-pb-focus="${escapeAttr2(step.focus)}" data-pb-step="${escapeAttr2(step.id || "")}">
-      <div class="player-board-stack${step.minimal ? " player-board-stack--hero-mat" : trophyStep ? " player-board-stack--trophies" : actionDeckStep ? " player-board-stack--action-deck" : figureStep ? " player-board-stack--figure" : " player-board-stack--coach"}">
-        <header class="player-board-head">
-          <h1>Przygotuj planszetk\u0119</h1>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-
-        <div class="player-board-main">
-          ${trophyStep ? playerBoardTrophyMainHtml({
-      boardSrc,
-      boardV,
-      schoolId,
-      playerCount: state3.players
-    }) : actionDeckStep ? playerBoardActionDeckMainHtml({
-      boardSrc,
-      boardV
-    }) : figureStep ? playerBoardFigureMainHtml({
-      schoolId,
-      schoolName: school.name,
-      playerName: active?.name || "",
-      playerSlot: state3.activeIndex + 1,
-      solo: isSolo3()
-    }) : `
-          <div class="player-board-stage" data-focus="${escapeAttr2(step.focus)}" aria-live="polite">
-            ${step.minimal ? "" : `<span class="player-board-focus" aria-hidden="true"></span>`}
-            <figure class="player-board-scan" id="player-board-scan">
-              <div class="player-board-scan__stack">
-                <img
-                  class="player-board-scan__img"
-                  src="${boardSrc}?v=${boardV}"
-                  alt=""
-                  width="1024"
-                  height="425"
-                  loading="eager"
-                  decoding="async"
-                />
-                ${overlaySrc ? `<img
-                  class="player-board-scan__overlay${overlayPulse ? " player-board-scan__overlay--pulse" : ""}"
-                  src="${overlaySrc}?v=${overlayV}"
-                  alt=""
-                  width="1024"
-                  height="425"
-                  loading="eager"
-                  decoding="async"
-                  aria-hidden="true"
-                />` : ""}
-              </div>
-              ${step.boardCap ? `<figcaption class="player-board-scan__cap">${escapeHtml5(step.boardCap)}</figcaption>` : ""}
-            </figure>
-          </div>
-
-          ${step.minimal ? "" : `<div class="player-board-step">
-            <h2 class="player-board-step__title">${escapeHtml5(step.title)}</h2>
-            <p class="player-board-step__body">${step.body}</p>
-            ${step.hint ? `<p class="tip player-board-step__hint">${step.hint}</p>` : ""}
-          </div>`}`}
-        </div>
-
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="pb-prev">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="pb-next">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-    const stackEl = appEl3.querySelector(".player-board-stack");
-    const nextBtn = appEl3.querySelector("#pb-next");
-    if (trophyStep && stackEl && trophySc) {
-      bindSchoolTrophyStep(stackEl, { pickCount: trophySc.pickCount });
-    }
-    if (actionDeckStep && stackEl) {
-      bindSchoolActionDeckStep(stackEl);
-    }
-    if (figureStep && stackEl) {
-      bindPlayerBoardFigureStep(stackEl);
-    }
-    const scanFig = appEl3.querySelector("#player-board-scan");
-    const scanImg = scanFig?.querySelector(".player-board-scan__img");
-    if (scanFig && scanImg) {
-      scanFig.classList.remove("is-missing");
-      scanImg.addEventListener(
-        "error",
-        () => {
-          scanFig.classList.add("is-missing");
-        },
-        { once: true }
-      );
-      const overlayImg = scanFig.querySelector(".player-board-scan__overlay");
-      if (overlayImg) {
-        overlayImg.addEventListener(
-          "error",
-          () => {
-            overlayImg.remove();
-          },
-          { once: true }
-        );
-      }
-    }
-    appEl3.querySelector("#pb-prev").addEventListener("click", () => {
-      if (isFigureStep) {
-        goBack2("deal");
-        return;
-      }
-      if (index === 0) {
-        goBack2(isSolo3() ? "roster" : "order");
-        return;
-      }
-      transitionRender(() => {
-        state3.playerBoardIndex = index - 1;
-      }, { direction: "back" });
-    });
-    appEl3.querySelector("#pb-next").addEventListener("click", () => {
-      if (isDeckStep) {
-        go3("deal");
-        return;
-      }
-      if (isLast) {
-        finishPlayerBoardPrep();
-        return;
-      }
-      transitionRender(() => {
-        state3.playerBoardIndex = index + 1;
-      });
-    });
-  }
-  function paintOrderItem(el, player) {
-    const sid = player.schoolId || SCHOOLS[0].id;
-    const medal = el.querySelector(".order-medal");
-    if (medal && medal.dataset.schoolId !== sid) {
-      medal.dataset.schoolId = sid;
-      medal.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
-      medal.setAttribute("draggable", "true");
-      const img = medal.querySelector("img");
-      if (img) {
-        img.className = `school-art school-art--${sid}`;
-        img.draggable = false;
-        if (img.dataset.schoolId !== sid) {
-          img.dataset.schoolId = sid;
-          img.src = schoolArtSrc3(sid);
-        }
-      }
-    }
-    const nameEl = el.querySelector(".order-name");
-    if (nameEl) nameEl.textContent = player.name || "";
-    const schoolEl = el.querySelector(".order-school");
-    if (schoolEl) schoolEl.textContent = schoolById4(sid).short;
-  }
-  function applyOrderRoster(list, nextRoster) {
-    const items = [...list.querySelectorAll(".order-item")];
-    const prevRoster = state3.roster;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const firsts = /* @__PURE__ */ new Map();
-    const movers = [];
-    for (let i = 0; i < items.length; i++) {
-      const player = nextRoster[i];
-      if (player === prevRoster[i]) continue;
-      const fromIdx = prevRoster.indexOf(player);
-      const fromMedal = fromIdx >= 0 ? items[fromIdx].querySelector(".order-medal") : null;
-      if (fromMedal) firsts.set(player, fromMedal.getBoundingClientRect());
-      movers.push({ el: items[i], player, i });
-    }
-    state3.roster = nextRoster;
-    state3.orderDice = [];
-    if (!movers.length) {
-      saveState3();
-      return;
-    }
-    const painted = movers.map(({ el, player }) => {
-      el.classList.remove("dragging", "is-drop-target");
-      el.classList.add("is-settling");
-      paintOrderItem(el, player);
-      return { el, player, medal: el.querySelector(".order-medal") };
-    });
-    saveState3();
-    const reveal = (el, medal) => {
-      el.classList.remove("is-settling");
-      if (medal) {
-        medal.style.zIndex = "";
-        medal.style.willChange = "";
-      }
-    };
-    if (reduce) {
-      painted.forEach(({ el, medal }) => reveal(el, medal));
-      return;
-    }
-    requestAnimationFrame(() => {
-      const runs = [];
-      for (const m of painted) {
-        const f = firsts.get(m.player);
-        if (!m.medal || !f) {
-          reveal(m.el, m.medal);
-          continue;
-        }
-        const last = m.medal.getBoundingClientRect();
-        const dx = f.left - last.left;
-        const dy = f.top - last.top;
-        if (!dx && !dy) {
-          reveal(m.el, m.medal);
-          continue;
-        }
-        runs.push({ ...m, dx, dy });
-      }
-      for (const m of runs) {
-        m.medal.getAnimations().forEach((a) => a.cancel());
-        m.medal.style.willChange = "transform";
-        m.medal.style.zIndex = "6";
-        const anim = m.medal.animate(
-          [
-            { transform: `translate3d(${m.dx}px, ${m.dy}px, 0)` },
-            { transform: "translate3d(0, 0, 0)" }
-          ],
-          { duration: 300, easing: "cubic-bezier(0.2, 0, 0, 1)" }
-        );
-        anim.finished.then(() => reveal(m.el, m.medal)).catch(() => reveal(m.el, m.medal));
-      }
-    });
-  }
-  function renderOrder() {
-    ensureRoster2();
-    if (isSolo3()) {
-      go3("playerboard");
-      return;
-    }
-    shell3(`
-    <section class="panel order-screen">
-      <div class="order-stack">
-        <header class="order-head">
-          <div class="order-title-row">
-            <h1>Kto pierwszy?</h1>
-            <button type="button" class="btn btn-ghost btn-roster-dice" id="order-dice" title="Wylosuj kolejno\u015B\u0107" aria-label="Wylosuj kolejno\u015B\u0107">
-              ${ICO.dice()}
-            </button>
-          </div>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-
-        <ul class="order-list" id="order-list" data-count="${state3.roster.length}" style="--order-cols:${state3.roster.length}">
-          ${state3.roster.map((p, i) => {
-      const res = startResourcesFor(state3.players, i);
-      const sid = p.schoolId || SCHOOLS[0].id;
-      return `
-              <li class="order-item" data-idx="${i}">
-                <span class="order-pos">${i + 1}</span>
-                <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" data-school-id="${sid}" draggable="true" title="Przeci\u0105gnij, by zmieni\u0107 kolejno\u015B\u0107">
-                  <img class="school-art school-art--${sid}" data-school-id="${sid}" src="${schoolArtSrc3(sid)}" alt="" width="96" height="96" decoding="async" draggable="false" />
-                </span>
-                <strong class="order-name">${escapeHtml5(p.name)}</strong>
-                <span class="order-school">${escapeHtml5(schoolById4(sid).short)}</span>
-                ${orderStartResourcesHtml(res.cards, res.gold)}
-              </li>`;
-    }).join("")}
-        </ul>
-
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="back-roster">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="confirm-order">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-    const list = appEl3.querySelector("#order-list");
-    let dragFrom = null;
-    list.querySelectorAll(".order-medal").forEach((medal) => {
-      medal.addEventListener("dragstart", (e) => {
-        const item = medal.closest(".order-item");
-        if (!item) return;
-        dragFrom = Number(item.dataset.idx);
-        item.classList.add("dragging");
-        try {
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", String(dragFrom));
-        } catch (_) {
-        }
-      });
-      medal.addEventListener("dragend", () => {
-        const item = medal.closest(".order-item");
-        item?.classList.remove("dragging");
-        list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
-          el.classList.remove("is-drop-target");
-        });
-        dragFrom = null;
-      });
-    });
-    list.querySelectorAll(".order-item").forEach((item) => {
-      item.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        if (dragFrom === null) return;
-        const to = Number(item.dataset.idx);
-        list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
-          if (el !== item) el.classList.remove("is-drop-target");
-        });
-        if (to !== dragFrom) item.classList.add("is-drop-target");
-      });
-      item.addEventListener("dragleave", () => item.classList.remove("is-drop-target"));
-      item.addEventListener("drop", (e) => {
-        e.preventDefault();
-        item.classList.remove("is-drop-target");
-        const to = Number(item.dataset.idx);
-        if (dragFrom === null || dragFrom === to) return;
-        const next = [...state3.roster];
-        const [moved] = next.splice(dragFrom, 1);
-        next.splice(to, 0, moved);
-        applyOrderRoster(list, next);
-        dragFrom = null;
-      });
-    });
-    appEl3.querySelector("#order-dice")?.addEventListener("click", () => {
-      const btn = appEl3.querySelector("#order-dice");
-      if (btn) {
-        btn.classList.remove("is-rolling");
-        void btn.offsetWidth;
-        btn.classList.add("is-rolling");
-      }
-      if (state3.roster.length < 2) return;
-      const next = [...state3.roster];
-      for (let i = next.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [next[i], next[j]] = [next[j], next[i]];
-      }
-      applyOrderRoster(list, next);
-    });
-    appEl3.querySelector("#back-roster").addEventListener("click", () => {
-      goBack2("roster");
-    });
-    appEl3.querySelector("#confirm-order").addEventListener("click", () => {
-      state3.activeIndex = 0;
-      state3.playerBoardIndex = 0;
-      state3.orderDice = [];
-      saveState3();
-      go3("playerboard");
-    });
-  }
-  function renderDeal() {
-    ensureRoster2();
-    const intro = startResourcesDealIntro(isSolo3());
-    const steps = buildPlayerBoardSteps({ playerCount: state3.players, solo: isSolo3() });
-    const deckPbIndex = playerBoardStepIndex(steps, "deck");
-    const figurePbIndex = playerBoardStepIndex(steps, "figure-ring");
-    shell3(`
-    <section class="panel deal-screen order-screen">
-      <div class="order-stack deal-stack">
-        <header class="order-head">
-          <h1>${escapeHtml5(intro.title)}</h1>
-          ${intro.lead ? `<p class="deal-lead">${escapeHtml5(intro.lead)}</p>` : ""}
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-        ${startResourcesDealListHtml({ roster: state3.roster, playerCount: state3.players })}
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="deal-back">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="deal-next">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-    appEl3.querySelector("#deal-back")?.addEventListener("click", () => {
-      state3.playerBoardIndex = deckPbIndex;
-      saveState3();
-      goBack2("playerboard");
-    });
-    appEl3.querySelector("#deal-next")?.addEventListener("click", () => {
-      state3.playerBoardIndex = figurePbIndex;
-      saveState3();
-      go3("playerboard");
-    });
-  }
-  function escapeAttr2(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-  var _setupEnterBoard = false;
-  var _setupEnterCoach = false;
-  var _setupMainDeckPlaced = false;
-  var _setupDeckCoachPhase = 0;
-  var SETUP_DECK_COACH_LAST = 10;
-  var SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
-  var _coachBindGen = 0;
-  var _coachResizeAbort = null;
-  var SETUP_POOL_ZERO_SLOTS = [10, 11, 12];
-  var SETUP_POOL_REST_SLOTS = [7, 8, 9];
-  var SETUP_EXPLORE_DECKS = [
-    { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.png" },
-    { slot: 4, id: "wilds", name: "Dzikie ost\u0119py", art: "./img/explore/wilds.png" },
-    { slot: 5, id: "events", name: "Zdarzenia", art: "" }
-  ];
-  var SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
-  var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck", "map-pawns"]);
-  function leaveCoachThen(next, { keepDeals = false } = {}) {
-    const coach = appEl3.querySelector(".setup-coach");
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!coach || reduce) {
-      next();
-      return;
-    }
-    if (coach.classList.contains("is-leaving")) {
-      window.setTimeout(next, keepDeals ? 160 : 280);
-      return;
-    }
-    coach.classList.add("is-leaving");
-    if (!keepDeals) {
-      appEl3.querySelector(".setup-head h1")?.classList.add("is-title-leaving");
-    }
-    appEl3.querySelectorAll(
-      ".map-card-slot.is-coach-target, .map-token-slot.is-coach-target, .map-monster-token.is-coach-target, .map-loc-token-stack.is-coach-target, .map-gold-bank.is-coach-target, .map-dice-tray.is-coach-target, .map-die-slot.is-coach-target, .map-node.is-coach-target"
-    ).forEach((el) => {
-      el.classList.add("is-coach-leaving");
-    });
-    if (!keepDeals) {
-      appEl3.querySelectorAll(".setup-deal").forEach((el) => el.classList.add("is-leaving"));
-    }
-    window.setTimeout(next, keepDeals ? 140 : 260);
-  }
-  function settleCoachDealRoot(root) {
-    if (!root) return;
-    root.classList.add("is-ready", "is-settled-layer", "is-positioned");
-    root.classList.remove("is-leaving");
-    root.querySelectorAll(".setup-deal-card").forEach((c) => {
-      const horiz = c.classList.contains("setup-deal-card--pool");
-      c.classList.add("is-dealt", "is-flipped", "is-settled");
-      if (horiz) c.classList.add("is-slot-horizontal");
-    });
-    root.querySelectorAll(
-      ".setup-loc-token-chip, .setup-monster-token-chip, .setup-gold-chip, .setup-die-chip, .setup-area-card-chip, .setup-spawn-token-chip"
-    ).forEach((c) => c.classList.add("is-dealt"));
-    if (root.id === "setup-deal-gold-dice") {
-      root.classList.add("is-revealed-svg");
-    }
-  }
-  function coachDealBuilders() {
-    return {
-      1: () => `<div class="setup-deal setup-deal--zero" id="setup-deal-zero" data-slots="zero" aria-hidden="true">${setupDealCardsHtml(
-        { costs: [0, 0, 0], useCommonBack: true }
-      )}</div>`,
-      2: () => `<div class="setup-deal setup-deal--rest" id="setup-deal-rest" data-slots="rest" aria-hidden="true">${setupDealCardsHtml(
-        { costs: [1, 2, 1] }
-      )}</div>`,
-      3: () => setupExploreDecksHtml(),
-      4: () => setupElixirDeckHtml(),
-      5: () => setupTrophyDeckHtml(),
-      6: () => setupMonsterStacksHtml(),
-      7: () => setupLocFightHtml(),
-      8: () => setupGoldDiceHtml(),
-      9: () => setupAreaTokensOnCardsHtml(),
-      10: () => setupMonsterSpawnHtml()
-    };
-  }
-  var COACH_DEAL_SELECTORS = {
-    1: "#setup-deal-zero",
-    2: "#setup-deal-rest",
-    3: "#setup-deal-explore",
-    4: "#setup-deal-elixir",
-    5: "#setup-deal-trophy",
-    6: "#setup-deal-monsters",
-    7: "#setup-deal-loc-fight",
-    8: "#setup-deal-gold-dice",
-    9: "#setup-deal-area-cards",
-    10: "#setup-deal-monster-spawn"
-  };
-  function startingMonsterLevels() {
-    const n = state3.players || 1;
-    if (n === 1) return ["I", "II", "III"];
-    if (n === 2) return ["I", "I", "II"];
-    return ["I", "I", "I"];
-  }
-  function demoMonsterSetupRows() {
-    const levels = startingMonsterLevels();
-    return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
-      const opts = locationsForTerrain(terrain);
-      const loc = opts[Math.min(1, Math.max(0, opts.length - 1))] || opts[0];
-      return {
-        terrain,
-        slot: i,
-        loc,
-        level: levels[i] || "I",
-        label: terrain === "forest" ? "Las" : terrain === "water" ? "Woda" : "G\xF3ry",
-        src: `./img/terrain/${terrain}.png`
-      };
-    }).filter((r) => r.loc);
-  }
-  function ensureCoachSvgExtras(preview, phase) {
-    const svg2 = preview.querySelector(".map-svg");
-    if (!svg2) return;
-    const united = svg2.querySelector(".map-board-united");
-    const outline = svg2.querySelector(".map-board-outline");
-    if (phase >= 6 && united && !svg2.querySelector(".map-monster-stacks")) {
-      united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-    }
-    if (phase >= 7 && united && !svg2.querySelector(".map-loc-fight-setup")) {
-      united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-    }
-    if (phase >= 8 && outline && !svg2.querySelector(".map-gold-dice-setup")) {
-      outline.insertAdjacentHTML("beforebegin", goldBankAndDiceSvg());
-    }
-    if (phase < 8) svg2.querySelector(".map-gold-dice-setup")?.remove();
-    if (phase < 7) svg2.querySelector(".map-loc-fight-setup")?.remove();
-    if (phase < 6) svg2.querySelector(".map-monster-stacks")?.remove();
-    if (phase >= 9 && united && !svg2.querySelector(".map-monster-stacks")) {
-      united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-    }
-    if (phase >= 9 && united && !svg2.querySelector(".map-loc-fight-setup")) {
-      united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-    }
-  }
-  function syncCoachScreenMods(phase) {
-    const screen = appEl3.querySelector(".setup-screen");
-    if (!screen) return;
-    screen.classList.toggle("setup-screen--deal-zero", phase >= 1);
-    screen.classList.toggle("setup-screen--explore-decks", phase >= 3);
-    screen.classList.toggle("setup-screen--elixir-deck", phase >= 4);
-    screen.classList.toggle("setup-screen--monster-stacks", phase >= 6);
-    screen.classList.toggle("setup-screen--coach-spawn", phase >= 10);
-    screen.classList.remove("setup-screen--enter-coach");
-    const preview = appEl3.querySelector(".setup-board-preview--coach");
-    if (!preview) return;
-    preview.classList.toggle("setup-board-preview--deal", phase >= 1);
-    preview.classList.toggle("setup-board-preview--explore", phase >= 3);
-    preview.classList.toggle("setup-board-preview--elixir", phase >= 4);
-    preview.classList.toggle("setup-board-preview--monsters", phase >= 6);
-    preview.classList.toggle("setup-board-preview--spawn", phase >= 10);
-    preview.dataset.coachPhase = String(phase);
-  }
-  function applyCoachPhaseDom(phase) {
-    const preview = appEl3.querySelector(".setup-board-preview--coach");
-    const coach = appEl3.querySelector("#setup-coach");
-    if (!preview || !coach) return false;
-    const copy = setupDeckCoachCopy(phase);
-    const title = setupDeckCoachTitle(phase, "Wsp\xF3lna talia akcji");
-    const h1 = appEl3.querySelector(".setup-head h1");
-    if (h1) {
-      h1.textContent = title;
-      h1.classList.remove("is-title-leaving");
-    }
-    const kicker = coach.querySelector(".setup-coach-kicker");
-    const text = coach.querySelector(".setup-coach-text");
-    if (kicker) kicker.textContent = copy.kicker;
-    if (text) text.innerHTML = copy.text;
-    const sideTile = appEl3.querySelector("#setup-coach-side-tile");
-    if (sideTile) {
-      const sideKicker = sideTile.querySelector(".setup-coach-kicker");
-      const sideText = sideTile.querySelector(".setup-coach-text");
-      if (sideKicker) sideKicker.textContent = copy.kicker;
-      if (sideText) sideText.innerHTML = copy.text;
-    }
-    coach.classList.remove("is-leaving");
-    preview.querySelectorAll(
-      ".is-coach-target, .is-coach-deck, .is-coach-filled, .is-coach-leaving"
-    ).forEach((el) => {
-      el.classList.remove(
-        "is-coach-target",
-        "is-coach-deck",
-        "is-coach-filled",
-        "is-coach-leaving"
-      );
-    });
-    const builders = coachDealBuilders();
-    Object.entries(COACH_DEAL_SELECTORS).forEach(([pStr, sel]) => {
-      const p = Number(pStr);
-      const el = preview.querySelector(sel);
-      if (p > phase) {
-        el?.remove();
-        return;
-      }
-      if (!el && builders[p]) {
-        preview.insertAdjacentHTML("beforeend", builders[p]());
-      }
-      const node = preview.querySelector(sel);
-      if (!node) return;
-      if (p < phase) settleCoachDealRoot(node);
-      else {
-        node.classList.remove("is-settled-layer", "is-positioned", "is-ready", "is-leaving");
-        node.querySelectorAll(".setup-deal-card").forEach((c) => {
-          c.classList.remove(
-            "is-dealt",
-            "is-flipped",
-            "is-settled",
-            "is-slot-horizontal",
-            "is-landing",
-            "is-seating"
-          );
-        });
-        node.querySelectorAll(
-          ".setup-loc-token-chip, .setup-monster-token-chip, .setup-gold-chip, .setup-die-chip, .setup-area-card-chip, .setup-spawn-token-chip"
-        ).forEach((c) => c.classList.remove("is-dealt"));
-      }
-    });
-    ensureCoachSvgExtras(preview, phase);
-    syncCoachScreenMods(phase);
-    bindSetupDeckCoach(phase);
-    return true;
-  }
-  function softSetCoachPhase(phase) {
-    if (phase < 0 || phase > SETUP_DECK_COACH_LAST) return false;
-    if (!appEl3.querySelector(".setup-board-preview--coach")) return false;
-    _setupDeckCoachPhase = phase;
-    return applyCoachPhaseDom(phase);
-  }
-  function dealSettledClass(settled) {
-    return settled ? " is-dealt is-flipped is-settled" : "";
-  }
-  function dealRootClass(settled) {
-    return settled ? " is-ready is-settled-layer" : "";
-  }
-  function setupDeckCoachCopy(phase) {
-    if (phase === 1) {
-      return {
-        kicker: "Koszt 0",
-        text: `Odkrywajcie z talii, a\u017C znajdziecie <strong>3 karty o koszcie 0</strong>. Po\u0142\xF3\u017Ccie je na <strong>3 polach od do\u0142u</strong> prawej kolumny (przy dolnej kraw\u0119dzi), w losowej kolejno\u015Bci.`
-      };
-    }
-    if (phase === 2) {
-      return {
-        kicker: "Pula \u2014 reszta",
-        text: `Reszt\u0119 odkrytych <strong>wtasujcie z powrotem</strong> w tali\u0119. Potem odkryjcie <strong>kolejne 3 karty</strong> na pozosta\u0142e pola puli (bli\u017Cej talii).`
-      };
-    }
-    if (phase === 3) {
-      return {
-        kicker: "Eksploracja",
-        text: `Karty <strong>Miast</strong> i <strong>Dzikich ost\u0119p\xF3w</strong> potasujcie osobno. Karty <strong>Zdarze\u0144</strong> u\u0142\xF3\u017Ccie rosn\u0105co wed\u0142ug numer\xF3w.`
-      };
-    }
-    if (phase === 4) {
-      return {
-        kicker: "Eliksiry",
-        text: `Potasujcie karty <strong>eliksir\xF3w</strong> i po\u0142\xF3\u017Ccie zakryt\u0105 tali\u0119.`
-      };
-    }
-    if (phase === 5) {
-      return {
-        kicker: "Trofea",
-        text: isSolo3() ? `We\u017A po 1 trofeum atrybutu (4 karty), potasuj, <strong>wylosuj 1</strong> i po\u0142\xF3\u017C odkryt\u0105. Reszt\u0119 do pude\u0142ka.` : `Po\u0142\xF3\u017Ccie <strong>trofea atrybut\xF3w</strong> w zakrytym stosie (2\u20133 graczy: po 1 na atrybut; 4\u20135: wszystkie).`
-      };
-    }
-    if (phase === 6) {
-      return {
-        kicker: "Potwory",
-        text: `Karty potwor\xF3w po\u0142\xF3\u017Ccie <strong>pionowo</strong> nad flagami <strong>I / II / III</strong>. Obok ka\u017Cdego stosu \u2014 \u017Cetony (sze\u015Bciok\u0105t: <strong>I</strong> najmniejszy, <strong>III</strong> najwi\u0119kszy).`
-      };
-    }
-    if (phase === 7) {
-      return {
-        kicker: "Obszary i walka",
-        text: `<strong>\u017Betony obszar\xF3w</strong> (Location Tokens): 3 zakryte stosy \u2014 las / g\xF3ry / woda. <strong>Talia walki potwor\xF3w</strong> (Monster Fight Deck): potasujcie i po\u0142\xF3\u017Ccie zakryt\u0105.`
-      };
-    }
-    if (phase === 8) {
-      return {
-        kicker: "Bank i ko\u015Bci",
-        text: isSolo3() ? `Po lewej u g\xF3ry po\u0142\xF3\u017C <strong>1 zestaw 5 ko\u015Bci</strong>. Pod nimi \u2014 <strong>bank z\u0142ota</strong>.` : `Po lewej u g\xF3ry \u2014 <strong>2 zestawy po 5 ko\u015Bci</strong>. Pod nimi wsp\xF3lny <strong>bank z\u0142ota</strong>.`
-      };
-    }
-    if (phase === 9) {
-      return {
-        kicker: "\u017Betony na kartach",
-        text: `Z ka\u017Cdego stosu obszar\xF3w wylosuj <strong>1 \u017Ceton</strong> i po\u0142\xF3\u017C na <strong>polu \u017Cetonu przy karcie</strong>. Od g\xF3ry: <strong>las</strong> \u2192 <strong>woda</strong> \u2192 <strong>g\xF3ry</strong> (jeden rodzaj na jedno pole).`
-      };
-    }
-    if (phase === 10) {
-      const n = state3.players || 1;
-      let draw;
-      if (n === 1) {
-        draw = `Dobierz <strong>po 1 \u017Cetonie z I, II i III</strong> (zamiast 3\xD7 I).`;
-      } else if (n === 2) {
-        draw = `Dobierz <strong>2\xD7 poziom I</strong> + <strong>1\xD7 poziom II</strong>. Pierwszy gracz wybiera teren dla II.`;
-      } else {
-        draw = `Dobierz <strong>3 \u017Cetony poziomu I</strong> (losowo po 1 przy ka\u017Cdym \u017Cetonie obszaru).`;
-      }
-      return {
-        kicker: "Potwory na start",
-        text: `${draw} Odkryj \u2192 przenie\u015B \u017Ceton na obszar z \u017Cetonu obszaru \u2192 po\u0142\xF3\u017C pasuj\u0105c\u0105 <strong>kart\u0119 potwora</strong> na polu karty (od g\xF3ry: las / woda / g\xF3ry).`
-      };
-    }
-    return {
-      kicker: "Wsp\xF3lna talia akcji",
-      text: `Przetasuj <strong>wsp\xF3lne karty akcji</strong> \u2014 <strong>${COMMON_ACTION_DECK_CARD_COUNT} kart</strong>. Nast\u0119pnie po\u0142\xF3\u017C je <strong>zakryte</strong> na odpowiednim polu.`
-    };
-  }
-  function setupDeckCoachTitle(phase, fallback) {
-    if (phase === 10) return "Potwory na planszy";
-    if (phase === 9) return "\u017Betony obszaru przy kartach";
-    if (phase === 8) return "Bank z\u0142ota i ko\u015Bci";
-    if (phase === 7) return "\u017Betony obszar\xF3w i talia walki";
-    if (phase === 6) return "Karty i \u017Cetony potwor\xF3w";
-    if (phase === 5) return "Trofea atrybut\xF3w";
-    if (phase === 4) return "Talia eliksir\xF3w";
-    if (phase === 3) return "Zdarzenia i eksploracja";
-    if (phase >= 1) return "Wsp\xF3lna talia akcji";
-    return fallback;
-  }
-  function setupDiePipsHtml(face) {
-    const n = Math.max(1, Math.min(6, face));
-    return Array.from({ length: n }, () => `<i class="setup-die-pip"></i>`).join("");
-  }
-  function setupAreaTokensOnCardsHtml({ settled = false } = {}) {
-    const rows = demoMonsterSetupRows();
-    const chipDone = settled ? " is-dealt" : "";
-    return `
-    <div class="setup-deal setup-deal--area-cards${dealRootClass(settled)}" id="setup-deal-area-cards" aria-hidden="true">
-      ${rows.map(
-      (r, i) => `
-        <div class="setup-area-card-chip${chipDone}" data-terrain="${r.terrain}" data-deal-area="${i}" data-slot-target="${r.slot}">
-          <img src="${r.src}" alt="" decoding="async" />
-          <span class="setup-area-card-chip__num">${r.loc.number}</span>
-        </div>`
-    ).join("")}
-    </div>`;
-  }
-  function setupMonsterSpawnHtml({ settled = false } = {}) {
-    const rows = demoMonsterSetupRows();
-    const cardDone = dealSettledClass(settled);
-    const chipDone = settled ? " is-dealt" : "";
-    return `
-    <div class="setup-deal setup-deal--monster-spawn${dealRootClass(settled)}" id="setup-deal-monster-spawn" aria-hidden="true">
-      ${rows.map(
-      (r, i) => `
-        <div class="setup-deal-card setup-deal-card--spawn${cardDone}" data-deal="${i}" data-terrain="${r.terrain}" data-slot-target="${r.slot}" data-monster-level="${r.level}">
-          <div class="setup-deal-card__inner">
-            <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true"></div>
-            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--spawn">
-              <span class="setup-deal-card__monster-lvl">${r.level}</span>
-              <img class="setup-deal-card__spawn-terrain" src="${r.src}" alt="" decoding="async" />
-            </div>
-          </div>
-        </div>
-        <div class="setup-spawn-token-chip${chipDone}" data-terrain="${r.terrain}" data-deal-spawn="${i}" data-loc="${r.loc.id}" data-monster-level="${r.level}">
-          <span>${r.level}</span>
-        </div>`
-    ).join("")}
-    </div>`;
-  }
-  function setupGoldDiceHtml({ settled = false } = {}) {
-    const chipDone = settled ? " is-dealt" : "";
-    const faces = [1, 2, 3, 4, 5];
-    return `
-    <div class="setup-deal setup-deal--gold-dice${dealRootClass(settled)}" id="setup-deal-gold-dice" aria-hidden="true">
-      ${[0, 1, 2, 3, 4].map(
-      (i) => `
-        <div class="setup-gold-chip${chipDone}" data-gold="${i}" data-deal-gold="${i}" aria-hidden="true">
-          <span class="setup-gold-chip__ring" aria-hidden="true"></span>
-          <span class="setup-gold-chip__mark" aria-hidden="true">z\u0142</span>
-        </div>`
-    ).join("")}
-      ${faces.map(
-      (face, i) => `
-        <div class="setup-die-chip${chipDone}" data-die="${i}" data-deal-die="${i}" data-face="${face}">
-          <span class="setup-die-chip__face" data-pips="${face}" aria-hidden="true">${setupDiePipsHtml(face)}</span>
-        </div>`
-    ).join("")}
-    </div>`;
-  }
-  function setupLocFightHtml({ settled = false } = {}) {
-    const terrains = [
-      { id: "forest", name: "Las", src: "./img/terrain/forest.png" },
-      { id: "mountain", name: "G\xF3ry", src: "./img/terrain/mountain.png" },
-      { id: "water", name: "Woda", src: "./img/terrain/water.png" }
-    ];
-    const chipDone = settled ? " is-dealt" : "";
-    const cardDone = dealSettledClass(settled);
-    return `
-    <div class="setup-deal setup-deal--loc-fight${dealRootClass(settled)}" id="setup-deal-loc-fight" aria-hidden="true">
-      ${terrains.map(
-      (t, i) => `
-        <div class="setup-loc-token-chip${chipDone}" data-terrain="${t.id}" data-deal-loc="${i}">
-          <img src="${t.src}" alt="" decoding="async" />
-        </div>`
-    ).join("")}
-      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0">
-        <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true"></div>
-          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--fight">
-            <span class="setup-deal-card__fight-mark" aria-hidden="true">\u2694</span>
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function setupMonsterStacksHtml({ settled = false } = {}) {
-    const cardDone = dealSettledClass(settled);
-    const chipDone = settled ? " is-dealt" : "";
-    return `
-    <div class="setup-deal setup-deal--monsters${dealRootClass(settled)}" id="setup-deal-monsters" aria-hidden="true">
-      ${[1, 2, 3].map(
-      (lvl) => `
-        <div class="setup-deal-card setup-deal-card--monster${cardDone}" data-deal="${lvl - 1}" data-monster-level="${lvl}">
-          <div class="setup-deal-card__inner">
-            <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true"></div>
-            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--monster">
-              <span class="setup-deal-card__monster-lvl">${["I", "II", "III"][lvl - 1]}</span>
-            </div>
-          </div>
-        </div>
-        <div class="setup-monster-token-chip${chipDone}" data-token-level="${lvl}" data-deal-token="${lvl - 1}">
-          <span>${lvl === 3 ? "III" : lvl === 2 ? "II" : "I"}</span>
-        </div>`
-    ).join("")}
-    </div>`;
-  }
-  function setupElixirDeckHtml({ settled = false } = {}) {
-    const flask = `
-    <svg class="setup-deal-card__elixir-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M9.2 3.2h5.6v2.1l1.7 2.4c1.9 2.7 2.9 5.1 2.9 7.6a5.4 5.4 0 0 1-10.8 0c0-2.5 1-4.9 2.9-7.6l1.7-2.4V3.2Z" opacity=".22"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 3.4h6M10.2 3.4v2.2L8.2 8.4C6.5 10.8 5.6 13 5.6 15.4a6.4 6.4 0 0 0 12.8 0c0-2.4-.9-4.6-2.6-7L13.8 5.6V3.4"/>
-      <path fill="currentColor" d="M8.1 14.2c.7 3.1 2.3 4.6 3.9 4.6s3.2-1.5 3.9-4.6c-1.3.55-2.6.8-3.9.8s-2.6-.25-3.9-.8Z" opacity=".88"/>
-    </svg>`;
-    return `
-    <div class="setup-deal setup-deal--elixir${dealRootClass(settled)}" id="setup-deal-elixir" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0">
-        <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true"></div>
-          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--elixir">
-            ${flask}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function setupTrophyDeckHtml({ settled = false } = {}) {
-    const cup = `
-    <svg class="setup-deal-card__trophy-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 4h8v3.2a4 4 0 0 1-8 0V4Z"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8 5.2H5.6A2.2 2.2 0 0 0 5.6 9.4H8M16 5.2h2.4a2.2 2.2 0 0 1 0 4.2H16"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 11.2v3.2M9.5 18.5h5M10.2 14.4h3.6V18"/>
-      <path fill="currentColor" d="M9.2 18.2h5.6v1.6H9.2z" opacity=".85"/>
-    </svg>`;
-    return `
-    <div class="setup-deal setup-deal--trophy${dealRootClass(settled)}" id="setup-deal-trophy" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0">
-        <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true"></div>
-          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--trophy">
-            ${cup}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function setupExploreDecksHtml({ settled = false } = {}) {
-    return `
-    <div class="setup-deal setup-deal--explore${dealRootClass(settled)}" id="setup-deal-explore" aria-hidden="true">
-      ${SETUP_EXPLORE_DECKS.map(
-      (d, i) => `
-        <div class="setup-deal-card setup-deal-card--explore${dealSettledClass(settled)}" data-deal="${i}" data-deck="${d.id}" data-slot-target="${d.slot}">
-          <div class="setup-deal-card__inner">
-            <div class="setup-deal-card__face setup-deal-card__face--back" aria-hidden="true"></div>
-            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--${d.id}">
-              ${d.art ? `<img class="setup-deal-card__art" src="${d.art}" alt="" decoding="async" />` : `<span class="setup-deal-card__nums"><span>1</span><span>2</span><span>3</span></span>`}
-              <span class="setup-deal-card__deck-name">${d.name}</span>
-            </div>
-          </div>
-        </div>`
-    ).join("")}
-    </div>`;
-  }
-  function applyMainDeckLandedState(root, { stackOnSlot = true } = {}) {
-    if (!root) return;
-    const cards = [...root.querySelectorAll(".setup-deal-card--main-deck")];
-    cards.forEach((c, i) => {
-      c.classList.add("is-dealt", "is-settled", "is-slot-horizontal");
-      c.classList.remove("is-landing");
-      if (stackOnSlot && i < cards.length - 1) c.classList.add("is-stack-hidden");
-    });
-    appEl3.querySelector(".setup-screen")?.classList.add("setup-screen--main-deck-settled");
-    if (!_setupMainDeckPlaced) {
-      _setupMainDeckPlaced = true;
-      queryActionDeckSlot2(appEl3)?.classList.add("is-coach-deck");
-    }
-  }
-  function settleMainDeckRoot(root) {
-    if (!root) return;
-    root.classList.add("is-ready", "is-settled-layer", "is-positioned", "is-idle");
-    root.classList.remove("is-leaving", "is-shuffling", "is-flying", "is-seating", "is-loop-out");
-    applyMainDeckLandedState(root);
-  }
-  function resetMainDeckCycle(dealRoot, cards, { keepSvgSettled = false } = {}) {
-    unmountMainDeckToOverlay(
-      appEl3.querySelector(".setup-board-preview--coach"),
-      dealRoot
-    );
-    if (!keepSvgSettled) {
-      appEl3.querySelector(".setup-screen")?.classList.remove("setup-screen--main-deck-settled");
-    }
-    dealRoot.classList.remove(
-      "is-settled-layer",
-      "is-positioned",
-      "is-seating",
-      "is-flying",
-      "is-shuffling",
-      "is-loop-out",
-      "is-deck-entering",
-      "is-deck-entered"
-    );
-    cards.forEach((c) => {
-      c.classList.remove(
-        "is-dealt",
-        "is-settled",
-        "is-seated",
-        "is-landing",
-        "is-stack-hidden",
-        "is-slot-horizontal",
-        "is-seating",
-        "is-seated-visual",
-        "is-loop-out"
-      );
-    });
-  }
-  function setupMainDeckStackHtml({ settled = false } = {}) {
-    const v = COMMON_ACTION_DECK_ASSET_V;
-    const back = COMMON_ACTION_DECK_BACK_SRC;
-    const cards = Array.from({ length: COMMON_ACTION_DECK_STACK_SIZE }, (_, i) => `
-        <div class="setup-deal-card setup-deal-card--main-deck setup-deal-card--portrait${settled ? " is-dealt is-settled is-slot-horizontal" : ""}" data-deal="${i}" style="--stack-i: ${i}">
-          <div class="setup-deal-card__inner setup-deal-card__inner--back-only">
-            <div class="setup-deal-card__face setup-deal-card__face--scan setup-deal-card__face--portrait" aria-hidden="true">
-              <img src="${back}?v=${v}" alt="" decoding="async" />
-            </div>
-          </div>
-        </div>`).join("");
-    return `<div class="setup-deal setup-deal--main-deck${dealRootClass(settled)}${settled ? " is-positioned" : ""}" id="setup-deal-main-deck" aria-hidden="true">${cards}</div>`;
-  }
-  function setupDealCardsHtml({ costs, settled = false, useCommonBack = false } = {}) {
-    const v = COMMON_ACTION_DECK_ASSET_V;
-    const back = COMMON_ACTION_DECK_BACK_SRC;
-    return costs.map(
-      (cost, i) => `
-        <div class="setup-deal-card${useCommonBack ? " setup-deal-card--pool setup-deal-card--portrait" : ""}${settled ? useCommonBack ? " is-dealt is-flipped is-slot-horizontal is-settled" : " is-dealt is-flipped is-settled" : ""}" data-deal="${i}">
-          ${useCommonBack ? `<div class="setup-deal-card__rot">` : ""}
-          <div class="setup-deal-card__inner">
-            <div class="setup-deal-card__face setup-deal-card__face--back${useCommonBack ? " setup-deal-card__face--scan" : ""}" aria-hidden="true">${useCommonBack ? `<img src="${back}?v=${v}" alt="" decoding="async" />` : ""}</div>
-            <div class="setup-deal-card__face setup-deal-card__face--front">
-              <span class="setup-deal-card__cost">${cost}</span>
-              <span class="setup-deal-card__label">koszt</span>
-            </div>
-          </div>
-          ${useCommonBack ? `</div>` : ""}
-        </div>`
-    ).join("");
-  }
-  function renderSetup() {
-    const steps = buildSetupSteps(state3.players, state3.roster);
-    const index = Math.min(state3.setupIndex, steps.length - 1);
-    const step = steps[index];
-    const pct = Math.round((index + 1) / steps.length * 100);
-    if (String(step.id || "").startsWith("player") || step.id === "player-solo") {
-      applyStartResources(state3.roster, state3.players, { force: false });
-      const m = String(step.id).match(/player-(\d+)/);
-      if (m) {
-        const idx = Number(m[1]);
-        const start = startResourcesFor(state3.players, idx);
-        if (state3.roster[idx]) {
-          state3.roster[idx].cards = start.cards;
-          state3.roster[idx].gold = start.gold;
-          state3.roster[idx].resourcesApplied = true;
-        }
-      }
-      if (step.id === "player-solo" && state3.roster[0]) {
-        state3.roster[0].cards = 5;
-        state3.roster[0].gold = 3;
-        state3.roster[0].resourcesApplied = true;
-      }
-    }
-    if (step.id === "map-pawns") {
-      (state3.roster || []).forEach((p) => {
-        placeAtSchool(p, { force: true });
-        p.reputation = 0;
-      });
-      ensureReputationClaims(state3.board, state3.roster);
-    }
-    const mapPawnsMain = step.id === "map-pawns" ? `
-      <div class="setup-map-pawns-layout">
-        ${mapPawnsPrepPanelHtml({ roster: state3.roster })}
-        <div class="setup-map-embed setup-map-embed--pawns">
-          ${mapSvgHtml(state3.board || defaultBoard(), state3.roster, {
-      schoolById: schoolById4,
-      setupPreview: true,
-      setupMapPawns: true
-    })}
-        </div>
-      </div>` : "";
-    const monsterMap = step.id === "monsters" ? `
-      <div class="setup-monsters-grid">
-        <div class="setup-map-embed">
-          <h3>Oznacz potwory (numery z \u017Ceton\xF3w)</h3>
-          <p class="lead">Dla lasu, g\xF3r i wody podaj numer obszaru z odkrytego \u017Cetonu \u2014 strza\u0142kami albo wpisz. Potem ustaw poziom.</p>
-          ${mapSvgHtml(state3.board, state3.roster, { schoolById: schoolById4 })}
-        </div>
-        <div class="setup-monsters-panel-wrap">
-          ${monstersPanelHtml(state3.board)}
-        </div>
-      </div>` : "";
-    const showBoardMap = step.id === "board" || step.id === "action-deck" || step.id === "map-pawns";
-    const showDeckCoach = step.id === "action-deck";
-    if (!showDeckCoach) {
-      _setupDeckCoachPhase = 0;
-      _setupMainDeckPlaced = false;
-    }
-    const coachPhase = showDeckCoach ? _setupDeckCoachPhase : 0;
-    const coachCopy = setupDeckCoachCopy(coachPhase);
-    const coachTitle = setupDeckCoachTitle(coachPhase, step.title);
-    const dealActive = coachPhase >= 1;
-    const exploreActive = coachPhase >= 3;
-    const elixirActive = coachPhase >= 4;
-    const trophyActive = coachPhase >= 5;
-    const monsterActive = coachPhase >= 6;
-    const locFightActive = coachPhase >= 7;
-    const goldDiceActive = coachPhase >= 8;
-    const areaCardsActive = coachPhase >= 9;
-    const monsterSpawnActive = coachPhase >= 10;
-    const notchActive = elixirActive;
-    const topActive = monsterActive || areaCardsActive;
-    const boardPreview = showBoardMap ? `
-      <div class="setup-board-preview${showDeckCoach ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}" ${showDeckCoach ? "" : 'aria-hidden="true"'}>
-        ${mapSvgHtml(state3.board || defaultBoard(), state3.roster, {
-      schoolById: schoolById4,
-      setupCoachPhase: showDeckCoach ? coachPhase : null,
-      setupPreview: showBoardMap
-    })}
-        ${showDeckCoach ? `<div class="setup-coach" id="setup-coach" aria-live="polite">
-                <div class="setup-coach-bubble" id="setup-coach-bubble" role="dialog" aria-label="Wskaz\xF3wka">
-                  <p class="setup-coach-kicker">${coachCopy.kicker}</p>
-                  <p class="setup-coach-text">${coachCopy.text}</p>
-                </div>
-                <div class="setup-coach-side-tile" id="setup-coach-side-tile" role="note" aria-label="Wskaz\xF3wka">
-                  <p class="setup-coach-kicker">${coachCopy.kicker}</p>
-                  <p class="setup-coach-text">${coachCopy.text}</p>
-                </div>
-                <svg class="setup-coach-arrow" id="setup-coach-arrow" aria-hidden="true"></svg>
-              </div>
-              ${setupMainDeckStackHtml({
-      settled: coachPhase > 0 || _setupMainDeckPlaced
-    })}
-              ${coachPhase >= 1 ? `<div class="setup-deal setup-deal--zero${dealRootClass(coachPhase > 1)}" id="setup-deal-zero" data-slots="zero" aria-hidden="true">
-                      ${setupDealCardsHtml({
-      costs: [0, 0, 0],
-      settled: coachPhase > 1,
-      useCommonBack: true
-    })}
-                    </div>` : ""}
-              ${coachPhase >= 2 ? `<div class="setup-deal setup-deal--rest${dealRootClass(coachPhase > 2)}" id="setup-deal-rest" data-slots="rest" aria-hidden="true">
-                      ${setupDealCardsHtml({
-      costs: [1, 2, 1],
-      settled: coachPhase > 2
-    })}
-                    </div>` : ""}
-              ${exploreActive ? setupExploreDecksHtml({ settled: coachPhase > 3 }) : ""}
-              ${elixirActive ? setupElixirDeckHtml({ settled: coachPhase > 4 }) : ""}
-              ${trophyActive ? setupTrophyDeckHtml({ settled: coachPhase > 5 }) : ""}
-              ${monsterActive ? setupMonsterStacksHtml({ settled: coachPhase > 6 }) : ""}
-              ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
-              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
-              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: coachPhase > 9 }) : ""}
-              ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}` : ""}
-      </div>` : "";
-    const enterBoard = step.id === "board" && _setupEnterBoard;
-    if (enterBoard) _setupEnterBoard = false;
-    const enterCoach = step.id === "action-deck" && _setupEnterCoach;
-    if (enterCoach) _setupEnterCoach = false;
-    const isPrepBeforeMonsters = SETUP_PREP_BEFORE_MONSTERS.has(step.id);
-    const screenMods = [
-      isPrepBeforeMonsters ? "setup-screen--prep" : "",
-      step.id === "intro" ? "setup-screen--intro" : "",
-      step.id === "board" ? "setup-screen--board-step" : "",
-      step.id === "action-deck" ? "setup-screen--coach-flow" : "",
-      showDeckCoach && coachPhase === 0 ? "setup-screen--coach-phase-0" : "",
-      enterBoard ? "setup-screen--enter-board" : "",
-      enterCoach ? "setup-screen--enter-coach" : "",
-      showDeckCoach && (coachPhase > 0 || _setupMainDeckPlaced) ? "setup-screen--main-deck-settled" : "",
-      dealActive ? "setup-screen--deal-zero" : "",
-      exploreActive ? "setup-screen--explore-decks" : "",
-      notchActive ? "setup-screen--elixir-deck" : "",
-      topActive ? "setup-screen--monster-stacks" : "",
-      monsterSpawnActive ? "setup-screen--coach-spawn" : "",
-      step.id === "monsters" ? "setup-screen--monsters" : "",
-      step.id === "map-pawns" ? "setup-screen--map-pawns" : ""
-    ].filter(Boolean).join(" ");
-    shell3(`
-    <section class="panel setup-screen${screenMods ? ` ${screenMods}` : ""}">
-      <div class="setup-stack">
-        <header class="setup-head${isPrepBeforeMonsters ? " setup-head--prep-hero" : ""}">
-          ${isPrepBeforeMonsters ? "" : `<div class="progress setup-progress">
-            <div class="progress-bar"><span style="width:${pct}%"></span></div>
-          </div>`}
-          <h1>${coachTitle}</h1>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-
-        <div class="setup-main${showBoardMap ? " setup-main--board" : ""}${step.id === "monsters" ? " setup-main--monsters" : ""}">
-          ${showDeckCoach ? "" : step.id === "map-pawns" ? mapPawnsMain : String(step.body || "").trim() ? `<div class="step-body">${step.body}</div>` : ""}
-          ${step.id === "map-pawns" ? "" : boardPreview}
-          ${monsterMap}
-        </div>
-
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="prev">Wstecz</button>
-          ${step.nextMode === "turn" ? `<button type="button" class="btn btn-primary" id="to-turn">Dalej</button>` : `<button type="button" class="btn btn-primary" id="next">Dalej</button>`}
-        </div>
-      </div>
-    </section>
-  `);
-    if (step.id === "monsters") {
-      bindMonsterPanelControls2();
-      bindSetupMonsterMapClicks();
-    }
-    const prev = appEl3.querySelector("#prev");
-    const next = appEl3.querySelector("#next");
-    const toTurn = appEl3.querySelector("#to-turn");
-    if (prev) {
-      prev.addEventListener("click", () => {
-        if (index === 0) {
-          const pbSteps = buildPlayerBoardSteps({ playerCount: state3.players, solo: isSolo3() });
-          state3.playerBoardIndex = playerBoardStepIndex(pbSteps, "figure-ring");
-          saveState3();
-          goBack2("playerboard");
-          return;
-        }
-        if (step.id === "action-deck" && _setupDeckCoachPhase > 0) {
-          leaveCoachThen(
-            () => {
-              if (!softSetCoachPhase(_setupDeckCoachPhase - 1)) {
-                _setupDeckCoachPhase -= 1;
-                render3();
-              }
-            },
-            { keepDeals: true }
-          );
-          return;
-        }
-        const fromCoach = step.id === "action-deck" && steps[index - 1]?.id === "board";
-        const after = () => {
-          _setupDeckCoachPhase = 0;
-          state3.setupIndex = index - 1;
-        };
-        const goPrevStep = () => transitionRender(after, { direction: "back" });
-        if (fromCoach) leaveCoachThen(goPrevStep);
-        else goPrevStep();
-      });
-    }
-    if (next) {
-      next.addEventListener("click", () => {
-        if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
-          leaveCoachThen(
-            () => {
-              if (!softSetCoachPhase(_setupDeckCoachPhase + 1)) {
-                _setupDeckCoachPhase += 1;
-                render3();
-              }
-            },
-            { keepDeals: true }
-          );
-          return;
-        }
-        const toBoard = step.id === "intro";
-        const toCoach = step.id === "board" && steps[index + 1]?.id === "action-deck";
-        const after = () => {
-          let nextIndex = Math.min(steps.length - 1, index + 1);
-          if (step.id === "action-deck") {
-            while (nextIndex < steps.length && ["potions", "attr-trophies", "events-explore", "locations", "gold-dice"].includes(
-              steps[nextIndex]?.id
-            )) {
-              nextIndex += 1;
-            }
-            nextIndex = Math.min(steps.length - 1, nextIndex);
-          }
-          state3.setupIndex = nextIndex;
-          if (toBoard) _setupEnterBoard = true;
-          if (toCoach) {
-            _setupDeckCoachPhase = 0;
-            _setupEnterCoach = true;
-            _setupMainDeckPlaced = false;
-          }
-          if (step.id === "action-deck") _setupDeckCoachPhase = 0;
-        };
-        if (toCoach) {
-          after();
-          saveState3();
-          render3();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else transitionRender(after);
-      });
-    }
-    if (toTurn) {
-      toTurn.addEventListener("click", () => {
-        applyStartResources(state3.roster, state3.players, { force: true });
-        state3.activeIndex = 0;
-        state3.turnNumber = 1;
-        go3("turn", { turn: { phase: "hub", screen: "hub" } });
-      });
-    }
-    if (showDeckCoach) {
-      requestAnimationFrame(() => bindSetupDeckCoach(coachPhase));
-    }
-  }
-  function bindSetupDeckCoach(phase = 0) {
-    const preview = appEl3.querySelector(".setup-board-preview--coach");
-    const bubble = appEl3.querySelector("#setup-coach-bubble");
-    const arrow = appEl3.querySelector("#setup-coach-arrow");
-    if (!preview || !bubble || !arrow) return;
-    const bindGen = ++_coachBindGen;
-    _coachResizeAbort?.abort();
-    _coachResizeAbort = new AbortController();
-    const deck = queryActionDeckSlot2(preview);
-    const slotsOf = (ids) => ids.map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
-    const zeroSlots = slotsOf(SETUP_POOL_ZERO_SLOTS);
-    const restSlots = slotsOf(SETUP_POOL_REST_SLOTS);
-    const exploreSlots = slotsOf(SETUP_EXPLORE_SLOTS);
-    const elixirSlot = preview.querySelector('.map-card-slot[data-slot="elixir"]');
-    const trophySlot = preview.querySelector('.map-card-slot[data-slot="trophy"]');
-    const monsterCardSlots = [1, 2, 3].map((lvl) => preview.querySelector(`.map-card-slot[data-slot="monster-card-${lvl}"]`)).filter(Boolean);
-    const monsterTokenSlots = [1, 2, 3].map((lvl) => preview.querySelector(`[data-slot="monster-token-${lvl}"]`)).filter(Boolean);
-    const locTokenSlots = ["forest", "mountain", "water"].map((id) => preview.querySelector(`[data-slot="loc-token-${id}"]`)).filter(Boolean);
-    const fightSlot = preview.querySelector('[data-slot="monster-fight"]');
-    const goldBank = preview.querySelector('[data-slot="gold-bank"]');
-    const diceTray = preview.querySelector('[data-slot="dice-tray"]');
-    const dieSlots = [0, 1, 2, 3, 4].map((i) => preview.querySelector(`[data-slot="die-${i}"]`)).filter(Boolean);
-    const cardTokenSlots = [0, 1, 2].map((i) => preview.querySelector(`[data-slot="card-token-${i}"]`)).filter(Boolean);
-    const spawnCardSlots = [0, 1, 2].map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
-    const spawnLocNodes = demoMonsterSetupRows().map((r) => preview.querySelector(`.map-node[data-loc="${r.loc.id}"]`)).filter(Boolean);
-    const highlight = phase === 10 ? [...spawnCardSlots, ...spawnLocNodes] : phase === 9 ? cardTokenSlots : phase === 8 ? [...goldBank ? [goldBank] : [], ...diceTray ? [diceTray] : [], ...dieSlots] : phase === 7 ? [...locTokenSlots, ...fightSlot ? [fightSlot] : []] : phase === 6 ? [...monsterCardSlots, ...monsterTokenSlots] : phase === 5 ? trophySlot ? [trophySlot] : [] : phase === 4 ? elixirSlot ? [elixirSlot] : [] : phase === 3 ? exploreSlots : phase === 2 ? restSlots : phase === 1 ? zeroSlots : deck ? [deck] : [];
-    if (!highlight.length) return;
-    highlight.forEach((t) => t.classList.add("is-coach-target"));
-    if (phase >= 1 && phase <= 2 && deck || _setupMainDeckPlaced) {
-      deck?.classList.add("is-coach-deck");
-    }
-    if (phase >= 2) {
-      zeroSlots.forEach((t) => t.classList.add("is-coach-filled"));
-    }
-    if (phase >= 3) {
-      restSlots.forEach((t) => t.classList.add("is-coach-filled"));
-    }
-    const layoutCoachSideTile = () => {
-      const tile = appEl3.querySelector("#setup-coach-side-tile");
-      if (!tile || phase !== 0) return;
-      const pr = preview.getBoundingClientRect();
-      if (pr.width < 8) return;
-      const mapFace = preview.querySelector(".map-board-face");
-      const united = preview.querySelector(".map-board-united") || preview.querySelector(".map-svg");
-      const board = united?.getBoundingClientRect();
-      const mapTopRef = mapFace?.getBoundingClientRect() ?? board;
-      if (!board || !mapTopRef) return;
-      const gap = 10;
-      const pad = 6;
-      const boardRightInPreview = board.right - pr.left;
-      const left = boardRightInPreview + gap;
-      const tileW = Math.max(148, pr.width - pad - left);
-      const top = mapTopRef.top - pr.top;
-      tile.style.width = `${tileW}px`;
-      tile.style.left = `${left}px`;
-      tile.style.top = `${top}px`;
-    };
-    const placeBubble = (anchorEl) => {
-      if (phase === 0) {
-        layoutCoachSideTile();
-        arrow.innerHTML = "";
-        return null;
-      }
-      const pr = preview.getBoundingClientRect();
-      const tr = anchorEl.getBoundingClientRect();
-      if (pr.width < 8 || tr.width < 2) return null;
-      const tx = tr.left + tr.width / 2 - pr.left;
-      const ty = tr.top + tr.height / 2 - pr.top;
-      const bubbleW = phase === 10 ? Math.min(pr.width * 0.28, 300) : Math.min(pr.width * 0.52, 352);
-      const cornerPhases = phase === 3 || phase === 4 || phase === 5 || phase === 6 || phase === 7 || phase === 8 || phase === 9 || phase === 10;
-      let bx;
-      let by;
-      if (phase === 10) {
-        bx = Math.max(12, pr.width - bubbleW - 10);
-        by = Math.max(14, Math.min(pr.height * 0.28, Math.max(14, ty - 40)));
-      } else if (phase === 9) {
-        bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.48));
-        by = Math.max(12, Math.min(pr.height * 0.36, ty - 20));
-      } else if (phase === 8) {
-        bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.42));
-        by = Math.max(12, Math.min(pr.height * 0.38, ty + 36));
-      } else if (phase === 6 || phase === 7) {
-        bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.34));
-        by = Math.max(12, Math.min(pr.height * 0.42, ty + 48));
-      } else if (phase === 4 || phase === 5) {
-        bx = phase === 5 ? Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.28)) : Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.58));
-        by = Math.max(10, Math.min(pr.height * 0.22, ty - 170));
-      } else if (phase === 3) {
-        bx = Math.max(12, pr.width - bubbleW - 14);
-        by = 14;
-      } else {
-        bx = Math.max(12, Math.min(pr.width * 0.4, tx - 160));
-        by = Math.max(12, Math.min(pr.height - 150, ty - 48));
-      }
-      if (cornerPhases) bubble.style.width = `${bubbleW}px`;
-      else bubble.style.width = "";
-      bubble.style.left = `${bx}px`;
-      bubble.style.top = `${by}px`;
-      const br = bubble.getBoundingClientRect();
-      const x1 = phase === 10 ? br.left - pr.left : phase === 9 ? br.left + br.width * 0.35 - pr.left : phase === 8 ? br.left + br.width * 0.28 - pr.left : phase === 6 || phase === 7 ? br.left + br.width * 0.5 - pr.left : phase === 5 ? br.left + br.width * 0.35 - pr.left : phase === 4 ? br.left + br.width * 0.55 - pr.left : phase === 3 ? br.left + br.width * 0.2 - pr.left : br.left + br.width / 2 - pr.left;
-      const y1 = phase === 10 ? br.top + br.height * 0.42 - pr.top : phase === 6 || phase === 7 || phase === 8 || phase === 9 ? br.top - pr.top : br.top + br.height - pr.top;
-      const x2 = tx;
-      const y2 = ty;
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2 - (cornerPhases ? 24 : 18);
-      arrow.setAttribute("viewBox", `0 0 ${pr.width} ${pr.height}`);
-      arrow.style.width = `${pr.width}px`;
-      arrow.style.height = `${pr.height}px`;
-      arrow.innerHTML = `
-      <defs>
-        <marker id="setup-coach-head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <path d="M0,0 L8,4 L0,8 Z" fill="#c4a14a"/>
-        </marker>
-      </defs>
-      <path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#c4a14a" stroke-width="2.4" marker-end="url(#setup-coach-head)"/>
-    `;
-      return { pr, tx, ty };
-    };
-    const { mapWrap, positionRoot } = mountCoachOverlays(preview);
-    const layoutMainDeck = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-main-deck");
-      const pxRoot = positionRoot || mapWrap;
-      if (!dealRoot || !deck || !pxRoot || !mapWrap) return;
-      const origin = pxRoot.getBoundingClientRect();
-      const svg2 = mapWrap.querySelector(".map-svg");
-      const united = svg2?.querySelector(".map-board-united");
-      const boardEl = united || svg2;
-      const boardScreen = boardEl?.getBoundingClientRect();
-      const svgAnchored = isMainDeckSvgAnchored(dealRoot);
-      const foHost = dealRoot.parentElement?.classList?.contains("map-action-deck-fo-host") ? dealRoot.parentElement : null;
-      const box = svgAnchored && foHost ? { left: 0, top: 0, width: foHost.clientWidth, height: foHost.clientHeight } : measureActionDeckLipBox(pxRoot, preview);
-      if (!box || !svgAnchored && origin.width < 8 || box.width < 2 || !boardScreen?.width) return;
-      const aspect = ACTION_CARD_ASPECT_W / ACTION_CARD_ASPECT_H;
-      const gap = 10;
-      const pad = 6;
-      const landW = box.width;
-      const landH = box.height;
-      const { fitRotW, fitRotH } = htmlCardFitVarsForLip(box);
-      const x1 = svgAnchored ? 0 : box.left;
-      const y1 = svgAnchored ? 0 : box.top;
-      const mapFace = svg2?.querySelector(".map-board-face");
-      const mapFaceScreen = mapFace?.getBoundingClientRect();
-      const boardTop = boardScreen.top - origin.top;
-      const boardLeft = boardScreen.left - origin.left;
-      const boardH = boardScreen.height;
-      const mapTopInLayer = mapFaceScreen ? mapFaceScreen.top - origin.top : boardTop;
-      const mapH = mapFaceScreen?.height ?? boardH;
-      const layerW = origin.width;
-      let portraitH = Math.min(Math.max(156, mapH * 0.9), mapH - 6);
-      portraitH = Math.min(portraitH, 300);
-      let portraitW = portraitH * aspect;
-      const maxStackW = Math.max(48, layerW - 2 * pad);
-      if (portraitW > maxStackW) {
-        portraitW = maxStackW;
-        portraitH = portraitW / aspect;
-      }
-      const roomLeftOfBoard = boardLeft - gap - pad;
-      let x0Base = pad;
-      if (roomLeftOfBoard >= portraitW * 0.92) {
-        x0Base = boardLeft - portraitW - gap;
-      } else if (roomLeftOfBoard >= 40) {
-        portraitW = Math.min(portraitW, roomLeftOfBoard);
-        portraitH = portraitW / aspect;
-        x0Base = boardLeft - portraitW - gap;
-      }
-      x0Base = Math.max(pad, Math.min(x0Base, layerW - portraitW - pad));
-      const y0Base = mapTopInLayer;
-      [...dealRoot.querySelectorAll(".setup-deal-card--main-deck")].forEach((card, i) => {
-        const fanX = i * 0.55;
-        const fanY = i * -1.35;
-        card.style.setProperty("--w", `${portraitW}px`);
-        card.style.setProperty("--h", `${portraitH}px`);
-        card.style.setProperty("--w1", `${landW}px`);
-        card.style.setProperty("--h1", `${landH}px`);
-        card.style.setProperty("--x0", `${x0Base + fanX}px`);
-        card.style.setProperty("--y0", `${y0Base + fanY}px`);
-        card.style.setProperty("--x-enter", `${x0Base + fanX - portraitW - 96}px`);
-        card.style.setProperty("--y-enter", `${y0Base + fanY}px`);
-        card.style.setProperty("--x1", `${x1}px`);
-        card.style.setProperty("--y1", `${y1}px`);
-        card.style.setProperty("--x1-fly", `${x1 + landW / 2 - portraitW / 2}px`);
-        card.style.setProperty("--y1-fly", `${y1 + landH / 2 - portraitH / 2}px`);
-        const seatScale = mainDeckSeatScaleForPortraitInLip(
-          { width: landW, height: landH },
-          portraitW,
-          portraitH
-        );
-        card.style.setProperty("--seat-scale", `${seatScale}`);
-        card.style.setProperty("--fit-rot-h", `${fitRotH}px`);
-        card.style.setProperty("--fit-rot-w", `${fitRotW}px`);
-        card.style.zIndex = String(24 + i);
-      });
-    };
-    const sleep3 = (ms) => new Promise((r) => window.setTimeout(r, ms));
-    const runMainDeckEnter = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-main-deck");
-      if (!dealRoot) return;
-      if (dealRoot.classList.contains("is-settled-layer") && _setupDeckCoachPhase !== 0) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce) {
-        layoutMainDeck();
-        settleMainDeckRoot(dealRoot);
-        return;
-      }
-      if (dealRoot.dataset.enterRunning === "1") return;
-      dealRoot.dataset.enterRunning = "1";
-      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--main-deck")];
-      const runShufflePass = () => new Promise((resolve) => {
-        dealRoot.classList.remove("is-shuffling");
-        void dealRoot.offsetWidth;
-        dealRoot.classList.add("is-shuffling");
-        window.setTimeout(resolve, 860);
-      });
-      const waitFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
-      const runFlyToSlot = () => new Promise((resolve) => {
-        layoutMainDeck();
-        dealRoot.classList.add("is-flying");
-        cards.forEach(
-          (c) => c.classList.remove("is-dealt", "is-settled", "is-landing", "is-stack-hidden", "is-slot-horizontal", "is-seating")
-        );
-        cards.forEach((card, i) => {
-          window.setTimeout(
-            () => card.classList.add("is-dealt", "is-landing"),
-            20 + i * 22
-          );
-        });
-        window.setTimeout(() => {
-          layoutMainDeck();
-          cards.forEach((c) => c.classList.remove("is-landing"));
-          dealRoot.classList.remove("is-flying");
-          resolve();
-        }, 800);
-      });
-      const runSeatOnSlot = () => new Promise((resolve) => {
-        const reduceSeat = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        layoutMainDeck();
-        const topCard = cards[cards.length - 1];
-        if (!topCard) {
-          resolve();
-          return;
-        }
-        cards.forEach((c) => {
-          if (c !== topCard) c.classList.add("is-stack-hidden");
-        });
-        if (reduceSeat) {
-          resolve();
-          return;
-        }
-        dealRoot.classList.add("is-seating");
-        void topCard.offsetWidth;
-        requestAnimationFrame(() => {
-          topCard.classList.add("is-seating");
-        });
-        window.setTimeout(() => {
-          dealRoot.classList.remove("is-seating");
-          topCard.classList.remove("is-seating");
-          topCard.classList.add("is-seated-visual");
-          resolve();
-        }, 760);
-      });
-      const prepareDeckFromLeft = () => new Promise((resolve) => {
-        const screen = appEl3.querySelector(".setup-screen");
-        resetMainDeckCycle(dealRoot, cards, { keepSvgSettled: true });
-        layoutMainDeck();
-        dealRoot.classList.add("is-idle", "is-ready", "is-deck-entering");
-        dealRoot.classList.remove("is-deck-entered");
-        void dealRoot.offsetWidth;
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            screen?.classList.remove("setup-screen--main-deck-settled");
-            dealRoot.classList.add("is-deck-entered");
-            window.setTimeout(() => {
-              dealRoot.classList.remove("is-deck-entering", "is-deck-entered");
-              resolve();
-            }, 720);
-          });
-        });
-      });
-      (async () => {
-        dealRoot.classList.remove("is-settled-layer", "is-positioned");
-        while (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
-          await prepareDeckFromLeft();
-          await waitFrame();
-          for (let pass = 0; pass < 3; pass++) {
-            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
-            await runShufflePass();
-          }
-          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
-          dealRoot.classList.remove("is-shuffling");
-          await runFlyToSlot();
-          await runSeatOnSlot();
-          await waitFrame();
-          applyMainDeckLandedState(dealRoot);
-          await sleep3(1700);
-          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
-        }
-        if (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
-          layoutMainDeck();
-          settleMainDeckRoot(dealRoot);
-        }
-        delete dealRoot.dataset.enterRunning;
-      })();
-    };
-    const layoutZeroPoolGroup = (dealRoot, targetSlots) => {
-      if (!dealRoot || !deck || !targetSlots.length || !positionRoot) return;
-      const deckBox = measureActionDeckLipBox(positionRoot, preview) || measureSlotBoxInLayer(positionRoot, deck, { metric: "lip" });
-      if (!deckBox?.width) return;
-      [...dealRoot.querySelectorAll(".setup-deal-card--pool")].forEach((card, i) => {
-        const slot = targetSlots[i];
-        if (!slot) return;
-        const slotBox = measureSlotBoxInLayer(positionRoot, slot, { metric: "lip" });
-        if (!slotBox?.width) return;
-        const landW = slotBox.width;
-        const landH = slotBox.height;
-        const { unrotated } = cardFitInLipRect({
-          x: 0,
-          y: 0,
-          w: landW,
-          h: landH
-        });
-        const portraitW = unrotated.w;
-        const portraitH = unrotated.h;
-        const fanX = i * 1.2;
-        const fanY = i * -0.9;
-        const x0 = deckBox.left + deckBox.width / 2 - portraitW / 2 + fanX;
-        const y0 = deckBox.top - portraitH * 0.72 + fanY;
-        const x1 = slotBox.left;
-        const y1 = slotBox.top;
-        const x1Fly = slotBox.left + slotBox.width / 2 - portraitW / 2;
-        const y1Fly = slotBox.top + slotBox.height / 2 - portraitH / 2;
-        const seatScale = mainDeckSeatScaleForPortraitInLip(
-          { width: landW, height: landH },
-          portraitW,
-          portraitH
-        );
-        const { fitRotW, fitRotH } = htmlCardFitVarsForLip({ width: landW, height: landH });
-        card.style.setProperty("--w", `${portraitW}px`);
-        card.style.setProperty("--h", `${portraitH}px`);
-        card.style.setProperty("--w1", `${landW}px`);
-        card.style.setProperty("--h1", `${landH}px`);
-        card.style.setProperty("--x0", `${x0}px`);
-        card.style.setProperty("--y0", `${y0}px`);
-        card.style.setProperty("--x1", `${x1}px`);
-        card.style.setProperty("--y1", `${y1}px`);
-        card.style.setProperty("--x1-fly", `${x1Fly}px`);
-        card.style.setProperty("--y1-fly", `${y1Fly}px`);
-        card.style.setProperty("--seat-scale", `${seatScale}`);
-        card.style.setProperty("--fit-rot-w", `${fitRotW}px`);
-        card.style.setProperty("--fit-rot-h", `${fitRotH}px`);
-        card.style.zIndex = String(32 + i);
-      });
-    };
-    const runZeroPoolDeal = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-zero");
-      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--pool")].filter(
-        (c) => !c.classList.contains("is-settled") && !c.classList.contains("is-dealt")
-      );
-      layoutZeroPoolGroup(dealRoot, zeroSlots);
-      if (reduce) {
-        cards.forEach(
-          (c) => c.classList.add("is-dealt", "is-flipped", "is-slot-horizontal", "is-settled")
-        );
-        dealRoot.classList.add("is-ready", "is-settled-layer", "is-positioned");
-        return;
-      }
-      if (!cards.length) return;
-      dealRoot.classList.add("is-ready");
-      dealRoot.classList.remove("is-settled-layer", "is-flying", "is-seating");
-      (async () => {
-        for (let i = 0; i < cards.length; i++) {
-          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 1) break;
-          const card = cards[i];
-          layoutZeroPoolGroup(dealRoot, zeroSlots);
-          dealRoot.classList.add("is-flying");
-          card.classList.add("is-dealt", "is-landing");
-          await sleep3(540);
-          dealRoot.classList.remove("is-flying");
-          card.classList.remove("is-landing");
-          card.classList.add("is-flipped");
-          await sleep3(480);
-          layoutZeroPoolGroup(dealRoot, zeroSlots);
-          dealRoot.classList.add("is-seating");
-          void card.offsetWidth;
-          requestAnimationFrame(() => {
-            card.classList.add("is-seating", "is-slot-horizontal");
-          });
-          await sleep3(760);
-          dealRoot.classList.remove("is-seating");
-          card.classList.remove("is-seating");
-          card.classList.add("is-settled");
-          await sleep3(140);
-        }
-        if (bindGen === _coachBindGen && _setupDeckCoachPhase === 1) {
-          dealRoot.classList.add("is-settled-layer", "is-positioned");
-          dealRoot.classList.remove("is-flying", "is-seating");
-        }
-      })();
-    };
-    const layoutDealGroup = (dealRoot, targetSlots) => {
-      if (!dealRoot || !deck || !targetSlots.length) return;
-      if (dealRoot.id === "setup-deal-zero") {
-        layoutZeroPoolGroup(dealRoot, targetSlots);
-        return;
-      }
-      const pr = preview.getBoundingClientRect();
-      const dr = deck.getBoundingClientRect();
-      if (pr.width < 8 || dr.width < 2) return;
-      const isNotchDeal = dealRoot.id === "setup-deal-elixir" || dealRoot.id === "setup-deal-trophy";
-      [...dealRoot.querySelectorAll(".setup-deal-card")].forEach((card, i) => {
-        const slot = targetSlots[i];
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const w = isNotchDeal ? Math.max(24, sr.width) : Math.max(28, sr.width);
-        const h = isNotchDeal ? Math.max(22, sr.height) : Math.max(40, sr.height);
-        const x0 = dr.left - pr.left + (dr.width - w) / 2;
-        const y0 = dr.top - pr.top + (dr.height - h) / 2;
-        const x1 = sr.left - pr.left + (sr.width - w) / 2;
-        const y1 = sr.top - pr.top + (sr.height - h) / 2;
-        card.style.setProperty("--w", `${w}px`);
-        card.style.setProperty("--h", `${h}px`);
-        card.style.setProperty("--x0", `${x0}px`);
-        card.style.setProperty("--y0", `${y0}px`);
-        card.style.setProperty("--x1", `${x1}px`);
-        card.style.setProperty("--y1", `${y1}px`);
-        card.style.zIndex = String(20 - i);
-      });
-    };
-    const runDealGroup = (dealRoot) => {
-      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const cards = [...dealRoot.querySelectorAll(".setup-deal-card")].filter(
-        (c) => !c.classList.contains("is-settled") && !c.classList.contains("is-dealt")
-      );
-      if (reduce) {
-        cards.forEach((c) => c.classList.add("is-dealt", "is-flipped"));
-        dealRoot.classList.add("is-ready");
-        return;
-      }
-      dealRoot.classList.add("is-ready");
-      cards.forEach((card, i) => {
-        window.setTimeout(() => card.classList.add("is-dealt"), 80 + i * 160);
-        window.setTimeout(() => card.classList.add("is-flipped"), 420 + i * 220);
-      });
-    };
-    const layoutMonsterStacks = () => {
-      if (phase < 6 || !deck) return;
-      const dealRoot = appEl3.querySelector("#setup-deal-monsters");
-      if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
-      const dr = deck.getBoundingClientRect();
-      if (pr.width < 8 || dr.width < 2) return;
-      dealRoot.querySelectorAll(".setup-deal-card--monster").forEach((card, i) => {
-        const slot = monsterCardSlots[i];
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const w = Math.max(22, sr.width);
-        const h = Math.max(36, sr.height);
-        card.style.setProperty("--w", `${w}px`);
-        card.style.setProperty("--h", `${h}px`);
-        card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
-        card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
-        card.style.setProperty("--x1", `${sr.left - pr.left}px`);
-        card.style.setProperty("--y1", `${sr.top - pr.top}px`);
-        card.style.zIndex = String(24 - i);
-      });
-      dealRoot.querySelectorAll(".setup-monster-token-chip").forEach((chip2, i) => {
-        const slot = monsterTokenSlots[i];
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const size = Math.max(22, Math.min(sr.width, sr.height) * 1.05);
-        chip2.style.setProperty("--s", `${size}px`);
-        chip2.style.setProperty(
-          "--x0",
-          `${dr.left - pr.left + (dr.width - size) / 2}px`
-        );
-        chip2.style.setProperty(
-          "--y0",
-          `${dr.top - pr.top + (dr.height - size) / 2}px`
-        );
-        chip2.style.setProperty(
-          "--x1",
-          `${sr.left - pr.left + (sr.width - size) / 2}px`
-        );
-        chip2.style.setProperty(
-          "--y1",
-          `${sr.top - pr.top + (sr.height - size) / 2}px`
-        );
-        chip2.style.zIndex = String(26 - i);
-      });
-    };
-    const layoutLocFight = () => {
-      if (phase < 7 || !deck) return;
-      const dealRoot = appEl3.querySelector("#setup-deal-loc-fight");
-      if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
-      const dr = deck.getBoundingClientRect();
-      if (pr.width < 8 || dr.width < 2) return;
-      dealRoot.querySelectorAll(".setup-loc-token-chip").forEach((chip2, i) => {
-        const slot = locTokenSlots[i];
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const size = Math.max(26, Math.min(sr.width, sr.height) * 1.05);
-        chip2.style.setProperty("--s", `${size}px`);
-        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
-        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
-        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
-        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
-        chip2.style.zIndex = String(28 - i);
-      });
-      const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
-      if (fightCard && fightSlot) {
-        const sr = fightSlot.getBoundingClientRect();
-        const w = Math.max(28, sr.width);
-        const h = Math.max(40, sr.height);
-        fightCard.style.setProperty("--w", `${w}px`);
-        fightCard.style.setProperty("--h", `${h}px`);
-        fightCard.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
-        fightCard.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
-        fightCard.style.setProperty("--x1", `${sr.left - pr.left}px`);
-        fightCard.style.setProperty("--y1", `${sr.top - pr.top}px`);
-        fightCard.style.zIndex = "30";
-      }
-    };
-    const layoutGoldDice = () => {
-      if (phase < 8 || !deck) return;
-      const dealRoot = appEl3.querySelector("#setup-deal-gold-dice");
-      if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
-      const dr = deck.getBoundingClientRect();
-      if (pr.width < 8 || dr.width < 2) return;
-      const goldEls = [...preview.querySelectorAll(".map-gold-coin")];
-      dealRoot.querySelectorAll(".setup-gold-chip").forEach((chip2, i) => {
-        const slot = goldEls[i] || goldBank;
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const size = Math.max(18, Math.min(sr.width, sr.height) * 1.1);
-        chip2.style.setProperty("--s", `${size}px`);
-        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
-        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
-        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
-        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
-        chip2.style.zIndex = String(32 - i);
-      });
-      dealRoot.querySelectorAll(".setup-die-chip").forEach((chip2, i) => {
-        const slot = dieSlots[i];
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const size = Math.max(20, Math.min(sr.width, sr.height) * 1.05);
-        chip2.style.setProperty("--s", `${size}px`);
-        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
-        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
-        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
-        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
-        chip2.style.zIndex = String(36 - i);
-      });
-    };
-    const layoutAreaCards = () => {
-      if (phase < 9 || !deck) return;
-      const dealRoot = appEl3.querySelector("#setup-deal-area-cards");
-      if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
-      const dr = deck.getBoundingClientRect();
-      if (pr.width < 8 || dr.width < 2) return;
-      dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip2, i) => {
-        const slot = cardTokenSlots[i];
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const size = Math.max(24, Math.min(sr.width, sr.height) * 1.08);
-        chip2.style.setProperty("--s", `${size}px`);
-        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
-        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
-        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
-        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
-        chip2.style.zIndex = String(45 - i);
-      });
-    };
-    const layoutMonsterSpawn = () => {
-      if (phase < 10 || !deck) return;
-      const dealRoot = appEl3.querySelector("#setup-deal-monster-spawn");
-      if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
-      const dr = deck.getBoundingClientRect();
-      if (pr.width < 8 || dr.width < 2) return;
-      dealRoot.querySelectorAll(".setup-deal-card--spawn").forEach((card, i) => {
-        const slot = spawnCardSlots[i];
-        if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const w = Math.max(20, sr.width * 0.55);
-        const h = Math.max(30, sr.height * 0.78);
-        const padX = Math.max(2, sr.width * 0.05);
-        const padY = (sr.height - h) / 2;
-        card.style.setProperty("--w", `${w}px`);
-        card.style.setProperty("--h", `${h}px`);
-        card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
-        card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
-        card.style.setProperty("--x1", `${sr.left - pr.left + padX}px`);
-        card.style.setProperty("--y1", `${sr.top - pr.top + padY}px`);
-        card.style.zIndex = String(34 - i);
-      });
-      dealRoot.querySelectorAll(".setup-spawn-token-chip").forEach((chip2, i) => {
-        const node = spawnLocNodes[i];
-        const fromTok = monsterTokenSlots[i] || deck;
-        if (!node || !fromTok) return;
-        const disc = node.querySelector(".map-node-disc");
-        const nr = (disc || node).getBoundingClientRect();
-        const fr = fromTok.getBoundingClientRect();
-        const size = Math.max(11, Math.min(nr.width, nr.height) * 0.72);
-        chip2.style.setProperty("--s", `${size}px`);
-        chip2.style.setProperty("--x0", `${fr.left - pr.left + (fr.width - size) / 2}px`);
-        chip2.style.setProperty("--y0", `${fr.top - pr.top + (fr.height - size) / 2}px`);
-        chip2.style.setProperty("--x1", `${nr.left - pr.left + (nr.width - size) / 2}px`);
-        chip2.style.setProperty("--y1", `${nr.top - pr.top + (nr.height - size) / 2}px`);
-        chip2.style.zIndex = String(42 - i);
-      });
-    };
-    const layoutAll = () => {
-      layoutMainDeck();
-      if (phase === 0) layoutCoachSideTile();
-      layoutDealGroup(appEl3.querySelector("#setup-deal-zero"), zeroSlots);
-      layoutDealGroup(appEl3.querySelector("#setup-deal-rest"), restSlots);
-      layoutDealGroup(appEl3.querySelector("#setup-deal-explore"), exploreSlots);
-      if (elixirSlot) {
-        layoutDealGroup(appEl3.querySelector("#setup-deal-elixir"), [elixirSlot]);
-      }
-      if (trophySlot) {
-        layoutDealGroup(appEl3.querySelector("#setup-deal-trophy"), [trophySlot]);
-      }
-      layoutMonsterStacks();
-      layoutLocFight();
-      layoutGoldDice();
-      layoutAreaCards();
-      layoutMonsterSpawn();
-      preview.querySelectorAll(".setup-deal.is-settled-layer").forEach((el) => {
-        el.classList.add("is-positioned");
-      });
-    };
-    const runLocFight = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-loc-fight");
-      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      layoutLocFight();
-      const chips = [...dealRoot.querySelectorAll(".setup-loc-token-chip")];
-      const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
-      if (reduce) {
-        chips.forEach((c) => c.classList.add("is-dealt"));
-        fightCard?.classList.add("is-dealt", "is-flipped");
-        dealRoot.classList.add("is-ready");
-        return;
-      }
-      dealRoot.classList.add("is-ready");
-      chips.forEach((chip2, i) => {
-        window.setTimeout(() => chip2.classList.add("is-dealt"), 60 + i * 120);
-      });
-      if (fightCard) {
-        window.setTimeout(() => fightCard.classList.add("is-dealt"), 220);
-        window.setTimeout(() => fightCard.classList.add("is-flipped"), 480);
-      }
-    };
-    const runGoldDice = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-gold-dice");
-      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      layoutGoldDice();
-      const golds = [...dealRoot.querySelectorAll(".setup-gold-chip")];
-      const dice = [...dealRoot.querySelectorAll(".setup-die-chip")];
-      const revealSvg = () => {
-        dealRoot.classList.add("is-revealed-svg");
-      };
-      if (reduce) {
-        golds.forEach((c) => c.classList.add("is-dealt"));
-        dice.forEach((c) => c.classList.add("is-dealt"));
-        dealRoot.classList.add("is-ready");
-        revealSvg();
-        return;
-      }
-      dealRoot.classList.add("is-ready");
-      dice.forEach((chip2, i) => {
-        window.setTimeout(() => chip2.classList.add("is-dealt"), 40 + i * 80);
-      });
-      golds.forEach((chip2, i) => {
-        window.setTimeout(() => chip2.classList.add("is-dealt"), 320 + i * 70);
-      });
-      window.setTimeout(revealSvg, 920);
-    };
-    const runMonsterStacks = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-monsters");
-      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      layoutMonsterStacks();
-      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--monster")];
-      const chips = [...dealRoot.querySelectorAll(".setup-monster-token-chip")];
-      if (reduce) {
-        cards.forEach((c) => c.classList.add("is-dealt", "is-flipped"));
-        chips.forEach((c) => c.classList.add("is-dealt"));
-        dealRoot.classList.add("is-ready");
-        return;
-      }
-      dealRoot.classList.add("is-ready");
-      cards.forEach((card, i) => {
-        window.setTimeout(() => card.classList.add("is-dealt"), 70 + i * 140);
-        window.setTimeout(() => card.classList.add("is-flipped"), 320 + i * 160);
-      });
-      chips.forEach((chip2, i) => {
-        window.setTimeout(() => chip2.classList.add("is-dealt"), 180 + i * 160);
-      });
-    };
-    const runAreaCards = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-area-cards");
-      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      layoutAreaCards();
-      const chips = [...dealRoot.querySelectorAll(".setup-area-card-chip")];
-      if (reduce) {
-        chips.forEach((c) => c.classList.add("is-dealt"));
-        dealRoot.classList.add("is-ready");
-        return;
-      }
-      dealRoot.classList.add("is-ready");
-      chips.forEach((chip2, i) => {
-        window.setTimeout(() => chip2.classList.add("is-dealt"), 70 + i * 140);
-      });
-    };
-    const applyDemoMonstersToBoard = () => {
-      if (!state3.board) state3.board = defaultBoard();
-      demoMonsterSetupRows().forEach((r) => {
-        setMonsterForTerrain(state3.board, r.terrain, r.loc.id, { level: r.level });
-      });
-      saveState3();
-    };
-    const runMonsterSpawn = () => {
-      const dealRoot = appEl3.querySelector("#setup-deal-monster-spawn");
-      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      layoutMonsterSpawn();
-      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--spawn")];
-      const chips = [...dealRoot.querySelectorAll(".setup-spawn-token-chip")];
-      if (reduce) {
-        cards.forEach((c) => c.classList.add("is-dealt", "is-flipped"));
-        chips.forEach((c) => c.classList.add("is-dealt"));
-        dealRoot.classList.add("is-ready");
-        applyDemoMonstersToBoard();
-        return;
-      }
-      dealRoot.classList.add("is-ready");
-      cards.forEach((card, i) => {
-        window.setTimeout(() => card.classList.add("is-dealt"), 80 + i * 160);
-        window.setTimeout(() => card.classList.add("is-flipped"), 340 + i * 180);
-      });
-      chips.forEach((chip2, i) => {
-        window.setTimeout(() => chip2.classList.add("is-dealt"), 420 + i * 200);
-      });
-      window.setTimeout(() => applyDemoMonstersToBoard(), 420 + chips.length * 200 + 200);
-    };
-    const anchor = phase === 10 ? spawnCardSlots[1] || spawnLocNodes[0] || highlight[0] : phase === 9 ? cardTokenSlots[1] || cardTokenSlots[0] || highlight[0] : phase === 8 ? diceTray || goldBank || highlight[0] : phase === 7 ? locTokenSlots[1] || fightSlot || highlight[0] : phase === 6 ? monsterCardSlots[1] || monsterCardSlots[0] || highlight[0] : phase === 5 ? trophySlot || highlight[0] : phase === 4 ? elixirSlot || highlight[0] : phase === 3 ? exploreSlots[1] || exploreSlots[0] : phase >= 1 ? highlight[1] || highlight[0] : highlight[0];
-    const syncCoachLayout = (run) => {
-      if (bindGen !== _coachBindGen) return;
-      layoutAll();
-      placeBubble(anchor);
-      run?.();
-    };
-    const afterLayout = (run) => {
-      requestAnimationFrame(() => syncCoachLayout(run));
-      window.setTimeout(() => syncCoachLayout(), 440);
-    };
-    if (phase === 1) {
-      afterLayout(() => runZeroPoolDeal());
-    } else if (phase === 2) {
-      afterLayout(() => runDealGroup(appEl3.querySelector("#setup-deal-rest")));
-    } else if (phase === 3) {
-      afterLayout(() => runDealGroup(appEl3.querySelector("#setup-deal-explore")));
-    } else if (phase === 4) {
-      afterLayout(() => runDealGroup(appEl3.querySelector("#setup-deal-elixir")));
-    } else if (phase === 5) {
-      afterLayout(() => runDealGroup(appEl3.querySelector("#setup-deal-trophy")));
-    } else if (phase === 6) {
-      afterLayout(() => runMonsterStacks());
-    } else if (phase === 7) {
-      afterLayout(() => runLocFight());
-    } else if (phase === 8) {
-      afterLayout(() => runGoldDice());
-    } else if (phase === 9) {
-      afterLayout(() => runAreaCards());
-    } else if (phase === 10) {
-      afterLayout(() => runMonsterSpawn());
-    } else if (phase > 1) {
-      afterLayout();
-    } else if (phase === 0) {
-      afterLayout(() => runMainDeckEnter());
-    } else {
-      requestAnimationFrame(() => syncCoachLayout());
-    }
-    let resizeRaf = 0;
-    window.addEventListener(
-      "resize",
-      () => {
-        if (resizeRaf) return;
-        resizeRaf = requestAnimationFrame(() => {
-          resizeRaf = 0;
-          if (bindGen !== _coachBindGen) return;
-          placeBubble(anchor);
-          layoutAll();
-        });
-      },
-      { passive: true, signal: _coachResizeAbort.signal }
-    );
-  }
-  function escapeHtml5(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-  function turnShell(title, body) {
-    const tabs = [
-      ["hub", `${ICO.trophy()} Start`],
-      ["I", `${ICO.phase1()}${ICO.move()} Faza I`],
-      ["II", `${ICO.phase2()}${ICO.monster()} Faza II`],
-      ["III", `${ICO.phase3()}${ICO.cardBlue()} Faza III`]
-    ];
-    const active = state3.turn.phase;
-    const p = activePlayer2();
-    const school = schoolById4(p.schoolId);
-    shell3(`
-    <section class="panel">
-      <div class="badge-row">
-        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml5(p.name)} <span>${school.name}</span></span>
-        ${isSolo3() ? `<span class="badge">Tura ${state3.turnNumber || 1}</span>` : ""}
-      </div>
-      ${soloTurnBadgeHtml()}
-      <div class="phase-tabs">
-        ${tabs.map(
-      ([id, label]) => `<button class="phase-tab ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
-    ).join("")}
-      </div>
-      <p class="step-kicker">Przewodnik tury${isSolo3() ? " \xB7 solo" : ""}</p>
-      <h1>${title}</h1>
-      <div class="step-body">${body}</div>
-      <div class="actions" id="turn-actions"></div>
-    </section>
-  `);
-    bindSoloTurnCounter();
-    appEl3.querySelectorAll("[data-phase]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-phase");
-        if (id === "hub") setTurn("hub", "hub");
-        else if (id === "I") setTurn("I", "phase1-start");
-        else if (id === "II") setTurn("II", "phase2");
-        else if (id === "III") setTurn("III", "phase3");
-      });
-    });
-  }
-  function setTurn(phase, screen, extra = {}) {
-    let moveTo = extra.moveTo !== void 0 ? extra.moveTo : state3.turn?.moveTo || null;
-    let moveCost = extra.moveCost !== void 0 ? extra.moveCost : state3.turn?.moveCost || null;
-    let exploreDeck = extra.exploreDeck !== void 0 ? extra.exploreDeck : state3.turn?.exploreDeck || null;
-    let fightResult = extra.fightResult !== void 0 ? extra.fightResult : state3.turn?.fightResult || null;
-    if (extra.clearMove) {
-      moveTo = null;
-      moveCost = null;
-    }
-    if (extra.clearExplore) exploreDeck = null;
-    if (extra.clearFightResult) fightResult = null;
-    state3.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult };
-    const p = activePlayer2();
-    if (p) {
-      if (phase === "I") p.nowDoing = "faza1";
-      else if (screen === "fight" || screen === "fight-monster" || screen === "fight-monster-result" || screen === "fight-witcher")
-        p.nowDoing = "walka";
-      else if (screen === "meditate") p.nowDoing = "medytacja";
-      else if (screen === "explore") p.nowDoing = "eksploracja";
-      else if (phase === "III") p.nowDoing = "faza3";
-      else if (phase === "hub") p.nowDoing = "czekam";
-    }
-    saveState3();
-    render3();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  function nextPlayer() {
-    if (isSolo3()) {
-      state3.activeIndex = 0;
-      state3.turnNumber = Math.min(999, (state3.turnNumber || 1) + 1);
-    } else {
-      const next = (state3.activeIndex + 1) % state3.players;
-      if (next === 0) state3.turnNumber = Math.min(999, (state3.turnNumber || 1) + 1);
-      state3.activeIndex = next;
-    }
-    setTurn("hub", "hub");
-  }
-  function soloTurnBadgeHtml() {
-    if (!isSolo3()) return "";
-    const n = state3.turnNumber || 1;
-    return `
-    <div class="solo-turn-counter" role="status" aria-live="polite">
-      <span class="solo-turn-label">Tura</span>
-      <strong class="solo-turn-num">${n}</strong>
-      <span class="solo-turn-actions">
-        <button type="button" class="btn btn-secondary" data-turn-delta="-1" title="Cofnij tur\u0119" ${n <= 1 ? "disabled" : ""}>\u2212</button>
-        <button type="button" class="btn btn-secondary" data-turn-delta="1" title="Dodaj tur\u0119">+</button>
-      </span>
-    </div>`;
-  }
-  function bindSoloTurnCounter() {
-    appEl3.querySelectorAll("[data-turn-delta]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const delta = Number(btn.getAttribute("data-turn-delta"));
-        state3.turnNumber = Math.max(1, Math.min(999, (state3.turnNumber || 1) + delta));
-        saveState3();
-        render3();
-      });
-    });
-  }
-  function setupMonstersStepActive() {
-    if (state3.view !== "setup") return false;
-    const steps = buildSetupSteps(state3.players, state3.roster);
-    const index = Math.min(state3.setupIndex, steps.length - 1);
-    return steps[index]?.id === "monsters";
-  }
-  function refreshSetupMonstersDom() {
-    if (!setupMonstersStepActive()) {
-      render3();
-      return;
-    }
-    const embed = appEl3.querySelector(".setup-map-embed");
-    const panelWrap = appEl3.querySelector(".setup-monsters-panel-wrap");
-    if (!embed || !panelWrap) {
-      render3();
-      return;
-    }
-    const stage = embed.querySelector(".map-stage");
-    if (stage) {
-      stage.outerHTML = mapSvgHtml(state3.board, state3.roster, { schoolById: schoolById4 });
-    } else {
-      render3();
-      return;
-    }
-    panelWrap.innerHTML = monstersPanelHtml(state3.board);
-    bindSetupMonsterMapClicks();
-    bindMonsterPanelControls2();
-  }
-  function afterMonsterBoardChange() {
-    saveState3();
-    if (setupMonstersStepActive()) refreshSetupMonstersDom();
-    else render3();
-  }
-  function bindSetupMonsterMapClicks() {
-    const root = appEl3.querySelector(".setup-monsters-grid");
-    if (!root) return;
-    root.querySelectorAll(".map-node").forEach((g) => {
-      g.addEventListener("click", () => {
-        state3.board.selectedLoc = g.getAttribute("data-loc");
-        state3.board.placeError = null;
-        afterMonsterBoardChange();
-      });
-    });
-  }
-  function bindMonsterPanelControls2() {
-    appEl3.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const terrain = btn.getAttribute("data-monster-cycle");
-        const delta = Number(btn.getAttribute("data-delta") || 1);
-        const result = cycleMonsterTerrain(state3.board, terrain, delta);
-        if (!result.ok) state3.board.placeError = result.reason;
-        else state3.board.placeError = null;
-        afterMonsterBoardChange();
-      });
-    });
-    appEl3.querySelectorAll("[data-monster-num]").forEach((input) => {
-      const apply = () => {
-        const terrain = input.getAttribute("data-monster-num");
-        const raw = String(input.value || "").trim();
-        if (raw === "") {
-          const result2 = setMonsterForTerrain(state3.board, terrain, null);
-          if (!result2.ok) state3.board.placeError = result2.reason;
-          else state3.board.placeError = null;
-          afterMonsterBoardChange();
-          return;
-        }
-        const result = setMonsterTerrainByNumber(state3.board, terrain, raw);
-        if (!result.ok) state3.board.placeError = result.reason;
-        else state3.board.placeError = null;
-        afterMonsterBoardChange();
-      };
-      input.addEventListener("change", apply);
-      input.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter") {
-          ev.preventDefault();
-          apply();
-        }
-      });
-    });
-    appEl3.querySelectorAll("[data-monster-terrain-level]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const terrain = btn.getAttribute("data-monster-terrain-level");
-        const level = btn.getAttribute("data-level") || "I";
-        const result = setMonsterTerrainLevel(state3.board, terrain, level);
-        if (!result.ok) state3.board.placeError = result.reason;
-        else state3.board.placeError = null;
-        afterMonsterBoardChange();
-      });
-    });
-    appEl3.querySelectorAll("[data-monster-terrain-clear]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const terrain = btn.getAttribute("data-monster-terrain-clear");
-        setMonsterForTerrain(state3.board, terrain, null);
-        state3.board.placeError = null;
-        afterMonsterBoardChange();
-      });
-    });
-  }
-  function bindChoices() {
-    appEl3.querySelectorAll(".choice[data-goto]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.disabled || btn.classList.contains("choice-disabled")) return;
-        const goto = btn.getAttribute("data-goto");
-        if (goto === "phase2") {
-          state3.board.highlightFrom = null;
-          setTurn("II", "phase2", { clearMove: true });
-        } else if (goto === "move") {
-          const ap = activePlayer2();
-          if (ap && !ap.locationId) placeAtSchool(ap, { force: true });
-          state3.board.highlightFrom = ap?.locationId || null;
-          setTurn("I", "move-pick", { clearMove: true });
-        } else if (goto === "fight") setTurn("II", "fight");
-        else if (goto === "meditate") setTurn("II", "meditate");
-        else if (goto === "explore") setTurn("II", "explore");
-        else if (goto === "fight-monster") setTurn("II", "fight-monster");
-        else if (goto === "fight-witcher") setTurn("II", "fight-witcher");
-        else if (goto === "phase3") setTurn("III", "phase3");
-      });
-    });
-  }
-  function fightOptionsFor(player) {
-    return phase2FightOptions(player, {
-      board: state3.board,
-      roster: state3.roster,
-      isSolo: isSolo3()
-    });
-  }
-  function bindMoveCostTurn() {
-    appEl3.querySelectorAll("[data-move-cost]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const costId = btn.getAttribute("data-move-cost");
-        const p = activePlayer2();
-        const toId = state3.turn.moveTo;
-        if (!p || !toId) return;
-        const result = applyMoveCost(p, costId);
-        if (!result.ok) {
-          window.alert(result.reason);
-          return;
-        }
-        p.locationId = toId;
-        state3.board.selectedLoc = toId;
-        state3.board.movePrompt = null;
-        state3.board.highlightFrom = null;
-        finishMoveTo2(p, toId, costId);
-      });
-    });
-  }
-  function finishMoveTo2(p, toId, costId) {
-    p.nowDoing = "faza1";
-    setTurn("I", "field-confirm", { moveTo: toId, moveCost: costId });
-  }
-  function proceedAfterFieldConfirm(p) {
-    p.nowDoing = "faza1";
-    setTurn("I", "after-move", { moveTo: p.locationId, moveCost: state3.turn?.moveCost || null });
-  }
-  function bindResourceAdjust(player) {
-    appEl3.querySelectorAll("[data-adj]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const field = btn.getAttribute("data-adj");
-        const delta = Number(btn.getAttribute("data-delta"));
-        if (!player || !field) return;
-        if (field === "cards") player.cards = Math.max(0, Math.min(20, (player.cards || 0) + delta));
-        if (field === "gold") player.gold = Math.max(0, Math.min(99, (player.gold || 0) + delta));
-        if (field === "elixirs") player.elixirs = Math.max(0, Math.min(4, (player.elixirs || 0) + delta));
-        saveState3();
-        render3();
-      });
-    });
-  }
-  function bindAttrAdjust(player) {
-    ensureCombatTrack(player);
-    appEl3.querySelectorAll("[data-attr]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.getAttribute("data-attr");
-        const delta = Number(btn.getAttribute("data-delta"));
-        if (!key || !player.attrs) return;
-        player.attrs[key] = Math.max(1, Math.min(5, (player.attrs[key] || 1) + delta));
-        if (key === "defense" && (player.shield || 0) > player.attrs.defense) {
-          player.shield = player.attrs.defense;
-        }
-        saveState3();
-        render3();
-      });
-    });
-    appEl3.querySelectorAll("[data-shield-delta]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const delta = Number(btn.getAttribute("data-shield-delta"));
-        const max = player.attrs?.defense || 1;
-        player.shield = Math.max(0, Math.min(max, (player.shield || 0) + delta));
-        saveState3();
-        render3();
-      });
-    });
-  }
-  function bindTrailForms(player) {
-    ensureCombatTrack(player);
-    appEl3.querySelectorAll("[data-trail-monster]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const terrain = btn.getAttribute("data-trail-monster");
-        const locId = btn.getAttribute("data-loc");
-        const kind = btn.getAttribute("data-kind") || "trail";
-        if (!terrain) return;
-        if (kind === "clear") {
-          player.trails[terrain] = null;
-          saveState3();
-          render3();
-          return;
-        }
-        if (!locId || !locById(locId)) return;
-        player.trails[terrain] = { kind: "trail", locId, goldOnToken: 0 };
-        saveState3();
-        render3();
-      });
-    });
-  }
-  function bindFieldChangeModal(player) {
-    const btn = appEl3.querySelector("#field-modal-confirm");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      const checks = [...appEl3.querySelectorAll("[data-field-action]:checked")];
-      const ordered = checks.map((el) => el.getAttribute("data-field-action")).filter(Boolean).sort((a, b) => (a === "level:up") - (b === "level:up"));
-      for (const id of ordered) {
-        const res = applyFieldChange(player, id);
-        if (!res.ok) {
-          window.alert(res.reason || "Nie uda\u0142o si\u0119 zastosowa\u0107 zmiany.");
-          return;
-        }
-      }
-      saveState3();
-      proceedAfterFieldConfirm(player);
-    });
-  }
-  function bindQuestForms(player) {
-    const addBtn = appEl3.querySelector("#quest-add-btn");
-    if (addBtn) {
-      addBtn.addEventListener("click", () => {
-        ensureQuests(player);
-        const title = (appEl3.querySelector("#quest-title")?.value || "").trim() || "Zadanie";
-        const locationId = appEl3.querySelector("#quest-loc")?.value;
-        const eventCard = (appEl3.querySelector("#quest-event")?.value || "").trim();
-        const note = (appEl3.querySelector("#quest-note")?.value || "").trim();
-        if (!locationId || !locById(locationId)) {
-          window.alert("Wybierz lokacj\u0119 zadania.");
-          return;
-        }
-        player.quests.push({
-          id: newQuestId(),
-          title: title.replace(/[<>]/g, ""),
-          locationId,
-          eventCard: eventCard.replace(/[<>]/g, ""),
-          note: note.replace(/[<>]/g, "")
-        });
-        saveState3();
-        render3();
-      });
-    }
-    appEl3.querySelectorAll("[data-quest-done]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-quest-done");
-        ensureQuests(player);
-        player.quests = player.quests.filter((q) => q.id !== id);
-        saveState3();
-        render3();
-      });
-    });
-  }
-  function addTurnButtons(buttons) {
-    const wrap = appEl3.querySelector("#turn-actions");
-    if (!wrap) return;
-    wrap.innerHTML = buttons.map(
-      (b) => `<button class="btn ${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.id}">${b.label}</button>`
-    ).join("");
-    wrap.querySelectorAll("[data-act]").forEach((btn) => {
-      const conf = buttons.find((b) => b.id === btn.getAttribute("data-act"));
-      if (conf) btn.addEventListener("click", conf.onClick);
-    });
+  // js/views/turn.js
+  var activePlayer2;
+  var addTurnButtons;
+  var appEl3;
+  var bindAttrAdjust;
+  var bindChoices;
+  var bindFieldChangeModal;
+  var bindMoveCostTurn;
+  var bindQuestForms;
+  var bindResourceAdjust;
+  var bindTrailForms;
+  var escapeHtml5;
+  var fightOptionsFor;
+  var go3;
+  var isSolo3;
+  var nextPlayer;
+  var render3;
+  var resourcesTable;
+  var saveState3;
+  var schoolById2;
+  var setTurn;
+  var state3;
+  var turnShell;
+  function registerViewContext3(ctx) {
+    ({ activePlayer: activePlayer2, addTurnButtons, appEl: appEl3, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml: escapeHtml5, fightOptionsFor, go: go3, isSolo: isSolo3, nextPlayer, render: render3, resourcesTable, saveState: saveState3, schoolById: schoolById2, setTurn, state: state3, turnShell } = ctx);
   }
   function renderTurn() {
     const { screen } = state3.turn;
@@ -8256,7 +4382,7 @@
         (r, i) => `
              <button class="choice ${i === state3.activeIndex ? "active" : ""}" data-active="${i}">
                <strong>${escapeHtml5(r.name)}</strong>
-               <span>${schoolById4(r.schoolId).name}${i === 0 ? " \xB7 pierwszy" : ""}</span>
+               <span>${schoolById2(r.schoolId).name}${i === 0 ? " \xB7 pierwszy" : ""}</span>
              </button>`
       ).join("")}
          </div>`;
@@ -8330,7 +4456,7 @@
         `
         <p class="lead"><strong>${escapeHtml5(p.name)}</strong> \xB7 kliknij s\u0105siada (z\u0142ota obw\xF3dka). Opis wyskoczy nad map\u0105 \u2014 bez prze\u0142adowania strony.</p>
         ${mapSvgHtml(state3.board, state3.roster, {
-          schoolById: schoolById4,
+          schoolById: schoolById2,
           highlightFromId: fromId,
           popupHtml: popupInner
         })}
@@ -8856,7 +4982,7 @@
         solo ? `Podsumowanie \xB7 tura ${state3.turnNumber || 1}` : "Podsumowanie tury",
         turnSummaryHtml(p, {
           phase3Hint: hint,
-          schoolName: schoolById4(p.schoolId).short,
+          schoolName: schoolById2(p.schoolId).short,
           turnNumber: state3.turnNumber || 1,
           isSolo: solo
         })
@@ -8877,14 +5003,3916 @@
       ]);
     }
   }
-  function resourcesTable(n) {
+
+  // js/lexicon.js
+  var ATTRIBUTES = [
+    {
+      id: "atak",
+      name: "Atak",
+      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart."
+    },
+    {
+      id: "obrona",
+      name: "Obrona",
+      body: "Limit tarczy. +1 obrona \u2192 natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
+    },
+    {
+      id: "alchemia",
+      name: "Alchemia",
+      body: "+1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry."
+    },
+    {
+      id: "zdolnosc",
+      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
+      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
+    }
+  ];
+  var SCHOOL_SPECIALTIES = [
+    {
+      id: "wilk",
+      name: "Szko\u0142a Wilka \u2014 szermierka",
+      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty (wg ikon na torze)."
+    },
+    {
+      id: "gryf",
+      name: "Szko\u0142a Gryfa \u2014 magia",
+      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119."
+    },
+    {
+      id: "niedzwiedz",
+      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
+      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119 (wg ikon)."
+    },
+    {
+      id: "kot",
+      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
+      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce."
+    },
+    {
+      id: "zmija",
+      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
+      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107."
+    }
+  ];
+  var COMBAT_STEPS = `
+  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
+  <ol class="checklist">
+    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
+    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
+    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
+    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop.</li>
+  </ol>
+  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
+  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
+  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
+`;
+  var LEVEL_UP = `
+  <h3>Awans poziomu wied\u017Amina</h3>
+  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
+  <ul class="checklist">
+    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
+    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
+    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
+    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
+  </ul>
+`;
+  var TRAIL_LEXICON = `
+  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
+  <ul class="checklist">
+    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
+    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
+    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
+    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
+  </ul>
+`;
+  var WHAT_WE_DONT_HAVE = `
+  <h3>Czego helper NIE zast\u0105pi</h3>
+  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
+  <ul class="checklist">
+    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (helper prowadzi procedur\u0119 walki).</li>
+    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
+    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
+    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (helper m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
+  </ul>
+  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
+`;
+  function lexiconHtml() {
+    const attrs = ATTRIBUTES.map(
+      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
+    ).join("");
+    const schools = SCHOOL_SPECIALTIES.map(
+      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
+    ).join("");
+    return `
+    ${WHAT_WE_DONT_HAVE}
+    <h3>Atrybuty (wszyscy)</h3>
+    <ul class="checklist">${attrs}</ul>
+    ${LEVEL_UP}
+    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
+    <ul class="checklist">${schools}</ul>
+    <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
+    ${TRAIL_LEXICON}
+    ${COMBAT_STEPS}
+  `;
+  }
+
+  // js/views/reference.js
+  function renderRef(c) {
+    const { shell: shell4, isSolo: isSolo5, go: go5, startNewAdventure: startNewAdventure3, appEl: appEl5 } = c;
+    shell4(`
+    <section class="panel">
+      <p class="step-kicker">Na szybko</p>
+      <h1>\u015Aci\u0105ga${isSolo5() ? " \xB7 solo" : ""}</h1>
+      ${quickRef(isSolo5())}
+      ${LOCATION_ACTIONS}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Wr\xF3\u0107 do tury</button>
+        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a i FAQ</button>
+        <button class="btn btn-secondary" id="reset">Wyczy\u015B\u0107 zapis</button>
+      </div>
+    </section>
+  `);
+    appEl5.querySelector("#to-turn").addEventListener("click", () => go5("turn"));
+    appEl5.querySelector("#to-sources").addEventListener("click", () => go5("sources"));
+    appEl5.querySelector("#reset").addEventListener("click", () => {
+      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis helpera (gracze, mapa, reputacja)?")) return;
+      startNewAdventure3();
+    });
+  }
+  function renderIcons(c) {
+    const { shell: shell4, go: go5, appEl: appEl5 } = c;
+    shell4(`
+    <section class="panel">
+      <p class="step-kicker">\u015Aci\u0105ga symboli</p>
+      <h1>Ikony</h1>
+      ${iconsLegendHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Do tury</button>
+        <button class="btn btn-secondary" id="to-lexicon">Leksykon szk\xF3\u0142</button>
+      </div>
+    </section>
+  `);
+    appEl5.querySelector("#to-turn").addEventListener("click", () => go5("turn"));
+    appEl5.querySelector("#to-lexicon").addEventListener("click", () => go5("lexicon"));
+  }
+  function renderLexicon(c) {
+    const { shell: shell4, go: go5, appEl: appEl5, activePlayer: activePlayer4, escapeHtml: escapeHtml7 } = c;
+    const schoolId = activePlayer4()?.schoolId;
+    const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
+    shell4(`
+    <section class="panel">
+      <p class="step-kicker">Podstawka \xB7 przy stole</p>
+      <h1>Leksykon</h1>
+      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml7(activePlayer4().name)}):</strong> ${mine.name}<br>${mine.body}</p>` : ""}
+      ${lexiconHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Do tury</button>
+        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a / FAQ</button>
+      </div>
+    </section>
+  `);
+    appEl5.querySelector("#to-turn").addEventListener("click", () => go5("turn"));
+    appEl5.querySelector("#to-sources").addEventListener("click", () => go5("sources"));
+  }
+  function renderSources(c) {
+    const { shell: shell4, go: go5, appEl: appEl5 } = c;
+    shell4(`
+    <section class="panel">
+      <p class="step-kicker">Weryfikacja zasad</p>
+      <h1>\u0179r\xF3d\u0142a, filmy, FAQ</h1>
+      ${sourcesHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-home">Wr\xF3\u0107</button>
+      </div>
+    </section>
+  `);
+    appEl5.querySelector("#to-home").addEventListener("click", () => go5("home"));
+  }
+
+  // js/player-board-action-deck.js
+  var CARD_ASPECT2 = ACTION_CARD_ASPECT_W / ACTION_CARD_ASPECT_H;
+  function deckCardImg(src, fallbackSrc) {
+    const v = ACTION_DECK_ASSET_V;
+    return `<img class="pb-prep-card__img" src="${src}?v=${v}" data-fallback="${fallbackSrc}?v=${v}" alt="" decoding="async" />`;
+  }
+  function playerBoardActionDeckMainHtml({ boardSrc, boardV }) {
+    const sc = schoolActionDeckPrepScenario();
+    const cardSrcs = guideActionDeckShuffleSrcs(sc.poolSize);
+    const cardFallback = guideActionDeckFallbackSrc();
+    const logoHint = guideActionDeckLogoHintSrc();
+    const hintCard = guideActionDeckHintCardSrc();
+    const logoHintBesideDeck = logoHint && hintCard ? `<aside class="pb-action-school-mark pb-action-school-mark--deck-corner" aria-hidden="true">
+        <div class="pb-action-school-mark__sample">
+          <img class="pb-action-school-mark__face" src="${hintCard}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
+          <img class="pb-action-school-mark__logo pb-action-school-mark__logo--pulse" src="${logoHint}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
+        </div>
+      </aside>` : "";
+    const shuffleCards = cardSrcs.map(
+      (src, i) => `
+    <div class="pb-prep-shuffle-card pb-action-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
+      ${deckCardImg(src, cardFallback)}
+    </div>`
+    ).join("");
+    return `
+    <div class="player-board-prep-layout player-board-action-layout" id="pb-action-layout">
+      <div class="player-board-prep-stage player-board-action-stage">
+        <header class="player-board-prep-panel player-board-prep-panel--action-caption">
+          <h2 class="player-board-prep-panel__title">${sc.title}</h2>
+          <p class="player-board-prep-panel__body">${sc.instruction}</p>
+        </header>
+        <div class="player-board-action-compose" style="--pb-board-width: ${ACTION_DECK_BOARD_WIDTH_FRAC}">
+          <figure class="player-board-scan" id="player-board-scan">
+            <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--action-deck">
+              <img
+                class="player-board-scan__img"
+                src="${boardSrc}?v=${boardV}"
+                alt=""
+                width="1024"
+                height="425"
+                loading="eager"
+                decoding="async"
+              />
+              <div class="player-board-action-deck-zone">
+                <div class="player-board-action-shuffle-wrap">
+                  ${logoHintBesideDeck}
+                  <div class="pb-prep-shuffle pb-action-shuffle" id="pb-action-shuffle" aria-hidden="true">
+                    ${shuffleCards}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </div>`;
+  }
+  function sleep(ms) {
+    return new Promise((r) => window.setTimeout(r, ms));
+  }
+  function remixActionShuffleFaces(root) {
+    const pool = [...guideActionDeckShuffleSrcs()];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const v = ACTION_DECK_ASSET_V;
+    const fb = guideActionDeckFallbackSrc();
+    root.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
+      const src = pool[i % pool.length];
+      img.src = `${src}?v=${v}`;
+      img.setAttribute("data-fallback", `${fb}?v=${v}`);
+    });
+  }
+  function bindPrepCardImages(root) {
+    root.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const fb = img.getAttribute("data-fallback");
+          if (fb && img.src !== fb) img.src = fb;
+        },
+        { once: true }
+      );
+    });
+  }
+  function bindActionDeckLayoutSync(root) {
+    const stack = root.querySelector(".player-board-scan__stack--action-deck");
+    const shuffle = root.querySelector("#pb-action-shuffle");
+    const wrap = root.querySelector(".player-board-action-shuffle-wrap");
+    const zone = root.querySelector(".player-board-action-deck-zone");
+    if (!stack || !shuffle || !wrap) return () => {
+    };
+    const img = stack.querySelector(".player-board-scan__img");
+    const sync = () => {
+      const boardRect = (img || stack).getBoundingClientRect();
+      const boardW = boardRect.width;
+      const boardH = boardRect.height;
+      if (boardH < 40 || boardW < 40) return;
+      let cardH = boardH * ACTION_DECK_CARD_BOARD_HEIGHT_FRAC;
+      let cardW = cardH * CARD_ASPECT2;
+      shuffle.style.setProperty("--pb-shuffle-w", `${cardW}px`);
+      shuffle.style.setProperty("--pb-shuffle-h", `${cardH}px`);
+      shuffle.style.width = `${cardW}px`;
+      shuffle.style.height = `${cardH}px`;
+      wrap.style.setProperty("--pb-shuffle-w", `${cardW}px`);
+      wrap.style.setProperty("--pb-shuffle-h", `${cardH}px`);
+      const hintGap = ACTION_DECK_HINT_GAP_PX + cardW * ACTION_DECK_HINT_EXTRA_GAP_CARD_W_FRAC;
+      wrap.style.setProperty("--pb-hint-gap", `${hintGap}px`);
+      if (zone) {
+        zone.style.left = `${ACTION_DECK_SLOT.leftFrac * 100}%`;
+        zone.style.top = "50%";
+        zone.style.width = "auto";
+        zone.style.height = "auto";
+        zone.style.bottom = "auto";
+        const shiftLeftPx = boardW * ACTION_DECK_CARDS_SHIFT_LEFT_FRAC + cardW * ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC;
+        const shiftDownPx = boardH * ACTION_DECK_CARDS_SHIFT_DOWN_FRAC;
+        zone.style.transform = `translate(${-shiftLeftPx}px, calc(-50% + ${shiftDownPx}px))`;
+        const hintAside = root.querySelector(".pb-action-school-mark--deck-corner");
+        if (hintAside) hintAside.style.transform = "";
+        requestAnimationFrame(() => {
+          const caption = root.querySelector(".player-board-prep-panel--action-caption");
+          const hint = root.querySelector(".pb-action-school-mark__sample");
+          if (!caption || !hint || !hintAside) return;
+          const delta = Math.round(hint.getBoundingClientRect().left - caption.getBoundingClientRect().left);
+          if (Math.abs(delta) > 1) {
+            hintAside.style.transform = `translateX(${-delta}px)`;
+          }
+        });
+      }
+    };
+    const ro = new ResizeObserver(() => sync());
+    ro.observe(stack);
+    if (img) {
+      ro.observe(img);
+      if (!img.complete) img.addEventListener("load", sync, { once: true });
+    }
+    sync();
+    requestAnimationFrame(sync);
+    return () => ro.disconnect();
+  }
+  function bindSchoolActionDeckStep(root) {
+    const shuffle = root.querySelector("#pb-action-shuffle");
+    bindPrepCardImages(root);
+    remixActionShuffleFaces(root);
+    const disconnectLayout = bindActionDeckLayoutSync(root);
+    if (!shuffle) {
+      disconnectLayout();
+      return disconnectLayout;
+    }
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let stop = false;
+    if (reduce) {
+      shuffle.classList.add("is-idle");
+      return disconnectLayout;
+    }
+    async function runShufflePasses() {
+      for (let pass = 0; pass < 3 && !stop; pass++) {
+        remixActionShuffleFaces(root);
+        shuffle.classList.remove("is-shuffling");
+        void shuffle.offsetWidth;
+        shuffle.classList.add("is-shuffling");
+        await sleep(850);
+        shuffle.classList.remove("is-shuffling");
+        await sleep(180);
+      }
+    }
+    async function loop() {
+      shuffle.classList.add("is-idle");
+      while (!stop) {
+        await runShufflePasses();
+        if (stop) break;
+        await sleep(700);
+      }
+    }
+    loop();
+    return () => {
+      stop = true;
+      disconnectLayout();
+    };
+  }
+
+  // js/player-board-trophies.js
+  function trophyCardImg(back) {
+    return `<img class="pb-trophy-card__img" src="${back}?v=1" data-fallback="${TROPHY_BACK_FALLBACK}?v=1" alt="" decoding="async" />`;
+  }
+  function playerBoardTrophyMainHtml({
+    boardSrc,
+    boardV,
+    schoolId,
+    playerCount
+  }) {
+    const sc = schoolTrophyPrepScenario(playerCount);
+    const back = schoolTrophyBackSrc(schoolId);
+    const shuffleCards = Array.from({ length: sc.poolSize }, (_, i) => `
+    <div class="pb-trophy-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
+      ${trophyCardImg(back)}
+    </div>`).join("");
+    return `
+    <div class="player-board-trophy-layout" id="pb-trophy-layout" data-pick="${sc.pickCount}">
+      <div class="player-board-trophy-layout__mat">
+        <figure class="player-board-scan" id="player-board-scan">
+          <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--trophy">
+            <div class="pb-trophy-under" id="pb-trophy-under" aria-hidden="true"></div>
+            <div class="pb-trophy-fly-layer" id="pb-trophy-fly" aria-hidden="true"></div>
+            <img
+              class="player-board-scan__img"
+              src="${boardSrc}?v=${boardV}"
+              alt=""
+              width="1024"
+              height="425"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="pb-trophy-insert-slot" id="pb-trophy-insert-slot" aria-hidden="true"></div>
+            <div class="pb-trophy-edge" id="pb-trophy-edge" aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+      <div class="player-board-trophy-aside">
+        <aside class="player-board-trophy-panel">
+          <h2 class="player-board-trophy-panel__title">${sc.title}</h2>
+          <p class="player-board-trophy-panel__body">${sc.instruction}</p>
+        </aside>
+        <div class="player-board-trophy-shuffle-col">
+          <div class="pb-trophy-shuffle" id="pb-trophy-shuffle" aria-hidden="true">
+            ${shuffleCards}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function sleep2(ms) {
+    return new Promise((r) => window.setTimeout(r, ms));
+  }
+  function waitTransition(el, prop = "transform") {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ev) => {
+        if (ev && ev.propertyName && ev.propertyName !== prop) return;
+        if (done) return;
+        done = true;
+        el.removeEventListener("transitionend", finish);
+        resolve();
+      };
+      el.addEventListener("transitionend", finish);
+      window.setTimeout(finish, 820);
+    });
+  }
+  function layoutFlyCard(card, from, to, w, h, { fly = false } = {}) {
+    card.style.setProperty("--w", `${w}px`);
+    card.style.setProperty("--h", `${h}px`);
+    card.style.setProperty("--x0", `${from.x}px`);
+    card.style.setProperty("--y0", `${from.y}px`);
+    card.style.setProperty("--x1", `${to.x}px`);
+    card.style.setProperty("--y1", `${to.y}px`);
+    card.classList.toggle("is-flying", Boolean(fly));
+  }
+  function measureTargets(stack, shuffle, slot) {
+    const sr = stack.getBoundingClientRect();
+    const dr = shuffle.getBoundingClientRect();
+    const sl = slot.getBoundingClientRect();
+    const deckX = dr.left - sr.left + dr.width / 2;
+    const deckY = dr.top - sr.top + dr.height / 2;
+    const edgeY = sl.bottom - sr.top;
+    const slotLeft = sl.left - sr.left;
+    const slotW = sl.width;
+    return { sr, deckX, deckY, edgeY, slotLeft, slotW };
+  }
+  function bindTrophyCardImages(root) {
+    root.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const fb = img.getAttribute("data-fallback");
+          if (fb && img.src !== fb) img.src = fb;
+        },
+        { once: true }
+      );
+    });
+  }
+  function bindSchoolTrophyStep(root, opts) {
+    const layout = root.querySelector("#pb-trophy-layout");
+    const shuffle = root.querySelector("#pb-trophy-shuffle");
+    const stack = root.querySelector(".player-board-scan__stack--trophy");
+    const slot = root.querySelector("#pb-trophy-insert-slot");
+    const fly = root.querySelector("#pb-trophy-fly");
+    const under = root.querySelector("#pb-trophy-under");
+    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src") || `${TROPHY_BACK_FALLBACK}?v=1`;
+    bindTrophyCardImages(root);
+    if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
+      return;
+    }
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let stop = false;
+    const pickCount = opts.pickCount;
+    async function runShufflePasses() {
+      for (let pass = 0; pass < 3 && !stop; pass++) {
+        shuffle.classList.remove("is-shuffling");
+        void shuffle.offsetWidth;
+        shuffle.classList.add("is-shuffling");
+        await sleep2(850);
+        shuffle.classList.remove("is-shuffling");
+        await sleep2(180);
+      }
+    }
+    async function flyCardsIn() {
+      fly.replaceChildren();
+      under.replaceChildren();
+      const { sr, deckX, deckY, edgeY, slotLeft, slotW } = measureTargets(
+        stack,
+        shuffle,
+        slot
+      );
+      const targetW = Math.min(sr.width * 0.2, slotW * 0.92);
+      const targetH = targetW * (819 / 532);
+      const startW = targetW * 0.42;
+      const startH = startW * (819 / 532);
+      const tx = slotLeft + (slotW - targetW) / 2;
+      const stackStep = pickCount > 1 ? Math.min(targetH * 0.17, 32) : 0;
+      for (let i = 0; i < pickCount && !stop; i++) {
+        const el = document.createElement("div");
+        el.className = "pb-trophy-fly-card";
+        el.style.setProperty("--stack-i", String(i));
+        el.innerHTML = trophyCardImg(back);
+        fly.appendChild(el);
+        bindTrophyCardImages(el);
+        const ty = edgeY - targetH / 2 + i * stackStep;
+        const from = { x: deckX - startW / 2, y: deckY - startH / 2 };
+        const midDeck = { x: deckX - targetW / 2, y: deckY - targetH / 2 };
+        const to = { x: tx, y: ty };
+        layoutFlyCard(el, from, from, startW, startH);
+        el.style.opacity = "1";
+        await sleep2(40);
+        void el.offsetWidth;
+        layoutFlyCard(el, midDeck, to, targetW, targetH, { fly: true });
+        await waitTransition(el);
+        if (stop) break;
+        el.classList.remove("is-flying");
+        el.classList.add("is-inserted");
+        under.appendChild(el);
+      }
+      await sleep2(2200);
+      fly.replaceChildren();
+      under.replaceChildren();
+    }
+    async function loop() {
+      shuffle.classList.add("is-idle");
+      if (reduce) {
+        slot.classList.add("is-static-demo");
+        return;
+      }
+      while (!stop) {
+        await runShufflePasses();
+        if (stop) break;
+        await flyCardsIn();
+        await sleep2(600);
+      }
+    }
+    loop();
+    return () => {
+      stop = true;
+    };
+  }
+
+  // js/player-board-figure-prep.js
+  var PYRAMID_TOP_IDX = [0, 1];
+  var PYRAMID_BOT_IDX = [2, 3, 4];
+  function playerBoardFigurePrepScenario() {
+    return {
+      title: "Figurka, podstawka i \u017Ceton szko\u0142y",
+      instruction: "Wybierz figurk\u0119 wied\u017Amina z pude\u0142ka. Za\u0142\xF3\u017C na figurk\u0119 podstawk\u0119 w kolorze szko\u0142y oraz wyci\u0105gnij \u017Ceton szko\u0142y wied\u017Ami\u0144skiej."
+    };
+  }
+  function prepImg(src, fallback, className) {
+    const v = MAP_PREP_PAWN_ASSET_V;
+    return `<img class="pb-figure-prep-img ${className}" src="${src}?v=${v}" data-fallback="${fallback}?v=${v}" alt="" decoding="async" />`;
+  }
+  function pyramidHtml(cellFn) {
+    const row = (indices) => `<ul class="pb-figure-pyramid__row" role="list">${indices.map((i) => cellFn(SCHOOLS[i])).join("")}</ul>`;
+    return `
+    <div class="pb-figure-pyramid">
+      ${row(PYRAMID_TOP_IDX)}
+      ${row(PYRAMID_BOT_IDX)}
+    </div>`;
+  }
+  function basePlateHtml(school) {
+    const v = MAP_PREP_PAWN_ASSET_V;
+    return `
+    <li class="pb-figure-plate pb-figure-plate--base" data-school="${school.id}">
+      <img
+        class="pb-figure-prep-img pb-figure-base-plate-img pb-figure-base-plate-img--${school.id}"
+        src="${PAWN_BASE_RING_SRC}?v=${v}"
+        data-fallback="${PAWN_BASE_RING_SRC}?v=${v}"
+        alt=""
+        decoding="async"
+      />
+    </li>`;
+  }
+  function tokenPlateHtml(school, tokFb) {
+    return `
+    <li class="pb-figure-plate pb-figure-plate--token" data-school="${school.id}">
+      ${prepImg(schoolRepTokenSrc(school.id), tokFb, "pb-figure-plate__token")}
+    </li>`;
+  }
+  function basesPyramidHtml() {
+    return pyramidHtml((s) => basePlateHtml(s));
+  }
+  function tokensPyramidHtml(tokFb) {
+    return pyramidHtml((s) => tokenPlateHtml(s, tokFb));
+  }
+  function playerBoardFigureMainHtml({
+    schoolId,
+    schoolName,
+    playerName,
+    playerSlot,
+    solo
+  }) {
+    const sc = playerBoardFigurePrepScenario();
+    const tokFb = schoolRepTokenFallbackSrc();
+    return `
+    <div class="player-board-figure-layout" id="pb-figure-layout" data-school="${schoolId}">
+      <header class="player-board-prep-panel player-board-figure-caption">
+        <h2 class="player-board-prep-panel__title">${sc.title}</h2>
+        <p class="player-board-prep-panel__body">${sc.instruction}</p>
+      </header>
+      <div class="pb-figure-stage" aria-hidden="true">
+        <div class="pb-figure-col pb-figure-col--pick">
+          <p class="pb-figure-col__label">Figurka</p>
+          <div class="pb-figure-pick-frame">
+            ${prepImg(WITCHER_FIGURE_SRC, WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
+          </div>
+        </div>
+        <div class="pb-figure-col pb-figure-col--stand">
+          <p class="pb-figure-col__label">Podstawki</p>
+          <div class="pb-figure-stand">${basesPyramidHtml()}</div>
+        </div>
+        <div class="pb-figure-col pb-figure-col--tokens">
+          <p class="pb-figure-col__label">\u017Betony szk\xF3\u0142</p>
+          <div class="pb-figure-token-mount">${tokensPyramidHtml(tokFb)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function bindPlayerBoardFigureStep(root) {
+    root.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const fb = img.getAttribute("data-fallback");
+          if (!fb) return;
+          if (img.src !== fb) img.src = fb;
+        },
+        { once: true }
+      );
+    });
+  }
+
+  // js/start-resources-screen.js
+  var RES_OPTS = { cardHeight: 140, coinSize: 56 };
+  function schoolById3(id) {
+    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
+  }
+  function schoolArtSrc2(id) {
+    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  }
+  function dealItemHtml(player, index, playerCount) {
+    const res = startResourcesFor(playerCount, index);
+    const sid = player.schoolId || SCHOOLS[0].id;
+    const school = schoolById3(sid);
+    return `
+    <li class="deal-item order-item" data-idx="${index}">
+      <span class="order-pos">${index + 1}</span>
+      <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" aria-hidden="true">
+        <img class="school-art school-art--${sid}" src="${schoolArtSrc2(sid)}" alt="" width="72" height="72" decoding="async" />
+      </span>
+      <strong class="order-name">${escapeHtmlLite(player.name)}</strong>
+      <span class="order-school">${escapeHtmlLite(school.short)}</span>
+      ${orderStartResourcesHtml(res.cards, res.gold, RES_OPTS)}
+    </li>`;
+  }
+  function startResourcesDealIntro(solo) {
+    if (solo) {
+      return {
+        title: "Dobierz karty i z\u0142oto",
+        lead: "We\u017A podane poni\u017Cej karty z talii akcji oraz z\u0142oto z banku i u\u0142\xF3\u017C je na planszecie."
+      };
+    }
+    return {
+      title: "Dobierz karty i z\u0142oto",
+      lead: ""
+    };
+  }
+  function startResourcesDealListHtml({ roster, playerCount }) {
+    const list = roster || [];
+    return `
+    <ul class="deal-list order-list" data-count="${list.length}" style="--order-cols:${list.length}">
+      ${list.map((p, i) => dealItemHtml(p, i, playerCount)).join("")}
+    </ul>`;
+  }
+
+  // js/screen-transition.js
+  var FLOW_DURATION_MS = 380;
+  function motionEnabled() {
+    return typeof window.matchMedia !== "function" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  function viewTransitionsSupported() {
+    return typeof document.startViewTransition === "function";
+  }
+  function legacyPanelLeaveThen(next) {
+    const appEl5 = document.getElementById("app");
+    const panel = appEl5?.querySelector(".panel");
+    if (!panel || !motionEnabled()) {
+      next();
+      return Promise.resolve();
+    }
+    if (panel.classList.contains("is-leaving")) {
+      return new Promise((resolve) => {
+        window.setTimeout(() => {
+          next();
+          resolve();
+        }, FLOW_DURATION_MS + 30);
+      });
+    }
+    panel.classList.add("is-leaving");
+    return new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        panel.removeEventListener("animationend", onEnd);
+        next();
+        resolve();
+      };
+      const onEnd = (event) => {
+        if (event.target === panel) finish();
+      };
+      panel.addEventListener("animationend", onEnd);
+      window.setTimeout(finish, FLOW_DURATION_MS + 40);
+    });
+  }
+  function markPanelEntering() {
+    if (viewTransitionsSupported() || !motionEnabled()) return;
+    const appEl5 = document.getElementById("app");
+    const panel = appEl5?.querySelector(".panel");
+    if (!panel) return;
+    panel.classList.remove("is-leaving");
+    panel.classList.add("is-entering");
+    const done = () => {
+      panel.classList.remove("is-entering");
+      panel.removeEventListener("animationend", onEnd);
+    };
+    const onEnd = (event) => {
+      if (event.target === panel) done();
+    };
+    panel.addEventListener("animationend", onEnd);
+    window.setTimeout(done, FLOW_DURATION_MS + 50);
+  }
+  function runScreenTransition(update, { direction = "forward" } = {}) {
+    const root = document.documentElement;
+    if (!motionEnabled()) {
+      update();
+      return Promise.resolve();
+    }
+    root.dataset.vtDir = direction;
+    if (viewTransitionsSupported()) {
+      try {
+        const vt = document.startViewTransition(() => {
+          update();
+        });
+        return vt.finished.catch(() => {
+        }).finally(() => {
+          delete root.dataset.vtDir;
+        });
+      } catch {
+        delete root.dataset.vtDir;
+      }
+    }
+    return legacyPanelLeaveThen(() => {
+      update();
+      markPanelEntering();
+      delete root.dataset.vtDir;
+    });
+  }
+
+  // js/map-setup-pawns.js
+  function schoolById4(id) {
+    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
+  }
+  function mapPawnsPrepCopy() {
+    return {
+      title: "\u017Betony i figurki na mapie",
+      lead: "Po\u0142\xF3\u017C \u017Ceton szko\u0142y na polu <strong>0</strong> toru reputacji (lewy dolny r\xF3g mapy). Figurki wied\u017Amin\xF3w ustaw na obszarach startowych szk\xF3\u0142 \u2014 jak na podgl\u0105dzie."
+    };
+  }
+  function mapPawnsRosterHintHtml(roster) {
+    return (roster || []).map((p, i) => {
+      const sid = p.schoolId || SCHOOLS[0].id;
+      const school = schoolById4(sid);
+      const start = locById(schoolStartId(sid));
+      const where = start?.name || "\u2014";
+      return `<li><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong> \xB7 ${escapeHtmlLite(school.short)} \u2192 ${escapeHtmlLite(where)}</li>`;
+    }).join("");
+  }
+  function mapPawnsPrepPanelHtml({ roster }) {
+    const sc = mapPawnsPrepCopy();
+    const list = mapPawnsRosterHintHtml(roster);
+    return `
+    <div class="map-pawns-prep-caption player-board-prep-panel">
+      <h2 class="player-board-prep-panel__title">${sc.title}</h2>
+      <p class="player-board-prep-panel__body">${sc.lead}</p>
+      ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
+    </div>`;
+  }
+
+  // js/map/svg-projection.js
+  function projectSvgElementToHost(geomEl, hostEl) {
+    if (!geomEl || !hostEl || typeof geomEl.getBBox !== "function") return null;
+    const ctm = geomEl.getScreenCTM?.();
+    if (!ctm) return null;
+    let bb;
+    try {
+      bb = geomEl.getBBox();
+    } catch {
+      return null;
+    }
+    if (!(bb.width > 0) || !(bb.height > 0)) return null;
+    const hostR = hostEl.getBoundingClientRect();
+    const corners = [
+      [bb.x, bb.y],
+      [bb.x + bb.width, bb.y],
+      [bb.x + bb.width, bb.y + bb.height],
+      [bb.x, bb.y + bb.height]
+    ];
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const [x, y] of corners) {
+      const sx = ctm.a * x + ctm.c * y + ctm.e;
+      const sy = ctm.b * x + ctm.d * y + ctm.f;
+      minX = Math.min(minX, sx);
+      minY = Math.min(minY, sy);
+      maxX = Math.max(maxX, sx);
+      maxY = Math.max(maxY, sy);
+    }
+    if (!Number.isFinite(minX)) return null;
+    return {
+      left: minX - hostR.left,
+      top: minY - hostR.top,
+      width: maxX - minX,
+      height: maxY - minY
+    };
+  }
+
+  // js/map/coach-slot-metrics.js
+  function queryActionDeckSlot(searchRoot) {
+    if (!searchRoot) return null;
+    return queryMapSlot(searchRoot, MAP_SLOT.ACTION_POOL) || searchRoot.querySelector(".map-action-deck-slot") || searchRoot.querySelector(`.map-card-slot[data-slot="${ACTION_DECK_SLOT_ID}"]`);
+  }
+  function queryActionDeckLip(searchRoot) {
+    const slot = queryActionDeckSlot(searchRoot);
+    return slot?.querySelector(".map-action-deck-lip") || slot?.querySelector(".map-card-slot-lip") || null;
+  }
+  function resolveMapWrap(layerOrRoot) {
+    return layerOrRoot?.closest?.(".map-wrap") || layerOrRoot?.querySelector?.(".map-wrap") || null;
+  }
+  function pickSlotGeom(slotEl, metric) {
+    if (!slotEl) return null;
+    const lip = slotEl.querySelector?.(".map-card-slot-lip");
+    const well = slotEl.querySelector?.(".map-card-slot-well");
+    if (metric === "lip" && lip) return lip;
+    if (metric === "well" && well) return well;
+    return well || lip || slotEl;
+  }
+  function measureSvgGeomInLayer(positionRoot, geomEl) {
+    if (!positionRoot || !geomEl) return null;
+    const svg2 = geomEl.ownerSVGElement;
+    if (!svg2 || typeof geomEl.getBBox !== "function") return null;
+    let bb;
+    try {
+      bb = geomEl.getBBox();
+    } catch {
+      return null;
+    }
+    if (!(bb.width > 0) || !(bb.height > 0)) return null;
+    const ctm = geomEl.getScreenCTM?.();
+    if (!ctm) return null;
+    const pt = svg2.createSVGPoint();
+    const layerR = positionRoot.getBoundingClientRect();
+    const corners = [
+      [bb.x, bb.y],
+      [bb.x + bb.width, bb.y],
+      [bb.x + bb.width, bb.y + bb.height],
+      [bb.x, bb.y + bb.height]
+    ];
+    const xs = [];
+    const ys = [];
+    for (const [x, y] of corners) {
+      pt.x = x;
+      pt.y = y;
+      const sc = pt.matrixTransform(ctm);
+      xs.push(sc.x - layerR.left);
+      ys.push(sc.y - layerR.top);
+    }
+    const left = Math.min(...xs);
+    const top = Math.min(...ys);
+    const width = Math.max(...xs) - left;
+    const height = Math.max(...ys) - top;
+    if (width < 1 || height < 1) return null;
+    return { left, top, width, height };
+  }
+  function measureActionDeckLipFromViewBox(mapWrap, positionRoot) {
+    const svg2 = mapWrap?.querySelector?.(".map-svg");
+    if (!svg2 || !positionRoot) return null;
+    const ctm = svg2.getScreenCTM?.();
+    if (!ctm) return null;
+    const { x, y, w, h } = actionDeckLipSvgRect();
+    const pt = svg2.createSVGPoint();
+    const layerR = positionRoot.getBoundingClientRect();
+    const corners = [
+      [x, y],
+      [x + w, y],
+      [x + w, y + h],
+      [x, y + h]
+    ];
+    const xs = [];
+    const ys = [];
+    for (const [cx, cy] of corners) {
+      pt.x = cx;
+      pt.y = cy;
+      const sc = pt.matrixTransform(ctm);
+      xs.push(sc.x - layerR.left);
+      ys.push(sc.y - layerR.top);
+    }
+    const left = Math.min(...xs);
+    const top = Math.min(...ys);
+    const width = Math.max(...xs) - left;
+    const height = Math.max(...ys) - top;
+    if (width < 1 || height < 1) return null;
+    return { left, top, width, height };
+  }
+  function measureClientRectInLayer(positionRoot, target) {
+    const layerR = positionRoot.getBoundingClientRect();
+    const targetR = target.getBoundingClientRect();
+    if (layerR.width < 4 || targetR.width < 1) return null;
+    return {
+      left: targetR.left - layerR.left,
+      top: targetR.top - layerR.top,
+      width: targetR.width,
+      height: targetR.height
+    };
+  }
+  function measureSlotBoxInLayer(positionRoot, slotEl, { metric = "lip" } = {}) {
+    if (!positionRoot || !slotEl) return null;
+    const geom = pickSlotGeom(slotEl, metric);
+    if (geom instanceof SVGElement) {
+      const projected = projectSvgElementToHost(geom, positionRoot);
+      if (projected) return projected;
+    }
+    const fromSvg = measureSvgGeomInLayer(positionRoot, geom);
+    if (fromSvg) return fromSvg;
+    const mapWrap = resolveMapWrap(positionRoot);
+    if (metric === "lip" && slotEl.classList?.contains("map-action-deck-slot") && mapWrap) {
+      const fallback = measureActionDeckLipFromViewBox(mapWrap, positionRoot);
+      if (fallback) return fallback;
+    }
+    const target = geom || slotEl;
+    return measureClientRectInLayer(positionRoot, target);
+  }
+  function measureActionDeckLipBox(positionRoot, searchRoot) {
+    if (!positionRoot) return null;
+    const lip = queryActionDeckLip(searchRoot);
+    if (lip) {
+      const m = measureSvgGeomInLayer(positionRoot, lip);
+      if (m) return m;
+    }
+    const mapWrap = resolveMapWrap(positionRoot) || resolveMapWrap(searchRoot);
+    return mapWrap ? measureActionDeckLipFromViewBox(mapWrap, positionRoot) : null;
+  }
+
+  // js/map/overlay-layer.js
+  function getMapOverlayLayer(mapWrap) {
+    if (!mapWrap) return null;
+    return mapWrap.querySelector('[data-map-layer="overlay"]') || mapWrap;
+  }
+  function getMapPositionRoot(mapWrap) {
+    return getMapOverlayLayer(mapWrap) || mapWrap;
+  }
+  function mountCoachOverlays(preview) {
+    const mapWrap = preview?.querySelector?.(".map-wrap") ?? null;
+    const overlay = getMapOverlayLayer(mapWrap);
+    const positionRoot = getMapPositionRoot(mapWrap);
+    if (!preview || !overlay) {
+      return { mapWrap, overlay, positionRoot };
+    }
+    preview.querySelectorAll(".setup-deal").forEach((el) => {
+      if (el.parentElement !== overlay) overlay.appendChild(el);
+    });
+    return { mapWrap, overlay, positionRoot };
+  }
+  function queryActionDeckSlot2(searchRoot) {
+    return queryMapSlot(searchRoot, MAP_SLOT.ACTION_POOL) || searchRoot?.querySelector?.(".map-action-deck-slot") || searchRoot?.querySelector?.('.map-card-slot[data-slot="6"]') || null;
+  }
+
+  // js/map/action-deck-mount.js
+  function unmountMainDeckToOverlay(preview, dealRoot) {
+    const overlay = preview?.querySelector?.('[data-map-layer="overlay"]');
+    if (!overlay || !dealRoot) return;
+    if (dealRoot.parentElement !== overlay) overlay.appendChild(dealRoot);
+    dealRoot.classList.remove("is-svg-anchored");
+  }
+  function isMainDeckSvgAnchored(dealRoot) {
+    return Boolean(dealRoot?.classList?.contains("is-svg-anchored"));
+  }
+
+  // js/app.js
+  var STORAGE_KEY = "wiedzmin-stary-swiat-helper-v4";
+  var UI_SCALE_KEY = "wiedzmin-stary-swiat-ui-scale";
+  var UI_SCALES = ["sm", "md", "lg"];
+  var appEl4 = document.getElementById("app");
+  function loadUiScale2() {
+    try {
+      let raw = localStorage.getItem(UI_SCALE_KEY) || "md";
+      if (raw === "xl") raw = "lg";
+      return UI_SCALES.includes(raw) ? raw : "md";
+    } catch {
+      return "md";
+    }
+  }
+  function applyUiScale2(scale) {
+    let next = scale === "xl" ? "lg" : scale;
+    next = UI_SCALES.includes(next) ? next : "md";
+    document.documentElement.setAttribute("data-ui-scale", next);
+    try {
+      localStorage.setItem(UI_SCALE_KEY, next);
+    } catch {
+    }
+    return next;
+  }
+  applyUiScale2(loadUiScale2());
+  if (!window.__wiedzminKeysBound) {
+    window.__wiedzminKeysBound = true;
+    document.addEventListener("keydown", (e) => {
+      if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target;
+      const typing = tag && (tag.closest && tag.closest("textarea") || tag.matches && tag.matches("input, textarea, select, [contenteditable=true]"));
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !typing) {
+        const group = appEl4?.querySelector(".player-count");
+        if (group) {
+          e.preventDefault();
+          const opts = [...group.querySelectorAll("[data-players]")];
+          if (!opts.length) return;
+          const cur = Math.max(
+            0,
+            opts.findIndex((el) => el.classList.contains("is-selected") || el.getAttribute("aria-checked") === "true")
+          );
+          const delta = e.key === "ArrowRight" ? 1 : -1;
+          const next = opts[(cur + delta + opts.length) % opts.length];
+          next?.click();
+          return;
+        }
+      }
+      if (e.key !== "Enter") return;
+      if (typing) return;
+      if (tag && tag.matches && tag.matches("button, [contenteditable=true]")) return;
+      const primary = appEl4?.querySelector(".flow-actions .btn-primary:not([disabled])") || appEl4?.querySelector(".btn-primary:not([disabled])") || appEl4?.querySelector("#next:not([disabled]), #pb-next:not([disabled]), #to-roster, #to-setup, #to-turn, #confirm-order, #deal-next");
+      if (!primary) return;
+      e.preventDefault();
+      primary.click();
+    });
+  }
+  function defaultState() {
+    return {
+      view: "home",
+      players: 3,
+      roster: [],
+      activeIndex: 0,
+      setupIndex: 0,
+      playerBoardIndex: 0,
+      turnNumber: 1,
+      adventureStarted: false,
+      savedAt: null,
+      turn: {
+        phase: "hub",
+        screen: "hub",
+        moveTo: null,
+        moveCost: null,
+        exploreDeck: null,
+        fightResult: null
+      },
+      board: defaultBoard(),
+      orderDice: []
+    };
+  }
+  function isSolo4() {
+    return state4.players === 1;
+  }
+  function normalizeState(raw) {
+    const base = defaultState();
+    if (!raw || typeof raw !== "object") return base;
+    const players = Math.min(5, Math.max(1, Number(raw.players) || 3));
+    const turn = raw.turn && typeof raw.turn === "object" ? {
+      phase: String(raw.turn.phase || "hub"),
+      screen: String(raw.turn.screen || "hub"),
+      moveTo: raw.turn.moveTo ? String(raw.turn.moveTo) : null,
+      moveCost: raw.turn.moveCost ? String(raw.turn.moveCost) : null,
+      exploreDeck: raw.turn.exploreDeck ? String(raw.turn.exploreDeck) : null,
+      fightResult: raw.turn.fightResult && typeof raw.turn.fightResult === "object" ? raw.turn.fightResult : null
+    } : base.turn;
+    const board = raw.board && typeof raw.board === "object" ? {
+      ...defaultBoard(),
+      ...raw.board,
+      monsters: raw.board.monsters || {},
+      movePrompt: raw.board.movePrompt || null,
+      highlightFrom: raw.board.highlightFrom || null,
+      tool: raw.board.tool === "player" ? "select" : raw.board.tool || "select"
+    } : defaultBoard();
+    if (board.monsters?.oxenfurt) {
+      board.monsters["loc-ichaer"] = board.monsters.oxenfurt;
+      delete board.monsters.oxenfurt;
+    }
+    if (board.monsters?.mantikora) {
+      board.monsters["behelt-nar"] = board.monsters.mantikora;
+      delete board.monsters.mantikora;
+    }
+    if (board.selectedLoc === "oxenfurt") board.selectedLoc = "loc-ichaer";
+    if (board.selectedLoc === "mantikora") board.selectedLoc = "behelt-nar";
+    sanitizeMonstersUniqueTerrain(board);
+    if (!board.pendingMonsterLevel) board.pendingMonsterLevel = "I";
+    if (!Array.isArray(board.repClaim) || board.repClaim.length !== 5) {
+      board.repClaim = [null, null, null, null, null];
+    }
+    const roster = Array.isArray(raw.roster) ? raw.roster.map((p) => {
+      const copy = { ...p || {} };
+      if (copy.locationId === "oxenfurt") copy.locationId = "loc-ichaer";
+      if (copy.locationId === "mantikora") copy.locationId = "behelt-nar";
+      if (copy.trails && typeof copy.trails === "object") {
+        for (const t of Object.keys(copy.trails)) {
+          const slot = copy.trails[t];
+          if (slot?.locId === "oxenfurt") slot.locId = "loc-ichaer";
+          if (slot?.locId === "mantikora") slot.locId = "behelt-nar";
+        }
+      }
+      if (copy.locationId && !locByIdSafe(copy.locationId)) copy.locationId = null;
+      if (copy.schoolId) copy.schoolId = canonicalSchoolId(copy.schoolId);
+      return copy;
+    }) : [];
+    const views = /* @__PURE__ */ new Set([
+      "home",
+      "roster",
+      "playerboard",
+      "order",
+      "deal",
+      "setup",
+      "board",
+      "turn",
+      "ref",
+      "icons",
+      "lexicon",
+      "sources"
+    ]);
+    roster.forEach((p) => ensureCombatTrack(ensurePlayerTrack(p)));
+    ensureReputationClaims(board, roster);
+    const turnNumber = Math.max(1, Math.min(999, Number(raw.turnNumber) || 1));
+    const setupIndex = Math.max(0, Number(raw.setupIndex) || 0);
+    const playerBoardIndex = Math.max(0, Number(raw.playerBoardIndex) || 0);
+    const view = views.has(raw.view) ? raw.view : "home";
+    const adventureStarted = Boolean(
+      raw.adventureStarted || view !== "home" && view !== "splash" || turnNumber > 1 || setupIndex > 0 || playerBoardIndex > 0 || Array.isArray(raw.orderDice) && raw.orderDice.length > 0
+    );
+    const savedAt = Number(raw.savedAt) || null;
+    return {
+      ...base,
+      view,
+      players,
+      roster,
+      activeIndex: Math.max(0, Number(raw.activeIndex) || 0),
+      setupIndex,
+      playerBoardIndex,
+      turnNumber,
+      adventureStarted,
+      savedAt,
+      turn,
+      board,
+      orderDice: Array.isArray(raw.orderDice) ? raw.orderDice.map(Number) : []
+    };
+  }
+  function locByIdSafe(id) {
+    return Boolean(locById(id));
+  }
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      return normalizeState(raw);
+    } catch {
+      return defaultState();
+    }
+  }
+  var saveTimer = null;
+  var state4 = loadState();
+  var bootGate = !state4.adventureStarted;
+  function saveState4({ immediate = false } = {}) {
+    if (bootGate) return;
+    clearTimeout(saveTimer);
+    const write = () => {
+      try {
+        if (state4.adventureStarted) state4.savedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state4));
+      } catch {
+      }
+    };
+    if (immediate) write();
+    else saveTimer = setTimeout(write, 200);
+  }
+  function hasContinueSave2() {
+    return Boolean(state4.adventureStarted);
+  }
+  function formatSavedAt(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(ts).toLocaleString("pl-PL", {
+        dateStyle: "short",
+        timeStyle: "short"
+      });
+    } catch {
+      return "";
+    }
+  }
+  function continueSummaryParts2() {
+    if (!hasContinueSave2()) return null;
+    const names = (state4.roster || []).slice(0, state4.players).map((p) => p?.name).filter(Boolean);
+    const who = names.length ? names.join(" \xB7 ") : playersLabel(state4.players);
+    const when = formatSavedAt(state4.savedAt);
+    const bits = [
+      playersLabel(state4.players),
+      state4.turnNumber > 1 ? `tura ${state4.turnNumber}` : null,
+      when ? `zapis ${when}` : null
+    ].filter(Boolean);
+    return { who, bits: bits.join(" \xB7 ") };
+  }
+  function splashSchoolMedallionsHtml2() {
+    const schools = [
+      ["wilk", "Wilk"],
+      ["gryf", "Gryf"],
+      ["niedzwiedz", "Nied\u017Awied\u017A"],
+      ["kot", "Kot"],
+      ["zmija", "\u017Bmija"],
+      ["mantikora", "Mantikora"]
+    ];
+    return `
+    <ul class="splash-medallions" aria-hidden="true">
+      ${schools.map(
+      ([id, label], i) => `
+        <li class="splash-medal" style="--i:${i}">
+          <span class="splash-medal-disc splash-medal-disc--${id}">
+            <img class="school-art school-art--${id}" src="./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10" alt="" width="96" height="96" decoding="async" />
+          </span>
+          <span>${label}</span>
+        </li>`
+    ).join("")}
+    </ul>`;
+  }
+  var splashLeaving = false;
+  function leaveSplashThen(next) {
+    if (splashLeaving) return;
+    const root = appEl4.querySelector(".splash-screen");
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!root || reduce) {
+      next();
+      return;
+    }
+    splashLeaving = true;
+    root.classList.add("is-leaving");
+    root.querySelectorAll("button").forEach((btn) => {
+      btn.disabled = true;
+    });
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      splashLeaving = false;
+      root.removeEventListener("animationend", onEnd);
+      next();
+    };
+    const onEnd = (event) => {
+      if (event.target !== root) return;
+      finish();
+    };
+    root.addEventListener("animationend", onEnd);
+    window.setTimeout(finish, 420);
+  }
+  function startNewAdventure2() {
+    leaveSplashThen(() => {
+      clearTimeout(saveTimer);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+      }
+      Object.assign(state4, defaultState());
+      state4.adventureStarted = true;
+      state4.view = "home";
+      state4.savedAt = Date.now();
+      bootGate = false;
+      saveState4({ immediate: true });
+      render4();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  function continueAdventure2() {
+    if (!hasContinueSave2() || splashLeaving) return;
+    leaveSplashThen(() => {
+      if (!state4.view || state4.view === "splash") state4.view = "home";
+      bootGate = false;
+      saveState4({ immediate: true });
+      render4();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  function goToTitle() {
+    bootGate = true;
+    clearTimeout(saveTimer);
+    try {
+      if (state4.adventureStarted) {
+        state4.savedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state4));
+      }
+    } catch {
+    }
+    render4();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function ensureRoster2() {
+    const n = state4.players;
+    if (!Array.isArray(state4.roster)) state4.roster = [];
+    if (!state4.board) state4.board = defaultBoard();
+    while (state4.roster.length < n) {
+      const i = state4.roster.length;
+      const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
+      const p = ensurePlayerTrack(
+        {
+          name: n === 1 ? "Ja" : `Gracz ${i + 1}`,
+          schoolId: SCHOOLS[i % SCHOOLS.length].id
+        },
+        start.cards,
+        start.gold
+      );
+      placeAtSchool(p, { force: true });
+      p._prevSchoolId = p.schoolId;
+      state4.roster.push(p);
+    }
+    if (state4.roster.length > n) state4.roster = state4.roster.slice(0, n);
+    state4.roster.forEach((p, i) => {
+      const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
+      ensurePlayerTrack(p, start.cards, start.gold);
+      ensureCombatTrack(p);
+      if (!p.locationId) {
+        placeAtSchool(p, { force: true });
+        p._prevSchoolId = p.schoolId;
+      }
+    });
+    if (state4.activeIndex >= n) state4.activeIndex = 0;
+    if (state4.board.placePlayer >= n) state4.board.placePlayer = 0;
+  }
+  function applySchoolStarts2() {
+    state4.roster.forEach((p) => {
+      const schoolChanged = p._prevSchoolId && p._prevSchoolId !== p.schoolId;
+      if (!p.locationId || schoolChanged) {
+        placeAtSchool(p, { force: true });
+      }
+      p._prevSchoolId = p.schoolId;
+    });
+  }
+  function schoolById5(id) {
+    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
+  }
+  function activePlayer3() {
+    ensureRoster2();
+    return state4.roster[state4.activeIndex] || state4.roster[0];
+  }
+  function setPlayers2(n, { rerender = true } = {}) {
+    if (state4.players === n && !rerender) return;
+    state4.players = n;
+    state4.setupIndex = 0;
+    state4.activeIndex = 0;
+    ensureRoster2();
+    saveState4();
+    if (rerender) render4();
+  }
+  function go4(view, extras = {}, { direction = "forward", animate = true } = {}) {
+    const apply = () => {
+      state4.view = view;
+      Object.assign(state4, extras);
+      if (view !== "splash") state4.adventureStarted = true;
+      saveState4({ immediate: true });
+      render4();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    if (!animate) {
+      apply();
+      return;
+    }
+    runScreenTransition(apply, { direction });
+  }
+  function goBack2(view, extras = {}) {
+    go4(view, extras, { direction: "back" });
+  }
+  function transitionRender(mutate, { direction = "forward" } = {}) {
+    runScreenTransition(() => {
+      mutate();
+      saveState4();
+      render4();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, { direction });
+  }
+  function viewCtx() {
+    return { appEl: appEl4, shell: shell3, go: go4, isSolo: isSolo4, activePlayer: activePlayer3, escapeHtml: escapeHtml6, startNewAdventure: startNewAdventure2 };
+  }
+  function render4() {
+    if (bootGate) {
+      renderSplash();
+      return;
+    }
+    ensureRoster2();
+    if (state4.view === "home") renderHome();
+    else if (state4.view === "roster") renderRoster();
+    else if (state4.view === "playerboard") renderPlayerBoard();
+    else if (state4.view === "order") renderOrder();
+    else if (state4.view === "deal") renderDeal();
+    else if (state4.view === "setup") renderSetup();
+    else if (state4.view === "board") renderBoard();
+    else if (state4.view === "turn") renderTurn();
+    else if (state4.view === "ref") renderRef(viewCtx());
+    else if (state4.view === "icons") renderIcons(viewCtx());
+    else if (state4.view === "lexicon") renderLexicon(viewCtx());
+    else if (state4.view === "sources") renderSources(viewCtx());
+    else renderHome();
+  }
+  function schoolIcon(schoolId) {
+    const fn = SCHOOL_ICON[schoolId] || ICO.specialty;
+    return fn();
+  }
+  function playersLabel(n) {
+    if (n === 1) return "Solo";
+    return `${n} graczy`;
+  }
+  function shell3(inner) {
+    const scale = loadUiScale2();
+    appEl4.innerHTML = `
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          Wied\u017Amin: Stary \u015Awiat
+          ${isSolo4() ? `<small>Solo</small>` : ""}
+        </div>
+        <button type="button" class="btn btn-ghost btn-exit" id="to-title" title="Wr\xF3\u0107 do ekranu startowego" aria-label="Wyj\u015Bcie">
+          <svg class="btn-exit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M7 20.5V10.1C7 7 9.2 4.5 12 3.6c2.8.9 5 3.4 5 6.5v10.4H7Z" opacity=".18"/>
+            <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7 20.5V10.1C7 7 9.2 4.5 12 3.6c2.8.9 5 3.4 5 6.5v10.4Z"/>
+            <path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" d="M9.4 20.3V9.6M12 20.3V7.5M14.6 20.3V9.6"/>
+            <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M7.7 12.1h8.6M7.7 15.9h8.6"/>
+            <circle cx="14.55" cy="14" r="1.25" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="14.55" cy="14" r="0.32" fill="currentColor"/>
+            <path fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" d="M6.4 20.5h11.2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="top-actions">
+        ${[
+      ["roster", "Gracze"],
+      ["board", "St\xF3\u0142"]
+    ].map(
+      ([id, label]) => `<button class="btn btn-ghost ${state4.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
+    ).join("")}
+        <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
+          ${[
+      ["sm", "A\u2212", "Mniejszy"],
+      ["md", "A", "Domy\u015Blny"],
+      ["lg", "A+", "Wi\u0119kszy"]
+    ].map(
+      ([id, label, title]) => `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
+    ).join("")}
+        </div>
+      </div>
+    </header>
+    ${inner}
+    <p class="footer-note">Fanowski przewodnik</p>
+  `;
+    appEl4.querySelectorAll("[data-ui-scale]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyUiScale2(btn.getAttribute("data-ui-scale"));
+        render4();
+      });
+    });
+    appEl4.querySelector("#to-title")?.addEventListener("click", () => goToTitle());
+    appEl4.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        go4(btn.getAttribute("data-nav"));
+      });
+    });
+  }
+  function schoolArtSrc3(id) {
+    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  }
+  function playerBoardStepIndex(steps, stepId) {
+    const i = steps.findIndex((s) => s.id === stepId);
+    return i >= 0 ? i : Math.max(0, steps.length - 1);
+  }
+  function finishPlayerBoardPrep() {
+    runScreenTransition(() => {
+      applyStartResources(state4.roster, state4.players, { force: true });
+      state4.setupIndex = 0;
+      _setupEnterBoard = true;
+      state4.view = "setup";
+      saveState4({ immediate: true });
+      render4();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, { direction: "forward" });
+  }
+  function renderPlayerBoard() {
+    ensureRoster2();
+    const steps = buildPlayerBoardSteps({ playerCount: state4.players, solo: isSolo4() });
+    const index = Math.min(state4.playerBoardIndex, steps.length - 1);
+    const step = steps[index];
+    const isLast = index >= steps.length - 1;
+    const isDeckStep = step.id === "deck";
+    const isFigureStep = step.id === "figure-ring";
+    const boardSrc = step.boardImg || PLAYER_BOARD_SCAN_SRC;
+    const boardV = step.boardVer ?? 5;
+    const overlaySrc = step.boardOverlayImg || "";
+    const overlayV = step.boardOverlayVer ?? boardV;
+    const overlayPulse = step.boardOverlayPulse !== false && Boolean(overlaySrc);
+    const trophyStep = Boolean(step.schoolTrophyPrep);
+    const actionDeckStep = Boolean(step.schoolActionDeckPrep);
+    const figureStep = Boolean(step.figurePrep);
+    const active = activePlayer3();
+    const schoolId = canonicalSchoolId(active?.schoolId);
+    const school = schoolById5(schoolId);
+    const trophySc = trophyStep ? schoolTrophyPrepScenario(state4.players) : null;
+    shell3(`
+    <section class="panel player-board-screen" data-pb-focus="${escapeAttr2(step.focus)}" data-pb-step="${escapeAttr2(step.id || "")}">
+      <div class="player-board-stack${step.minimal ? " player-board-stack--hero-mat" : trophyStep ? " player-board-stack--trophies" : actionDeckStep ? " player-board-stack--action-deck" : figureStep ? " player-board-stack--figure" : " player-board-stack--coach"}">
+        <header class="player-board-head">
+          <h1>Przygotuj planszetk\u0119</h1>
+          <div class="home-hero-rule" aria-hidden="true"></div>
+        </header>
+
+        <div class="player-board-main">
+          ${trophyStep ? playerBoardTrophyMainHtml({
+      boardSrc,
+      boardV,
+      schoolId,
+      playerCount: state4.players
+    }) : actionDeckStep ? playerBoardActionDeckMainHtml({
+      boardSrc,
+      boardV
+    }) : figureStep ? playerBoardFigureMainHtml({
+      schoolId,
+      schoolName: school.name,
+      playerName: active?.name || "",
+      playerSlot: state4.activeIndex + 1,
+      solo: isSolo4()
+    }) : `
+          <div class="player-board-stage" data-focus="${escapeAttr2(step.focus)}" aria-live="polite">
+            ${step.minimal ? "" : `<span class="player-board-focus" aria-hidden="true"></span>`}
+            <figure class="player-board-scan" id="player-board-scan">
+              <div class="player-board-scan__stack">
+                <img
+                  class="player-board-scan__img"
+                  src="${boardSrc}?v=${boardV}"
+                  alt=""
+                  width="1024"
+                  height="425"
+                  loading="eager"
+                  decoding="async"
+                />
+                ${overlaySrc ? `<img
+                  class="player-board-scan__overlay${overlayPulse ? " player-board-scan__overlay--pulse" : ""}"
+                  src="${overlaySrc}?v=${overlayV}"
+                  alt=""
+                  width="1024"
+                  height="425"
+                  loading="eager"
+                  decoding="async"
+                  aria-hidden="true"
+                />` : ""}
+              </div>
+              ${step.boardCap ? `<figcaption class="player-board-scan__cap">${escapeHtml6(step.boardCap)}</figcaption>` : ""}
+            </figure>
+          </div>
+
+          ${step.minimal ? "" : `<div class="player-board-step">
+            <h2 class="player-board-step__title">${escapeHtml6(step.title)}</h2>
+            <p class="player-board-step__body">${step.body}</p>
+            ${step.hint ? `<p class="tip player-board-step__hint">${step.hint}</p>` : ""}
+          </div>`}`}
+        </div>
+
+        <div class="actions flow-actions">
+          <button type="button" class="btn btn-secondary" id="pb-prev">Wstecz</button>
+          <button type="button" class="btn btn-primary" id="pb-next">Dalej</button>
+        </div>
+      </div>
+    </section>
+  `);
+    const stackEl = appEl4.querySelector(".player-board-stack");
+    const nextBtn = appEl4.querySelector("#pb-next");
+    if (trophyStep && stackEl && trophySc) {
+      bindSchoolTrophyStep(stackEl, { pickCount: trophySc.pickCount });
+    }
+    if (actionDeckStep && stackEl) {
+      bindSchoolActionDeckStep(stackEl);
+    }
+    if (figureStep && stackEl) {
+      bindPlayerBoardFigureStep(stackEl);
+    }
+    const scanFig = appEl4.querySelector("#player-board-scan");
+    const scanImg = scanFig?.querySelector(".player-board-scan__img");
+    if (scanFig && scanImg) {
+      scanFig.classList.remove("is-missing");
+      scanImg.addEventListener(
+        "error",
+        () => {
+          scanFig.classList.add("is-missing");
+        },
+        { once: true }
+      );
+      const overlayImg = scanFig.querySelector(".player-board-scan__overlay");
+      if (overlayImg) {
+        overlayImg.addEventListener(
+          "error",
+          () => {
+            overlayImg.remove();
+          },
+          { once: true }
+        );
+      }
+    }
+    appEl4.querySelector("#pb-prev").addEventListener("click", () => {
+      if (isFigureStep) {
+        goBack2("deal");
+        return;
+      }
+      if (index === 0) {
+        goBack2(isSolo4() ? "roster" : "order");
+        return;
+      }
+      transitionRender(() => {
+        state4.playerBoardIndex = index - 1;
+      }, { direction: "back" });
+    });
+    appEl4.querySelector("#pb-next").addEventListener("click", () => {
+      if (isDeckStep) {
+        go4("deal");
+        return;
+      }
+      if (isLast) {
+        finishPlayerBoardPrep();
+        return;
+      }
+      transitionRender(() => {
+        state4.playerBoardIndex = index + 1;
+      });
+    });
+  }
+  function paintOrderItem(el, player) {
+    const sid = player.schoolId || SCHOOLS[0].id;
+    const medal = el.querySelector(".order-medal");
+    if (medal && medal.dataset.schoolId !== sid) {
+      medal.dataset.schoolId = sid;
+      medal.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
+      medal.setAttribute("draggable", "true");
+      const img = medal.querySelector("img");
+      if (img) {
+        img.className = `school-art school-art--${sid}`;
+        img.draggable = false;
+        if (img.dataset.schoolId !== sid) {
+          img.dataset.schoolId = sid;
+          img.src = schoolArtSrc3(sid);
+        }
+      }
+    }
+    const nameEl = el.querySelector(".order-name");
+    if (nameEl) nameEl.textContent = player.name || "";
+    const schoolEl = el.querySelector(".order-school");
+    if (schoolEl) schoolEl.textContent = schoolById5(sid).short;
+  }
+  function applyOrderRoster(list, nextRoster) {
+    const items = [...list.querySelectorAll(".order-item")];
+    const prevRoster = state4.roster;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const firsts = /* @__PURE__ */ new Map();
+    const movers = [];
+    for (let i = 0; i < items.length; i++) {
+      const player = nextRoster[i];
+      if (player === prevRoster[i]) continue;
+      const fromIdx = prevRoster.indexOf(player);
+      const fromMedal = fromIdx >= 0 ? items[fromIdx].querySelector(".order-medal") : null;
+      if (fromMedal) firsts.set(player, fromMedal.getBoundingClientRect());
+      movers.push({ el: items[i], player, i });
+    }
+    state4.roster = nextRoster;
+    state4.orderDice = [];
+    if (!movers.length) {
+      saveState4();
+      return;
+    }
+    const painted = movers.map(({ el, player }) => {
+      el.classList.remove("dragging", "is-drop-target");
+      el.classList.add("is-settling");
+      paintOrderItem(el, player);
+      return { el, player, medal: el.querySelector(".order-medal") };
+    });
+    saveState4();
+    const reveal = (el, medal) => {
+      el.classList.remove("is-settling");
+      if (medal) {
+        medal.style.zIndex = "";
+        medal.style.willChange = "";
+      }
+    };
+    if (reduce) {
+      painted.forEach(({ el, medal }) => reveal(el, medal));
+      return;
+    }
+    requestAnimationFrame(() => {
+      const runs = [];
+      for (const m of painted) {
+        const f = firsts.get(m.player);
+        if (!m.medal || !f) {
+          reveal(m.el, m.medal);
+          continue;
+        }
+        const last = m.medal.getBoundingClientRect();
+        const dx = f.left - last.left;
+        const dy = f.top - last.top;
+        if (!dx && !dy) {
+          reveal(m.el, m.medal);
+          continue;
+        }
+        runs.push({ ...m, dx, dy });
+      }
+      for (const m of runs) {
+        m.medal.getAnimations().forEach((a) => a.cancel());
+        m.medal.style.willChange = "transform";
+        m.medal.style.zIndex = "6";
+        const anim = m.medal.animate(
+          [
+            { transform: `translate3d(${m.dx}px, ${m.dy}px, 0)` },
+            { transform: "translate3d(0, 0, 0)" }
+          ],
+          { duration: 300, easing: "cubic-bezier(0.2, 0, 0, 1)" }
+        );
+        anim.finished.then(() => reveal(m.el, m.medal)).catch(() => reveal(m.el, m.medal));
+      }
+    });
+  }
+  function renderOrder() {
+    ensureRoster2();
+    if (isSolo4()) {
+      go4("playerboard");
+      return;
+    }
+    shell3(`
+    <section class="panel order-screen">
+      <div class="order-stack">
+        <header class="order-head">
+          <div class="order-title-row">
+            <h1>Kto pierwszy?</h1>
+            <button type="button" class="btn btn-ghost btn-roster-dice" id="order-dice" title="Wylosuj kolejno\u015B\u0107" aria-label="Wylosuj kolejno\u015B\u0107">
+              ${ICO.dice()}
+            </button>
+          </div>
+          <div class="home-hero-rule" aria-hidden="true"></div>
+        </header>
+
+        <ul class="order-list" id="order-list" data-count="${state4.roster.length}" style="--order-cols:${state4.roster.length}">
+          ${state4.roster.map((p, i) => {
+      const res = startResourcesFor(state4.players, i);
+      const sid = p.schoolId || SCHOOLS[0].id;
+      return `
+              <li class="order-item" data-idx="${i}">
+                <span class="order-pos">${i + 1}</span>
+                <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" data-school-id="${sid}" draggable="true" title="Przeci\u0105gnij, by zmieni\u0107 kolejno\u015B\u0107">
+                  <img class="school-art school-art--${sid}" data-school-id="${sid}" src="${schoolArtSrc3(sid)}" alt="" width="96" height="96" decoding="async" draggable="false" />
+                </span>
+                <strong class="order-name">${escapeHtml6(p.name)}</strong>
+                <span class="order-school">${escapeHtml6(schoolById5(sid).short)}</span>
+                ${orderStartResourcesHtml(res.cards, res.gold)}
+              </li>`;
+    }).join("")}
+        </ul>
+
+        <div class="actions flow-actions">
+          <button type="button" class="btn btn-secondary" id="back-roster">Wstecz</button>
+          <button type="button" class="btn btn-primary" id="confirm-order">Dalej</button>
+        </div>
+      </div>
+    </section>
+  `);
+    const list = appEl4.querySelector("#order-list");
+    let dragFrom = null;
+    list.querySelectorAll(".order-medal").forEach((medal) => {
+      medal.addEventListener("dragstart", (e) => {
+        const item = medal.closest(".order-item");
+        if (!item) return;
+        dragFrom = Number(item.dataset.idx);
+        item.classList.add("dragging");
+        try {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", String(dragFrom));
+        } catch (_) {
+        }
+      });
+      medal.addEventListener("dragend", () => {
+        const item = medal.closest(".order-item");
+        item?.classList.remove("dragging");
+        list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
+          el.classList.remove("is-drop-target");
+        });
+        dragFrom = null;
+      });
+    });
+    list.querySelectorAll(".order-item").forEach((item) => {
+      item.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (dragFrom === null) return;
+        const to = Number(item.dataset.idx);
+        list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
+          if (el !== item) el.classList.remove("is-drop-target");
+        });
+        if (to !== dragFrom) item.classList.add("is-drop-target");
+      });
+      item.addEventListener("dragleave", () => item.classList.remove("is-drop-target"));
+      item.addEventListener("drop", (e) => {
+        e.preventDefault();
+        item.classList.remove("is-drop-target");
+        const to = Number(item.dataset.idx);
+        if (dragFrom === null || dragFrom === to) return;
+        const next = [...state4.roster];
+        const [moved] = next.splice(dragFrom, 1);
+        next.splice(to, 0, moved);
+        applyOrderRoster(list, next);
+        dragFrom = null;
+      });
+    });
+    appEl4.querySelector("#order-dice")?.addEventListener("click", () => {
+      const btn = appEl4.querySelector("#order-dice");
+      if (btn) {
+        btn.classList.remove("is-rolling");
+        void btn.offsetWidth;
+        btn.classList.add("is-rolling");
+      }
+      if (state4.roster.length < 2) return;
+      const next = [...state4.roster];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      applyOrderRoster(list, next);
+    });
+    appEl4.querySelector("#back-roster").addEventListener("click", () => {
+      goBack2("roster");
+    });
+    appEl4.querySelector("#confirm-order").addEventListener("click", () => {
+      state4.activeIndex = 0;
+      state4.playerBoardIndex = 0;
+      state4.orderDice = [];
+      saveState4();
+      go4("playerboard");
+    });
+  }
+  function renderDeal() {
+    ensureRoster2();
+    const intro = startResourcesDealIntro(isSolo4());
+    const steps = buildPlayerBoardSteps({ playerCount: state4.players, solo: isSolo4() });
+    const deckPbIndex = playerBoardStepIndex(steps, "deck");
+    const figurePbIndex = playerBoardStepIndex(steps, "figure-ring");
+    shell3(`
+    <section class="panel deal-screen order-screen">
+      <div class="order-stack deal-stack">
+        <header class="order-head">
+          <h1>${escapeHtml6(intro.title)}</h1>
+          ${intro.lead ? `<p class="deal-lead">${escapeHtml6(intro.lead)}</p>` : ""}
+          <div class="home-hero-rule" aria-hidden="true"></div>
+        </header>
+        ${startResourcesDealListHtml({ roster: state4.roster, playerCount: state4.players })}
+        <div class="actions flow-actions">
+          <button type="button" class="btn btn-secondary" id="deal-back">Wstecz</button>
+          <button type="button" class="btn btn-primary" id="deal-next">Dalej</button>
+        </div>
+      </div>
+    </section>
+  `);
+    appEl4.querySelector("#deal-back")?.addEventListener("click", () => {
+      state4.playerBoardIndex = deckPbIndex;
+      saveState4();
+      goBack2("playerboard");
+    });
+    appEl4.querySelector("#deal-next")?.addEventListener("click", () => {
+      state4.playerBoardIndex = figurePbIndex;
+      saveState4();
+      go4("playerboard");
+    });
+  }
+  function escapeAttr2(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  var _setupEnterBoard = false;
+  var _setupEnterCoach = false;
+  var _setupMainDeckPlaced = false;
+  var _setupDeckCoachPhase = 0;
+  var SETUP_DECK_COACH_LAST = 10;
+  var SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
+  var _coachBindGen = 0;
+  var _coachResizeAbort = null;
+  var SETUP_POOL_ZERO_SLOTS = [10, 11, 12];
+  var SETUP_POOL_REST_SLOTS = [7, 8, 9];
+  var SETUP_EXPLORE_DECKS = [
+    { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.png" },
+    { slot: 4, id: "wilds", name: "Dzikie ost\u0119py", art: "./img/explore/wilds.png" },
+    { slot: 5, id: "events", name: "Zdarzenia", art: "" }
+  ];
+  var SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
+  var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck", "map-pawns"]);
+  function leaveCoachThen(next, { keepDeals = false } = {}) {
+    const coach = appEl4.querySelector(".setup-coach");
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!coach || reduce) {
+      next();
+      return;
+    }
+    if (coach.classList.contains("is-leaving")) {
+      window.setTimeout(next, keepDeals ? 160 : 280);
+      return;
+    }
+    coach.classList.add("is-leaving");
+    if (!keepDeals) {
+      appEl4.querySelector(".setup-head h1")?.classList.add("is-title-leaving");
+    }
+    appEl4.querySelectorAll(
+      ".map-card-slot.is-coach-target, .map-token-slot.is-coach-target, .map-monster-token.is-coach-target, .map-loc-token-stack.is-coach-target, .map-gold-bank.is-coach-target, .map-dice-tray.is-coach-target, .map-die-slot.is-coach-target, .map-node.is-coach-target"
+    ).forEach((el) => {
+      el.classList.add("is-coach-leaving");
+    });
+    if (!keepDeals) {
+      appEl4.querySelectorAll(".setup-deal").forEach((el) => el.classList.add("is-leaving"));
+    }
+    window.setTimeout(next, keepDeals ? 140 : 260);
+  }
+  function settleCoachDealRoot(root) {
+    if (!root) return;
+    root.classList.add("is-ready", "is-settled-layer", "is-positioned");
+    root.classList.remove("is-leaving");
+    root.querySelectorAll(".setup-deal-card").forEach((c) => {
+      const horiz = c.classList.contains("setup-deal-card--pool");
+      c.classList.add("is-dealt", "is-flipped", "is-settled");
+      if (horiz) c.classList.add("is-slot-horizontal");
+    });
+    root.querySelectorAll(
+      ".setup-loc-token-chip, .setup-monster-token-chip, .setup-gold-chip, .setup-die-chip, .setup-area-card-chip, .setup-spawn-token-chip"
+    ).forEach((c) => c.classList.add("is-dealt"));
+    if (root.id === "setup-deal-gold-dice") {
+      root.classList.add("is-revealed-svg");
+    }
+  }
+  function coachDealBuilders() {
+    return {
+      1: () => `<div class="setup-deal setup-deal--zero" id="setup-deal-zero" data-slots="zero" aria-hidden="true">${setupDealCardsHtml(
+        { costs: [0, 0, 0], useCommonBack: true }
+      )}</div>`,
+      2: () => `<div class="setup-deal setup-deal--rest" id="setup-deal-rest" data-slots="rest" aria-hidden="true">${setupDealCardsHtml(
+        { costs: [1, 2, 1] }
+      )}</div>`,
+      3: () => setupExploreDecksHtml(),
+      4: () => setupElixirDeckHtml(),
+      5: () => setupTrophyDeckHtml(),
+      6: () => setupMonsterStacksHtml(),
+      7: () => setupLocFightHtml(),
+      8: () => setupGoldDiceHtml(),
+      9: () => setupAreaTokensOnCardsHtml(),
+      10: () => setupMonsterSpawnHtml()
+    };
+  }
+  var COACH_DEAL_SELECTORS = {
+    1: "#setup-deal-zero",
+    2: "#setup-deal-rest",
+    3: "#setup-deal-explore",
+    4: "#setup-deal-elixir",
+    5: "#setup-deal-trophy",
+    6: "#setup-deal-monsters",
+    7: "#setup-deal-loc-fight",
+    8: "#setup-deal-gold-dice",
+    9: "#setup-deal-area-cards",
+    10: "#setup-deal-monster-spawn"
+  };
+  function startingMonsterLevels() {
+    const n = state4.players || 1;
+    if (n === 1) return ["I", "II", "III"];
+    if (n === 2) return ["I", "I", "II"];
+    return ["I", "I", "I"];
+  }
+  function demoMonsterSetupRows() {
+    const levels = startingMonsterLevels();
+    return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
+      const opts = locationsForTerrain(terrain);
+      const loc = opts[Math.min(1, Math.max(0, opts.length - 1))] || opts[0];
+      return {
+        terrain,
+        slot: i,
+        loc,
+        level: levels[i] || "I",
+        label: terrain === "forest" ? "Las" : terrain === "water" ? "Woda" : "G\xF3ry",
+        src: `./img/terrain/${terrain}.png`
+      };
+    }).filter((r) => r.loc);
+  }
+  function ensureCoachSvgExtras(preview, phase) {
+    const svg2 = preview.querySelector(".map-svg");
+    if (!svg2) return;
+    const united = svg2.querySelector(".map-board-united");
+    const outline = svg2.querySelector(".map-board-outline");
+    if (phase >= 6 && united && !svg2.querySelector(".map-monster-stacks")) {
+      united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
+    }
+    if (phase >= 7 && united && !svg2.querySelector(".map-loc-fight-setup")) {
+      united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
+    }
+    if (phase >= 8 && outline && !svg2.querySelector(".map-gold-dice-setup")) {
+      outline.insertAdjacentHTML("beforebegin", goldBankAndDiceSvg());
+    }
+    if (phase < 8) svg2.querySelector(".map-gold-dice-setup")?.remove();
+    if (phase < 7) svg2.querySelector(".map-loc-fight-setup")?.remove();
+    if (phase < 6) svg2.querySelector(".map-monster-stacks")?.remove();
+    if (phase >= 9 && united && !svg2.querySelector(".map-monster-stacks")) {
+      united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
+    }
+    if (phase >= 9 && united && !svg2.querySelector(".map-loc-fight-setup")) {
+      united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
+    }
+  }
+  function syncCoachScreenMods(phase) {
+    const screen = appEl4.querySelector(".setup-screen");
+    if (!screen) return;
+    screen.classList.toggle("setup-screen--deal-zero", phase >= 1);
+    screen.classList.toggle("setup-screen--explore-decks", phase >= 3);
+    screen.classList.toggle("setup-screen--elixir-deck", phase >= 4);
+    screen.classList.toggle("setup-screen--monster-stacks", phase >= 6);
+    screen.classList.toggle("setup-screen--coach-spawn", phase >= 10);
+    screen.classList.remove("setup-screen--enter-coach");
+    const preview = appEl4.querySelector(".setup-board-preview--coach");
+    if (!preview) return;
+    preview.classList.toggle("setup-board-preview--deal", phase >= 1);
+    preview.classList.toggle("setup-board-preview--explore", phase >= 3);
+    preview.classList.toggle("setup-board-preview--elixir", phase >= 4);
+    preview.classList.toggle("setup-board-preview--monsters", phase >= 6);
+    preview.classList.toggle("setup-board-preview--spawn", phase >= 10);
+    preview.dataset.coachPhase = String(phase);
+  }
+  function applyCoachPhaseDom(phase) {
+    const preview = appEl4.querySelector(".setup-board-preview--coach");
+    const coach = appEl4.querySelector("#setup-coach");
+    if (!preview || !coach) return false;
+    const copy = setupDeckCoachCopy(phase);
+    const title = setupDeckCoachTitle(phase, "Wsp\xF3lna talia akcji");
+    const h1 = appEl4.querySelector(".setup-head h1");
+    if (h1) {
+      h1.textContent = title;
+      h1.classList.remove("is-title-leaving");
+    }
+    const kicker = coach.querySelector(".setup-coach-kicker");
+    const text = coach.querySelector(".setup-coach-text");
+    if (kicker) kicker.textContent = copy.kicker;
+    if (text) text.innerHTML = copy.text;
+    const sideTile = appEl4.querySelector("#setup-coach-side-tile");
+    if (sideTile) {
+      const sideKicker = sideTile.querySelector(".setup-coach-kicker");
+      const sideText = sideTile.querySelector(".setup-coach-text");
+      if (sideKicker) sideKicker.textContent = copy.kicker;
+      if (sideText) sideText.innerHTML = copy.text;
+    }
+    coach.classList.remove("is-leaving");
+    preview.querySelectorAll(
+      ".is-coach-target, .is-coach-deck, .is-coach-filled, .is-coach-leaving"
+    ).forEach((el) => {
+      el.classList.remove(
+        "is-coach-target",
+        "is-coach-deck",
+        "is-coach-filled",
+        "is-coach-leaving"
+      );
+    });
+    const builders = coachDealBuilders();
+    Object.entries(COACH_DEAL_SELECTORS).forEach(([pStr, sel]) => {
+      const p = Number(pStr);
+      const el = preview.querySelector(sel);
+      if (p > phase) {
+        el?.remove();
+        return;
+      }
+      if (!el && builders[p]) {
+        preview.insertAdjacentHTML("beforeend", builders[p]());
+      }
+      const node = preview.querySelector(sel);
+      if (!node) return;
+      if (p < phase) settleCoachDealRoot(node);
+      else {
+        node.classList.remove("is-settled-layer", "is-positioned", "is-ready", "is-leaving");
+        node.querySelectorAll(".setup-deal-card").forEach((c) => {
+          c.classList.remove(
+            "is-dealt",
+            "is-flipped",
+            "is-settled",
+            "is-slot-horizontal",
+            "is-landing",
+            "is-seating"
+          );
+        });
+        node.querySelectorAll(
+          ".setup-loc-token-chip, .setup-monster-token-chip, .setup-gold-chip, .setup-die-chip, .setup-area-card-chip, .setup-spawn-token-chip"
+        ).forEach((c) => c.classList.remove("is-dealt"));
+      }
+    });
+    ensureCoachSvgExtras(preview, phase);
+    syncCoachScreenMods(phase);
+    bindSetupDeckCoach(phase);
+    return true;
+  }
+  function softSetCoachPhase(phase) {
+    if (phase < 0 || phase > SETUP_DECK_COACH_LAST) return false;
+    if (!appEl4.querySelector(".setup-board-preview--coach")) return false;
+    _setupDeckCoachPhase = phase;
+    return applyCoachPhaseDom(phase);
+  }
+  function dealSettledClass(settled) {
+    return settled ? " is-dealt is-flipped is-settled" : "";
+  }
+  function dealRootClass(settled) {
+    return settled ? " is-ready is-settled-layer" : "";
+  }
+  function setupDeckCoachCopy(phase) {
+    if (phase === 1) {
+      return {
+        kicker: "Koszt 0",
+        text: `Odkrywajcie z talii, a\u017C znajdziecie <strong>3 karty o koszcie 0</strong>. Po\u0142\xF3\u017Ccie je na <strong>3 polach od do\u0142u</strong> prawej kolumny (przy dolnej kraw\u0119dzi), w losowej kolejno\u015Bci.`
+      };
+    }
+    if (phase === 2) {
+      return {
+        kicker: "Pula \u2014 reszta",
+        text: `Reszt\u0119 odkrytych <strong>wtasujcie z powrotem</strong> w tali\u0119. Potem odkryjcie <strong>kolejne 3 karty</strong> na pozosta\u0142e pola puli (bli\u017Cej talii).`
+      };
+    }
+    if (phase === 3) {
+      return {
+        kicker: "Eksploracja",
+        text: `Karty <strong>Miast</strong> i <strong>Dzikich ost\u0119p\xF3w</strong> potasujcie osobno. Karty <strong>Zdarze\u0144</strong> u\u0142\xF3\u017Ccie rosn\u0105co wed\u0142ug numer\xF3w.`
+      };
+    }
+    if (phase === 4) {
+      return {
+        kicker: "Eliksiry",
+        text: `Potasujcie karty <strong>eliksir\xF3w</strong> i po\u0142\xF3\u017Ccie zakryt\u0105 tali\u0119.`
+      };
+    }
+    if (phase === 5) {
+      return {
+        kicker: "Trofea",
+        text: isSolo4() ? `We\u017A po 1 trofeum atrybutu (4 karty), potasuj, <strong>wylosuj 1</strong> i po\u0142\xF3\u017C odkryt\u0105. Reszt\u0119 do pude\u0142ka.` : `Po\u0142\xF3\u017Ccie <strong>trofea atrybut\xF3w</strong> w zakrytym stosie (2\u20133 graczy: po 1 na atrybut; 4\u20135: wszystkie).`
+      };
+    }
+    if (phase === 6) {
+      return {
+        kicker: "Potwory",
+        text: `Karty potwor\xF3w po\u0142\xF3\u017Ccie <strong>pionowo</strong> nad flagami <strong>I / II / III</strong>. Obok ka\u017Cdego stosu \u2014 \u017Cetony (sze\u015Bciok\u0105t: <strong>I</strong> najmniejszy, <strong>III</strong> najwi\u0119kszy).`
+      };
+    }
+    if (phase === 7) {
+      return {
+        kicker: "Obszary i walka",
+        text: `<strong>\u017Betony obszar\xF3w</strong> (Location Tokens): 3 zakryte stosy \u2014 las / g\xF3ry / woda. <strong>Talia walki potwor\xF3w</strong> (Monster Fight Deck): potasujcie i po\u0142\xF3\u017Ccie zakryt\u0105.`
+      };
+    }
+    if (phase === 8) {
+      return {
+        kicker: "Bank i ko\u015Bci",
+        text: isSolo4() ? `Po lewej u g\xF3ry po\u0142\xF3\u017C <strong>1 zestaw 5 ko\u015Bci</strong>. Pod nimi \u2014 <strong>bank z\u0142ota</strong>.` : `Po lewej u g\xF3ry \u2014 <strong>2 zestawy po 5 ko\u015Bci</strong>. Pod nimi wsp\xF3lny <strong>bank z\u0142ota</strong>.`
+      };
+    }
+    if (phase === 9) {
+      return {
+        kicker: "\u017Betony na kartach",
+        text: `Z ka\u017Cdego stosu obszar\xF3w wylosuj <strong>1 \u017Ceton</strong> i po\u0142\xF3\u017C na <strong>polu \u017Cetonu przy karcie</strong>. Od g\xF3ry: <strong>las</strong> \u2192 <strong>woda</strong> \u2192 <strong>g\xF3ry</strong> (jeden rodzaj na jedno pole).`
+      };
+    }
+    if (phase === 10) {
+      const n = state4.players || 1;
+      let draw;
+      if (n === 1) {
+        draw = `Dobierz <strong>po 1 \u017Cetonie z I, II i III</strong> (zamiast 3\xD7 I).`;
+      } else if (n === 2) {
+        draw = `Dobierz <strong>2\xD7 poziom I</strong> + <strong>1\xD7 poziom II</strong>. Pierwszy gracz wybiera teren dla II.`;
+      } else {
+        draw = `Dobierz <strong>3 \u017Cetony poziomu I</strong> (losowo po 1 przy ka\u017Cdym \u017Cetonie obszaru).`;
+      }
+      return {
+        kicker: "Potwory na start",
+        text: `${draw} Odkryj \u2192 przenie\u015B \u017Ceton na obszar z \u017Cetonu obszaru \u2192 po\u0142\xF3\u017C pasuj\u0105c\u0105 <strong>kart\u0119 potwora</strong> na polu karty (od g\xF3ry: las / woda / g\xF3ry).`
+      };
+    }
+    return {
+      kicker: "Wsp\xF3lna talia akcji",
+      text: `Przetasuj <strong>wsp\xF3lne karty akcji</strong> \u2014 <strong>${COMMON_ACTION_DECK_CARD_COUNT} kart</strong>. Nast\u0119pnie po\u0142\xF3\u017C je <strong>zakryte</strong> na odpowiednim polu.`
+    };
+  }
+  function setupDeckCoachTitle(phase, fallback) {
+    if (phase === 10) return "Potwory na planszy";
+    if (phase === 9) return "\u017Betony obszaru przy kartach";
+    if (phase === 8) return "Bank z\u0142ota i ko\u015Bci";
+    if (phase === 7) return "\u017Betony obszar\xF3w i talia walki";
+    if (phase === 6) return "Karty i \u017Cetony potwor\xF3w";
+    if (phase === 5) return "Trofea atrybut\xF3w";
+    if (phase === 4) return "Talia eliksir\xF3w";
+    if (phase === 3) return "Zdarzenia i eksploracja";
+    if (phase >= 1) return "Wsp\xF3lna talia akcji";
+    return fallback;
+  }
+  function setupDiePipsHtml(face) {
+    const n = Math.max(1, Math.min(6, face));
+    return Array.from({ length: n }, () => `<i class="setup-die-pip"></i>`).join("");
+  }
+  function setupAreaTokensOnCardsHtml({ settled = false } = {}) {
+    const rows = demoMonsterSetupRows();
+    const chipDone = settled ? " is-dealt" : "";
+    return `
+    <div class="setup-deal setup-deal--area-cards${dealRootClass(settled)}" id="setup-deal-area-cards" aria-hidden="true">
+      ${rows.map(
+      (r, i) => `
+        <div class="setup-area-card-chip${chipDone}" data-terrain="${r.terrain}" data-deal-area="${i}" data-slot-target="${r.slot}">
+          <img src="${r.src}" alt="" decoding="async" />
+          <span class="setup-area-card-chip__num">${r.loc.number}</span>
+        </div>`
+    ).join("")}
+    </div>`;
+  }
+  function setupMonsterSpawnHtml({ settled = false } = {}) {
+    const rows = demoMonsterSetupRows();
+    const cardDone = dealSettledClass(settled);
+    const chipDone = settled ? " is-dealt" : "";
+    return `
+    <div class="setup-deal setup-deal--monster-spawn${dealRootClass(settled)}" id="setup-deal-monster-spawn" aria-hidden="true">
+      ${rows.map(
+      (r, i) => `
+        <div class="setup-deal-card setup-deal-card--spawn${cardDone}" data-deal="${i}" data-terrain="${r.terrain}" data-slot-target="${r.slot}" data-monster-level="${r.level}">
+          <div class="setup-deal-card__inner">
+            <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true"></div>
+            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--spawn">
+              <span class="setup-deal-card__monster-lvl">${r.level}</span>
+              <img class="setup-deal-card__spawn-terrain" src="${r.src}" alt="" decoding="async" />
+            </div>
+          </div>
+        </div>
+        <div class="setup-spawn-token-chip${chipDone}" data-terrain="${r.terrain}" data-deal-spawn="${i}" data-loc="${r.loc.id}" data-monster-level="${r.level}">
+          <span>${r.level}</span>
+        </div>`
+    ).join("")}
+    </div>`;
+  }
+  function setupGoldDiceHtml({ settled = false } = {}) {
+    const chipDone = settled ? " is-dealt" : "";
+    const faces = [1, 2, 3, 4, 5];
+    return `
+    <div class="setup-deal setup-deal--gold-dice${dealRootClass(settled)}" id="setup-deal-gold-dice" aria-hidden="true">
+      ${[0, 1, 2, 3, 4].map(
+      (i) => `
+        <div class="setup-gold-chip${chipDone}" data-gold="${i}" data-deal-gold="${i}" aria-hidden="true">
+          <span class="setup-gold-chip__ring" aria-hidden="true"></span>
+          <span class="setup-gold-chip__mark" aria-hidden="true">z\u0142</span>
+        </div>`
+    ).join("")}
+      ${faces.map(
+      (face, i) => `
+        <div class="setup-die-chip${chipDone}" data-die="${i}" data-deal-die="${i}" data-face="${face}">
+          <span class="setup-die-chip__face" data-pips="${face}" aria-hidden="true">${setupDiePipsHtml(face)}</span>
+        </div>`
+    ).join("")}
+    </div>`;
+  }
+  function setupLocFightHtml({ settled = false } = {}) {
+    const terrains = [
+      { id: "forest", name: "Las", src: "./img/terrain/forest.png" },
+      { id: "mountain", name: "G\xF3ry", src: "./img/terrain/mountain.png" },
+      { id: "water", name: "Woda", src: "./img/terrain/water.png" }
+    ];
+    const chipDone = settled ? " is-dealt" : "";
+    const cardDone = dealSettledClass(settled);
+    return `
+    <div class="setup-deal setup-deal--loc-fight${dealRootClass(settled)}" id="setup-deal-loc-fight" aria-hidden="true">
+      ${terrains.map(
+      (t, i) => `
+        <div class="setup-loc-token-chip${chipDone}" data-terrain="${t.id}" data-deal-loc="${i}">
+          <img src="${t.src}" alt="" decoding="async" />
+        </div>`
+    ).join("")}
+      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0">
+        <div class="setup-deal-card__inner">
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--fight">
+            <span class="setup-deal-card__fight-mark" aria-hidden="true">\u2694</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function setupMonsterStacksHtml({ settled = false } = {}) {
+    const cardDone = dealSettledClass(settled);
+    const chipDone = settled ? " is-dealt" : "";
+    return `
+    <div class="setup-deal setup-deal--monsters${dealRootClass(settled)}" id="setup-deal-monsters" aria-hidden="true">
+      ${[1, 2, 3].map(
+      (lvl) => `
+        <div class="setup-deal-card setup-deal-card--monster${cardDone}" data-deal="${lvl - 1}" data-monster-level="${lvl}">
+          <div class="setup-deal-card__inner">
+            <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--monster-back" aria-hidden="true"></div>
+            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--monster">
+              <span class="setup-deal-card__monster-lvl">${["I", "II", "III"][lvl - 1]}</span>
+            </div>
+          </div>
+        </div>
+        <div class="setup-monster-token-chip${chipDone}" data-token-level="${lvl}" data-deal-token="${lvl - 1}">
+          <span>${lvl === 3 ? "III" : lvl === 2 ? "II" : "I"}</span>
+        </div>`
+    ).join("")}
+    </div>`;
+  }
+  function setupElixirDeckHtml({ settled = false } = {}) {
+    const flask = `
+    <svg class="setup-deal-card__elixir-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M9.2 3.2h5.6v2.1l1.7 2.4c1.9 2.7 2.9 5.1 2.9 7.6a5.4 5.4 0 0 1-10.8 0c0-2.5 1-4.9 2.9-7.6l1.7-2.4V3.2Z" opacity=".22"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 3.4h6M10.2 3.4v2.2L8.2 8.4C6.5 10.8 5.6 13 5.6 15.4a6.4 6.4 0 0 0 12.8 0c0-2.4-.9-4.6-2.6-7L13.8 5.6V3.4"/>
+      <path fill="currentColor" d="M8.1 14.2c.7 3.1 2.3 4.6 3.9 4.6s3.2-1.5 3.9-4.6c-1.3.55-2.6.8-3.9.8s-2.6-.25-3.9-.8Z" opacity=".88"/>
+    </svg>`;
+    return `
+    <div class="setup-deal setup-deal--elixir${dealRootClass(settled)}" id="setup-deal-elixir" aria-hidden="true">
+      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0">
+        <div class="setup-deal-card__inner">
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--elixir">
+            ${flask}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function setupTrophyDeckHtml({ settled = false } = {}) {
+    const cup = `
+    <svg class="setup-deal-card__trophy-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 4h8v3.2a4 4 0 0 1-8 0V4Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8 5.2H5.6A2.2 2.2 0 0 0 5.6 9.4H8M16 5.2h2.4a2.2 2.2 0 0 1 0 4.2H16"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 11.2v3.2M9.5 18.5h5M10.2 14.4h3.6V18"/>
+      <path fill="currentColor" d="M9.2 18.2h5.6v1.6H9.2z" opacity=".85"/>
+    </svg>`;
+    return `
+    <div class="setup-deal setup-deal--trophy${dealRootClass(settled)}" id="setup-deal-trophy" aria-hidden="true">
+      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0">
+        <div class="setup-deal-card__inner">
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--trophy">
+            ${cup}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function setupExploreDecksHtml({ settled = false } = {}) {
+    return `
+    <div class="setup-deal setup-deal--explore${dealRootClass(settled)}" id="setup-deal-explore" aria-hidden="true">
+      ${SETUP_EXPLORE_DECKS.map(
+      (d, i) => `
+        <div class="setup-deal-card setup-deal-card--explore${dealSettledClass(settled)}" data-deal="${i}" data-deck="${d.id}" data-slot-target="${d.slot}">
+          <div class="setup-deal-card__inner">
+            <div class="setup-deal-card__face setup-deal-card__face--back" aria-hidden="true"></div>
+            <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--${d.id}">
+              ${d.art ? `<img class="setup-deal-card__art" src="${d.art}" alt="" decoding="async" />` : `<span class="setup-deal-card__nums"><span>1</span><span>2</span><span>3</span></span>`}
+              <span class="setup-deal-card__deck-name">${d.name}</span>
+            </div>
+          </div>
+        </div>`
+    ).join("")}
+    </div>`;
+  }
+  function applyMainDeckLandedState(root, { stackOnSlot = true } = {}) {
+    if (!root) return;
+    const cards = [...root.querySelectorAll(".setup-deal-card--main-deck")];
+    cards.forEach((c, i) => {
+      c.classList.add("is-dealt", "is-settled", "is-slot-horizontal");
+      c.classList.remove("is-landing");
+      if (stackOnSlot && i < cards.length - 1) c.classList.add("is-stack-hidden");
+    });
+    appEl4.querySelector(".setup-screen")?.classList.add("setup-screen--main-deck-settled");
+    if (!_setupMainDeckPlaced) {
+      _setupMainDeckPlaced = true;
+      queryActionDeckSlot2(appEl4)?.classList.add("is-coach-deck");
+    }
+  }
+  function settleMainDeckRoot(root) {
+    if (!root) return;
+    root.classList.add("is-ready", "is-settled-layer", "is-positioned", "is-idle");
+    root.classList.remove("is-leaving", "is-shuffling", "is-flying", "is-seating", "is-loop-out");
+    applyMainDeckLandedState(root);
+  }
+  function resetMainDeckCycle(dealRoot, cards, { keepSvgSettled = false } = {}) {
+    unmountMainDeckToOverlay(
+      appEl4.querySelector(".setup-board-preview--coach"),
+      dealRoot
+    );
+    if (!keepSvgSettled) {
+      appEl4.querySelector(".setup-screen")?.classList.remove("setup-screen--main-deck-settled");
+    }
+    dealRoot.classList.remove(
+      "is-settled-layer",
+      "is-positioned",
+      "is-seating",
+      "is-flying",
+      "is-shuffling",
+      "is-loop-out",
+      "is-deck-entering",
+      "is-deck-entered"
+    );
+    cards.forEach((c) => {
+      c.classList.remove(
+        "is-dealt",
+        "is-settled",
+        "is-seated",
+        "is-landing",
+        "is-stack-hidden",
+        "is-slot-horizontal",
+        "is-seating",
+        "is-seated-visual",
+        "is-loop-out"
+      );
+    });
+  }
+  function setupMainDeckStackHtml({ settled = false } = {}) {
+    const v = COMMON_ACTION_DECK_ASSET_V;
+    const back = COMMON_ACTION_DECK_BACK_SRC;
+    const cards = Array.from({ length: COMMON_ACTION_DECK_STACK_SIZE }, (_, i) => `
+        <div class="setup-deal-card setup-deal-card--main-deck setup-deal-card--portrait${settled ? " is-dealt is-settled is-slot-horizontal" : ""}" data-deal="${i}" style="--stack-i: ${i}">
+          <div class="setup-deal-card__inner setup-deal-card__inner--back-only">
+            <div class="setup-deal-card__face setup-deal-card__face--scan setup-deal-card__face--portrait" aria-hidden="true">
+              <img src="${back}?v=${v}" alt="" decoding="async" />
+            </div>
+          </div>
+        </div>`).join("");
+    return `<div class="setup-deal setup-deal--main-deck${dealRootClass(settled)}${settled ? " is-positioned" : ""}" id="setup-deal-main-deck" aria-hidden="true">${cards}</div>`;
+  }
+  function setupDealCardsHtml({ costs, settled = false, useCommonBack = false } = {}) {
+    const v = COMMON_ACTION_DECK_ASSET_V;
+    const back = COMMON_ACTION_DECK_BACK_SRC;
+    return costs.map(
+      (cost, i) => `
+        <div class="setup-deal-card${useCommonBack ? " setup-deal-card--pool setup-deal-card--portrait" : ""}${settled ? useCommonBack ? " is-dealt is-flipped is-slot-horizontal is-settled" : " is-dealt is-flipped is-settled" : ""}" data-deal="${i}">
+          ${useCommonBack ? `<div class="setup-deal-card__rot">` : ""}
+          <div class="setup-deal-card__inner">
+            <div class="setup-deal-card__face setup-deal-card__face--back${useCommonBack ? " setup-deal-card__face--scan" : ""}" aria-hidden="true">${useCommonBack ? `<img src="${back}?v=${v}" alt="" decoding="async" />` : ""}</div>
+            <div class="setup-deal-card__face setup-deal-card__face--front">
+              <span class="setup-deal-card__cost">${cost}</span>
+              <span class="setup-deal-card__label">koszt</span>
+            </div>
+          </div>
+          ${useCommonBack ? `</div>` : ""}
+        </div>`
+    ).join("");
+  }
+  function renderSetup() {
+    const steps = buildSetupSteps(state4.players, state4.roster);
+    const index = Math.min(state4.setupIndex, steps.length - 1);
+    const step = steps[index];
+    const pct = Math.round((index + 1) / steps.length * 100);
+    if (String(step.id || "").startsWith("player") || step.id === "player-solo") {
+      applyStartResources(state4.roster, state4.players, { force: false });
+      const m = String(step.id).match(/player-(\d+)/);
+      if (m) {
+        const idx = Number(m[1]);
+        const start = startResourcesFor(state4.players, idx);
+        if (state4.roster[idx]) {
+          state4.roster[idx].cards = start.cards;
+          state4.roster[idx].gold = start.gold;
+          state4.roster[idx].resourcesApplied = true;
+        }
+      }
+      if (step.id === "player-solo" && state4.roster[0]) {
+        state4.roster[0].cards = 5;
+        state4.roster[0].gold = 3;
+        state4.roster[0].resourcesApplied = true;
+      }
+    }
+    if (step.id === "map-pawns") {
+      (state4.roster || []).forEach((p) => {
+        placeAtSchool(p, { force: true });
+        p.reputation = 0;
+      });
+      ensureReputationClaims(state4.board, state4.roster);
+    }
+    const mapPawnsMain = step.id === "map-pawns" ? `
+      <div class="setup-map-pawns-layout">
+        ${mapPawnsPrepPanelHtml({ roster: state4.roster })}
+        <div class="setup-map-embed setup-map-embed--pawns">
+          ${mapSvgHtml(state4.board || defaultBoard(), state4.roster, {
+      schoolById: schoolById5,
+      setupPreview: true,
+      setupMapPawns: true
+    })}
+        </div>
+      </div>` : "";
+    const monsterMap = step.id === "monsters" ? `
+      <div class="setup-monsters-grid">
+        <div class="setup-map-embed">
+          <h3>Oznacz potwory (numery z \u017Ceton\xF3w)</h3>
+          <p class="lead">Dla lasu, g\xF3r i wody podaj numer obszaru z odkrytego \u017Cetonu \u2014 strza\u0142kami albo wpisz. Potem ustaw poziom.</p>
+          ${mapSvgHtml(state4.board, state4.roster, { schoolById: schoolById5 })}
+        </div>
+        <div class="setup-monsters-panel-wrap">
+          ${monstersPanelHtml(state4.board)}
+        </div>
+      </div>` : "";
+    const showBoardMap = step.id === "board" || step.id === "action-deck" || step.id === "map-pawns";
+    const showDeckCoach = step.id === "action-deck";
+    if (!showDeckCoach) {
+      _setupDeckCoachPhase = 0;
+      _setupMainDeckPlaced = false;
+    }
+    const coachPhase = showDeckCoach ? _setupDeckCoachPhase : 0;
+    const coachCopy = setupDeckCoachCopy(coachPhase);
+    const coachTitle = setupDeckCoachTitle(coachPhase, step.title);
+    const dealActive = coachPhase >= 1;
+    const exploreActive = coachPhase >= 3;
+    const elixirActive = coachPhase >= 4;
+    const trophyActive = coachPhase >= 5;
+    const monsterActive = coachPhase >= 6;
+    const locFightActive = coachPhase >= 7;
+    const goldDiceActive = coachPhase >= 8;
+    const areaCardsActive = coachPhase >= 9;
+    const monsterSpawnActive = coachPhase >= 10;
+    const notchActive = elixirActive;
+    const topActive = monsterActive || areaCardsActive;
+    const boardPreview = showBoardMap ? `
+      <div class="setup-board-preview${showDeckCoach ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}" ${showDeckCoach ? "" : 'aria-hidden="true"'}>
+        ${mapSvgHtml(state4.board || defaultBoard(), state4.roster, {
+      schoolById: schoolById5,
+      setupCoachPhase: showDeckCoach ? coachPhase : null,
+      setupPreview: showBoardMap
+    })}
+        ${showDeckCoach ? `<div class="setup-coach" id="setup-coach" aria-live="polite">
+                <div class="setup-coach-bubble" id="setup-coach-bubble" role="dialog" aria-label="Wskaz\xF3wka">
+                  <p class="setup-coach-kicker">${coachCopy.kicker}</p>
+                  <p class="setup-coach-text">${coachCopy.text}</p>
+                </div>
+                <div class="setup-coach-side-tile" id="setup-coach-side-tile" role="note" aria-label="Wskaz\xF3wka">
+                  <p class="setup-coach-kicker">${coachCopy.kicker}</p>
+                  <p class="setup-coach-text">${coachCopy.text}</p>
+                </div>
+                <svg class="setup-coach-arrow" id="setup-coach-arrow" aria-hidden="true"></svg>
+              </div>
+              ${setupMainDeckStackHtml({
+      settled: coachPhase > 0 || _setupMainDeckPlaced
+    })}
+              ${coachPhase >= 1 ? `<div class="setup-deal setup-deal--zero${dealRootClass(coachPhase > 1)}" id="setup-deal-zero" data-slots="zero" aria-hidden="true">
+                      ${setupDealCardsHtml({
+      costs: [0, 0, 0],
+      settled: coachPhase > 1,
+      useCommonBack: true
+    })}
+                    </div>` : ""}
+              ${coachPhase >= 2 ? `<div class="setup-deal setup-deal--rest${dealRootClass(coachPhase > 2)}" id="setup-deal-rest" data-slots="rest" aria-hidden="true">
+                      ${setupDealCardsHtml({
+      costs: [1, 2, 1],
+      settled: coachPhase > 2
+    })}
+                    </div>` : ""}
+              ${exploreActive ? setupExploreDecksHtml({ settled: coachPhase > 3 }) : ""}
+              ${elixirActive ? setupElixirDeckHtml({ settled: coachPhase > 4 }) : ""}
+              ${trophyActive ? setupTrophyDeckHtml({ settled: coachPhase > 5 }) : ""}
+              ${monsterActive ? setupMonsterStacksHtml({ settled: coachPhase > 6 }) : ""}
+              ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
+              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
+              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: coachPhase > 9 }) : ""}
+              ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}` : ""}
+      </div>` : "";
+    const enterBoard = step.id === "board" && _setupEnterBoard;
+    if (enterBoard) _setupEnterBoard = false;
+    const enterCoach = step.id === "action-deck" && _setupEnterCoach;
+    if (enterCoach) _setupEnterCoach = false;
+    const isPrepBeforeMonsters = SETUP_PREP_BEFORE_MONSTERS.has(step.id);
+    const screenMods = [
+      isPrepBeforeMonsters ? "setup-screen--prep" : "",
+      step.id === "intro" ? "setup-screen--intro" : "",
+      step.id === "board" ? "setup-screen--board-step" : "",
+      step.id === "action-deck" ? "setup-screen--coach-flow" : "",
+      showDeckCoach && coachPhase === 0 ? "setup-screen--coach-phase-0" : "",
+      enterBoard ? "setup-screen--enter-board" : "",
+      enterCoach ? "setup-screen--enter-coach" : "",
+      showDeckCoach && (coachPhase > 0 || _setupMainDeckPlaced) ? "setup-screen--main-deck-settled" : "",
+      dealActive ? "setup-screen--deal-zero" : "",
+      exploreActive ? "setup-screen--explore-decks" : "",
+      notchActive ? "setup-screen--elixir-deck" : "",
+      topActive ? "setup-screen--monster-stacks" : "",
+      monsterSpawnActive ? "setup-screen--coach-spawn" : "",
+      step.id === "monsters" ? "setup-screen--monsters" : "",
+      step.id === "map-pawns" ? "setup-screen--map-pawns" : ""
+    ].filter(Boolean).join(" ");
+    shell3(`
+    <section class="panel setup-screen${screenMods ? ` ${screenMods}` : ""}">
+      <div class="setup-stack">
+        <header class="setup-head${isPrepBeforeMonsters ? " setup-head--prep-hero" : ""}">
+          ${isPrepBeforeMonsters ? "" : `<div class="progress setup-progress">
+            <div class="progress-bar"><span style="width:${pct}%"></span></div>
+          </div>`}
+          <h1>${coachTitle}</h1>
+          <div class="home-hero-rule" aria-hidden="true"></div>
+        </header>
+
+        <div class="setup-main${showBoardMap ? " setup-main--board" : ""}${step.id === "monsters" ? " setup-main--monsters" : ""}">
+          ${showDeckCoach ? "" : step.id === "map-pawns" ? mapPawnsMain : String(step.body || "").trim() ? `<div class="step-body">${step.body}</div>` : ""}
+          ${step.id === "map-pawns" ? "" : boardPreview}
+          ${monsterMap}
+        </div>
+
+        <div class="actions flow-actions">
+          <button type="button" class="btn btn-secondary" id="prev">Wstecz</button>
+          ${step.nextMode === "turn" ? `<button type="button" class="btn btn-primary" id="to-turn">Dalej</button>` : `<button type="button" class="btn btn-primary" id="next">Dalej</button>`}
+        </div>
+      </div>
+    </section>
+  `);
+    if (step.id === "monsters") {
+      bindMonsterPanelControls2();
+      bindSetupMonsterMapClicks();
+    }
+    const prev = appEl4.querySelector("#prev");
+    const next = appEl4.querySelector("#next");
+    const toTurn = appEl4.querySelector("#to-turn");
+    if (prev) {
+      prev.addEventListener("click", () => {
+        if (index === 0) {
+          const pbSteps = buildPlayerBoardSteps({ playerCount: state4.players, solo: isSolo4() });
+          state4.playerBoardIndex = playerBoardStepIndex(pbSteps, "figure-ring");
+          saveState4();
+          goBack2("playerboard");
+          return;
+        }
+        if (step.id === "action-deck" && _setupDeckCoachPhase > 0) {
+          leaveCoachThen(
+            () => {
+              if (!softSetCoachPhase(_setupDeckCoachPhase - 1)) {
+                _setupDeckCoachPhase -= 1;
+                render4();
+              }
+            },
+            { keepDeals: true }
+          );
+          return;
+        }
+        const fromCoach = step.id === "action-deck" && steps[index - 1]?.id === "board";
+        const after = () => {
+          _setupDeckCoachPhase = 0;
+          state4.setupIndex = index - 1;
+        };
+        const goPrevStep = () => transitionRender(after, { direction: "back" });
+        if (fromCoach) leaveCoachThen(goPrevStep);
+        else goPrevStep();
+      });
+    }
+    if (next) {
+      next.addEventListener("click", () => {
+        if (step.id === "action-deck" && _setupDeckCoachPhase < SETUP_DECK_COACH_LAST) {
+          leaveCoachThen(
+            () => {
+              if (!softSetCoachPhase(_setupDeckCoachPhase + 1)) {
+                _setupDeckCoachPhase += 1;
+                render4();
+              }
+            },
+            { keepDeals: true }
+          );
+          return;
+        }
+        const toBoard = step.id === "intro";
+        const toCoach = step.id === "board" && steps[index + 1]?.id === "action-deck";
+        const after = () => {
+          let nextIndex = Math.min(steps.length - 1, index + 1);
+          if (step.id === "action-deck") {
+            while (nextIndex < steps.length && ["potions", "attr-trophies", "events-explore", "locations", "gold-dice"].includes(
+              steps[nextIndex]?.id
+            )) {
+              nextIndex += 1;
+            }
+            nextIndex = Math.min(steps.length - 1, nextIndex);
+          }
+          state4.setupIndex = nextIndex;
+          if (toBoard) _setupEnterBoard = true;
+          if (toCoach) {
+            _setupDeckCoachPhase = 0;
+            _setupEnterCoach = true;
+            _setupMainDeckPlaced = false;
+          }
+          if (step.id === "action-deck") _setupDeckCoachPhase = 0;
+        };
+        if (toCoach) {
+          after();
+          saveState4();
+          render4();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else transitionRender(after);
+      });
+    }
+    if (toTurn) {
+      toTurn.addEventListener("click", () => {
+        applyStartResources(state4.roster, state4.players, { force: true });
+        state4.activeIndex = 0;
+        state4.turnNumber = 1;
+        go4("turn", { turn: { phase: "hub", screen: "hub" } });
+      });
+    }
+    if (showDeckCoach) {
+      requestAnimationFrame(() => bindSetupDeckCoach(coachPhase));
+    }
+  }
+  function bindSetupDeckCoach(phase = 0) {
+    const preview = appEl4.querySelector(".setup-board-preview--coach");
+    const bubble = appEl4.querySelector("#setup-coach-bubble");
+    const arrow = appEl4.querySelector("#setup-coach-arrow");
+    if (!preview || !bubble || !arrow) return;
+    const bindGen = ++_coachBindGen;
+    _coachResizeAbort?.abort();
+    _coachResizeAbort = new AbortController();
+    const deck = queryActionDeckSlot2(preview);
+    const slotsOf = (ids) => ids.map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
+    const zeroSlots = slotsOf(SETUP_POOL_ZERO_SLOTS);
+    const restSlots = slotsOf(SETUP_POOL_REST_SLOTS);
+    const exploreSlots = slotsOf(SETUP_EXPLORE_SLOTS);
+    const elixirSlot = preview.querySelector('.map-card-slot[data-slot="elixir"]');
+    const trophySlot = preview.querySelector('.map-card-slot[data-slot="trophy"]');
+    const monsterCardSlots = [1, 2, 3].map((lvl) => preview.querySelector(`.map-card-slot[data-slot="monster-card-${lvl}"]`)).filter(Boolean);
+    const monsterTokenSlots = [1, 2, 3].map((lvl) => preview.querySelector(`[data-slot="monster-token-${lvl}"]`)).filter(Boolean);
+    const locTokenSlots = ["forest", "mountain", "water"].map((id) => preview.querySelector(`[data-slot="loc-token-${id}"]`)).filter(Boolean);
+    const fightSlot = preview.querySelector('[data-slot="monster-fight"]');
+    const goldBank = preview.querySelector('[data-slot="gold-bank"]');
+    const diceTray = preview.querySelector('[data-slot="dice-tray"]');
+    const dieSlots = [0, 1, 2, 3, 4].map((i) => preview.querySelector(`[data-slot="die-${i}"]`)).filter(Boolean);
+    const cardTokenSlots = [0, 1, 2].map((i) => preview.querySelector(`[data-slot="card-token-${i}"]`)).filter(Boolean);
+    const spawnCardSlots = [0, 1, 2].map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
+    const spawnLocNodes = demoMonsterSetupRows().map((r) => preview.querySelector(`.map-node[data-loc="${r.loc.id}"]`)).filter(Boolean);
+    const highlight = phase === 10 ? [...spawnCardSlots, ...spawnLocNodes] : phase === 9 ? cardTokenSlots : phase === 8 ? [...goldBank ? [goldBank] : [], ...diceTray ? [diceTray] : [], ...dieSlots] : phase === 7 ? [...locTokenSlots, ...fightSlot ? [fightSlot] : []] : phase === 6 ? [...monsterCardSlots, ...monsterTokenSlots] : phase === 5 ? trophySlot ? [trophySlot] : [] : phase === 4 ? elixirSlot ? [elixirSlot] : [] : phase === 3 ? exploreSlots : phase === 2 ? restSlots : phase === 1 ? zeroSlots : deck ? [deck] : [];
+    if (!highlight.length) return;
+    highlight.forEach((t) => t.classList.add("is-coach-target"));
+    if (phase >= 1 && phase <= 2 && deck || _setupMainDeckPlaced) {
+      deck?.classList.add("is-coach-deck");
+    }
+    if (phase >= 2) {
+      zeroSlots.forEach((t) => t.classList.add("is-coach-filled"));
+    }
+    if (phase >= 3) {
+      restSlots.forEach((t) => t.classList.add("is-coach-filled"));
+    }
+    const layoutCoachSideTile = () => {
+      const tile = appEl4.querySelector("#setup-coach-side-tile");
+      if (!tile || phase !== 0) return;
+      const pr = preview.getBoundingClientRect();
+      if (pr.width < 8) return;
+      const mapFace = preview.querySelector(".map-board-face");
+      const united = preview.querySelector(".map-board-united") || preview.querySelector(".map-svg");
+      const board = united?.getBoundingClientRect();
+      const mapTopRef = mapFace?.getBoundingClientRect() ?? board;
+      if (!board || !mapTopRef) return;
+      const gap = 10;
+      const pad = 6;
+      const boardRightInPreview = board.right - pr.left;
+      const left = boardRightInPreview + gap;
+      const tileW = Math.max(148, pr.width - pad - left);
+      const top = mapTopRef.top - pr.top;
+      tile.style.width = `${tileW}px`;
+      tile.style.left = `${left}px`;
+      tile.style.top = `${top}px`;
+    };
+    const placeBubble = (anchorEl) => {
+      if (phase === 0) {
+        layoutCoachSideTile();
+        arrow.innerHTML = "";
+        return null;
+      }
+      const pr = preview.getBoundingClientRect();
+      const tr = anchorEl.getBoundingClientRect();
+      if (pr.width < 8 || tr.width < 2) return null;
+      const tx = tr.left + tr.width / 2 - pr.left;
+      const ty = tr.top + tr.height / 2 - pr.top;
+      const bubbleW = phase === 10 ? Math.min(pr.width * 0.28, 300) : Math.min(pr.width * 0.52, 352);
+      const cornerPhases = phase === 3 || phase === 4 || phase === 5 || phase === 6 || phase === 7 || phase === 8 || phase === 9 || phase === 10;
+      let bx;
+      let by;
+      if (phase === 10) {
+        bx = Math.max(12, pr.width - bubbleW - 10);
+        by = Math.max(14, Math.min(pr.height * 0.28, Math.max(14, ty - 40)));
+      } else if (phase === 9) {
+        bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.48));
+        by = Math.max(12, Math.min(pr.height * 0.36, ty - 20));
+      } else if (phase === 8) {
+        bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.42));
+        by = Math.max(12, Math.min(pr.height * 0.38, ty + 36));
+      } else if (phase === 6 || phase === 7) {
+        bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.34));
+        by = Math.max(12, Math.min(pr.height * 0.42, ty + 48));
+      } else if (phase === 4 || phase === 5) {
+        bx = phase === 5 ? Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.28)) : Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.58));
+        by = Math.max(10, Math.min(pr.height * 0.22, ty - 170));
+      } else if (phase === 3) {
+        bx = Math.max(12, pr.width - bubbleW - 14);
+        by = 14;
+      } else {
+        bx = Math.max(12, Math.min(pr.width * 0.4, tx - 160));
+        by = Math.max(12, Math.min(pr.height - 150, ty - 48));
+      }
+      if (cornerPhases) bubble.style.width = `${bubbleW}px`;
+      else bubble.style.width = "";
+      bubble.style.left = `${bx}px`;
+      bubble.style.top = `${by}px`;
+      const br = bubble.getBoundingClientRect();
+      const x1 = phase === 10 ? br.left - pr.left : phase === 9 ? br.left + br.width * 0.35 - pr.left : phase === 8 ? br.left + br.width * 0.28 - pr.left : phase === 6 || phase === 7 ? br.left + br.width * 0.5 - pr.left : phase === 5 ? br.left + br.width * 0.35 - pr.left : phase === 4 ? br.left + br.width * 0.55 - pr.left : phase === 3 ? br.left + br.width * 0.2 - pr.left : br.left + br.width / 2 - pr.left;
+      const y1 = phase === 10 ? br.top + br.height * 0.42 - pr.top : phase === 6 || phase === 7 || phase === 8 || phase === 9 ? br.top - pr.top : br.top + br.height - pr.top;
+      const x2 = tx;
+      const y2 = ty;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - (cornerPhases ? 24 : 18);
+      arrow.setAttribute("viewBox", `0 0 ${pr.width} ${pr.height}`);
+      arrow.style.width = `${pr.width}px`;
+      arrow.style.height = `${pr.height}px`;
+      arrow.innerHTML = `
+      <defs>
+        <marker id="setup-coach-head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#c4a14a"/>
+        </marker>
+      </defs>
+      <path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#c4a14a" stroke-width="2.4" marker-end="url(#setup-coach-head)"/>
+    `;
+      return { pr, tx, ty };
+    };
+    const { mapWrap, positionRoot } = mountCoachOverlays(preview);
+    const layoutMainDeck = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-main-deck");
+      const pxRoot = positionRoot || mapWrap;
+      if (!dealRoot || !deck || !pxRoot || !mapWrap) return;
+      const origin = pxRoot.getBoundingClientRect();
+      const svg2 = mapWrap.querySelector(".map-svg");
+      const united = svg2?.querySelector(".map-board-united");
+      const boardEl = united || svg2;
+      const boardScreen = boardEl?.getBoundingClientRect();
+      const svgAnchored = isMainDeckSvgAnchored(dealRoot);
+      const foHost = dealRoot.parentElement?.classList?.contains("map-action-deck-fo-host") ? dealRoot.parentElement : null;
+      const box = svgAnchored && foHost ? { left: 0, top: 0, width: foHost.clientWidth, height: foHost.clientHeight } : measureActionDeckLipBox(pxRoot, preview);
+      if (!box || !svgAnchored && origin.width < 8 || box.width < 2 || !boardScreen?.width) return;
+      const aspect = ACTION_CARD_ASPECT_W / ACTION_CARD_ASPECT_H;
+      const gap = 10;
+      const pad = 6;
+      const landW = box.width;
+      const landH = box.height;
+      const { fitRotW, fitRotH } = htmlCardFitVarsForLip(box);
+      const x1 = svgAnchored ? 0 : box.left;
+      const y1 = svgAnchored ? 0 : box.top;
+      const mapFace = svg2?.querySelector(".map-board-face");
+      const mapFaceScreen = mapFace?.getBoundingClientRect();
+      const boardTop = boardScreen.top - origin.top;
+      const boardLeft = boardScreen.left - origin.left;
+      const boardH = boardScreen.height;
+      const mapTopInLayer = mapFaceScreen ? mapFaceScreen.top - origin.top : boardTop;
+      const mapH = mapFaceScreen?.height ?? boardH;
+      const layerW = origin.width;
+      let portraitH = Math.min(Math.max(156, mapH * 0.9), mapH - 6);
+      portraitH = Math.min(portraitH, 300);
+      let portraitW = portraitH * aspect;
+      const maxStackW = Math.max(48, layerW - 2 * pad);
+      if (portraitW > maxStackW) {
+        portraitW = maxStackW;
+        portraitH = portraitW / aspect;
+      }
+      const roomLeftOfBoard = boardLeft - gap - pad;
+      let x0Base = pad;
+      if (roomLeftOfBoard >= portraitW * 0.92) {
+        x0Base = boardLeft - portraitW - gap;
+      } else if (roomLeftOfBoard >= 40) {
+        portraitW = Math.min(portraitW, roomLeftOfBoard);
+        portraitH = portraitW / aspect;
+        x0Base = boardLeft - portraitW - gap;
+      }
+      x0Base = Math.max(pad, Math.min(x0Base, layerW - portraitW - pad));
+      const y0Base = mapTopInLayer;
+      [...dealRoot.querySelectorAll(".setup-deal-card--main-deck")].forEach((card, i) => {
+        const fanX = i * 0.55;
+        const fanY = i * -1.35;
+        card.style.setProperty("--w", `${portraitW}px`);
+        card.style.setProperty("--h", `${portraitH}px`);
+        card.style.setProperty("--w1", `${landW}px`);
+        card.style.setProperty("--h1", `${landH}px`);
+        card.style.setProperty("--x0", `${x0Base + fanX}px`);
+        card.style.setProperty("--y0", `${y0Base + fanY}px`);
+        card.style.setProperty("--x-enter", `${x0Base + fanX - portraitW - 96}px`);
+        card.style.setProperty("--y-enter", `${y0Base + fanY}px`);
+        card.style.setProperty("--x1", `${x1}px`);
+        card.style.setProperty("--y1", `${y1}px`);
+        card.style.setProperty("--x1-fly", `${x1 + landW / 2 - portraitW / 2}px`);
+        card.style.setProperty("--y1-fly", `${y1 + landH / 2 - portraitH / 2}px`);
+        const seatScale = mainDeckSeatScaleForPortraitInLip(
+          { width: landW, height: landH },
+          portraitW,
+          portraitH
+        );
+        card.style.setProperty("--seat-scale", `${seatScale}`);
+        card.style.setProperty("--fit-rot-h", `${fitRotH}px`);
+        card.style.setProperty("--fit-rot-w", `${fitRotW}px`);
+        card.style.zIndex = String(24 + i);
+      });
+    };
+    const sleep3 = (ms) => new Promise((r) => window.setTimeout(r, ms));
+    const runMainDeckEnter = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-main-deck");
+      if (!dealRoot) return;
+      if (dealRoot.classList.contains("is-settled-layer") && _setupDeckCoachPhase !== 0) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        layoutMainDeck();
+        settleMainDeckRoot(dealRoot);
+        return;
+      }
+      if (dealRoot.dataset.enterRunning === "1") return;
+      dealRoot.dataset.enterRunning = "1";
+      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--main-deck")];
+      const runShufflePass = () => new Promise((resolve) => {
+        dealRoot.classList.remove("is-shuffling");
+        void dealRoot.offsetWidth;
+        dealRoot.classList.add("is-shuffling");
+        window.setTimeout(resolve, 860);
+      });
+      const waitFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      const runFlyToSlot = () => new Promise((resolve) => {
+        layoutMainDeck();
+        dealRoot.classList.add("is-flying");
+        cards.forEach(
+          (c) => c.classList.remove("is-dealt", "is-settled", "is-landing", "is-stack-hidden", "is-slot-horizontal", "is-seating")
+        );
+        cards.forEach((card, i) => {
+          window.setTimeout(
+            () => card.classList.add("is-dealt", "is-landing"),
+            20 + i * 22
+          );
+        });
+        window.setTimeout(() => {
+          layoutMainDeck();
+          cards.forEach((c) => c.classList.remove("is-landing"));
+          dealRoot.classList.remove("is-flying");
+          resolve();
+        }, 800);
+      });
+      const runSeatOnSlot = () => new Promise((resolve) => {
+        const reduceSeat = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        layoutMainDeck();
+        const topCard = cards[cards.length - 1];
+        if (!topCard) {
+          resolve();
+          return;
+        }
+        cards.forEach((c) => {
+          if (c !== topCard) c.classList.add("is-stack-hidden");
+        });
+        if (reduceSeat) {
+          resolve();
+          return;
+        }
+        dealRoot.classList.add("is-seating");
+        void topCard.offsetWidth;
+        requestAnimationFrame(() => {
+          topCard.classList.add("is-seating");
+        });
+        window.setTimeout(() => {
+          dealRoot.classList.remove("is-seating");
+          topCard.classList.remove("is-seating");
+          topCard.classList.add("is-seated-visual");
+          resolve();
+        }, 760);
+      });
+      const prepareDeckFromLeft = () => new Promise((resolve) => {
+        const screen = appEl4.querySelector(".setup-screen");
+        resetMainDeckCycle(dealRoot, cards, { keepSvgSettled: true });
+        layoutMainDeck();
+        dealRoot.classList.add("is-idle", "is-ready", "is-deck-entering");
+        dealRoot.classList.remove("is-deck-entered");
+        void dealRoot.offsetWidth;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            screen?.classList.remove("setup-screen--main-deck-settled");
+            dealRoot.classList.add("is-deck-entered");
+            window.setTimeout(() => {
+              dealRoot.classList.remove("is-deck-entering", "is-deck-entered");
+              resolve();
+            }, 720);
+          });
+        });
+      });
+      (async () => {
+        dealRoot.classList.remove("is-settled-layer", "is-positioned");
+        while (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
+          await prepareDeckFromLeft();
+          await waitFrame();
+          for (let pass = 0; pass < 3; pass++) {
+            if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
+            await runShufflePass();
+          }
+          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
+          dealRoot.classList.remove("is-shuffling");
+          await runFlyToSlot();
+          await runSeatOnSlot();
+          await waitFrame();
+          applyMainDeckLandedState(dealRoot);
+          await sleep3(1700);
+          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 0) break;
+        }
+        if (bindGen === _coachBindGen && _setupDeckCoachPhase === 0) {
+          layoutMainDeck();
+          settleMainDeckRoot(dealRoot);
+        }
+        delete dealRoot.dataset.enterRunning;
+      })();
+    };
+    const layoutZeroPoolGroup = (dealRoot, targetSlots) => {
+      if (!dealRoot || !deck || !targetSlots.length || !positionRoot) return;
+      const deckBox = measureActionDeckLipBox(positionRoot, preview) || measureSlotBoxInLayer(positionRoot, deck, { metric: "lip" });
+      if (!deckBox?.width) return;
+      [...dealRoot.querySelectorAll(".setup-deal-card--pool")].forEach((card, i) => {
+        const slot = targetSlots[i];
+        if (!slot) return;
+        const slotBox = measureSlotBoxInLayer(positionRoot, slot, { metric: "lip" });
+        if (!slotBox?.width) return;
+        const landW = slotBox.width;
+        const landH = slotBox.height;
+        const { unrotated } = cardFitInLipRect({
+          x: 0,
+          y: 0,
+          w: landW,
+          h: landH
+        });
+        const portraitW = unrotated.w;
+        const portraitH = unrotated.h;
+        const fanX = i * 1.2;
+        const fanY = i * -0.9;
+        const x0 = deckBox.left + deckBox.width / 2 - portraitW / 2 + fanX;
+        const y0 = deckBox.top - portraitH * 0.72 + fanY;
+        const x1 = slotBox.left;
+        const y1 = slotBox.top;
+        const x1Fly = slotBox.left + slotBox.width / 2 - portraitW / 2;
+        const y1Fly = slotBox.top + slotBox.height / 2 - portraitH / 2;
+        const seatScale = mainDeckSeatScaleForPortraitInLip(
+          { width: landW, height: landH },
+          portraitW,
+          portraitH
+        );
+        const { fitRotW, fitRotH } = htmlCardFitVarsForLip({ width: landW, height: landH });
+        card.style.setProperty("--w", `${portraitW}px`);
+        card.style.setProperty("--h", `${portraitH}px`);
+        card.style.setProperty("--w1", `${landW}px`);
+        card.style.setProperty("--h1", `${landH}px`);
+        card.style.setProperty("--x0", `${x0}px`);
+        card.style.setProperty("--y0", `${y0}px`);
+        card.style.setProperty("--x1", `${x1}px`);
+        card.style.setProperty("--y1", `${y1}px`);
+        card.style.setProperty("--x1-fly", `${x1Fly}px`);
+        card.style.setProperty("--y1-fly", `${y1Fly}px`);
+        card.style.setProperty("--seat-scale", `${seatScale}`);
+        card.style.setProperty("--fit-rot-w", `${fitRotW}px`);
+        card.style.setProperty("--fit-rot-h", `${fitRotH}px`);
+        card.style.zIndex = String(32 + i);
+      });
+    };
+    const runZeroPoolDeal = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-zero");
+      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--pool")].filter(
+        (c) => !c.classList.contains("is-settled") && !c.classList.contains("is-dealt")
+      );
+      layoutZeroPoolGroup(dealRoot, zeroSlots);
+      if (reduce) {
+        cards.forEach(
+          (c) => c.classList.add("is-dealt", "is-flipped", "is-slot-horizontal", "is-settled")
+        );
+        dealRoot.classList.add("is-ready", "is-settled-layer", "is-positioned");
+        return;
+      }
+      if (!cards.length) return;
+      dealRoot.classList.add("is-ready");
+      dealRoot.classList.remove("is-settled-layer", "is-flying", "is-seating");
+      (async () => {
+        for (let i = 0; i < cards.length; i++) {
+          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== 1) break;
+          const card = cards[i];
+          layoutZeroPoolGroup(dealRoot, zeroSlots);
+          dealRoot.classList.add("is-flying");
+          card.classList.add("is-dealt", "is-landing");
+          await sleep3(540);
+          dealRoot.classList.remove("is-flying");
+          card.classList.remove("is-landing");
+          card.classList.add("is-flipped");
+          await sleep3(480);
+          layoutZeroPoolGroup(dealRoot, zeroSlots);
+          dealRoot.classList.add("is-seating");
+          void card.offsetWidth;
+          requestAnimationFrame(() => {
+            card.classList.add("is-seating", "is-slot-horizontal");
+          });
+          await sleep3(760);
+          dealRoot.classList.remove("is-seating");
+          card.classList.remove("is-seating");
+          card.classList.add("is-settled");
+          await sleep3(140);
+        }
+        if (bindGen === _coachBindGen && _setupDeckCoachPhase === 1) {
+          dealRoot.classList.add("is-settled-layer", "is-positioned");
+          dealRoot.classList.remove("is-flying", "is-seating");
+        }
+      })();
+    };
+    const layoutDealGroup = (dealRoot, targetSlots) => {
+      if (!dealRoot || !deck || !targetSlots.length) return;
+      if (dealRoot.id === "setup-deal-zero") {
+        layoutZeroPoolGroup(dealRoot, targetSlots);
+        return;
+      }
+      const pr = preview.getBoundingClientRect();
+      const dr = deck.getBoundingClientRect();
+      if (pr.width < 8 || dr.width < 2) return;
+      const isNotchDeal = dealRoot.id === "setup-deal-elixir" || dealRoot.id === "setup-deal-trophy";
+      [...dealRoot.querySelectorAll(".setup-deal-card")].forEach((card, i) => {
+        const slot = targetSlots[i];
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const w = isNotchDeal ? Math.max(24, sr.width) : Math.max(28, sr.width);
+        const h = isNotchDeal ? Math.max(22, sr.height) : Math.max(40, sr.height);
+        const x0 = dr.left - pr.left + (dr.width - w) / 2;
+        const y0 = dr.top - pr.top + (dr.height - h) / 2;
+        const x1 = sr.left - pr.left + (sr.width - w) / 2;
+        const y1 = sr.top - pr.top + (sr.height - h) / 2;
+        card.style.setProperty("--w", `${w}px`);
+        card.style.setProperty("--h", `${h}px`);
+        card.style.setProperty("--x0", `${x0}px`);
+        card.style.setProperty("--y0", `${y0}px`);
+        card.style.setProperty("--x1", `${x1}px`);
+        card.style.setProperty("--y1", `${y1}px`);
+        card.style.zIndex = String(20 - i);
+      });
+    };
+    const runDealGroup = (dealRoot) => {
+      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const cards = [...dealRoot.querySelectorAll(".setup-deal-card")].filter(
+        (c) => !c.classList.contains("is-settled") && !c.classList.contains("is-dealt")
+      );
+      if (reduce) {
+        cards.forEach((c) => c.classList.add("is-dealt", "is-flipped"));
+        dealRoot.classList.add("is-ready");
+        return;
+      }
+      dealRoot.classList.add("is-ready");
+      cards.forEach((card, i) => {
+        window.setTimeout(() => card.classList.add("is-dealt"), 80 + i * 160);
+        window.setTimeout(() => card.classList.add("is-flipped"), 420 + i * 220);
+      });
+    };
+    const layoutMonsterStacks = () => {
+      if (phase < 6 || !deck) return;
+      const dealRoot = appEl4.querySelector("#setup-deal-monsters");
+      if (!dealRoot) return;
+      const pr = preview.getBoundingClientRect();
+      const dr = deck.getBoundingClientRect();
+      if (pr.width < 8 || dr.width < 2) return;
+      dealRoot.querySelectorAll(".setup-deal-card--monster").forEach((card, i) => {
+        const slot = monsterCardSlots[i];
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const w = Math.max(22, sr.width);
+        const h = Math.max(36, sr.height);
+        card.style.setProperty("--w", `${w}px`);
+        card.style.setProperty("--h", `${h}px`);
+        card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
+        card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
+        card.style.setProperty("--x1", `${sr.left - pr.left}px`);
+        card.style.setProperty("--y1", `${sr.top - pr.top}px`);
+        card.style.zIndex = String(24 - i);
+      });
+      dealRoot.querySelectorAll(".setup-monster-token-chip").forEach((chip2, i) => {
+        const slot = monsterTokenSlots[i];
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const size = Math.max(22, Math.min(sr.width, sr.height) * 1.05);
+        chip2.style.setProperty("--s", `${size}px`);
+        chip2.style.setProperty(
+          "--x0",
+          `${dr.left - pr.left + (dr.width - size) / 2}px`
+        );
+        chip2.style.setProperty(
+          "--y0",
+          `${dr.top - pr.top + (dr.height - size) / 2}px`
+        );
+        chip2.style.setProperty(
+          "--x1",
+          `${sr.left - pr.left + (sr.width - size) / 2}px`
+        );
+        chip2.style.setProperty(
+          "--y1",
+          `${sr.top - pr.top + (sr.height - size) / 2}px`
+        );
+        chip2.style.zIndex = String(26 - i);
+      });
+    };
+    const layoutLocFight = () => {
+      if (phase < 7 || !deck) return;
+      const dealRoot = appEl4.querySelector("#setup-deal-loc-fight");
+      if (!dealRoot) return;
+      const pr = preview.getBoundingClientRect();
+      const dr = deck.getBoundingClientRect();
+      if (pr.width < 8 || dr.width < 2) return;
+      dealRoot.querySelectorAll(".setup-loc-token-chip").forEach((chip2, i) => {
+        const slot = locTokenSlots[i];
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const size = Math.max(26, Math.min(sr.width, sr.height) * 1.05);
+        chip2.style.setProperty("--s", `${size}px`);
+        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
+        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
+        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
+        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
+        chip2.style.zIndex = String(28 - i);
+      });
+      const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
+      if (fightCard && fightSlot) {
+        const sr = fightSlot.getBoundingClientRect();
+        const w = Math.max(28, sr.width);
+        const h = Math.max(40, sr.height);
+        fightCard.style.setProperty("--w", `${w}px`);
+        fightCard.style.setProperty("--h", `${h}px`);
+        fightCard.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
+        fightCard.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
+        fightCard.style.setProperty("--x1", `${sr.left - pr.left}px`);
+        fightCard.style.setProperty("--y1", `${sr.top - pr.top}px`);
+        fightCard.style.zIndex = "30";
+      }
+    };
+    const layoutGoldDice = () => {
+      if (phase < 8 || !deck) return;
+      const dealRoot = appEl4.querySelector("#setup-deal-gold-dice");
+      if (!dealRoot) return;
+      const pr = preview.getBoundingClientRect();
+      const dr = deck.getBoundingClientRect();
+      if (pr.width < 8 || dr.width < 2) return;
+      const goldEls = [...preview.querySelectorAll(".map-gold-coin")];
+      dealRoot.querySelectorAll(".setup-gold-chip").forEach((chip2, i) => {
+        const slot = goldEls[i] || goldBank;
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const size = Math.max(18, Math.min(sr.width, sr.height) * 1.1);
+        chip2.style.setProperty("--s", `${size}px`);
+        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
+        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
+        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
+        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
+        chip2.style.zIndex = String(32 - i);
+      });
+      dealRoot.querySelectorAll(".setup-die-chip").forEach((chip2, i) => {
+        const slot = dieSlots[i];
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const size = Math.max(20, Math.min(sr.width, sr.height) * 1.05);
+        chip2.style.setProperty("--s", `${size}px`);
+        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
+        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
+        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
+        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
+        chip2.style.zIndex = String(36 - i);
+      });
+    };
+    const layoutAreaCards = () => {
+      if (phase < 9 || !deck) return;
+      const dealRoot = appEl4.querySelector("#setup-deal-area-cards");
+      if (!dealRoot) return;
+      const pr = preview.getBoundingClientRect();
+      const dr = deck.getBoundingClientRect();
+      if (pr.width < 8 || dr.width < 2) return;
+      dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip2, i) => {
+        const slot = cardTokenSlots[i];
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const size = Math.max(24, Math.min(sr.width, sr.height) * 1.08);
+        chip2.style.setProperty("--s", `${size}px`);
+        chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
+        chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
+        chip2.style.setProperty("--x1", `${sr.left - pr.left + (sr.width - size) / 2}px`);
+        chip2.style.setProperty("--y1", `${sr.top - pr.top + (sr.height - size) / 2}px`);
+        chip2.style.zIndex = String(45 - i);
+      });
+    };
+    const layoutMonsterSpawn = () => {
+      if (phase < 10 || !deck) return;
+      const dealRoot = appEl4.querySelector("#setup-deal-monster-spawn");
+      if (!dealRoot) return;
+      const pr = preview.getBoundingClientRect();
+      const dr = deck.getBoundingClientRect();
+      if (pr.width < 8 || dr.width < 2) return;
+      dealRoot.querySelectorAll(".setup-deal-card--spawn").forEach((card, i) => {
+        const slot = spawnCardSlots[i];
+        if (!slot) return;
+        const sr = slot.getBoundingClientRect();
+        const w = Math.max(20, sr.width * 0.55);
+        const h = Math.max(30, sr.height * 0.78);
+        const padX = Math.max(2, sr.width * 0.05);
+        const padY = (sr.height - h) / 2;
+        card.style.setProperty("--w", `${w}px`);
+        card.style.setProperty("--h", `${h}px`);
+        card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
+        card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
+        card.style.setProperty("--x1", `${sr.left - pr.left + padX}px`);
+        card.style.setProperty("--y1", `${sr.top - pr.top + padY}px`);
+        card.style.zIndex = String(34 - i);
+      });
+      dealRoot.querySelectorAll(".setup-spawn-token-chip").forEach((chip2, i) => {
+        const node = spawnLocNodes[i];
+        const fromTok = monsterTokenSlots[i] || deck;
+        if (!node || !fromTok) return;
+        const disc = node.querySelector(".map-node-disc");
+        const nr = (disc || node).getBoundingClientRect();
+        const fr = fromTok.getBoundingClientRect();
+        const size = Math.max(11, Math.min(nr.width, nr.height) * 0.72);
+        chip2.style.setProperty("--s", `${size}px`);
+        chip2.style.setProperty("--x0", `${fr.left - pr.left + (fr.width - size) / 2}px`);
+        chip2.style.setProperty("--y0", `${fr.top - pr.top + (fr.height - size) / 2}px`);
+        chip2.style.setProperty("--x1", `${nr.left - pr.left + (nr.width - size) / 2}px`);
+        chip2.style.setProperty("--y1", `${nr.top - pr.top + (nr.height - size) / 2}px`);
+        chip2.style.zIndex = String(42 - i);
+      });
+    };
+    const layoutAll = () => {
+      layoutMainDeck();
+      if (phase === 0) layoutCoachSideTile();
+      layoutDealGroup(appEl4.querySelector("#setup-deal-zero"), zeroSlots);
+      layoutDealGroup(appEl4.querySelector("#setup-deal-rest"), restSlots);
+      layoutDealGroup(appEl4.querySelector("#setup-deal-explore"), exploreSlots);
+      if (elixirSlot) {
+        layoutDealGroup(appEl4.querySelector("#setup-deal-elixir"), [elixirSlot]);
+      }
+      if (trophySlot) {
+        layoutDealGroup(appEl4.querySelector("#setup-deal-trophy"), [trophySlot]);
+      }
+      layoutMonsterStacks();
+      layoutLocFight();
+      layoutGoldDice();
+      layoutAreaCards();
+      layoutMonsterSpawn();
+      preview.querySelectorAll(".setup-deal.is-settled-layer").forEach((el) => {
+        el.classList.add("is-positioned");
+      });
+    };
+    const runLocFight = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-loc-fight");
+      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      layoutLocFight();
+      const chips = [...dealRoot.querySelectorAll(".setup-loc-token-chip")];
+      const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
+      if (reduce) {
+        chips.forEach((c) => c.classList.add("is-dealt"));
+        fightCard?.classList.add("is-dealt", "is-flipped");
+        dealRoot.classList.add("is-ready");
+        return;
+      }
+      dealRoot.classList.add("is-ready");
+      chips.forEach((chip2, i) => {
+        window.setTimeout(() => chip2.classList.add("is-dealt"), 60 + i * 120);
+      });
+      if (fightCard) {
+        window.setTimeout(() => fightCard.classList.add("is-dealt"), 220);
+        window.setTimeout(() => fightCard.classList.add("is-flipped"), 480);
+      }
+    };
+    const runGoldDice = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-gold-dice");
+      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      layoutGoldDice();
+      const golds = [...dealRoot.querySelectorAll(".setup-gold-chip")];
+      const dice = [...dealRoot.querySelectorAll(".setup-die-chip")];
+      const revealSvg = () => {
+        dealRoot.classList.add("is-revealed-svg");
+      };
+      if (reduce) {
+        golds.forEach((c) => c.classList.add("is-dealt"));
+        dice.forEach((c) => c.classList.add("is-dealt"));
+        dealRoot.classList.add("is-ready");
+        revealSvg();
+        return;
+      }
+      dealRoot.classList.add("is-ready");
+      dice.forEach((chip2, i) => {
+        window.setTimeout(() => chip2.classList.add("is-dealt"), 40 + i * 80);
+      });
+      golds.forEach((chip2, i) => {
+        window.setTimeout(() => chip2.classList.add("is-dealt"), 320 + i * 70);
+      });
+      window.setTimeout(revealSvg, 920);
+    };
+    const runMonsterStacks = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-monsters");
+      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      layoutMonsterStacks();
+      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--monster")];
+      const chips = [...dealRoot.querySelectorAll(".setup-monster-token-chip")];
+      if (reduce) {
+        cards.forEach((c) => c.classList.add("is-dealt", "is-flipped"));
+        chips.forEach((c) => c.classList.add("is-dealt"));
+        dealRoot.classList.add("is-ready");
+        return;
+      }
+      dealRoot.classList.add("is-ready");
+      cards.forEach((card, i) => {
+        window.setTimeout(() => card.classList.add("is-dealt"), 70 + i * 140);
+        window.setTimeout(() => card.classList.add("is-flipped"), 320 + i * 160);
+      });
+      chips.forEach((chip2, i) => {
+        window.setTimeout(() => chip2.classList.add("is-dealt"), 180 + i * 160);
+      });
+    };
+    const runAreaCards = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-area-cards");
+      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      layoutAreaCards();
+      const chips = [...dealRoot.querySelectorAll(".setup-area-card-chip")];
+      if (reduce) {
+        chips.forEach((c) => c.classList.add("is-dealt"));
+        dealRoot.classList.add("is-ready");
+        return;
+      }
+      dealRoot.classList.add("is-ready");
+      chips.forEach((chip2, i) => {
+        window.setTimeout(() => chip2.classList.add("is-dealt"), 70 + i * 140);
+      });
+    };
+    const applyDemoMonstersToBoard = () => {
+      if (!state4.board) state4.board = defaultBoard();
+      demoMonsterSetupRows().forEach((r) => {
+        setMonsterForTerrain(state4.board, r.terrain, r.loc.id, { level: r.level });
+      });
+      saveState4();
+    };
+    const runMonsterSpawn = () => {
+      const dealRoot = appEl4.querySelector("#setup-deal-monster-spawn");
+      if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      layoutMonsterSpawn();
+      const cards = [...dealRoot.querySelectorAll(".setup-deal-card--spawn")];
+      const chips = [...dealRoot.querySelectorAll(".setup-spawn-token-chip")];
+      if (reduce) {
+        cards.forEach((c) => c.classList.add("is-dealt", "is-flipped"));
+        chips.forEach((c) => c.classList.add("is-dealt"));
+        dealRoot.classList.add("is-ready");
+        applyDemoMonstersToBoard();
+        return;
+      }
+      dealRoot.classList.add("is-ready");
+      cards.forEach((card, i) => {
+        window.setTimeout(() => card.classList.add("is-dealt"), 80 + i * 160);
+        window.setTimeout(() => card.classList.add("is-flipped"), 340 + i * 180);
+      });
+      chips.forEach((chip2, i) => {
+        window.setTimeout(() => chip2.classList.add("is-dealt"), 420 + i * 200);
+      });
+      window.setTimeout(() => applyDemoMonstersToBoard(), 420 + chips.length * 200 + 200);
+    };
+    const anchor = phase === 10 ? spawnCardSlots[1] || spawnLocNodes[0] || highlight[0] : phase === 9 ? cardTokenSlots[1] || cardTokenSlots[0] || highlight[0] : phase === 8 ? diceTray || goldBank || highlight[0] : phase === 7 ? locTokenSlots[1] || fightSlot || highlight[0] : phase === 6 ? monsterCardSlots[1] || monsterCardSlots[0] || highlight[0] : phase === 5 ? trophySlot || highlight[0] : phase === 4 ? elixirSlot || highlight[0] : phase === 3 ? exploreSlots[1] || exploreSlots[0] : phase >= 1 ? highlight[1] || highlight[0] : highlight[0];
+    const syncCoachLayout = (run) => {
+      if (bindGen !== _coachBindGen) return;
+      layoutAll();
+      placeBubble(anchor);
+      run?.();
+    };
+    const afterLayout = (run) => {
+      requestAnimationFrame(() => syncCoachLayout(run));
+      window.setTimeout(() => syncCoachLayout(), 440);
+    };
+    if (phase === 1) {
+      afterLayout(() => runZeroPoolDeal());
+    } else if (phase === 2) {
+      afterLayout(() => runDealGroup(appEl4.querySelector("#setup-deal-rest")));
+    } else if (phase === 3) {
+      afterLayout(() => runDealGroup(appEl4.querySelector("#setup-deal-explore")));
+    } else if (phase === 4) {
+      afterLayout(() => runDealGroup(appEl4.querySelector("#setup-deal-elixir")));
+    } else if (phase === 5) {
+      afterLayout(() => runDealGroup(appEl4.querySelector("#setup-deal-trophy")));
+    } else if (phase === 6) {
+      afterLayout(() => runMonsterStacks());
+    } else if (phase === 7) {
+      afterLayout(() => runLocFight());
+    } else if (phase === 8) {
+      afterLayout(() => runGoldDice());
+    } else if (phase === 9) {
+      afterLayout(() => runAreaCards());
+    } else if (phase === 10) {
+      afterLayout(() => runMonsterSpawn());
+    } else if (phase > 1) {
+      afterLayout();
+    } else if (phase === 0) {
+      afterLayout(() => runMainDeckEnter());
+    } else {
+      requestAnimationFrame(() => syncCoachLayout());
+    }
+    let resizeRaf = 0;
+    window.addEventListener(
+      "resize",
+      () => {
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          if (bindGen !== _coachBindGen) return;
+          placeBubble(anchor);
+          layoutAll();
+        });
+      },
+      { passive: true, signal: _coachResizeAbort.signal }
+    );
+  }
+  function escapeHtml6(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function turnShell2(title, body) {
+    const tabs = [
+      ["hub", `${ICO.trophy()} Start`],
+      ["I", `${ICO.phase1()}${ICO.move()} Faza I`],
+      ["II", `${ICO.phase2()}${ICO.monster()} Faza II`],
+      ["III", `${ICO.phase3()}${ICO.cardBlue()} Faza III`]
+    ];
+    const active = state4.turn.phase;
+    const p = activePlayer3();
+    const school = schoolById5(p.schoolId);
+    shell3(`
+    <section class="panel">
+      <div class="badge-row">
+        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml6(p.name)} <span>${school.name}</span></span>
+        ${isSolo4() ? `<span class="badge">Tura ${state4.turnNumber || 1}</span>` : ""}
+      </div>
+      ${soloTurnBadgeHtml()}
+      <div class="phase-tabs">
+        ${tabs.map(
+      ([id, label]) => `<button class="phase-tab ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
+    ).join("")}
+      </div>
+      <p class="step-kicker">Przewodnik tury${isSolo4() ? " \xB7 solo" : ""}</p>
+      <h1>${title}</h1>
+      <div class="step-body">${body}</div>
+      <div class="actions" id="turn-actions"></div>
+    </section>
+  `);
+    bindSoloTurnCounter();
+    appEl4.querySelectorAll("[data-phase]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-phase");
+        if (id === "hub") setTurn2("hub", "hub");
+        else if (id === "I") setTurn2("I", "phase1-start");
+        else if (id === "II") setTurn2("II", "phase2");
+        else if (id === "III") setTurn2("III", "phase3");
+      });
+    });
+  }
+  function setTurn2(phase, screen, extra = {}) {
+    let moveTo = extra.moveTo !== void 0 ? extra.moveTo : state4.turn?.moveTo || null;
+    let moveCost = extra.moveCost !== void 0 ? extra.moveCost : state4.turn?.moveCost || null;
+    let exploreDeck = extra.exploreDeck !== void 0 ? extra.exploreDeck : state4.turn?.exploreDeck || null;
+    let fightResult = extra.fightResult !== void 0 ? extra.fightResult : state4.turn?.fightResult || null;
+    if (extra.clearMove) {
+      moveTo = null;
+      moveCost = null;
+    }
+    if (extra.clearExplore) exploreDeck = null;
+    if (extra.clearFightResult) fightResult = null;
+    state4.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult };
+    const p = activePlayer3();
+    if (p) {
+      if (phase === "I") p.nowDoing = "faza1";
+      else if (screen === "fight" || screen === "fight-monster" || screen === "fight-monster-result" || screen === "fight-witcher")
+        p.nowDoing = "walka";
+      else if (screen === "meditate") p.nowDoing = "medytacja";
+      else if (screen === "explore") p.nowDoing = "eksploracja";
+      else if (phase === "III") p.nowDoing = "faza3";
+      else if (phase === "hub") p.nowDoing = "czekam";
+    }
+    saveState4();
+    render4();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function nextPlayer2() {
+    if (isSolo4()) {
+      state4.activeIndex = 0;
+      state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
+    } else {
+      const next = (state4.activeIndex + 1) % state4.players;
+      if (next === 0) state4.turnNumber = Math.min(999, (state4.turnNumber || 1) + 1);
+      state4.activeIndex = next;
+    }
+    setTurn2("hub", "hub");
+  }
+  function soloTurnBadgeHtml() {
+    if (!isSolo4()) return "";
+    const n = state4.turnNumber || 1;
+    return `
+    <div class="solo-turn-counter" role="status" aria-live="polite">
+      <span class="solo-turn-label">Tura</span>
+      <strong class="solo-turn-num">${n}</strong>
+      <span class="solo-turn-actions">
+        <button type="button" class="btn btn-secondary" data-turn-delta="-1" title="Cofnij tur\u0119" ${n <= 1 ? "disabled" : ""}>\u2212</button>
+        <button type="button" class="btn btn-secondary" data-turn-delta="1" title="Dodaj tur\u0119">+</button>
+      </span>
+    </div>`;
+  }
+  function bindSoloTurnCounter() {
+    appEl4.querySelectorAll("[data-turn-delta]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.getAttribute("data-turn-delta"));
+        state4.turnNumber = Math.max(1, Math.min(999, (state4.turnNumber || 1) + delta));
+        saveState4();
+        render4();
+      });
+    });
+  }
+  function setupMonstersStepActive() {
+    if (state4.view !== "setup") return false;
+    const steps = buildSetupSteps(state4.players, state4.roster);
+    const index = Math.min(state4.setupIndex, steps.length - 1);
+    return steps[index]?.id === "monsters";
+  }
+  function refreshSetupMonstersDom() {
+    if (!setupMonstersStepActive()) {
+      render4();
+      return;
+    }
+    const embed = appEl4.querySelector(".setup-map-embed");
+    const panelWrap = appEl4.querySelector(".setup-monsters-panel-wrap");
+    if (!embed || !panelWrap) {
+      render4();
+      return;
+    }
+    const stage = embed.querySelector(".map-stage");
+    if (stage) {
+      stage.outerHTML = mapSvgHtml(state4.board, state4.roster, { schoolById: schoolById5 });
+    } else {
+      render4();
+      return;
+    }
+    panelWrap.innerHTML = monstersPanelHtml(state4.board);
+    bindSetupMonsterMapClicks();
+    bindMonsterPanelControls2();
+  }
+  function afterMonsterBoardChange() {
+    saveState4();
+    if (setupMonstersStepActive()) refreshSetupMonstersDom();
+    else render4();
+  }
+  function bindSetupMonsterMapClicks() {
+    const root = appEl4.querySelector(".setup-monsters-grid");
+    if (!root) return;
+    root.querySelectorAll(".map-node").forEach((g) => {
+      g.addEventListener("click", () => {
+        state4.board.selectedLoc = g.getAttribute("data-loc");
+        state4.board.placeError = null;
+        afterMonsterBoardChange();
+      });
+    });
+  }
+  function bindMonsterPanelControls2() {
+    appEl4.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const terrain = btn.getAttribute("data-monster-cycle");
+        const delta = Number(btn.getAttribute("data-delta") || 1);
+        const result = cycleMonsterTerrain(state4.board, terrain, delta);
+        if (!result.ok) state4.board.placeError = result.reason;
+        else state4.board.placeError = null;
+        afterMonsterBoardChange();
+      });
+    });
+    appEl4.querySelectorAll("[data-monster-num]").forEach((input) => {
+      const apply = () => {
+        const terrain = input.getAttribute("data-monster-num");
+        const raw = String(input.value || "").trim();
+        if (raw === "") {
+          const result2 = setMonsterForTerrain(state4.board, terrain, null);
+          if (!result2.ok) state4.board.placeError = result2.reason;
+          else state4.board.placeError = null;
+          afterMonsterBoardChange();
+          return;
+        }
+        const result = setMonsterTerrainByNumber(state4.board, terrain, raw);
+        if (!result.ok) state4.board.placeError = result.reason;
+        else state4.board.placeError = null;
+        afterMonsterBoardChange();
+      };
+      input.addEventListener("change", apply);
+      input.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          apply();
+        }
+      });
+    });
+    appEl4.querySelectorAll("[data-monster-terrain-level]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const terrain = btn.getAttribute("data-monster-terrain-level");
+        const level = btn.getAttribute("data-level") || "I";
+        const result = setMonsterTerrainLevel(state4.board, terrain, level);
+        if (!result.ok) state4.board.placeError = result.reason;
+        else state4.board.placeError = null;
+        afterMonsterBoardChange();
+      });
+    });
+    appEl4.querySelectorAll("[data-monster-terrain-clear]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const terrain = btn.getAttribute("data-monster-terrain-clear");
+        setMonsterForTerrain(state4.board, terrain, null);
+        state4.board.placeError = null;
+        afterMonsterBoardChange();
+      });
+    });
+  }
+  function bindChoices2() {
+    appEl4.querySelectorAll(".choice[data-goto]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled || btn.classList.contains("choice-disabled")) return;
+        const goto = btn.getAttribute("data-goto");
+        if (goto === "phase2") {
+          state4.board.highlightFrom = null;
+          setTurn2("II", "phase2", { clearMove: true });
+        } else if (goto === "move") {
+          const ap = activePlayer3();
+          if (ap && !ap.locationId) placeAtSchool(ap, { force: true });
+          state4.board.highlightFrom = ap?.locationId || null;
+          setTurn2("I", "move-pick", { clearMove: true });
+        } else if (goto === "fight") setTurn2("II", "fight");
+        else if (goto === "meditate") setTurn2("II", "meditate");
+        else if (goto === "explore") setTurn2("II", "explore");
+        else if (goto === "fight-monster") setTurn2("II", "fight-monster");
+        else if (goto === "fight-witcher") setTurn2("II", "fight-witcher");
+        else if (goto === "phase3") setTurn2("III", "phase3");
+      });
+    });
+  }
+  function fightOptionsFor2(player) {
+    return phase2FightOptions(player, {
+      board: state4.board,
+      roster: state4.roster,
+      isSolo: isSolo4()
+    });
+  }
+  function bindMoveCostTurn2() {
+    appEl4.querySelectorAll("[data-move-cost]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const costId = btn.getAttribute("data-move-cost");
+        const p = activePlayer3();
+        const toId = state4.turn.moveTo;
+        if (!p || !toId) return;
+        const result = applyMoveCost(p, costId);
+        if (!result.ok) {
+          window.alert(result.reason);
+          return;
+        }
+        p.locationId = toId;
+        state4.board.selectedLoc = toId;
+        state4.board.movePrompt = null;
+        state4.board.highlightFrom = null;
+        finishMoveTo2(p, toId, costId);
+      });
+    });
+  }
+  function finishMoveTo2(p, toId, costId) {
+    p.nowDoing = "faza1";
+    setTurn2("I", "field-confirm", { moveTo: toId, moveCost: costId });
+  }
+  function proceedAfterFieldConfirm(p) {
+    p.nowDoing = "faza1";
+    setTurn2("I", "after-move", { moveTo: p.locationId, moveCost: state4.turn?.moveCost || null });
+  }
+  function bindResourceAdjust2(player) {
+    appEl4.querySelectorAll("[data-adj]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const field = btn.getAttribute("data-adj");
+        const delta = Number(btn.getAttribute("data-delta"));
+        if (!player || !field) return;
+        if (field === "cards") player.cards = Math.max(0, Math.min(20, (player.cards || 0) + delta));
+        if (field === "gold") player.gold = Math.max(0, Math.min(99, (player.gold || 0) + delta));
+        if (field === "elixirs") player.elixirs = Math.max(0, Math.min(4, (player.elixirs || 0) + delta));
+        saveState4();
+        render4();
+      });
+    });
+  }
+  function bindAttrAdjust2(player) {
+    ensureCombatTrack(player);
+    appEl4.querySelectorAll("[data-attr]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-attr");
+        const delta = Number(btn.getAttribute("data-delta"));
+        if (!key || !player.attrs) return;
+        player.attrs[key] = Math.max(1, Math.min(5, (player.attrs[key] || 1) + delta));
+        if (key === "defense" && (player.shield || 0) > player.attrs.defense) {
+          player.shield = player.attrs.defense;
+        }
+        saveState4();
+        render4();
+      });
+    });
+    appEl4.querySelectorAll("[data-shield-delta]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.getAttribute("data-shield-delta"));
+        const max = player.attrs?.defense || 1;
+        player.shield = Math.max(0, Math.min(max, (player.shield || 0) + delta));
+        saveState4();
+        render4();
+      });
+    });
+  }
+  function bindTrailForms2(player) {
+    ensureCombatTrack(player);
+    appEl4.querySelectorAll("[data-trail-monster]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const terrain = btn.getAttribute("data-trail-monster");
+        const locId = btn.getAttribute("data-loc");
+        const kind = btn.getAttribute("data-kind") || "trail";
+        if (!terrain) return;
+        if (kind === "clear") {
+          player.trails[terrain] = null;
+          saveState4();
+          render4();
+          return;
+        }
+        if (!locId || !locById(locId)) return;
+        player.trails[terrain] = { kind: "trail", locId, goldOnToken: 0 };
+        saveState4();
+        render4();
+      });
+    });
+  }
+  function bindFieldChangeModal2(player) {
+    const btn = appEl4.querySelector("#field-modal-confirm");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const checks = [...appEl4.querySelectorAll("[data-field-action]:checked")];
+      const ordered = checks.map((el) => el.getAttribute("data-field-action")).filter(Boolean).sort((a, b) => (a === "level:up") - (b === "level:up"));
+      for (const id of ordered) {
+        const res = applyFieldChange(player, id);
+        if (!res.ok) {
+          window.alert(res.reason || "Nie uda\u0142o si\u0119 zastosowa\u0107 zmiany.");
+          return;
+        }
+      }
+      saveState4();
+      proceedAfterFieldConfirm(player);
+    });
+  }
+  function bindQuestForms2(player) {
+    const addBtn = appEl4.querySelector("#quest-add-btn");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        ensureQuests(player);
+        const title = (appEl4.querySelector("#quest-title")?.value || "").trim() || "Zadanie";
+        const locationId = appEl4.querySelector("#quest-loc")?.value;
+        const eventCard = (appEl4.querySelector("#quest-event")?.value || "").trim();
+        const note = (appEl4.querySelector("#quest-note")?.value || "").trim();
+        if (!locationId || !locById(locationId)) {
+          window.alert("Wybierz lokacj\u0119 zadania.");
+          return;
+        }
+        player.quests.push({
+          id: newQuestId(),
+          title: title.replace(/[<>]/g, ""),
+          locationId,
+          eventCard: eventCard.replace(/[<>]/g, ""),
+          note: note.replace(/[<>]/g, "")
+        });
+        saveState4();
+        render4();
+      });
+    }
+    appEl4.querySelectorAll("[data-quest-done]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-quest-done");
+        ensureQuests(player);
+        player.quests = player.quests.filter((q) => q.id !== id);
+        saveState4();
+        render4();
+      });
+    });
+  }
+  function addTurnButtons2(buttons) {
+    const wrap = appEl4.querySelector("#turn-actions");
+    if (!wrap) return;
+    wrap.innerHTML = buttons.map(
+      (b) => `<button class="btn ${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.id}">${b.label}</button>`
+    ).join("");
+    wrap.querySelectorAll("[data-act]").forEach((btn) => {
+      const conf = buttons.find((b) => b.id === btn.getAttribute("data-act"));
+      if (conf) btn.addEventListener("click", conf.onClick);
+    });
+  }
+  function resourcesTable2(n) {
     const rows = START_RESOURCES[n].map((r, i) => {
-      const who = state3.roster[i] ? `${escapeHtml5(state3.roster[i].name)} (${schoolById4(state3.roster[i].schoolId).short})` : n === 1 ? "Ty (solo)" : PLAYER_LABELS[i];
+      const who = state4.roster[i] ? `${escapeHtml6(state4.roster[i].name)} (${schoolById5(state4.roster[i].schoolId).short})` : n === 1 ? "Ty (solo)" : PLAYER_LABELS[i];
       return `<tr><th>${who}</th><td>${r.cards} kart(y)</td><td>${r.gold} z\u0142ota</td></tr>`;
     }).join("");
     return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Z\u0142oto</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
-  registerViewContext2({ activePlayer: activePlayer2, appEl: appEl3, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go3, isSolo: isSolo3, render: render3, saveState: saveState3, schoolById: schoolById4, shell: shell3, state: state3 });
-  registerViewContext({ appEl: appEl3, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml5, go: go3, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo3, loadUiScale: loadUiScale2, render: render3, saveState: saveState3, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state3 });
-  render3();
+  registerViewContext2({ activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById5, shell: shell3, state: state4 });
+  registerViewContext3({ activePlayer: activePlayer3, addTurnButtons: addTurnButtons2, appEl: appEl4, bindAttrAdjust: bindAttrAdjust2, bindChoices: bindChoices2, bindFieldChangeModal: bindFieldChangeModal2, bindMoveCostTurn: bindMoveCostTurn2, bindQuestForms: bindQuestForms2, bindResourceAdjust: bindResourceAdjust2, bindTrailForms: bindTrailForms2, escapeHtml: escapeHtml6, fightOptionsFor: fightOptionsFor2, go: go4, isSolo: isSolo4, nextPlayer: nextPlayer2, render: render4, resourcesTable: resourcesTable2, saveState: saveState4, schoolById: schoolById5, setTurn: setTurn2, state: state4, turnShell: turnShell2 });
+  registerViewContext({ appEl: appEl4, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml6, go: go4, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo4, loadUiScale: loadUiScale2, render: render4, saveState: saveState4, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state4 });
+  render4();
 })();
