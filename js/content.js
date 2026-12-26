@@ -503,7 +503,7 @@ export function fightMonster(isSolo) {
     <li>${
       isSolo
         ? `<strong>Solo:</strong> rzuć kością — <strong>1–3 szarża</strong>, <strong>4–6 ugryzienie</strong>.`
-        : `Kontrolujący potwora wybiera: <strong>szarża</strong> albo <strong>ugryzienie</strong>.`
+        : `W <em>pierwszej</em> turze potwora wybiera <strong>szarżę</strong> albo <strong>ugryzienie</strong> gracz po prawej od Ciebie (steruje potworem). W kolejnych turach wybierają po kolei pozostali gracze, przeciwnie do ruchu wskazówek zegara — bez Ciebie.`
     }</li>
     <li>Odkryj <strong>1 kartę</strong> z wierzchu talii wytrzymałości potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
     <li><strong>Obrażenia na Ciebie</strong> (typowo): najpierw obniż <strong>tarczę</strong>; jak zabraknie — zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzymałości (czasem też ręka — czytaj kartę).</li>
@@ -525,19 +525,20 @@ export function fightMonster(isSolo) {
     <li><strong>Odpędzenie</strong> (Ty powalony, a u potwora zostało <strong>&lt; 2</strong> kart): +2 złota; odrzuć kartę potwora / żeton na stos odpędzonych; weź 1 kartę kosztu 0 z puli na swoje odrzucone; nowy potwór <strong>tego samego poziomu</strong>.</li>
     <li><strong>Klęska</strong> (Ty powalony, a u potwora zostało <strong>≥ 2</strong> kart): weź żeton tropu terenu potwora (jeśli go nie masz); weź 1 kartę kosztu 0 z puli na odrzucone; w tej turze w fazie III dobierasz o 1 mniej. Potwór zostaje (przy następnej walce z nim będzie mocniejszy wg instrukcji).</li>
   </ul>
-  <p class="tip">Po każdej walce: tarcza z powrotem = obrona; złóż talię akcji na nowo (talia wytrzymałości + odrzucone — wg instrukcji). Potem → <strong>Faza III</strong>.</p>
+  <p class="tip">Po każdej walce: tarcza z powrotem = obrona; zbierz <strong>wszystkie</strong> swoje karty akcji (talia wytrzymałości, odrzucone <em>i ręka</em>), potasuj i zrób z nich nową talię akcji. Potem → <strong>Faza III</strong>.</p>
 `;
 }
 
 export const FIGHT_WITCHER = `
   <ol class="checklist">
-    <li>Obaj: talie wytrzymałości (talia + odrzucone; ręka zostaje).</li>
-    <li>Pozostali mogą obstawić (1 złoto).</li>
-    <li>Atakujący zaczyna; naprzemiennie aż ktoś padnie.</li>
-    <li>Zwycięzca: trofeum szkoły, złoto wg reputacji, +reputacja, zmęczenie.</li>
-    <li>Przegrany: karta kosztu 0 na odrzucone.</li>
-    <li>Obaj: tarcza = obrona, nowa talia; dobór wg wyniku.</li>
-    <li>Żeton <strong>zamkniętej karczmy</strong> na obszarze.</li>
+    <li>Obaj zatrzymujecie karty z ręki i nic nie dobieracie. Każdy robi talię wytrzymałości z talii akcji i odrzuconych (ręka zostaje).</li>
+    <li>Zanim zaczniecie, pozostali gracze mogą obstawić wynik (1 złoto, po jednym zakładzie; w grze we dwóch nie ma zakładów).</li>
+    <li>Pierwszą turę gra atakujący, potem na zmianę, aż ktoś padnie. Obrażenia: najpierw tarcza, potem karty z wierzchu talii wytrzymałości, na końcu karty z ręki (wybierasz sam). Bez kart na ręce przegrywasz.</li>
+    <li>Jeśli obaj stracicie ostatnią kartę w tej samej turze, wygrywa ten, kto ją zagrał.</li>
+    <li><strong>Wygrywa atakujący:</strong> bierze trofeum szkoły przeciwnika (tylko raz z każdej szkoły), złoto wg reputacji przeciwnika, +reputacja i zmęczenie. Potem normalna faza III. Obrońca bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
+    <li><strong>Wygrywa obrońca:</strong> dostaje złoto, tasuje talię i dobiera 4 karty. Atakujący bierze kartę kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
+    <li>Zakłady: kto postawił na przegranego, traci żeton. Kto trafił, zachowuje żeton i dostaje tyle złota, ile zwycięzca.</li>
+    <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, ręka) w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
   </ol>
 `;
 

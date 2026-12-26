@@ -943,7 +943,7 @@
 
   <h3>2. Tura potwora</h3>
   <ol class="checklist">
-    <li>${isSolo5 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `Kontroluj\u0105cy potwora wybiera: <strong>szar\u017Ca</strong> albo <strong>ugryzienie</strong>.`}</li>
+    <li>${isSolo5 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `W <em>pierwszej</em> turze potwora wybiera <strong>szar\u017C\u0119</strong> albo <strong>ugryzienie</strong> gracz po prawej od Ciebie (steruje potworem). W kolejnych turach wybieraj\u0105 po kolei pozostali gracze, przeciwnie do ruchu wskaz\xF3wek zegara \u2014 bez Ciebie.`}</li>
     <li>Odkryj <strong>1 kart\u0119</strong> z wierzchu talii wytrzyma\u0142o\u015Bci potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
     <li><strong>Obra\u017Cenia na Ciebie</strong> (typowo): najpierw obni\u017C <strong>tarcz\u0119</strong>; jak zabraknie \u2014 zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzyma\u0142o\u015Bci (czasem te\u017C r\u0119ka \u2014 czytaj kart\u0119).</li>
   </ol>
@@ -960,18 +960,19 @@
     <li><strong>Odp\u0119dzenie</strong> (Ty powalony, a u potwora zosta\u0142o <strong>&lt; 2</strong> kart): +2 z\u0142ota; odrzu\u0107 kart\u0119 potwora / \u017Ceton na stos odp\u0119dzonych; we\u017A 1 kart\u0119 kosztu 0 z puli na swoje odrzucone; nowy potw\xF3r <strong>tego samego poziomu</strong>.</li>
     <li><strong>Kl\u0119ska</strong> (Ty powalony, a u potwora zosta\u0142o <strong>\u2265 2</strong> kart): we\u017A \u017Ceton tropu terenu potwora (je\u015Bli go nie masz); we\u017A 1 kart\u0119 kosztu 0 z puli na odrzucone; w tej turze w fazie III dobierasz o 1 mniej. Potw\xF3r zostaje (przy nast\u0119pnej walce z nim b\u0119dzie mocniejszy wg instrukcji).</li>
   </ul>
-  <p class="tip">Po ka\u017Cdej walce: tarcza z powrotem = obrona; z\u0142\xF3\u017C tali\u0119 akcji na nowo (talia wytrzyma\u0142o\u015Bci + odrzucone \u2014 wg instrukcji). Potem \u2192 <strong>Faza III</strong>.</p>
+  <p class="tip">Po ka\u017Cdej walce: tarcza z powrotem = obrona; zbierz <strong>wszystkie</strong> swoje karty akcji (talia wytrzyma\u0142o\u015Bci, odrzucone <em>i r\u0119ka</em>), potasuj i zr\xF3b z nich now\u0105 tali\u0119 akcji. Potem \u2192 <strong>Faza III</strong>.</p>
 `;
   }
   var FIGHT_WITCHER = `
   <ol class="checklist">
-    <li>Obaj: talie wytrzyma\u0142o\u015Bci (talia + odrzucone; r\u0119ka zostaje).</li>
-    <li>Pozostali mog\u0105 obstawi\u0107 (1 z\u0142oto).</li>
-    <li>Atakuj\u0105cy zaczyna; naprzemiennie a\u017C kto\u015B padnie.</li>
-    <li>Zwyci\u0119zca: trofeum szko\u0142y, z\u0142oto wg reputacji, +reputacja, zm\u0119czenie.</li>
-    <li>Przegrany: karta kosztu 0 na odrzucone.</li>
-    <li>Obaj: tarcza = obrona, nowa talia; dob\xF3r wg wyniku.</li>
-    <li>\u017Beton <strong>zamkni\u0119tej karczmy</strong> na obszarze.</li>
+    <li>Obaj zatrzymujecie karty z r\u0119ki i nic nie dobieracie. Ka\u017Cdy robi tali\u0119 wytrzyma\u0142o\u015Bci z talii akcji i odrzuconych (r\u0119ka zostaje).</li>
+    <li>Zanim zaczniecie, pozostali gracze mog\u0105 obstawi\u0107 wynik (1 z\u0142oto, po jednym zak\u0142adzie; w grze we dw\xF3ch nie ma zak\u0142ad\xF3w).</li>
+    <li>Pierwsz\u0105 tur\u0119 gra atakuj\u0105cy, potem na zmian\u0119, a\u017C kto\u015B padnie. Obra\u017Cenia: najpierw tarcza, potem karty z wierzchu talii wytrzyma\u0142o\u015Bci, na ko\u0144cu karty z r\u0119ki (wybierasz sam). Bez kart na r\u0119ce przegrywasz.</li>
+    <li>Je\u015Bli obaj stracicie ostatni\u0105 kart\u0119 w tej samej turze, wygrywa ten, kto j\u0105 zagra\u0142.</li>
+    <li><strong>Wygrywa atakuj\u0105cy:</strong> bierze trofeum szko\u0142y przeciwnika (tylko raz z ka\u017Cdej szko\u0142y), z\u0142oto wg reputacji przeciwnika, +reputacja i zm\u0119czenie. Potem normalna faza III. Obro\u0144ca bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
+    <li><strong>Wygrywa obro\u0144ca:</strong> dostaje z\u0142oto, tasuje tali\u0119 i dobiera 4 karty. Atakuj\u0105cy bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
+    <li>Zak\u0142ady: kto postawi\u0142 na przegranego, traci \u017Ceton. Kto trafi\u0142, zachowuje \u017Ceton i dostaje tyle z\u0142ota, ile zwyci\u0119zca.</li>
+    <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, r\u0119ka) w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
   </ol>
 `;
   function meditate(isSolo5) {
