@@ -28,7 +28,7 @@ function esc(s) {
 export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
   const col = SCHOOL_COLOR[sid] || "#b8923e";
   const steps = [
-    { id: "board", ico: `<img src="./img/schools/${sid === "kot" ? "kot-v10" : sid}.png" alt="" />`, label: "Planszetka" },
+    { id: "board", ico: `<img src="./img/schools/${sid}.${sid === "mantikora" ? "png" : "webp"}" alt="" />`, label: "Planszetka" },
     { id: "cubes", ico: `<i class="pc-mini-cube"></i>`, label: "5 znaczników" },
     { id: "shield", ico: `<i class="pc-mini-shield">1</i>`, label: "Tarcza na 1" },
     ...(schoolTrophies > 0 ? [{ id: "trophies", ico: `<img src="./img/cards/trophy-back.webp" alt="" />`, label: `${schoolTrophies} trofea` }] : []),
@@ -54,7 +54,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
   return `
   <div class="pc" style="--pc-col:${col}" data-pc-steps="${steps.map((s) => s.id).join(",")}">
     <header class="pc-head">
-      <img class="pc-head__medal" src="./img/schools/${sid === "kot" ? "kot-v10" : sid}.png" alt="" />
+      <img class="pc-head__medal" src="./img/schools/${sid}.${sid === "mantikora" ? "png" : "webp"}" alt="" />
       <div class="pc-head__who"><strong>Układa: ${who}</strong><span>${esc(schoolName)}${solo ? " · solo" : ` · ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
       <span class="pc-head__count"><b data-pc-done>0</b>/${steps.length}</span>
       <button type="button" class="pc-help-btn" data-pc-help aria-label="Zasady">?</button>
