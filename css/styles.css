@@ -8612,3 +8612,46 @@ summary.monster-terrain-head {
   min-height: 0;
 }
 .setup-screen--monsters .setup-monsters-panel-wrap { overflow: auto; }
+
+/* Talia walki: ta sama okładka co przy tasowaniu innych talii, bez obrotu */
+.setup-deal-fight-shuffle__card {
+  background: none;
+  border: 0;
+  overflow: hidden;
+}
+.setup-deal-fight-shuffle__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 3px;
+}
+.setup-deal-card--fight .setup-deal-card__inner { transform: none !important; animation: none !important; }
+
+/* Stosiki żetonów obszarów — widoczna grubość i krawędzie */
+.setup-loc-token-chip__layer {
+  top: calc(var(--k, 0) * var(--s, 32px) * -0.045);
+  filter:
+    brightness(calc(0.62 + var(--k, 0) * 0 + 0.07 * (6 - var(--k, 0))))
+    drop-shadow(0 calc(var(--s, 32px) * 0.03) 0 rgba(18, 12, 6, 0.85));
+}
+.setup-loc-token-chip__layer[style*="--k:0"] {
+  filter: drop-shadow(0 calc(var(--s, 32px) * 0.03) 0 rgba(18, 12, 6, 0.85)) drop-shadow(0 2px 3px rgba(26, 24, 20, 0.35));
+}
+.setup-loc-token-chip { margin-top: calc(var(--s, 32px) * 0.25); }
+
+.setup-loc-token-chip__layer { top: calc(var(--k, 0) * var(--s, 32px) * -0.075); }
+.setup-loc-token-chip { margin-top: calc(var(--s, 32px) * 0.42); }
+
+/* Elementy już ułożone na stole nie odtwarzają animacji wejścia (np. przy wejściu w „Potwory na start”). */
+.setup-deal.is-settled-layer *,
+.setup-deal.is-settled-layer {
+  animation: none !important;
+}
+.setup-screen--monsters .map-svg .map-gold-dice-setup *,
+.setup-screen--monsters .map-svg .map-loc-fight-setup *,
+.setup-screen--monsters .map-svg .map-monster-stacks *,
+.setup-screen--monsters .map-svg .map-card-slots *,
+.setup-screen--monsters .map-svg .map-nodes * {
+  animation: none !important;
+}

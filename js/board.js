@@ -236,6 +236,75 @@ export function setMonsterTerrainLevel(board, terrain, level) {
   return { ok: true };
 }
 
+/** Poziomy startowych potworów wg liczby graczy (instrukcja podstawowa, s. 6 krok 8, s. 33). */
+export function monsterLevelRule(players, firstName = "") {
+  if (players <= 1) {
+    return { kind: "solo", text: "Solo: po jednym żetonie z wierzchu stosów I, II i III — każdy poziom raz." };
+  }
+  if (players === 2) {
+    return {
+      kind: "two",
+      text: `2 graczy: dwa potwory poziomu I i jeden poziomu II. ${firstName ? `Pierwszy gracz (${firstName})` : "Pierwszy gracz"} wybiera, na którym terenie stoi poziom II.`,
+    };
+  }
+  return {
+    kind: "many",
+    text:
+      players === 3
+        ? "3 graczy: trzy potwory poziomu I, po jednym na teren."
+        : `${players} graczy: trzy potwory poziomu I na planszy. ${
+            players === 4 ? "Dodatkowy żeton I" : "Dwa dodatkowe żetony I"
+          } leżą na osobnym stosie obok planszy (krok „Dodatki dla 4–5 graczy”).`,
+  };
+}
+
+/** Wymusza poprawne poziomy wg liczby graczy (po zmianie numeru lub poziomu). */
+export function normalizeMonsterLevels(board, players, { prefer = null } = {}) {
+  const rule = monsterLevelRule(players).kind;
+  const rows = MONSTER_TERRAINS.map((t) => ({ t, cur: monsterOccupyingTerrain(board, t) })).filter((r) => r.cur);
+  const setLv = (r, level) => {
+    board.monsters[r.cur.id] = { count: 1, level, label: `Poz. ${level}` };
+  };
+  if (rule === "many") {
+    rows.forEach((r) => setLv(r, "I"));
+  } else if (rule === "two") {
+    let seenII = false;
+    const ordered = prefer ? [...rows.filter((r) => r.t === prefer), ...rows.filter((r) => r.t !== prefer)] : rows;
+    ordered.forEach((r) => {
+      if (r.cur.level === "II" && !seenII) seenII = true;
+      else setLv(r, "I");
+    });
+  } else {
+    const used = new Set();
+    const ordered = prefer ? [...rows.filter((r) => r.t === prefer), ...rows.filter((r) => r.t !== prefer)] : rows;
+    ordered.forEach((r) => {
+      let lv = r.cur.level;
+      if (!lv || used.has(lv)) lv = ["I", "II", "III"].find((x) => !used.has(x)) || "I";
+      used.add(lv);
+      setLv(r, lv);
+    });
+  }
+}
+
+/** Wybór poziomu dla terenu z uwzględnieniem liczby graczy (zamiana poziomów w solo, jeden II przy 2 graczach). */
+export function chooseMonsterLevel(board, terrain, level, players) {
+  const cur = monsterOccupyingTerrain(board, terrain);
+  if (!cur) return { ok: false, reason: "Najpierw wybierz numer obszaru dla tego terenu." };
+  const rule = monsterLevelRule(players).kind;
+  if (rule === "many") return { ok: true };
+  const old = cur.level || "I";
+  board.monsters[cur.id] = { count: 1, level, label: `Poz. ${level}` };
+  if (rule === "solo") {
+    MONSTER_TERRAINS.filter((t) => t !== terrain).forEach((t) => {
+      const o = monsterOccupyingTerrain(board, t);
+      if (o && o.level === level) board.monsters[o.id] = { count: 1, level: old, label: `Poz. ${old}` };
+    });
+  }
+  normalizeMonsterLevels(board, players, { prefer: terrain });
+  board.placeError = null;
+  return { ok: true };
+}
+
 /** Stare zapisy: max 1 potwór na teren, count zawsze 1. */
 export function sanitizeMonstersUniqueTerrain(board) {
   if (!board?.monsters) return board;
@@ -420,8 +489,9 @@ export function monsterSpawnSlotHtml(board, { terrain, level }) {
   `;
 }
 
-export function monstersPanelHtml(board) {
-  const levels = ["I", "II", "III"];
+export function monstersPanelHtml(board, players = 1, firstName = "") {
+  const rule = monsterLevelRule(players, firstName);
+  const levels = rule.kind === "solo" ? ["I", "II", "III"] : rule.kind === "two" ? ["I", "II"] : [];
   const slots = MONSTER_TERRAINS.map((terrain) => {
     const t = TERRAIN[terrain];
     const opts = locationsForTerrain(terrain);
@@ -448,16 +518,20 @@ export function monstersPanelHtml(board) {
           }>Usuń</button>
         </div>
         <div class="monster-terrain-levels" role="group" aria-label="Poziom potwora ${escapeHtml(t.label)}">
-          ${levels
-            .map(
-              (lv) =>
-                `<button type="button" class="btn ${
-                  filled && level === lv ? "btn-primary" : "btn-secondary"
-                }" data-monster-terrain-level="${terrain}" data-level="${lv}" ${
-                  filled ? "" : "disabled"
-                }>Poz. ${lv}</button>`
-            )
-            .join("")}
+          ${
+            levels.length
+              ? levels
+                  .map(
+                    (lv) =>
+                      `<button type="button" class="btn ${
+                        filled && level === lv ? "btn-primary" : "btn-secondary"
+                      }" data-monster-terrain-level="${terrain}" data-level="${lv}" ${
+                        filled ? "" : "disabled"
+                      }>Poz. ${lv}</button>`
+                  )
+                  .join("")
+              : `<span class="note">Poziom <strong>I</strong> (stały)</span>`
+          }
         </div>
         <p class="note monster-terrain-hint">Numery ${opts
           .map((l) => l.number)
@@ -468,7 +542,8 @@ export function monstersPanelHtml(board) {
   return `
     <div class="monsters-panel">
       <h3>${ICO.monster()} Potwory na mapie</h3>
-      <p class="lead" style="margin:0">Trzy żetony obszarów = <strong>3 różne tereny</strong>. Podaj <strong>numer</strong> z żetonu (strzałki albo wpisz) — drugi potwór na ten sam teren jest niemożliwy. Szkoła (np. Kaer Seren) jest OK, jeśli tak wyszło na żetonie; <strong>Behelt Nar (0)</strong> nie ma żetonu.</p>
+      <p class="lead" style="margin:0"><strong>${escapeHtml(rule.text)}</strong></p>
+      <p class="lead" style="margin:0.35rem 0 0">Trzy żetony obszarów = <strong>3 różne tereny</strong>. Podaj <strong>numer</strong> z żetonu (strzałki albo wpisz) — drugi potwór na ten sam teren jest niemożliwy. Szkoła (np. Kaer Seren) jest OK, jeśli tak wyszło na żetonie; <strong>Behelt Nar (0)</strong> nie ma żetonu.</p>
       ${
         board.placeError
           ? `<p class="warn" style="margin:0.45rem 0 0" role="alert">${escapeHtml(board.placeError)}</p>`

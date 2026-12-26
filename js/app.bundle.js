@@ -694,7 +694,7 @@
       {
         id: "monsters",
         title: "Potwory na start",
-        body: buildMonsterSetupHtml(n)
+        body: buildMonsterSetupHtml(n, roster[0]?.name)
       },
       {
         id: "map-pawns",
@@ -703,11 +703,10 @@
       },
       {
         id: "first-player",
-        title: "Pierwszy gracz i karty pomocy",
+        title: "Karty pomocy",
         body: `
-        <p>Pierwszy gracz: kto <strong>ostatnio czyta\u0142 ksi\u0105\u017Ck\u0119 o wied\u017Aminie</strong> (albo inaczej).</p>
         <p>Ka\u017Cdy bierze <strong>po 1 karcie pomocy ka\u017Cdego rodzaju</strong>.</p>
-        <p class="tip">Przygotowanie: od osoby <strong>po prawej</strong> pierwszego, <strong>przeciwnie do zegara</strong>. Pierwszy wybiera wied\u017Amina jako <strong>ostatni</strong>.</p>
+        <p class="tip">Pierwszego gracza ${roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""}wybrali\u015Bcie ju\u017C w kroku \u201EKto pierwszy?\u201D. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wied\u017Amina jako <strong>ostatni</strong>.</p>
       `
       }
     ];
@@ -746,12 +745,12 @@
     });
     return steps;
   }
-  function buildMonsterSetupHtml(n) {
+  function buildMonsterSetupHtml(n, firstName = "") {
     let tokens;
     if (n === 1) {
       tokens = `<li><strong>3.</strong> Solo: we\u017A <strong>1 \u017Ceton z wierzchu ka\u017Cdego stosu \u2014 I, II i III</strong>. Po pokonaniu potwora nie dobiera si\u0119 nowego.</li>`;
     } else if (n === 2) {
-      tokens = `<li><strong>3.</strong> <strong>2 \u017Cetony poziomu I</strong> i <strong>1 \u017Ceton poziomu II</strong>, zakryte. Pierwszy gracz wybiera, przy kt\xF3rym \u017Cetonie obszaru le\u017Cy II \u2014 przy pozosta\u0142ych dw\xF3ch le\u017C\u0105 I.</li>`;
+      tokens = `<li><strong>3.</strong> <strong>2 \u017Cetony poziomu I</strong> i <strong>1 \u017Ceton poziomu II</strong>, zakryte. ${firstName ? `Pierwszy gracz (<strong>${escapeLite(firstName)}</strong>)` : "Pierwszy gracz"} wybiera, przy kt\xF3rym \u017Cetonie obszaru le\u017Cy II \u2014 przy pozosta\u0142ych dw\xF3ch le\u017C\u0105 I.</li>`;
     } else {
       const extra = n === 4 ? " Dodatkowy \u017Ceton poziomu I od\u0142\xF3\u017C na osobny stos obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D)." : n === 5 ? " Dwa dodatkowe \u017Cetony poziomu I od\u0142\xF3\u017C na osobny stos obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D)." : "";
       tokens = `<li><strong>3.</strong> <strong>3 \u017Cetony poziomu I</strong>, zakryte, losowo po 1 przy ka\u017Cdym z trzech \u017Ceton\xF3w obszaru (las, g\xF3ry, woda).${extra}</li>`;
@@ -2887,6 +2886,64 @@
     board.placeError = null;
     return { ok: true };
   }
+  function monsterLevelRule(players, firstName = "") {
+    if (players <= 1) {
+      return { kind: "solo", text: "Solo: po jednym \u017Cetonie z wierzchu stos\xF3w I, II i III \u2014 ka\u017Cdy poziom raz." };
+    }
+    if (players === 2) {
+      return {
+        kind: "two",
+        text: `2 graczy: dwa potwory poziomu I i jeden poziomu II. ${firstName ? `Pierwszy gracz (${firstName})` : "Pierwszy gracz"} wybiera, na kt\xF3rym terenie stoi poziom II.`
+      };
+    }
+    return {
+      kind: "many",
+      text: players === 3 ? "3 graczy: trzy potwory poziomu I, po jednym na teren." : `${players} graczy: trzy potwory poziomu I na planszy. ${players === 4 ? "Dodatkowy \u017Ceton I" : "Dwa dodatkowe \u017Cetony I"} le\u017C\u0105 na osobnym stosie obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D).`
+    };
+  }
+  function normalizeMonsterLevels(board, players, { prefer = null } = {}) {
+    const rule = monsterLevelRule(players).kind;
+    const rows = MONSTER_TERRAINS.map((t) => ({ t, cur: monsterOccupyingTerrain(board, t) })).filter((r) => r.cur);
+    const setLv = (r, level) => {
+      board.monsters[r.cur.id] = { count: 1, level, label: `Poz. ${level}` };
+    };
+    if (rule === "many") {
+      rows.forEach((r) => setLv(r, "I"));
+    } else if (rule === "two") {
+      let seenII = false;
+      const ordered = prefer ? [...rows.filter((r) => r.t === prefer), ...rows.filter((r) => r.t !== prefer)] : rows;
+      ordered.forEach((r) => {
+        if (r.cur.level === "II" && !seenII) seenII = true;
+        else setLv(r, "I");
+      });
+    } else {
+      const used = /* @__PURE__ */ new Set();
+      const ordered = prefer ? [...rows.filter((r) => r.t === prefer), ...rows.filter((r) => r.t !== prefer)] : rows;
+      ordered.forEach((r) => {
+        let lv = r.cur.level;
+        if (!lv || used.has(lv)) lv = ["I", "II", "III"].find((x) => !used.has(x)) || "I";
+        used.add(lv);
+        setLv(r, lv);
+      });
+    }
+  }
+  function chooseMonsterLevel(board, terrain, level, players) {
+    const cur = monsterOccupyingTerrain(board, terrain);
+    if (!cur) return { ok: false, reason: "Najpierw wybierz numer obszaru dla tego terenu." };
+    const rule = monsterLevelRule(players).kind;
+    if (rule === "many") return { ok: true };
+    const old = cur.level || "I";
+    board.monsters[cur.id] = { count: 1, level, label: `Poz. ${level}` };
+    if (rule === "solo") {
+      MONSTER_TERRAINS.filter((t) => t !== terrain).forEach((t) => {
+        const o = monsterOccupyingTerrain(board, t);
+        if (o && o.level === level) board.monsters[o.id] = { count: 1, level: old, label: `Poz. ${old}` };
+      });
+    }
+    normalizeMonsterLevels(board, players, { prefer: terrain });
+    board.placeError = null;
+    return { ok: true };
+  }
   function sanitizeMonstersUniqueTerrain(board) {
     if (!board?.monsters) return board;
     const seen = /* @__PURE__ */ Object.create(null);
@@ -3041,8 +3098,9 @@
     </div>
   `;
   }
-  function monstersPanelHtml(board) {
-    const levels = ["I", "II", "III"];
+  function monstersPanelHtml(board, players = 1, firstName = "") {
+    const rule = monsterLevelRule(players, firstName);
+    const levels = rule.kind === "solo" ? ["I", "II", "III"] : rule.kind === "two" ? ["I", "II"] : [];
     const slots = MONSTER_TERRAINS.map((terrain) => {
       const t = TERRAIN[terrain];
       const opts = locationsForTerrain(terrain);
@@ -3065,9 +3123,9 @@
           <button type="button" class="btn btn-secondary" data-monster-terrain-clear="${terrain}" ${filled ? "" : "disabled"}>Usu\u0144</button>
         </div>
         <div class="monster-terrain-levels" role="group" aria-label="Poziom potwora ${escapeHtml2(t.label)}">
-          ${levels.map(
+          ${levels.length ? levels.map(
         (lv) => `<button type="button" class="btn ${filled && level === lv ? "btn-primary" : "btn-secondary"}" data-monster-terrain-level="${terrain}" data-level="${lv}" ${filled ? "" : "disabled"}>Poz. ${lv}</button>`
-      ).join("")}
+      ).join("") : `<span class="note">Poziom <strong>I</strong> (sta\u0142y)</span>`}
         </div>
         <p class="note monster-terrain-hint">Numery ${opts.map((l) => l.number).join(", ")}</p>
       </details>`;
@@ -3075,7 +3133,8 @@
     return `
     <div class="monsters-panel">
       <h3>${ICO.monster()} Potwory na mapie</h3>
-      <p class="lead" style="margin:0">Trzy \u017Cetony obszar\xF3w = <strong>3 r\xF3\u017Cne tereny</strong>. Podaj <strong>numer</strong> z \u017Cetonu (strza\u0142ki albo wpisz) \u2014 drugi potw\xF3r na ten sam teren jest niemo\u017Cliwy. Szko\u0142a (np. Kaer Seren) jest OK, je\u015Bli tak wysz\u0142o na \u017Cetonie; <strong>Behelt Nar (0)</strong> nie ma \u017Cetonu.</p>
+      <p class="lead" style="margin:0"><strong>${escapeHtml2(rule.text)}</strong></p>
+      <p class="lead" style="margin:0.35rem 0 0">Trzy \u017Cetony obszar\xF3w = <strong>3 r\xF3\u017Cne tereny</strong>. Podaj <strong>numer</strong> z \u017Cetonu (strza\u0142ki albo wpisz) \u2014 drugi potw\xF3r na ten sam teren jest niemo\u017Cliwy. Szko\u0142a (np. Kaer Seren) jest OK, je\u015Bli tak wysz\u0142o na \u017Cetonie; <strong>Behelt Nar (0)</strong> nie ma \u017Cetonu.</p>
       ${board.placeError ? `<p class="warn" style="margin:0.45rem 0 0" role="alert">${escapeHtml2(board.placeError)}</p>` : ""}
       <div class="monster-terrain-grid">${slots}</div>
       <p class="note" style="margin:0.45rem 0 0">Walka w fazie II jest <strong>opcjonalna</strong> \u2014 tylko gdy \u017Ceton stoi na Twoim polu.</p>
@@ -7781,7 +7840,7 @@
   var _setupEnterCoach = false;
   var _setupMainDeckPlaced = false;
   var _setupDeckCoachPhase = 0;
-  var SETUP_DECK_COACH_LAST = 9;
+  var SETUP_DECK_COACH_LAST = 8;
   var SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
   var _coachBindGen = 0;
   var _coachResizeAbort = null;
@@ -8463,11 +8522,11 @@
       ${terrains.map(
       (t, i) => `
         <div class="setup-loc-token-chip${chipDone}" data-terrain="${t.id}" data-deal-loc="${i}">
-          ${[2, 1, 0].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
+          ${[5, 4, 3, 2, 1, 0].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
         </div>`
     ).join("")}
       <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0" data-card-hint="Talia walki z potworami \u2014 le\u017Cy zakryta (czerwony rewers) przy potworach, w prawym g\xF3rnym rogu sto\u0142u.">
-        <div class="setup-deal-fight-shuffle" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<div class="setup-deal-fight-shuffle__card" style="--stack-i:${i}"></div>`).join("")}</div>
+        <div class="setup-deal-fight-shuffle" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<div class="setup-deal-fight-shuffle__card" style="--stack-i:${i}"><img src="${cardArt("monster-back").src}" alt="" decoding="async" /></div>`).join("")}</div>
         <div class="setup-deal-card__inner">
           <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true">
             ${deckArtImgHtml(cardArt("monster-back").src, cardArt("monster-back").fallback, "is-upright")}
@@ -8683,7 +8742,7 @@
     const monsterStacksVisible = coachPhase >= 6;
     const locFightActive = coachPhase >= 7;
     const goldDiceActive = coachPhase >= 8;
-    const areaCardsActive = coachPhase >= 9;
+    const areaCardsActive = monstersStep;
     const monsterSpawnActive = false;
     const notchActive = elixirActive;
     const topActive = monsterStacksVisible;
@@ -8727,7 +8786,7 @@
               ${monsterActive ? setupMonsterStacksHtml({ settled: false }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
               ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
-              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: coachPhase > 9 }) : ""}
+              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: false }) : ""}
               ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}` : ""}
       </div>` : "";
     const monsterMap = step.id === "monsters" ? `
@@ -8738,7 +8797,7 @@
           ${boardPreview}
         </div>
         <div class="setup-monsters-panel-wrap">
-          ${monstersPanelHtml(state4.board)}
+          ${monstersPanelHtml(state4.board, state4.players || 1, state4.roster?.[0]?.name || "")}
         </div>
       </div>` : "";
     const enterBoard = step.id === "board" && _setupEnterBoard;
@@ -9871,7 +9930,7 @@
       const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
       if (reduce) {
         chips.forEach((c) => c.classList.add("is-dealt"));
-        fightCard?.classList.add("is-dealt", "is-flipped");
+        fightCard?.classList.add("is-dealt");
         dealRoot.classList.add("is-ready");
         return;
       }
@@ -9881,7 +9940,6 @@
         fightCard.classList.add("is-shuffling");
         window.setTimeout(() => fightCard.classList.remove("is-shuffling"), shuffleMs);
         window.setTimeout(() => fightCard.classList.add("is-dealt"), shuffleMs + 120);
-        window.setTimeout(() => fightCard.classList.add("is-flipped"), shuffleMs + 480);
       }
       chips.forEach((chip2, i) => {
         window.setTimeout(() => chip2.classList.add("is-dealt"), shuffleMs + 700 + i * 220);
@@ -10005,7 +10063,12 @@
     } else if (hl === 4) {
       afterLayout(() => runExploreDecksDeal("#setup-deal-potions", 4));
     } else if (hl === 6) {
-      afterLayout(() => runMonsterStacks());
+      afterLayout(() => {
+        runAreaCards();
+        window.setTimeout(() => {
+          if (bindGen === _coachBindGen) runMonsterStacks();
+        }, 1e3);
+      });
     } else if (hl === 7) {
       afterLayout(() => runLocFight());
     } else if (hl === 8) {
@@ -10171,11 +10234,12 @@
       render4();
       return;
     }
-    panelWrap.innerHTML = monstersPanelHtml(state4.board);
+    panelWrap.innerHTML = monstersPanelHtml(state4.board, state4.players || 1, state4.roster?.[0]?.name || "");
     bindSetupMonsterMapClicks();
     bindMonsterPanelControls2();
   }
   function afterMonsterBoardChange() {
+    normalizeMonsterLevels(state4.board, state4.players || 1);
     saveState4();
     if (setupMonstersStepActive()) refreshSetupMonstersDom();
     else render4();
@@ -10230,7 +10294,7 @@
       btn.addEventListener("click", () => {
         const terrain = btn.getAttribute("data-monster-terrain-level");
         const level = btn.getAttribute("data-level") || "I";
-        const result = setMonsterTerrainLevel(state4.board, terrain, level);
+        const result = chooseMonsterLevel(state4.board, terrain, level, state4.players || 1);
         if (!result.ok) state4.board.placeError = result.reason;
         else state4.board.placeError = null;
         afterMonsterBoardChange();

@@ -72,6 +72,8 @@ import {
   cycleMonsterTerrain,
   setMonsterTerrainByNumber,
   setMonsterTerrainLevel,
+  chooseMonsterLevel,
+  normalizeMonsterLevels,
   setMonsterForTerrain,
   sanitizeMonstersUniqueTerrain,
   locationsForTerrain,
@@ -1230,7 +1232,7 @@ let _setupEnterCoach = false;
 let _setupMainDeckPlaced = false;
 /** 0..8 jak wcześniej; 9 = żetony obszaru na polach kart; 10 = potwory na kartach + mapie */
 let _setupDeckCoachPhase = 0;
-const SETUP_DECK_COACH_LAST = 9;
+const SETUP_DECK_COACH_LAST = 8;
 /** Od góry przy lewej kolumnie: las → woda → góry */
 const SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
 let _coachBindGen = 0;
@@ -2018,12 +2020,12 @@ function setupLocFightHtml({ settled = false } = {}) {
         .map(
           (t, i) => `
         <div class="setup-loc-token-chip${chipDone}" data-terrain="${t.id}" data-deal-loc="${i}">
-          ${[2, 1, 0].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
+          ${[5, 4, 3, 2, 1, 0].map((k) => `<img class="setup-loc-token-chip__layer" style="--k:${k}" src="${t.src}" alt="" decoding="async" />`).join("")}
         </div>`
         )
         .join("")}
       <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0" data-card-hint="Talia walki z potworami — leży zakryta (czerwony rewers) przy potworach, w prawym górnym rogu stołu.">
-        <div class="setup-deal-fight-shuffle" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<div class="setup-deal-fight-shuffle__card" style="--stack-i:${i}"></div>`).join("")}</div>
+        <div class="setup-deal-fight-shuffle" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<div class="setup-deal-fight-shuffle__card" style="--stack-i:${i}"><img src="${cardArt("monster-back").src}" alt="" decoding="async" /></div>`).join("")}</div>
         <div class="setup-deal-card__inner">
           <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true">
             ${deckArtImgHtml(cardArt("monster-back").src, cardArt("monster-back").fallback, "is-upright")}
@@ -2319,7 +2321,7 @@ function renderSetup() {
   const monsterStacksVisible = coachPhase >= 6;
   const locFightActive = coachPhase >= 7;
   const goldDiceActive = coachPhase >= 8;
-  const areaCardsActive = coachPhase >= 9;
+  const areaCardsActive = monstersStep;
   const monsterSpawnActive = false;
   const notchActive = elixirActive;
   const topActive = monsterStacksVisible;
@@ -2376,7 +2378,7 @@ function renderSetup() {
               ${monsterActive ? setupMonsterStacksHtml({ settled: false }) : ""}
               ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
               ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 }) : ""}
-              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: coachPhase > 9 }) : ""}
+              ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: false }) : ""}
               ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: false }) : ""}`
             : ""
         }
@@ -2393,7 +2395,7 @@ function renderSetup() {
           ${boardPreview}
         </div>
         <div class="setup-monsters-panel-wrap">
-          ${monstersPanelHtml(state.board)}
+          ${monstersPanelHtml(state.board, state.players || 1, state.roster?.[0]?.name || "")}
         </div>
       </div>`
       : "";
@@ -3770,7 +3772,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
     if (reduce) {
       chips.forEach((c) => c.classList.add("is-dealt"));
-      fightCard?.classList.add("is-dealt", "is-flipped");
+      fightCard?.classList.add("is-dealt");
       dealRoot.classList.add("is-ready");
       return;
     }
@@ -3781,7 +3783,6 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       fightCard.classList.add("is-shuffling");
       window.setTimeout(() => fightCard.classList.remove("is-shuffling"), shuffleMs);
       window.setTimeout(() => fightCard.classList.add("is-dealt"), shuffleMs + 120);
-      window.setTimeout(() => fightCard.classList.add("is-flipped"), shuffleMs + 480);
     }
     chips.forEach((chip, i) => {
       window.setTimeout(() => chip.classList.add("is-dealt"), shuffleMs + 700 + i * 220);
@@ -3938,7 +3939,13 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   } else if (hl === 4) {
     afterLayout(() => runExploreDecksDeal("#setup-deal-potions", 4));
   } else if (hl === 6) {
-    afterLayout(() => runMonsterStacks());
+    /* „Potwory na start”: najpierw żetony obszarów przy kartach, potem karty i żetony potworów. */
+    afterLayout(() => {
+      runAreaCards();
+      window.setTimeout(() => {
+        if (bindGen === _coachBindGen) runMonsterStacks();
+      }, 1000);
+    });
   } else if (hl === 7) {
     afterLayout(() => runLocFight());
   } else if (hl === 8) {
@@ -4132,12 +4139,14 @@ function refreshSetupMonstersDom() {
     render();
     return;
   }
-  panelWrap.innerHTML = monstersPanelHtml(state.board);
+  panelWrap.innerHTML = monstersPanelHtml(state.board, state.players || 1, state.roster?.[0]?.name || "");
   bindSetupMonsterMapClicks();
   bindMonsterPanelControls();
 }
 
 function afterMonsterBoardChange() {
+  /* Poziomy wynikają z liczby graczy (instrukcja): tu tylko je pilnujemy po każdej zmianie numeru. */
+  normalizeMonsterLevels(state.board, state.players || 1);
   saveState();
   if (setupMonstersStepActive()) refreshSetupMonstersDom();
   else render();
@@ -4194,7 +4203,7 @@ function bindMonsterPanelControls() {
     btn.addEventListener("click", () => {
       const terrain = btn.getAttribute("data-monster-terrain-level");
       const level = btn.getAttribute("data-level") || "I";
-      const result = setMonsterTerrainLevel(state.board, terrain, level);
+      const result = chooseMonsterLevel(state.board, terrain, level, state.players || 1);
       if (!result.ok) state.board.placeError = result.reason;
       else state.board.placeError = null;
       afterMonsterBoardChange();

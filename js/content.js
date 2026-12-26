@@ -197,7 +197,7 @@ function buildMultiSetupSteps(n, roster = []) {
     {
       id: "monsters",
       title: "Potwory na start",
-      body: buildMonsterSetupHtml(n),
+      body: buildMonsterSetupHtml(n, roster[0]?.name),
     },
     {
       id: "map-pawns",
@@ -206,11 +206,12 @@ function buildMultiSetupSteps(n, roster = []) {
     },
     {
       id: "first-player",
-      title: "Pierwszy gracz i karty pomocy",
+      title: "Karty pomocy",
       body: `
-        <p>Pierwszy gracz: kto <strong>ostatnio czytał książkę o wiedźminie</strong> (albo inaczej).</p>
         <p>Każdy bierze <strong>po 1 karcie pomocy każdego rodzaju</strong>.</p>
-        <p class="tip">Przygotowanie: od osoby <strong>po prawej</strong> pierwszego, <strong>przeciwnie do zegara</strong>. Pierwszy wybiera wiedźmina jako <strong>ostatni</strong>.</p>
+        <p class="tip">Pierwszego gracza ${
+          roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""
+        }wybraliście już w kroku „Kto pierwszy?”. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wiedźmina jako <strong>ostatni</strong>.</p>
       `,
     },
   ];
@@ -255,13 +256,13 @@ function buildMultiSetupSteps(n, roster = []) {
   return steps;
 }
 
-function buildMonsterSetupHtml(n) {
+function buildMonsterSetupHtml(n, firstName = "") {
   /* Zasady (instrukcja podstawowa, s. 6 krok 8, s. 8, s. 26, s. 33). */
   let tokens;
   if (n === 1) {
     tokens = `<li><strong>3.</strong> Solo: weź <strong>1 żeton z wierzchu każdego stosu — I, II i III</strong>. Po pokonaniu potwora nie dobiera się nowego.</li>`;
   } else if (n === 2) {
-    tokens = `<li><strong>3.</strong> <strong>2 żetony poziomu I</strong> i <strong>1 żeton poziomu II</strong>, zakryte. Pierwszy gracz wybiera, przy którym żetonie obszaru leży II — przy pozostałych dwóch leżą I.</li>`;
+    tokens = `<li><strong>3.</strong> <strong>2 żetony poziomu I</strong> i <strong>1 żeton poziomu II</strong>, zakryte. ${firstName ? `Pierwszy gracz (<strong>${escapeLite(firstName)}</strong>)` : "Pierwszy gracz"} wybiera, przy którym żetonie obszaru leży II — przy pozostałych dwóch leżą I.</li>`;
   } else {
     const extra =
       n === 4
