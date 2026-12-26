@@ -103,7 +103,7 @@ import {
   destinationPreviewHtml,
   mapLocPopupHtml,
 } from "./guide.js";
-import { initScanZoom } from "./zoom.js";
+import { initScanZoom, initCardArtFallback, initCardHints } from "./zoom.js";
 import {
   exploreDeckChooserHtml,
   exploreResolveHtml,
@@ -2054,20 +2054,27 @@ function setupMonsterStacksHtml({ settled = false } = {}) {
     </div>`;
 }
 
+/** Okładka talii z grafiką: gdy dodasz skan (img/cards/elixir-back.png), pojawi się zamiast zaślepki SVG. */
+function deckArtImgHtml(src, fallback, cls = "") {
+  return `<img class="setup-deal-card__art-img ${cls}" src="${src}" data-art-fallback="${fallback}" alt="" decoding="async" draggable="false" />`;
+}
+
+const ELIXIR_ART = { src: "./img/cards/elixir-back.png", fallback: "./img/cards/elixir-back.svg" };
+const TROPHY_DECK_ART = {
+  src: "./img/trophies/school/niedzwiedz-back.png",
+  fallback: "./img/trophies/school/niedzwiedz-back.png",
+};
+
 function setupElixirDeckHtml({ settled = false } = {}) {
-  const flask = `
-    <svg class="setup-deal-card__elixir-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M9.2 3.2h5.6v2.1l1.7 2.4c1.9 2.7 2.9 5.1 2.9 7.6a5.4 5.4 0 0 1-10.8 0c0-2.5 1-4.9 2.9-7.6l1.7-2.4V3.2Z" opacity=".22"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 3.4h6M10.2 3.4v2.2L8.2 8.4C6.5 10.8 5.6 13 5.6 15.4a6.4 6.4 0 0 0 12.8 0c0-2.4-.9-4.6-2.6-7L13.8 5.6V3.4"/>
-      <path fill="currentColor" d="M8.1 14.2c.7 3.1 2.3 4.6 3.9 4.6s3.2-1.5 3.9-4.6c-1.3.55-2.6.8-3.9.8s-2.6-.25-3.9-.8Z" opacity=".88"/>
-    </svg>`;
   return `
     <div class="setup-deal setup-deal--elixir${dealRootClass(settled)}" id="setup-deal-elixir" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0">
+      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0" data-card-hint="Karty eliksirów — jedna wspólna talia. Skan kart wstawisz do img/cards/elixir-back.png.">
         <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true">
+            ${deckArtImgHtml(ELIXIR_ART.src, ELIXIR_ART.fallback)}
+          </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--elixir">
-            ${flask}
+            ${deckArtImgHtml(ELIXIR_ART.src, ELIXIR_ART.fallback)}
           </div>
         </div>
       </div>
@@ -2075,20 +2082,15 @@ function setupElixirDeckHtml({ settled = false } = {}) {
 }
 
 function setupTrophyDeckHtml({ settled = false } = {}) {
-  const cup = `
-    <svg class="setup-deal-card__trophy-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 4h8v3.2a4 4 0 0 1-8 0V4Z"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8 5.2H5.6A2.2 2.2 0 0 0 5.6 9.4H8M16 5.2h2.4a2.2 2.2 0 0 1 0 4.2H16"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 11.2v3.2M9.5 18.5h5M10.2 14.4h3.6V18"/>
-      <path fill="currentColor" d="M9.2 18.2h5.6v1.6H9.2z" opacity=".85"/>
-    </svg>`;
   return `
     <div class="setup-deal setup-deal--trophy${dealRootClass(settled)}" id="setup-deal-trophy" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0">
+      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0" data-card-hint="Trofea atrybutów — zdobywasz je medytacją, gdy atrybut jest na V.">
         <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true">
+            ${deckArtImgHtml(TROPHY_DECK_ART.src, TROPHY_DECK_ART.fallback)}
+          </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--trophy">
-            ${cup}
+            ${deckArtImgHtml(TROPHY_DECK_ART.src, TROPHY_DECK_ART.fallback)}
           </div>
         </div>
       </div>
@@ -3353,18 +3355,22 @@ function bindSetupDeckCoach(phase = 0) {
         resolve();
         return;
       }
+      /* Obrót w miejscu: karta dolatuje na pole jako pionowa, potem obraca się o −90° na polu. */
       dealRoot.classList.add("is-seating");
-      card.classList.add("is-seating", "is-slot-horizontal");
+      void card.offsetWidth;
       requestAnimationFrame(() => {
-        void card.offsetWidth;
+        card.classList.add("is-seating");
       });
       window.setTimeout(() => {
+        card.classList.add("is-seat-swap");
         dealRoot.classList.remove("is-seating");
         card.classList.remove("is-seating", "is-dealt", "is-cycle-active");
-        card.classList.add("is-revealed", "is-settled");
+        card.classList.add("is-revealed", "is-settled", "is-slot-horizontal");
         layoutExploreGroup(dealRoot);
+        void card.offsetWidth;
+        requestAnimationFrame(() => card.classList.remove("is-seat-swap"));
         resolve();
-      }, 760);
+      }, 780);
     });
 
   const runExploreEventsStack = (dealRoot, card) =>
@@ -4389,4 +4395,6 @@ boardView.registerViewContext({ activePlayer, appEl, bindMonsterPanelControls, f
 turnView.registerViewContext({ activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell });
 homeViews.registerViewContext({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state });
 initScanZoom();
+initCardArtFallback();
+initCardHints();
 render();

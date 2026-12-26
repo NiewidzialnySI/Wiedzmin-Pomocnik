@@ -6693,7 +6693,7 @@
       const stackSize = d.kind === "events" ? 5 : COMMON_ACTION_DECK_STACK_SIZE;
       if (d.kind === "events") {
         return `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-events${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-events${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} \u2014 talia eksploracji. Karty z niej doci\u0105gasz podczas eksploracji w turze.">
           <div class="setup-deal-explore-unit setup-deal-explore-unit--events">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${exploreShuffleStackHtml(d.art, stackSize)}</div>
             <div class="setup-deal-events-pile">${exploreEventsLayersHtml()}</div>
@@ -6701,7 +6701,7 @@
         </div>`;
       }
       return `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} \u2014 talia eksploracji. Karty z niej doci\u0105gasz podczas eksploracji w turze.">
           <div class="setup-deal-explore-unit">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${exploreShuffleStackHtml(d.art, stackSize)}</div>
             ${exploreDeckFaceHtml(d.art, d.name)}
@@ -6783,6 +6783,67 @@
       if (!src) return;
       open(src, img.alt);
     });
+  }
+  function initCardArtFallback() {
+    document.addEventListener(
+      "error",
+      (e) => {
+        const img = e.target;
+        if (!(img instanceof HTMLImageElement)) return;
+        const fb = img.getAttribute("data-art-fallback");
+        if (!fb || img.dataset.artFallbackUsed === "1") return;
+        img.dataset.artFallbackUsed = "1";
+        img.src = fb;
+      },
+      true
+    );
+  }
+  var CARD_HINT_SEL = "[data-card-hint], .action-card-img, .action-cards";
+  var ACTION_HINT = "Karta akcji \u2014 z nich sk\u0142ada si\u0119 talia Twojej szko\u0142y. Co robi konkretna karta, sprawd\u017A na jej skanie (dotknij, by powi\u0119kszy\u0107).";
+  function initCardHints() {
+    let tip = null;
+    let timer = 0;
+    const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
+    const hide = () => {
+      clearTimeout(timer);
+      if (tip) tip.remove();
+      tip = null;
+    };
+    const show = (el) => {
+      const text = textFor(el);
+      if (!text) return;
+      hide();
+      tip = document.createElement("div");
+      tip.className = "wp-card-hint";
+      tip.setAttribute("role", "tooltip");
+      tip.textContent = text;
+      document.body.appendChild(tip);
+      const r = el.getBoundingClientRect();
+      const tw = tip.offsetWidth;
+      const th = tip.offsetHeight;
+      let left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 8);
+      let top = r.top - th - 8;
+      if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    };
+    document.addEventListener("pointerover", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const el = e.target.closest?.(CARD_HINT_SEL);
+      if (el) show(el);
+    });
+    document.addEventListener("pointerout", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (e.target.closest?.(CARD_HINT_SEL)) hide();
+    });
+    document.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "mouse") return;
+      const el = e.target.closest?.(CARD_HINT_SEL);
+      if (!el) return hide();
+      show(el);
+      timer = setTimeout(hide, 3500);
+    });
+    window.addEventListener("scroll", hide, { passive: true });
   }
 
   // js/app.js
@@ -8436,40 +8497,39 @@
     ).join("")}
     </div>`;
   }
+  function deckArtImgHtml(src, fallback, cls = "") {
+    return `<img class="setup-deal-card__art-img ${cls}" src="${src}" data-art-fallback="${fallback}" alt="" decoding="async" draggable="false" />`;
+  }
+  var ELIXIR_ART = { src: "./img/cards/elixir-back.png", fallback: "./img/cards/elixir-back.svg" };
+  var TROPHY_DECK_ART = {
+    src: "./img/trophies/school/niedzwiedz-back.png",
+    fallback: "./img/trophies/school/niedzwiedz-back.png"
+  };
   function setupElixirDeckHtml({ settled = false } = {}) {
-    const flask = `
-    <svg class="setup-deal-card__elixir-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M9.2 3.2h5.6v2.1l1.7 2.4c1.9 2.7 2.9 5.1 2.9 7.6a5.4 5.4 0 0 1-10.8 0c0-2.5 1-4.9 2.9-7.6l1.7-2.4V3.2Z" opacity=".22"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 3.4h6M10.2 3.4v2.2L8.2 8.4C6.5 10.8 5.6 13 5.6 15.4a6.4 6.4 0 0 0 12.8 0c0-2.4-.9-4.6-2.6-7L13.8 5.6V3.4"/>
-      <path fill="currentColor" d="M8.1 14.2c.7 3.1 2.3 4.6 3.9 4.6s3.2-1.5 3.9-4.6c-1.3.55-2.6.8-3.9.8s-2.6-.25-3.9-.8Z" opacity=".88"/>
-    </svg>`;
     return `
     <div class="setup-deal setup-deal--elixir${dealRootClass(settled)}" id="setup-deal-elixir" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0">
+      <div class="setup-deal-card setup-deal-card--elixir${dealSettledClass(settled)}" data-deal="0" data-card-hint="Karty eliksir\xF3w \u2014 jedna wsp\xF3lna talia. Skan kart wstawisz do img/cards/elixir-back.png.">
         <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--elixir-back" aria-hidden="true">
+            ${deckArtImgHtml(ELIXIR_ART.src, ELIXIR_ART.fallback)}
+          </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--elixir">
-            ${flask}
+            ${deckArtImgHtml(ELIXIR_ART.src, ELIXIR_ART.fallback)}
           </div>
         </div>
       </div>
     </div>`;
   }
   function setupTrophyDeckHtml({ settled = false } = {}) {
-    const cup = `
-    <svg class="setup-deal-card__trophy-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 4h8v3.2a4 4 0 0 1-8 0V4Z"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8 5.2H5.6A2.2 2.2 0 0 0 5.6 9.4H8M16 5.2h2.4a2.2 2.2 0 0 1 0 4.2H16"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 11.2v3.2M9.5 18.5h5M10.2 14.4h3.6V18"/>
-      <path fill="currentColor" d="M9.2 18.2h5.6v1.6H9.2z" opacity=".85"/>
-    </svg>`;
     return `
     <div class="setup-deal setup-deal--trophy${dealRootClass(settled)}" id="setup-deal-trophy" aria-hidden="true">
-      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0">
+      <div class="setup-deal-card setup-deal-card--trophy${dealSettledClass(settled)}" data-deal="0" data-card-hint="Trofea atrybut\xF3w \u2014 zdobywasz je medytacj\u0105, gdy atrybut jest na V.">
         <div class="setup-deal-card__inner">
-          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true"></div>
+          <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--trophy-back" aria-hidden="true">
+            ${deckArtImgHtml(TROPHY_DECK_ART.src, TROPHY_DECK_ART.fallback)}
+          </div>
           <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--trophy">
-            ${cup}
+            ${deckArtImgHtml(TROPHY_DECK_ART.src, TROPHY_DECK_ART.fallback)}
           </div>
         </div>
       </div>
@@ -9474,17 +9534,20 @@
         return;
       }
       dealRoot.classList.add("is-seating");
-      card.classList.add("is-seating", "is-slot-horizontal");
+      void card.offsetWidth;
       requestAnimationFrame(() => {
-        void card.offsetWidth;
+        card.classList.add("is-seating");
       });
       window.setTimeout(() => {
+        card.classList.add("is-seat-swap");
         dealRoot.classList.remove("is-seating");
         card.classList.remove("is-seating", "is-dealt", "is-cycle-active");
-        card.classList.add("is-revealed", "is-settled");
+        card.classList.add("is-revealed", "is-settled", "is-slot-horizontal");
         layoutExploreGroup(dealRoot);
+        void card.offsetWidth;
+        requestAnimationFrame(() => card.classList.remove("is-seat-swap"));
         resolve();
-      }, 760);
+      }, 780);
     });
     const runExploreEventsStack = (dealRoot, card) => new Promise((resolve) => {
       const layers = [...card.querySelectorAll(".setup-deal-events-layer")];
@@ -10367,5 +10430,7 @@
   registerViewContext3({ activePlayer: activePlayer3, addTurnButtons: addTurnButtons2, appEl: appEl4, bindAttrAdjust: bindAttrAdjust2, bindChoices: bindChoices2, bindFieldChangeModal: bindFieldChangeModal2, bindMoveCostTurn: bindMoveCostTurn2, bindQuestForms: bindQuestForms2, bindResourceAdjust: bindResourceAdjust2, bindTrailForms: bindTrailForms2, escapeHtml: escapeHtml6, fightOptionsFor: fightOptionsFor2, go: go4, isSolo: isSolo4, nextPlayer: nextPlayer2, render: render4, resourcesTable: resourcesTable2, saveState: saveState4, schoolById: schoolById5, setTurn: setTurn2, state: state4, turnShell: turnShell2 });
   registerViewContext({ appEl: appEl4, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml6, go: go4, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo4, loadUiScale: loadUiScale2, render: render4, saveState: saveState4, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state4 });
   initScanZoom();
+  initCardArtFallback();
+  initCardHints();
   render4();
 })();

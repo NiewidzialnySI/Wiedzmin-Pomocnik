@@ -67,7 +67,7 @@ export function setupExploreDecksHtml({ settled = false } = {}) {
           const stackSize = d.kind === "events" ? 5 : COMMON_ACTION_DECK_STACK_SIZE;
           if (d.kind === "events") {
             return `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-events${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-events${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} — talia eksploracji. Karty z niej dociągasz podczas eksploracji w turze.">
           <div class="setup-deal-explore-unit setup-deal-explore-unit--events">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${exploreShuffleStackHtml(d.art, stackSize)}</div>
             <div class="setup-deal-events-pile">${exploreEventsLayersHtml()}</div>
@@ -75,7 +75,7 @@ export function setupExploreDecksHtml({ settled = false } = {}) {
         </div>`;
           }
           return `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} — talia eksploracji. Karty z niej dociągasz podczas eksploracji w turze.">
           <div class="setup-deal-explore-unit">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${exploreShuffleStackHtml(d.art, stackSize)}</div>
             ${exploreDeckFaceHtml(d.art, d.name)}
