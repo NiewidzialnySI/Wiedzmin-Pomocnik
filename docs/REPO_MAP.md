@@ -84,7 +84,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, registerViewContext:95, renderTurn:99
 
-## css/styles.css (8457 linii) — sekcje
+## css/styles.css (8529 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -152,6 +152,8 @@ buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, 
 - 8382: --- Bank złota i kości (u dołu po prawej): wygląd i wejście ---
 - 8415: --- Żetony obok mapy: obszary i potwory (wejście) ---
 - 8436: Żetony na kartach — te same obrazki co na planszy
+- 8463: Telefon: wskazówka kroku leży nad mapą na całą szerokość (nie zasłania mapy i nie jest ucinana)
+- 8516: Telefon: lista graczy (kolejność, rozdanie) — 2 kolumny, zawartość nie wystaje poza kafelek
 
 ## Inne
 
