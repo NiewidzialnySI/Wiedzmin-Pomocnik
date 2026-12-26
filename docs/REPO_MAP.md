@@ -8,7 +8,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | Plik | Linie | Opis (pierwszy komentarz) |
 |---|--:|---|
 | `js/app.js` | 4426 |  |
-| `js/board.js` | 1099 |  |
+| `js/board.js` | 1102 |  |
 | `js/content.js` | 688 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
 | `js/die-faces.js` | 28 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–VI). |
 | `js/explore-deck-prep.js` | 88 |  |
@@ -24,18 +24,17 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/map/compose-stage.js` | 43 |  |
 | `js/map/constants.js` | 23 | Wspólne wymiary flag / desek (jednostki viewBox SVG planszy stołu). |
 | `js/map/layers/card-slots.js` | 158 |  |
-| `js/map/layers/gold-dice.js` | 69 |  |
+| `js/map/layers/gold-dice.js` | 74 |  |
 | `js/map/layers/location-fight.js` | 47 |  |
 | `js/map/layers/monster-stacks.js` | 43 |  |
 | `js/map/layers/round-flags.js` | 27 |  |
-| `js/map/layers/terrain-art.js` | 143 |  |
-| `js/map/layers/wood-panel.js` | 31 | Drewniane deski po prawej — złączone z mapą. |
+| `js/map/layers/wood-panel.js` | 36 | Drewniane deski po prawej — złączone z mapą. |
 | `js/map/node-art.js` | 31 | Małe rysunki do węzłów mapy: znaki terenu na medalionie i sześciokąt żetonu potwora. |
 | `js/map/overlay-layer.js` | 59 |  |
 | `js/map/road-geometry.js` | 106 |  |
 | `js/map/shell-geometry.js` | 41 |  |
 | `js/map/slot-registry.js` | 20 | Semantyczne id pól na mapie (HTML overlay + SVG). |
-| `js/map/svg-defs.js` | 45 | Gradienty i clipPath planszy. |
+| `js/map/svg-defs.js` | 53 | Gradienty i clipPath planszy. |
 | `js/map/svg-projection.js` | 64 |  |
 | `js/map/wood-card-layout.js` | 82 | Górne pole prawej kolumny — wspólna talia akcji (romb). |
 | `js/player-board-action-deck.js` | 241 |  |
@@ -61,7 +60,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 loadUiScale:137, applyUiScale:147, defaultState:201, isSolo:225, normalizeState:229, locByIdSafe:339, loadState:343, saveState:357, hasContinueSave:372, formatSavedAt:376, continueSummaryParts:388, splashSchoolMedallionsHtml:404, leaveSplashThen:431, startNewAdventure:462, continueAdventure:481, goToTitle:492, ensureRoster:507, applySchoolStarts:541, schoolById:551, activePlayer:555, playerLabel:560, setPlayers:565, leavePanelThen:575, go:579, goBack:595, transitionRender:599, viewCtx:608, render:612, schoolIcon:633, playersLabel:638, exitDoorHtml:646, shell:682, schoolArtSrc:747, playerBoardStepIndex:752, finishPlayerBoardPrep:757, renderPlayerBoard:769, paintOrderItem:948, applyOrderRoster:976, renderOrder:1057, renderDeal:1182, escapeAttr:1218, leaveCoachThen:1261, setPoolDealCardCost:1291, mapBoardFaceBoundsEl:1303, syncZeroPoolPreviewToBoardFace:1310, ensureZeroPoolSlotPreviewHost:1322, addZeroPoolSlotHitArea:1341, poolPreviewCardImg:1362, bindPoolSlotPreviews:1369, bindZeroPoolSlotPreviews:1545, bindRestPoolSlotPreviews:1592, settleCoachDealRoot:1608, coachDealBuilders:1638, startingMonsterLevels:1673, demoMonsterSetupRows:1680, ensureCoachSvgExtras:1696, syncCoachScreenMods:1716, applyCoachPhaseDom:1735, softSetCoachPhase:1824, dealSettledClass:1831, dealRootClass:1835, setupDeckCoachCopy:1839, setupDeckCoachTitle:1919, setupDiePipsHtml:1932, setupAreaTokensOnCardsHtml:1937, setupMonsterSpawnHtml:1954, setupGoldDiceHtml:1980, setupLocFightHtml:2005, setupMonsterStacksHtml:2043, deckArtImgHtml:2070, setupElixirDeckHtml:2087, setupTrophyDeckHtml:2103, applyMainDeckLandedState:2119, settleMainDeckRoot:2136, snapMainDeckToSlot:2144, resetMainDeckCycle:2163, setupMainDeckStackHtml:2196, setupDealCardsHtml:2214, renderSetup:2250, bindSetupDeckCoach:2569, escapeHtml:3962, turnShell:3969, setTurn:4014, nextPlayer:4051, soloTurnBadgeHtml:4064, bindSoloTurnCounter:4078, setupMonstersStepActive:4089, refreshSetupMonstersDom:4097, afterMonsterBoardChange:4120, bindSetupMonsterMapClicks:4126, bindMonsterPanelControls:4138, bindChoices:4193, fightOptionsFor:4217, bindMovePick:4225, bindMoveCostTurn:4234, finishMoveTo:4256, proceedAfterFieldConfirm:4261, bindResourceAdjust:4267, bindAttrAdjust:4282, bindTrailForms:4308, bindFieldChangeModal:4331, bindQuestForms:4353, addTurnButtons:4388, resourcesTable:4405
 
 ### js/board.js
-defaultBoard:47, noteReputationClaim:71, ensureReputationClaims:85, monsterAt:110, monstersList:116, locationsForTerrain:131, monsterOccupyingTerrain:142, setMonsterForTerrain:155, cycleMonsterTerrain:190, setMonsterTerrainByNumber:202, setMonsterTerrainLevel:221, sanitizeMonstersUniqueTerrain:236, monsterEncounterHtml:265, normalizeMonsterLevel:285, nextMonsterLevelAfterDefeat:294, monsterFightOutcomePlan:304, monsterSpawnSlotHtml:390, monstersPanelHtml:419, ensurePlayerTrack:479, handAfterFatigue:499, phase3DrawHint:507, escapeXml:526, mapSvgHtml:544, schoolRepFill:740, reputationTrackSvg:748, bindMapLocPopup:816, mapToolbarHtml:854, escapeHtml:858, terrainIcon:865, selectedLocPanel:872, movePromptHtml:940, playerTrackerHtml:953
+mapArtHref:32, defaultBoard:51, noteReputationClaim:75, ensureReputationClaims:89, monsterAt:114, monstersList:120, locationsForTerrain:135, monsterOccupyingTerrain:146, setMonsterForTerrain:159, cycleMonsterTerrain:194, setMonsterTerrainByNumber:206, setMonsterTerrainLevel:225, sanitizeMonstersUniqueTerrain:240, monsterEncounterHtml:269, normalizeMonsterLevel:289, nextMonsterLevelAfterDefeat:298, monsterFightOutcomePlan:308, monsterSpawnSlotHtml:394, monstersPanelHtml:423, ensurePlayerTrack:483, handAfterFatigue:503, phase3DrawHint:511, escapeXml:530, mapSvgHtml:548, schoolRepFill:743, reputationTrackSvg:751, bindMapLocPopup:819, mapToolbarHtml:857, escapeHtml:861, terrainIcon:868, selectedLocPanel:875, movePromptHtml:943, playerTrackerHtml:956
 
 ### js/content.js
 buildSetupSteps:76, buildSoloSetupSteps:81, escapeLite:178, buildMultiSetupSteps:185, buildMonsterSetupHtml:258, buildPlayerSetupStep:276, buildPlayerBoardSteps:313, phase1AfterMove:373, phase2Choices:402, fightBranchHtml:441, fightMonster:461, meditate:545, explore:566, phase3:589, quickRef:660
@@ -84,7 +83,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, registerViewContext:95, renderTurn:99
 
-## css/styles.css (8529 linii) — sekcje
+## css/styles.css (8535 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -154,6 +153,7 @@ buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, 
 - 8436: Żetony na kartach — te same obrazki co na planszy
 - 8463: Telefon: wskazówka kroku leży nad mapą na całą szerokość (nie zasłania mapy i nie jest ucinana)
 - 8516: Telefon: lista graczy (kolejność, rozdanie) — 2 kolumny, zawartość nie wystaje poza kafelek
+- 8530: Własna ilustracja planszy zawiera drogi — wektorowe pokazujemy tylko jako podświetlenie ruchu.
 
 ## Inne
 

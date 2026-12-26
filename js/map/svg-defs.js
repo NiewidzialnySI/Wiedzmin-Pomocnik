@@ -37,6 +37,14 @@ export function mapSvgDefsHtml(uid) {
               <stop offset="45%" stop-color="rgba(255,230,190,0)"/>
               <stop offset="100%" stop-color="rgba(30,18,8,0.18)"/>
             </linearGradient>
+            <filter id="${uid}-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.03 0.55" numOctaves="3" seed="7" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.09  0 0 0 0 0.04  1.5 0 0 0 -0.55"/>
+            </filter>
+            <filter id="${uid}-grain2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.01 0.16" numOctaves="2" seed="21" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.68  0 0 0 0 0.4  1.2 0 0 0 -0.55"/>
+            </filter>
             <clipPath id="${uid}-shell">
               <path d="${boardShellPath()}"/>
             </clipPath>

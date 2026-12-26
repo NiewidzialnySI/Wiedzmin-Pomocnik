@@ -8526,3 +8526,9 @@ summary.monster-terrain-head {
   .order-item .action-cards,
   .order-item .gold-coins { max-width: 100%; overflow: hidden; }
 }
+
+/* Własna ilustracja planszy zawiera drogi — wektorowe pokazujemy tylko jako podświetlenie ruchu. */
+.map-board-united .map-road-under:not(.map-road-lit),
+.map-board-united .map-road:not(.map-road-lit) {
+  opacity: 0;
+}

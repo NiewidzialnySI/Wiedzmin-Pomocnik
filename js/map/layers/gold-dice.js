@@ -60,8 +60,13 @@ export function goldBankAndDiceSvg() {
     })
     .join("");
 
+  /* Na telefonie bank i kości są powiększone (skala wokół prawego górnego rogu strefy). */
+  const k = typeof window !== "undefined" && window.innerWidth <= 760 ? 1.4 : 1;
+  const ox = woodX + woodW;
+  const oy = baseY;
+  const scaleAttr = k === 1 ? "" : ` transform="translate(${ox} ${oy}) scale(${k}) translate(${-ox} ${-oy})"`;
   return `
-    <g class="map-gold-dice-setup" data-map-layer="gold-dice" aria-label="Bank złota i kości">
+    <g class="map-gold-dice-setup" data-map-layer="gold-dice" aria-label="Bank złota i kości"${scaleAttr}>
       <g class="map-dice-tray" data-slot="dice-tray" data-map-slot="${MAP_SLOT.DICE_TRAY}" aria-label="Kości do gry">${dice}</g>
       <g class="map-gold-bank" data-slot="gold-bank" data-map-slot="${MAP_SLOT.GOLD_BANK}" aria-label="Bank złota">${golds}</g>
     </g>`;

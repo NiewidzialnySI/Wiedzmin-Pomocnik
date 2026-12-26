@@ -28,7 +28,11 @@ import { roundFlagSvg } from "./map/layers/round-flags.js";
 import { monsterLevelStacksSvg } from "./map/layers/monster-stacks.js";
 import { locationTokensAndFightDeckSvg } from "./map/layers/location-fight.js";
 import { goldBankAndDiceSvg } from "./map/layers/gold-dice.js";
-import { terrainArtSvg } from "./map/layers/terrain-art.js";
+/** Własna ilustracja planszy (100×85 jednostek mapy); mniejszy plik na telefonie. */
+function mapArtHref() {
+  const narrow = typeof window !== "undefined" && window.innerWidth <= 760;
+  return narrow ? "img/map/mapa-telefon.webp" : "img/map/mapa-komputer.webp";
+}
 import { roadPathD, seaRoutePaths } from "./map/road-geometry.js";
 import { terrainGlyphSvg, hexPath } from "./map/node-art.js";
 
@@ -700,9 +704,8 @@ export function mapSvgHtml(
           ${mapSvgDefsHtml(uid)}
           <g class="map-board-united" clip-path="url(#${uid}-shell)">
             <g class="map-land" data-map-layer="land">
-              <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-land)"/>
-              <rect class="map-board-face-mist" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-mist)" pointer-events="none"/>
-              ${terrainArtSvg(uid)}
+              <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="#2d4a2e"/>
+              <image class="map-board-art" href="${mapArtHref()}" x="0" y="0" width="100" height="85" preserveAspectRatio="none" pointer-events="none"/>
               <g class="map-sea-routes">${seaRoutes}</g>
               <g class="map-roads-under">${roadsUnder}</g>
               <g class="map-roads">${roads}</g>
