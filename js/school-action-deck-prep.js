@@ -18,7 +18,17 @@ export const COMMON_ACTION_DECK_BACK_SRC = "./img/cards/action/common-back.png";
 export const COMMON_ACTION_DECK_CARD_COUNT = 90;
 /** Ile kart w animacji tasowania na ekranie coacha. */
 export const COMMON_ACTION_DECK_STACK_SIZE = 7;
-export const COMMON_ACTION_DECK_ASSET_V = "3";
+export const COMMON_ACTION_DECK_ASSET_V = "4";
+
+/** Skany awersów wspólnej talii (./img/cards/action/by-cost/koszt-{n}-{wariant}.png). */
+export const COMMON_ACTION_FACE_VARIANTS = { 0: 4, 1: 1, 2: 2 };
+
+export function commonActionCardFaceSrc(cost, dealIndex = 0) {
+  const c = Math.max(0, Math.min(9, Number(cost) || 0));
+  const count = COMMON_ACTION_FACE_VARIANTS[c] ?? 1;
+  const variant = (Math.abs(Number(dealIndex) || 0) % count) + 1;
+  return `./img/cards/action/by-cost/koszt-${c}-${variant}.png`;
+}
 
 /**
  * Lewy pas na talię na planszetka-mat (pionowe wycięcie przy tarczy / lewej krawędzi).
