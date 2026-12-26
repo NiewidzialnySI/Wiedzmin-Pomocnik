@@ -1249,9 +1249,9 @@ const SETUP_POOL_REST_SLOTS = [9, 8, 7];
 const SETUP_POOL_REST_DEAL_COSTS = [1, 2, 1];
 /** Lewa kolumna 6 pól — od dołu: zdarzenia, ostępy, miasta */
 const SETUP_EXPLORE_DECKS = [
-  { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.png" },
-  { slot: 4, id: "wilds", name: "Dzikie ostępy", art: "./img/explore/wilds.png" },
-  { slot: 5, id: "events", name: "Zdarzenia", art: "./img/explore/events.png" },
+  { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.webp" },
+  { slot: 4, id: "wilds", name: "Dzikie ostępy", art: "./img/explore/wilds.webp" },
+  { slot: 5, id: "events", name: "Zdarzenia", art: "./img/explore/events.webp" },
 ];
 const SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
 
@@ -2853,8 +2853,10 @@ function bindSetupDeckCoach(phase = 0) {
       card.style.setProperty("--h1", `${landH}px`);
       card.style.setProperty("--x0", `${x0Base + fanX}px`);
       card.style.setProperty("--y0", `${y0Base + fanY}px`);
-      card.style.setProperty("--x-enter", `${x0Base + fanX - portraitW - 96}px`);
-      card.style.setProperty("--y-enter", `${y0Base + fanY}px`);
+      /* Wjazd z lewej tylko tyle, ile jest miejsca w warstwie — karta nie wychodzi poza ekran (na telefonie byłby widoczny sam róg). */
+      const enterShift = Math.max(0, Math.min(96, x0Base + fanX - 2));
+      card.style.setProperty("--x-enter", `${x0Base + fanX - enterShift}px`);
+      card.style.setProperty("--y-enter", `${y0Base + fanY + 14}px`);
       card.style.setProperty("--x1", `${x1}px`);
       card.style.setProperty("--y1", `${y1}px`);
       card.style.setProperty("--x1-fly", `${x1 + landW / 2 - portraitW / 2}px`);
@@ -3248,8 +3250,10 @@ function bindSetupDeckCoach(phase = 0) {
       card.style.setProperty("--h1", `${landH}px`);
       card.style.setProperty("--x0", `${x0Base + fanX}px`);
       card.style.setProperty("--y0", `${y0Base + fanY}px`);
-      card.style.setProperty("--x-enter", `${x0Base + fanX - portraitW - 96}px`);
-      card.style.setProperty("--y-enter", `${y0Base + fanY}px`);
+      /* Wjazd z lewej tylko tyle, ile jest miejsca w warstwie — karta nie wychodzi poza ekran (na telefonie byłby widoczny sam róg). */
+      const enterShift = Math.max(0, Math.min(96, x0Base + fanX - 2));
+      card.style.setProperty("--x-enter", `${x0Base + fanX - enterShift}px`);
+      card.style.setProperty("--y-enter", `${y0Base + fanY + 14}px`);
       card.style.setProperty("--x1", `${x1}px`);
       card.style.setProperty("--y1", `${y1}px`);
       card.style.setProperty("--x1-fly", `${x1 + landW / 2 - portraitW / 2}px`);
@@ -3273,10 +3277,7 @@ function bindSetupDeckCoach(phase = 0) {
       } else {
         /* Czekające talie poza sceną — nie nakładają się na tasowanie (np. zdarzenia nad miastami). */
         card.style.zIndex = "2";
-        card.style.setProperty(
-          "--x0",
-          `${x0Base + fanX - portraitW - 160}px`
-        );
+        card.style.setProperty("--x0", `${x0Base + fanX}px`);
         card.style.setProperty("--y0", `${y0Base + fanY}px`);
       }
     });

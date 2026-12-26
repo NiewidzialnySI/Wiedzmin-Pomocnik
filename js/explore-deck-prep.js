@@ -1,12 +1,11 @@
 import { COMMON_ACTION_DECK_STACK_SIZE } from "./school-action-deck-prep.js";
 
 export const EXPLORE_DECK_ASSET_V = "1";
-export const SETUP_EXPLORE_EVENTS_LAYERS = 3;
 
 export const EXPLORE_DECK_ART = {
-  city: "./img/explore/city.png",
-  wilds: "./img/explore/wilds.png",
-  events: "./img/explore/events.png",
+  city: "./img/explore/city.webp",
+  wilds: "./img/explore/wilds.webp",
+  events: "./img/explore/events.webp",
 };
 
 /** Stos przy tasowaniu — okładka danej talii (miasta / ostępy / zdarzenia), nie talia akcji. */
@@ -34,22 +33,6 @@ function exploreDeckFaceHtml(artSrc, name) {
     </div>`;
 }
 
-function exploreEventsLayersHtml() {
-  const src = EXPLORE_DECK_ART.events;
-  const v = EXPLORE_DECK_ASSET_V;
-  const layers = SETUP_EXPLORE_EVENTS_LAYERS;
-  return Array.from(
-    { length: layers },
-    (_, i) => `
-      <div class="setup-deal-events-layer" data-layer="${i}" style="--layer-i: ${i}">
-        <div class="setup-deal-events-layer__inner">
-          <img src="${src}?v=${v}" alt="" decoding="async" />
-          <span class="setup-deal-events-layer__tag">${i + 1}</span>
-        </div>
-      </div>`
-  ).join("");
-}
-
 /**
  * Trzy talie eksploracji na lewej kolumnie (miasta, ostępy, stos zdarzeń).
  */
@@ -58,22 +41,13 @@ export function setupExploreDecksHtml({ settled = false } = {}) {
   const decks = [
     { deal: 0, id: "city", slot: 3, name: "Miasta", art: EXPLORE_DECK_ART.city, kind: "deck" },
     { deal: 1, id: "wilds", slot: 4, name: "Dzikie ostępy", art: EXPLORE_DECK_ART.wilds, kind: "deck" },
-    { deal: 2, id: "events", slot: 5, name: "Zdarzenia", art: EXPLORE_DECK_ART.events, kind: "events" },
+    { deal: 2, id: "events", slot: 5, name: "Zdarzenia", art: EXPLORE_DECK_ART.events, kind: "deck" },
   ];
   return `
     <div class="setup-deal setup-deal--explore${settled ? " is-ready is-settled-layer is-positioned" : ""}" id="setup-deal-explore" aria-hidden="true">
       ${decks
         .map((d) => {
-          const stackSize = d.kind === "events" ? 5 : COMMON_ACTION_DECK_STACK_SIZE;
-          if (d.kind === "events") {
-            return `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-events${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} — talia eksploracji. Karty z niej dociągasz podczas eksploracji w turze.">
-          <div class="setup-deal-explore-unit setup-deal-explore-unit--events">
-            <div class="setup-deal-explore-shuffle" aria-hidden="true">${exploreShuffleStackHtml(d.art, stackSize)}</div>
-            <div class="setup-deal-events-pile">${exploreEventsLayersHtml()}</div>
-          </div>
-        </div>`;
-          }
+          const stackSize = COMMON_ACTION_DECK_STACK_SIZE;
           return `
         <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} — talia eksploracji. Karty z niej dociągasz podczas eksploracji w turze.">
           <div class="setup-deal-explore-unit">
@@ -84,4 +58,13 @@ export function setupExploreDecksHtml({ settled = false } = {}) {
         })
         .join("")}
     </div>`;
+}
+
+/** Okładki talii są małe (WebP), ale i tak ładujemy je z wyprzedzeniem, żeby animacja nie startowała z pustymi kartami. */
+if (typeof Image !== "undefined") {
+  Object.values(EXPLORE_DECK_ART).forEach((src) => {
+    const img = new Image();
+    img.src = `${src}?v=${EXPLORE_DECK_ASSET_V}`;
+    img.decode?.().catch(() => {});
+  });
 }

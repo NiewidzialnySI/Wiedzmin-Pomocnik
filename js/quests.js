@@ -33,7 +33,7 @@ export function exploreDeckChooserHtml({ selected = null } = {}) {
           <button type="button" class="explore-card ${selected === "wilds" ? "active" : ""}" data-explore-deck="wilds" aria-label="Dzikie ostępy" aria-pressed="${
             selected === "wilds" ? "true" : "false"
           }">
-            <img src="./img/explore/wilds.png" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <img src="./img/explore/wilds.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
           </button>
           <span class="explore-card-label"><strong>Dzikie ostępy</strong></span>
         </div>
@@ -41,7 +41,7 @@ export function exploreDeckChooserHtml({ selected = null } = {}) {
           <button type="button" class="explore-card ${selected === "city" ? "active" : ""}" data-explore-deck="city" aria-label="Miasto" aria-pressed="${
             selected === "city" ? "true" : "false"
           }">
-            <img src="./img/explore/city.png" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <img src="./img/explore/city.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
           </button>
           <span class="explore-card-label"><strong>Miasto</strong></span>
         </div>

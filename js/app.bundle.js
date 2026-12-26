@@ -4113,13 +4113,13 @@
       <div class="explore-card-grid" role="group" aria-label="Talia eksploracji">
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "wilds" ? "active" : ""}" data-explore-deck="wilds" aria-label="Dzikie ost\u0119py" aria-pressed="${selected === "wilds" ? "true" : "false"}">
-            <img src="./img/explore/wilds.png" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <img src="./img/explore/wilds.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
           </button>
           <span class="explore-card-label"><strong>Dzikie ost\u0119py</strong></span>
         </div>
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "city" ? "active" : ""}" data-explore-deck="city" aria-label="Miasto" aria-pressed="${selected === "city" ? "true" : "false"}">
-            <img src="./img/explore/city.png" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <img src="./img/explore/city.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
           </button>
           <span class="explore-card-label"><strong>Miasto</strong></span>
         </div>
@@ -6499,11 +6499,10 @@
 
   // js/explore-deck-prep.js
   var EXPLORE_DECK_ASSET_V = "1";
-  var SETUP_EXPLORE_EVENTS_LAYERS = 3;
   var EXPLORE_DECK_ART = {
-    city: "./img/explore/city.png",
-    wilds: "./img/explore/wilds.png",
-    events: "./img/explore/events.png"
+    city: "./img/explore/city.webp",
+    wilds: "./img/explore/wilds.webp",
+    events: "./img/explore/events.webp"
   };
   function exploreShuffleStackHtml(artSrc, stackSize = COMMON_ACTION_DECK_STACK_SIZE) {
     const v = EXPLORE_DECK_ASSET_V;
@@ -6527,41 +6526,17 @@
       </div>
     </div>`;
   }
-  function exploreEventsLayersHtml() {
-    const src = EXPLORE_DECK_ART.events;
-    const v = EXPLORE_DECK_ASSET_V;
-    const layers = SETUP_EXPLORE_EVENTS_LAYERS;
-    return Array.from(
-      { length: layers },
-      (_, i) => `
-      <div class="setup-deal-events-layer" data-layer="${i}" style="--layer-i: ${i}">
-        <div class="setup-deal-events-layer__inner">
-          <img src="${src}?v=${v}" alt="" decoding="async" />
-          <span class="setup-deal-events-layer__tag">${i + 1}</span>
-        </div>
-      </div>`
-    ).join("");
-  }
   function setupExploreDecksHtml({ settled = false } = {}) {
     const done = settled ? " is-dealt is-revealed is-settled is-slot-horizontal" : "";
     const decks = [
       { deal: 0, id: "city", slot: 3, name: "Miasta", art: EXPLORE_DECK_ART.city, kind: "deck" },
       { deal: 1, id: "wilds", slot: 4, name: "Dzikie ost\u0119py", art: EXPLORE_DECK_ART.wilds, kind: "deck" },
-      { deal: 2, id: "events", slot: 5, name: "Zdarzenia", art: EXPLORE_DECK_ART.events, kind: "events" }
+      { deal: 2, id: "events", slot: 5, name: "Zdarzenia", art: EXPLORE_DECK_ART.events, kind: "deck" }
     ];
     return `
     <div class="setup-deal setup-deal--explore${settled ? " is-ready is-settled-layer is-positioned" : ""}" id="setup-deal-explore" aria-hidden="true">
       ${decks.map((d) => {
-      const stackSize = d.kind === "events" ? 5 : COMMON_ACTION_DECK_STACK_SIZE;
-      if (d.kind === "events") {
-        return `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-events${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} \u2014 talia eksploracji. Karty z niej doci\u0105gasz podczas eksploracji w turze.">
-          <div class="setup-deal-explore-unit setup-deal-explore-unit--events">
-            <div class="setup-deal-explore-shuffle" aria-hidden="true">${exploreShuffleStackHtml(d.art, stackSize)}</div>
-            <div class="setup-deal-events-pile">${exploreEventsLayersHtml()}</div>
-          </div>
-        </div>`;
-      }
+      const stackSize = COMMON_ACTION_DECK_STACK_SIZE;
       return `
         <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} \u2014 talia eksploracji. Karty z niej doci\u0105gasz podczas eksploracji w turze.">
           <div class="setup-deal-explore-unit">
@@ -6571,6 +6546,14 @@
         </div>`;
     }).join("")}
     </div>`;
+  }
+  if (typeof Image !== "undefined") {
+    Object.values(EXPLORE_DECK_ART).forEach((src) => {
+      const img = new Image();
+      img.src = `${src}?v=${EXPLORE_DECK_ASSET_V}`;
+      img.decode?.().catch(() => {
+      });
+    });
   }
 
   // js/zoom.js
@@ -7651,9 +7634,9 @@
   var SETUP_POOL_REST_SLOTS = [9, 8, 7];
   var SETUP_POOL_REST_DEAL_COSTS = [1, 2, 1];
   var SETUP_EXPLORE_DECKS = [
-    { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.png" },
-    { slot: 4, id: "wilds", name: "Dzikie ost\u0119py", art: "./img/explore/wilds.png" },
-    { slot: 5, id: "events", name: "Zdarzenia", art: "./img/explore/events.png" }
+    { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.webp" },
+    { slot: 4, id: "wilds", name: "Dzikie ost\u0119py", art: "./img/explore/wilds.webp" },
+    { slot: 5, id: "events", name: "Zdarzenia", art: "./img/explore/events.webp" }
   ];
   var SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
   var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck", "map-pawns"]);
@@ -8953,8 +8936,9 @@
         card.style.setProperty("--h1", `${landH}px`);
         card.style.setProperty("--x0", `${x0Base + fanX}px`);
         card.style.setProperty("--y0", `${y0Base + fanY}px`);
-        card.style.setProperty("--x-enter", `${x0Base + fanX - portraitW - 96}px`);
-        card.style.setProperty("--y-enter", `${y0Base + fanY}px`);
+        const enterShift = Math.max(0, Math.min(96, x0Base + fanX - 2));
+        card.style.setProperty("--x-enter", `${x0Base + fanX - enterShift}px`);
+        card.style.setProperty("--y-enter", `${y0Base + fanY + 14}px`);
         card.style.setProperty("--x1", `${x1}px`);
         card.style.setProperty("--y1", `${y1}px`);
         card.style.setProperty("--x1-fly", `${x1 + landW / 2 - portraitW / 2}px`);
@@ -9296,8 +9280,9 @@
         card.style.setProperty("--h1", `${landH}px`);
         card.style.setProperty("--x0", `${x0Base + fanX}px`);
         card.style.setProperty("--y0", `${y0Base + fanY}px`);
-        card.style.setProperty("--x-enter", `${x0Base + fanX - portraitW - 96}px`);
-        card.style.setProperty("--y-enter", `${y0Base + fanY}px`);
+        const enterShift = Math.max(0, Math.min(96, x0Base + fanX - 2));
+        card.style.setProperty("--x-enter", `${x0Base + fanX - enterShift}px`);
+        card.style.setProperty("--y-enter", `${y0Base + fanY + 14}px`);
         card.style.setProperty("--x1", `${x1}px`);
         card.style.setProperty("--y1", `${y1}px`);
         card.style.setProperty("--x1-fly", `${x1 + landW / 2 - portraitW / 2}px`);
@@ -9318,10 +9303,7 @@
           card.style.zIndex = "58";
         } else {
           card.style.zIndex = "2";
-          card.style.setProperty(
-            "--x0",
-            `${x0Base + fanX - portraitW - 160}px`
-          );
+          card.style.setProperty("--x0", `${x0Base + fanX}px`);
           card.style.setProperty("--y0", `${y0Base + fanY}px`);
         }
       });
