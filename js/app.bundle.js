@@ -8,7 +8,7 @@
     return `<span class="ico ico-terrain ${className}" aria-hidden="true"><img class="ico-img" src="./img/terrain/${file}.png" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
   }
   function schoolPng(file, className, size = 28) {
-    const src = `./img/schools/${file}.${file === "mantikora" ? "png" : "webp"}?v=11`;
+    const src = `./img/schools/${file}.webp?v=11`;
     return `<span class="ico ico-school-img ${className}" aria-hidden="true"><img class="ico-img" src="${src}" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
   }
   function actionPng(file, className = "", { width = 72, height = 28 } = {}) {
@@ -515,7 +515,7 @@
   function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
     const col = SCHOOL_COLOR[sid] || "#b8923e";
     const steps = [
-      { id: "board", ico: `<img src="./img/schools/${sid}.${sid === "mantikora" ? "png" : "webp"}" alt="" />`, label: "Planszetka" },
+      { id: "board", ico: `<img src="./img/schools/${sid}.webp" alt="" />`, label: "Planszetka" },
       { id: "cubes", ico: `<i class="pc-mini-cube"></i>`, label: "5 znacznik\xF3w" },
       { id: "shield", ico: `<i class="pc-mini-shield">1</i>`, label: "Tarcza na 1" },
       ...schoolTrophies > 0 ? [{ id: "trophies", ico: `<img src="./img/cards/trophy-back.webp" alt="" />`, label: `${schoolTrophies} trofea` }] : [],
@@ -537,7 +537,7 @@
     return `
   <div class="pc" style="--pc-col:${col}" data-pc-steps="${steps.map((s) => s.id).join(",")}">
     <header class="pc-head">
-      <img class="pc-head__medal" src="./img/schools/${sid}.${sid === "mantikora" ? "png" : "webp"}" alt="" />
+      <img class="pc-head__medal" src="./img/schools/${sid}.webp" alt="" />
       <div class="pc-head__who"><strong>Uk\u0142ada: ${who}</strong><span>${esc(schoolName)}${solo ? " \xB7 solo" : ` \xB7 ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
       <span class="pc-head__count"><b data-pc-done>0</b>/${steps.length}</span>
       <button type="button" class="pc-help-btn" data-pc-help aria-label="Zasady">?</button>
@@ -959,7 +959,7 @@
   `;
   }
   function schoolMedalSrc(id) {
-    return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
+    return `./img/schools/${id}.webp?v=11`;
   }
   function prepTile(imgHtml, caption, { wide = false } = {}) {
     return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
@@ -6565,7 +6565,7 @@
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
   function schoolArtSrc2(id) {
-    return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
+    return `./img/schools/${id}.webp?v=11`;
   }
   function dealItemHtml(player, index, playerCount) {
     const res = startResourcesFor(playerCount, index);
@@ -6691,7 +6691,7 @@
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
   function medalSrc(id) {
-    return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
+    return `./img/schools/${id}.webp?v=11`;
   }
   function mapPawnsPrepPanelHtml({ roster }) {
     const chips = (roster || []).map((p, i) => {
@@ -7437,7 +7437,7 @@
       ([id, label], i) => `
         <li class="splash-medal" style="--i:${i}">
           <span class="splash-medal-disc splash-medal-disc--${id}">
-            <img class="school-art school-art--${id}" src="./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11" alt="" width="96" height="96" decoding="async" />
+            <img class="school-art school-art--${id}" src="./img/schools/${id}.webp?v=11" alt="" width="96" height="96" decoding="async" />
           </span>
           <span>${label}</span>
         </li>`
@@ -7716,7 +7716,7 @@
     });
   }
   function schoolArtSrc3(id) {
-    return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
+    return `./img/schools/${id}.webp?v=11`;
   }
   function playerBoardStepIndex(steps, stepId) {
     const i = steps.findIndex((s) => s.id === stepId);
