@@ -14,7 +14,7 @@ function schoolById(id) {
 }
 
 function schoolArtSrc(id) {
-  return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  return `./img/schools/${id}.${id === "mantikora" ? "png" : "webp"}?v=11`;
 }
 
 function dealItemHtml(player, index, playerCount) {
