@@ -615,7 +615,7 @@
         <ol class="checklist">
           <li><strong>Zamiast 3\xD7 poziom I:</strong> dobierz <strong>po 1 \u017Cetonie</strong> z wierzchu stos\xF3w <strong>I, II i III</strong>.</li>
           <li>Odkryj \u017Cetony \u2192 przenie\u015B na obszary z \u017Ceton\xF3w obszar\xF3w \u2192 dopasuj karty potwor\xF3w.</li>
-          <li><strong>W helperze:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z \u017Cetonu (strza\u0142ki albo wpisz) i ustaw poziom \u2014 potem w fazie II walka opcjonalna po wej\u015Bciu.</li>
+          <li><strong>W poradniku:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z \u017Cetonu (strza\u0142ki albo wpisz) i ustaw poziom \u2014 potem w fazie II walka opcjonalna po wej\u015Bciu.</li>
         </ol>
         <p class="note">Jeden potw\xF3r na teren (las / g\xF3ry / woda).</p>
       `
@@ -638,7 +638,7 @@
         title: player ? `Tw\xF3j wied\u017Amin (${escapeLite(player.name)})` : "Tw\xF3j wied\u017Amin",
         body: `
         <ol class="checklist">
-          <li><strong>1.</strong> We\u017A planszetk\u0119 szko\u0142y, kt\xF3r\u0105 wybra\u0142e\u015B w helperze (albo inn\u0105 \u2014 zaktualizuj potem w zak\u0142adce Gracze).</li>
+          <li><strong>1.</strong> We\u017A planszetk\u0119 szko\u0142y, kt\xF3r\u0105 wybra\u0142e\u015B w poradniku (albo inn\u0105 \u2014 zaktualizuj potem w zak\u0142adce Gracze).</li>
           <li><strong>2.</strong> \u017Beton reputacji szko\u0142y na 0 na torze reputacji.</li>
           <li><strong>3.</strong> Figurka na obszarze <strong>swojej szko\u0142y</strong>.</li>
           <li><strong>4.</strong> 5 znacznik\xF3w na najni\u017Cszych polach atrybut\xF3w + poziomu wied\u017Amina.</li>
@@ -660,7 +660,7 @@
           <li>Zdoby\u0107 <strong>3 trofea za pokonane potwory</strong> (nie odp\u0119dzone).</li>
           <li>Zdoby\u0107 <strong>odkryte trofeum atrybutu</strong> z przygotowania (medytacja przy V).</li>
         </ol>
-        <p class="warn">Trofeum atrybutu <strong>nie mo\u017Ce by\u0107 ostatnim</strong> \u2014 najpierw medytacja, potem 3. potw\xF3r. Po wygranej wynik liczysz wg tabeli (zale\u017Cnie od liczby tur z helpera).</p>
+        <p class="warn">Trofeum atrybutu <strong>nie mo\u017Ce by\u0107 ostatnim</strong> \u2014 najpierw medytacja, potem 3. potw\xF3r. Po wygranej wynik liczysz wg tabeli (zale\u017Cnie od liczby tur z poradnika).</p>
         <h3>Tabela wyniku po wygranej</h3>
         ${SOLO_SCORE_TABLE}
       `
@@ -754,7 +754,7 @@
       <li><strong>2.</strong> \u017Betony: stosy I / II / III (zakryte, pomieszane).</li>
       ${special2}
       <li><strong>4\u20136.</strong> Odkryj \u2192 przenie\u015B na obszary \u2192 dopasuj karty.</li>
-      <li><strong>W helperze:</strong> 3 ikony terenu \u2192 numer obszaru z \u017Cetonu + poziom (<strong>max 1 na teren</strong>).</li>
+      <li><strong>W poradniku:</strong> 3 ikony terenu \u2192 numer obszaru z \u017Cetonu + poziom (<strong>max 1 na teren</strong>).</li>
       <li><strong>7.</strong> Potasuj karty walki potwor\xF3w.</li>
     </ol>
   `;
@@ -772,7 +772,7 @@
       body: `
       <p class="lead">Teraz przygotowuje si\u0119:${named} (${label})${isFirst ? " \u2014 wybiera wied\u017Amina jako ostatni" : ""}.</p>
       <ol class="checklist">
-        <li><strong>1. Planszetka:</strong> ${rosterEntry ? `We\u017A szko\u0142\u0119 przypisan\u0105 w helperze (albo zgodnie z wyborem przy stole).` : isLastPrep && playerCount === 5 ? "Bierze ostatni\u0105 niewybran\u0105." : "Wybiera; potem los 2 z niewybranych, zatrzymuje 1."}</li>
+        <li><strong>1. Planszetka:</strong> ${rosterEntry ? `We\u017A szko\u0142\u0119 przypisan\u0105 w poradniku (albo zgodnie z wyborem przy stole).` : isLastPrep && playerCount === 5 ? "Bierze ostatni\u0105 niewybran\u0105." : "Wybiera; potem los 2 z niewybranych, zatrzymuje 1."}</li>
         <li><strong>2.</strong> \u017Beton reputacji na 0.</li>
         <li><strong>3.</strong> Figurka na obszarze swojej szko\u0142y.</li>
         <li><strong>4.</strong> 5 znacznik\xF3w na torach atrybut\xF3w + poziomu.</li>
@@ -876,7 +876,7 @@
         <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
         <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Sam czytasz kart\u0119 ostro\u017Cnie</span></button>
       </div>
-      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: \u201Emo\u017Cesz walczy\u0107\u201D). W solo nie ma walki z innymi wied\u017Aminami. Bez celu walki i bez medytacji helper idzie do eksploracji.</p>
+      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: \u201Emo\u017Cesz walczy\u0107\u201D). W solo nie ma walki z innymi wied\u017Aminami. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
     `;
     }
     return `
@@ -886,7 +886,7 @@
       <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
       <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Miasto albo dzikie ost\u0119py</span></button>
     </div>
-    <p class="note">Walka jest <strong>opcjonalna</strong> \u2014 nawet z potworem na polu mo\u017Cesz wybra\u0107 medytacj\u0119 albo eksploracj\u0119. Bez celu walki i bez medytacji helper idzie do eksploracji.</p>
+    <p class="note">Walka jest <strong>opcjonalna</strong> \u2014 nawet z potworem na polu mo\u017Cesz wybra\u0107 medytacj\u0119 albo eksploracj\u0119. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
   `;
   }
   function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "" } = {}) {
@@ -1064,7 +1064,7 @@
            <li>Atak potwora: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</li>
            <li>Po zabiciu: bez nowego potwora; po odp\u0119dzeniu: nowy tego poziomu.</li>
            <li>Faza III: kupno nie z prawego skraju \u2192 odrzu\u0107 praw\u0105 kart\u0119 puli.</li>
-           <li>Wygrana: 3 pokonane + trofeum atrybutu; helper liczy tury.</li>
+           <li>Wygrana: 3 pokonane + trofeum atrybutu; poradnik liczy tury.</li>
          </ul>
          <h3>Wynik solo</h3>
          ${SOLO_SCORE_TABLE}
@@ -3073,7 +3073,7 @@
       ${loc.actionKey ? `<div class="loc-action-icon">${actionIconHtml(loc.actionKey, { width: 130, height: 40 })}</div>` : ""}
       ${hint ? `<p class="loc-action"><strong>Znak na planszy:</strong> ${escapeHtml2(hint)}</p>` : ""}
       <p class="note" style="margin:0.4rem 0 0">S\u0105siedzi (\u015Bcie\u017Cki): ${neigh ? escapeHtml2(neigh) : "\u2014"}</p>
-      <p class="tip" style="margin:0.5rem 0 0">Po ruchu helper poka\u017Ce kroki tej akcji (faza I, opcjonalna).</p>
+      <p class="tip" style="margin:0.5rem 0 0">Po ruchu poradnik poka\u017Ce kroki tej akcji (faza I, opcjonalna).</p>
       ${m ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.monster()} Potw\xF3r tu: poz. <strong>${escapeHtml2(
       String(m.level || "?")
     )}</strong></p>` : otherSame ? `<p class="note" style="margin:0.45rem 0 0">${ICO.monster()} Slot \u201E${escapeHtml2(
@@ -4399,7 +4399,7 @@
         solo ? `Twoja tura \xB7 nr ${state3.turnNumber || 1}` : `Tura: ${escapeHtml5(p.name)}`,
         `
         ${picker}
-        <p class="lead">${solo ? "Fazy I \u2192 II \u2192 III. Licznik tur liczy si\u0119 automatycznie (po \u201EKoniec tury\u201D). Start: 5 kart, 3 z\u0142ota." : "Aktywny rozgrywa I \u2192 II \u2192 III. Kolejno\u015B\u0107 zgodnie z zegarem (pierwszy = index 0 w sk\u0142adzie)."}</p>
+        <p class="lead">${solo ? "Fazy I \u2192 II \u2192 III. Licznik tur liczy si\u0119 automatycznie (po \u201EKoniec tury\u201D). Start: 5 kart, 3 z\u0142ota." : "Aktywny rozgrywa I \u2192 II \u2192 III. Kolejno\u015B\u0107 zgodnie z zegarem."}</p>
         ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
       `
       );
@@ -6092,15 +6092,15 @@
   }
   function mountCoachOverlays(preview) {
     const mapWrap = preview?.querySelector?.(".map-wrap") ?? null;
-    const overlay = getMapOverlayLayer(mapWrap);
+    const overlay2 = getMapOverlayLayer(mapWrap);
     const positionRoot = getMapPositionRoot(mapWrap);
-    if (!preview || !overlay) {
-      return { mapWrap, overlay, positionRoot };
+    if (!preview || !overlay2) {
+      return { mapWrap, overlay: overlay2, positionRoot };
     }
     preview.querySelectorAll(".setup-deal").forEach((el) => {
-      if (el.parentElement !== overlay) overlay.appendChild(el);
+      if (el.parentElement !== overlay2) overlay2.appendChild(el);
     });
-    return { mapWrap, overlay, positionRoot };
+    return { mapWrap, overlay: overlay2, positionRoot };
   }
   function queryActionDeckSlot2(searchRoot) {
     return queryMapSlot(searchRoot, MAP_SLOT.ACTION_POOL) || searchRoot?.querySelector?.(".map-action-deck-slot") || searchRoot?.querySelector?.('.map-card-slot[data-slot="6"]') || null;
@@ -6108,9 +6108,9 @@
 
   // js/map/action-deck-mount.js
   function unmountMainDeckToOverlay(preview, dealRoot) {
-    const overlay = preview?.querySelector?.('[data-map-layer="overlay"]');
-    if (!overlay || !dealRoot) return;
-    if (dealRoot.parentElement !== overlay) overlay.appendChild(dealRoot);
+    const overlay2 = preview?.querySelector?.('[data-map-layer="overlay"]');
+    if (!overlay2 || !dealRoot) return;
+    if (dealRoot.parentElement !== overlay2) overlay2.appendChild(dealRoot);
     dealRoot.classList.remove("is-svg-anchored");
   }
   function isMainDeckSvgAnchored(dealRoot) {
@@ -6191,6 +6191,51 @@
         </div>`;
     }).join("")}
     </div>`;
+  }
+
+  // js/zoom.js
+  var SELECTOR = ".school-board-scan img, .player-board-scan img";
+  var overlay = null;
+  function close() {
+    if (!overlay) return;
+    overlay.remove();
+    overlay = null;
+    document.removeEventListener("keydown", onKey);
+  }
+  function onKey(e) {
+    if (e.key === "Escape") close();
+  }
+  function open(src, alt) {
+    close();
+    overlay = document.createElement("div");
+    overlay.className = "wp-zoom";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", alt || "Powi\u0119kszony skan");
+    overlay.innerHTML = `
+    <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij \u2715</button>
+    <div class="wp-zoom__scroll"><img class="wp-zoom__img" alt="" /></div>
+    <p class="wp-zoom__hint">Dotknij skan, by przybli\u017Cy\u0107 lub oddali\u0107</p>`;
+    const img = overlay.querySelector("img");
+    img.src = src;
+    img.alt = alt || "";
+    img.addEventListener("click", (e) => {
+      e.stopPropagation();
+      img.classList.toggle("is-large");
+    });
+    overlay.addEventListener("click", close);
+    document.body.appendChild(overlay);
+    overlay.querySelector("button").focus();
+    document.addEventListener("keydown", onKey);
+  }
+  function initScanZoom() {
+    document.addEventListener("click", (e) => {
+      const img = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
+      if (!img || img.closest(".wp-zoom")) return;
+      const src = img.currentSrc || img.src;
+      if (!src) return;
+      open(src, img.alt);
+    });
   }
 
   // js/app.js
@@ -9779,5 +9824,6 @@
   registerViewContext2({ activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById5, shell: shell3, state: state4 });
   registerViewContext3({ activePlayer: activePlayer3, addTurnButtons: addTurnButtons2, appEl: appEl4, bindAttrAdjust: bindAttrAdjust2, bindChoices: bindChoices2, bindFieldChangeModal: bindFieldChangeModal2, bindMoveCostTurn: bindMoveCostTurn2, bindQuestForms: bindQuestForms2, bindResourceAdjust: bindResourceAdjust2, bindTrailForms: bindTrailForms2, escapeHtml: escapeHtml6, fightOptionsFor: fightOptionsFor2, go: go4, isSolo: isSolo4, nextPlayer: nextPlayer2, render: render4, resourcesTable: resourcesTable2, saveState: saveState4, schoolById: schoolById5, setTurn: setTurn2, state: state4, turnShell: turnShell2 });
   registerViewContext({ appEl: appEl4, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml6, go: go4, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo4, loadUiScale: loadUiScale2, render: render4, saveState: saveState4, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state4 });
+  initScanZoom();
   render4();
 })();

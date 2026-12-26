@@ -113,7 +113,7 @@ function buildSoloSetupSteps(player) {
         <ol class="checklist">
           <li><strong>Zamiast 3× poziom I:</strong> dobierz <strong>po 1 żetonie</strong> z wierzchu stosów <strong>I, II i III</strong>.</li>
           <li>Odkryj żetony → przenieś na obszary z żetonów obszarów → dopasuj karty potworów.</li>
-          <li><strong>W helperze:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z żetonu (strzałki albo wpisz) i ustaw poziom — potem w fazie II walka opcjonalna po wejściu.</li>
+          <li><strong>W poradniku:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z żetonu (strzałki albo wpisz) i ustaw poziom — potem w fazie II walka opcjonalna po wejściu.</li>
         </ol>
         <p class="note">Jeden potwór na teren (las / góry / woda).</p>
       `,
@@ -136,7 +136,7 @@ function buildSoloSetupSteps(player) {
       title: player ? `Twój wiedźmin (${escapeLite(player.name)})` : "Twój wiedźmin",
       body: `
         <ol class="checklist">
-          <li><strong>1.</strong> Weź planszetkę szkoły, którą wybrałeś w helperze (albo inną — zaktualizuj potem w zakładce Gracze).</li>
+          <li><strong>1.</strong> Weź planszetkę szkoły, którą wybrałeś w poradniku (albo inną — zaktualizuj potem w zakładce Gracze).</li>
           <li><strong>2.</strong> Żeton reputacji szkoły na 0 na torze reputacji.</li>
           <li><strong>3.</strong> Figurka na obszarze <strong>swojej szkoły</strong>.</li>
           <li><strong>4.</strong> 5 znaczników na najniższych polach atrybutów + poziomu wiedźmina.</li>
@@ -158,7 +158,7 @@ function buildSoloSetupSteps(player) {
           <li>Zdobyć <strong>3 trofea za pokonane potwory</strong> (nie odpędzone).</li>
           <li>Zdobyć <strong>odkryte trofeum atrybutu</strong> z przygotowania (medytacja przy V).</li>
         </ol>
-        <p class="warn">Trofeum atrybutu <strong>nie może być ostatnim</strong> — najpierw medytacja, potem 3. potwór. Po wygranej wynik liczysz wg tabeli (zależnie od liczby tur z helpera).</p>
+        <p class="warn">Trofeum atrybutu <strong>nie może być ostatnim</strong> — najpierw medytacja, potem 3. potwór. Po wygranej wynik liczysz wg tabeli (zależnie od liczby tur z poradnika).</p>
         <h3>Tabela wyniku po wygranej</h3>
         ${SOLO_SCORE_TABLE}
       `,
@@ -267,7 +267,7 @@ function buildMonsterSetupHtml(n) {
       <li><strong>2.</strong> Żetony: stosy I / II / III (zakryte, pomieszane).</li>
       ${special2}
       <li><strong>4–6.</strong> Odkryj → przenieś na obszary → dopasuj karty.</li>
-      <li><strong>W helperze:</strong> 3 ikony terenu → numer obszaru z żetonu + poziom (<strong>max 1 na teren</strong>).</li>
+      <li><strong>W poradniku:</strong> 3 ikony terenu → numer obszaru z żetonu + poziom (<strong>max 1 na teren</strong>).</li>
       <li><strong>7.</strong> Potasuj karty walki potworów.</li>
     </ol>
   `;
@@ -291,7 +291,7 @@ function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEnt
       <ol class="checklist">
         <li><strong>1. Planszetka:</strong> ${
           rosterEntry
-            ? `Weź szkołę przypisaną w helperze (albo zgodnie z wyborem przy stole).`
+            ? `Weź szkołę przypisaną w poradniku (albo zgodnie z wyborem przy stole).`
             : isLastPrep && playerCount === 5
               ? "Bierze ostatnią niewybraną."
               : "Wybiera; potem los 2 z niewybranych, zatrzymuje 1."
@@ -424,7 +424,7 @@ export function phase2Choices(
         <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
         <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Sam czytasz kartę ostrożnie</span></button>
       </div>
-      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: „możesz walczyć”). W solo nie ma walki z innymi wiedźminami. Bez celu walki i bez medytacji helper idzie do eksploracji.</p>
+      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: „możesz walczyć”). W solo nie ma walki z innymi wiedźminami. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
     `;
   }
   return `
@@ -434,7 +434,7 @@ export function phase2Choices(
       <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
       <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Miasto albo dzikie ostępy</span></button>
     </div>
-    <p class="note">Walka jest <strong>opcjonalna</strong> — nawet z potworem na polu możesz wybrać medytację albo eksplorację. Bez celu walki i bez medytacji helper idzie do eksploracji.</p>
+    <p class="note">Walka jest <strong>opcjonalna</strong> — nawet z potworem na polu możesz wybrać medytację albo eksplorację. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
   `;
 }
 
@@ -672,7 +672,7 @@ export function quickRef(isSolo) {
            <li>Atak potwora: kość 1–3 szarża / 4–6 ugryzienie.</li>
            <li>Po zabiciu: bez nowego potwora; po odpędzeniu: nowy tego poziomu.</li>
            <li>Faza III: kupno nie z prawego skraju → odrzuć prawą kartę puli.</li>
-           <li>Wygrana: 3 pokonane + trofeum atrybutu; helper liczy tury.</li>
+           <li>Wygrana: 3 pokonane + trofeum atrybutu; poradnik liczy tury.</li>
          </ul>
          <h3>Wynik solo</h3>
          ${SOLO_SCORE_TABLE}

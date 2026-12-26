@@ -39,7 +39,7 @@ export function renderTurn() {
         <p class="lead">${
           solo
             ? "Fazy I → II → III. Licznik tur liczy się automatycznie (po „Koniec tury”). Start: 5 kart, 3 złota."
-            : "Aktywny rozgrywa I → II → III. Kolejność zgodnie z zegarem (pierwszy = index 0 w składzie)."
+            : "Aktywny rozgrywa I → II → III. Kolejność zgodnie z zegarem."
         }</p>
         ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
       `

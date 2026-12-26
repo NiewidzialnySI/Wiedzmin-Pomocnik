@@ -103,6 +103,7 @@ import {
   destinationPreviewHtml,
   mapLocPopupHtml,
 } from "./guide.js";
+import { initScanZoom } from "./zoom.js";
 import {
   exploreDeckChooserHtml,
   exploreResolveHtml,
@@ -4387,4 +4388,5 @@ function resourcesTable(n) {
 boardView.registerViewContext({ activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state });
 turnView.registerViewContext({ activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell });
 homeViews.registerViewContext({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state });
+initScanZoom();
 render();

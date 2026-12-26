@@ -864,7 +864,7 @@ export function selectedLocPanel(board, roster) {
       <p class="note" style="margin:0.4rem 0 0">Sąsiedzi (ścieżki): ${
         neigh ? escapeHtml(neigh) : "—"
       }</p>
-      <p class="tip" style="margin:0.5rem 0 0">Po ruchu helper pokaże kroki tej akcji (faza I, opcjonalna).</p>
+      <p class="tip" style="margin:0.5rem 0 0">Po ruchu poradnik pokaże kroki tej akcji (faza I, opcjonalna).</p>
       ${
         m
           ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.monster()} Potwór tu: poz. <strong>${escapeHtml(
