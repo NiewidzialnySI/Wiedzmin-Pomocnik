@@ -4,17 +4,17 @@ export const ATTRIBUTES = [
   {
     id: "atak",
     name: "Atak",
-    body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), ± modyfikatory z kart.",
+    body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), ± modyfikatory z kart. Tor (poziomy I–V): +1, +2, +3, +4, +4. Limit kart akcji na ręce: 7.",
   },
   {
     id: "obrona",
     name: "Obrona",
-    body: "Limit tarczy. +1 obrona → natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarczę = obrona.",
+    body: "Najwyższy poziom tarczy, jaki możesz osiągnąć. Tor (I–V): 1, 2, 3, 4, 4 — tarcza ma więc max 4 (tor tarczy na planszetce: 0–4). +1 obrona → natychmiast +1 tarcza. Tarcza nigdy > obrona. Po walce ustaw tarczę = obrona.",
   },
   {
     id: "alchemia",
     name: "Alchemia",
-    body: "+1 alchemia → dobierz 1 eliksir. W całej walce możesz zużyć łącznie tyle eliksirów, ile wynosi alchemia. Limit posiadania: 4 eliksiry.",
+    body: "Tor (I–V): 1, 2, 3, 4, 4. +1 alchemia → dobierz 1 eliksir. W całej walce możesz zużyć łącznie tyle eliksirów, ile wynosi alchemia. Limit posiadania: 4 eliksiry (niezależnie od poziomu alchemii — jest wydrukowany na planszetce).",
   },
   {
     id: "zdolnosc",
@@ -27,30 +27,50 @@ export const ATTRIBUTES = [
 export const SCHOOL_SPECIALTIES = [
   {
     id: "wilk",
+    hero: "Erim",
     name: "Szkoła Wilka — szermierka",
-    body: "Raz na walkę, gdy zagrasz kombinację 3+ kart: możesz zadać dodatkowe obrażenia; od II poziomu także dobrać dodatkowe karty (wg ikon na torze).",
+    body: "Raz na walkę, gdy zagrasz kombinację 3+ kart: możesz zadać dodatkowe obrażenia; od II poziomu także dobrać dodatkowe karty.",
+    levels: "Symbole obrażeń (kreski na planszetce) / dobór kart: I: 1/0 · II: 1/1 · III: 1/2 · IV–V: 2/2.",
   },
   {
     id: "gryf",
+    hero: "Godryk",
     name: "Szkoła Gryfa — magia",
     body: "Raz na walkę: dobierz 1 kartę z wierzchu stosu odrzuconych, potem możesz odrzucić część kart z ręki. Na IV–V: przejrzyj cały stos odrzuconych i weź dowolną 1 na rękę.",
+    levels: "I: weź 1 kartę ze stosu i odrzuć 2 z ręki · II: weź 1 i odrzuć 1 · III: weź 1, nic nie odrzucasz · IV–V: przejrzyj stos odrzuconych i weź dowolną kartę.",
   },
   {
     id: "niedzwiedz",
+    hero: "Ryfar",
     name: "Szkoła Niedźwiedzia — zbroja",
-    body: "Raz na walkę, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzymałości; od II także podnieś tarczę (wg ikon).",
+    body: "Raz na walkę, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzymałości; od II także podnieś tarczę.",
+    levels: "I: dobierasz 1 kartę · II: 1 karta i tarcza +1 · III: 2 karty i tarcza +1 · IV–V: 2 karty i tarcza +2.",
   },
   {
     id: "kot",
+    hero: "Kylar",
     name: "Szkoła Kota — szybkość",
     body: "Raz na walkę, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzymałości; część odłóż na wierzch w wybranej kolejności, resztę weź na rękę. Na I, IV i V: wszystkie podejrzane zostają na ręce.",
+    levels: "Podglądasz / bierzesz na rękę: I: 1/1 · II: 3/1 · III: 3/2 · IV–V: 3/3.",
   },
   {
     id: "zmija",
+    hero: "Jasper",
     name: "Szkoła Żmii — zatruta stal",
     body: "Raz na walkę, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II możesz też odrzucić wskazaną liczbę — wtedy musisz to zrobić.",
+    levels: "Podglądasz / odrzucasz: I: 3/0 · II: 2/1 · III: 4/1 · IV–V: 4/2.",
   },
 ];
+
+/** Skan planszetki szkoły (przycięty, ./img/planszetki/). */
+export function schoolBoardScanSrc(id) {
+  return `./img/planszetki/${id}.jpg`;
+}
+
+/** Rozwijany podgląd prawdziwej planszetki (leniwe ładowanie). */
+export function schoolBoardScanHtml(s) {
+  return `<details class="school-board-scan"><summary>Pokaż planszetkę${s.hero ? ` (${s.hero})` : ""}</summary><img src="${schoolBoardScanSrc(s.id)}" alt="Planszetka szkoły — ${s.name}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></details>`;
+}
 
 export const COMBAT_STEPS = `
   <h3>Tura walki wiedźmina (4 kroki)</h3>
@@ -117,7 +137,8 @@ export function lexiconHtml() {
     (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
   ).join("");
   const schools = SCHOOL_SPECIALTIES.map(
-    (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
+    (s) =>
+      `<li><strong>${s.name}</strong><div>${s.body}</div><div><em>Wg poziomów:</em> ${s.levels}</div>${schoolBoardScanHtml(s)}</li>`
   ).join("");
 
   return `
@@ -127,7 +148,7 @@ export function lexiconHtml() {
     ${LEVEL_UP}
     <h3>Zdolności szkół (podstawka)</h3>
     <ul class="checklist">${schools}</ul>
-    <p class="note">Dokładne liczby obrażeń/doboru na każdym poziomie I–V są na <strong>planszetce</strong> (ikony obok toru) — helper nie zastępuje ikon.</p>
+    <p class="note">Liczby przy zdolnościach szkół spisano ze skanów planszetek; przy ikonach na planszetce zawsze możesz je sprawdzić (rozwiń podgląd planszetki).</p>
     ${TRAIL_LEXICON}
     ${COMBAT_STEPS}
     ${FAQ_BASICS}
