@@ -2960,7 +2960,7 @@
     }
     return {
       kind: "many",
-      text: players === 3 ? "3 graczy: trzy potwory poziomu I, po jednym na teren." : `${players} graczy: trzy potwory poziomu I na planszy. ${players === 4 ? "Dodatkowy \u017Ceton I" : "Dwa dodatkowe \u017Cetony I"} le\u017C\u0105 na osobnym stosie obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D).`
+      text: players === 3 ? "3 graczy: trzy potwory poziomu I, po jednym na teren." : `${players} graczy: trzy potwory poziomu I na planszy. ${players === 4 ? "Dodatkowy \u017Ceton I le\u017Cy" : "Dwa dodatkowe \u017Cetony I le\u017C\u0105"} na osobnym stosie obok planszy (krok \u201EDodatki dla 4\u20135 graczy\u201D).`
     };
   }
   function normalizeMonsterLevels(board, players, { prefer = null } = {}) {

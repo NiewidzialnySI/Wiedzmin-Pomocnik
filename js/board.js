@@ -253,8 +253,8 @@ export function monsterLevelRule(players, firstName = "") {
       players === 3
         ? "3 graczy: trzy potwory poziomu I, po jednym na teren."
         : `${players} graczy: trzy potwory poziomu I na planszy. ${
-            players === 4 ? "Dodatkowy żeton I" : "Dwa dodatkowe żetony I"
-          } leżą na osobnym stosie obok planszy (krok „Dodatki dla 4–5 graczy”).`,
+            players === 4 ? "Dodatkowy żeton I leży" : "Dwa dodatkowe żetony I leżą"
+          } na osobnym stosie obok planszy (krok „Dodatki dla 4–5 graczy”).`,
   };
 }
 
