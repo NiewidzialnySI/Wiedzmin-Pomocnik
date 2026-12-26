@@ -72,6 +72,43 @@ export function schoolBoardScanHtml(s) {
   return `<details class="school-board-scan"><summary>Pokaż planszetkę${s.hero ? ` (${s.hero})` : ""}</summary><img src="${schoolBoardScanSrc(s.id)}" alt="Planszetka szkoły — ${s.name}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></details>`;
 }
 
+/** Karty trofeów atrybutów (poziom V) — teksty ze skanów kart. */
+export const ATTRIBUTE_TROPHIES = [
+  { id: "atak", name: "Atak V", effect: "W każdej swojej turze walki: jeśli nie masz kart w swojej talii wytrzymałości, zadaj 1 obrażenie." },
+  { id: "obrona", name: "Obrona V", effect: "Raz na walkę: gdy odrzucasz 1 albo więcej kart w wyniku ataku przeciwnika, podnieś swój poziom tarczy o 2." },
+  { id: "alchemia", name: "Alchemia V", effect: "Raz na walkę: w swojej pierwszej turze walki dobierz 2 karty eliksirów." },
+  { id: "zdolnosc", name: "Zdolność specjalna V", effect: "Po skorzystaniu ze swojej zdolności specjalnej wybierz: zadaj 1 obrażenie swojemu przeciwnikowi albo dobierz 2 karty ze swojej talii wytrzymałości." },
+];
+
+/** Karty trofeów szkół (za wygraną walkę z wiedźminem tej szkoły). */
+export const SCHOOL_TROPHIES = [
+  { id: "niedzwiedz", name: "Szkoła Niedźwiedzia", effect: "Raz na walkę: jeśli w Twojej turze walki Twój poziom tarczy wynosi 0, podnieś go o 1." },
+  { id: "wilk", name: "Szkoła Wilka", effect: "Raz na walkę: jeśli zagrasz kombinację 3 albo więcej kart, zadaj 1 dodatkowe obrażenie." },
+  { id: "zmija", name: "Szkoła Żmii", effect: "Raz na walkę: gdy Twój przeciwnik odrzuca 1 albo więcej kart w wyniku Twojego ataku, zadaj 1 obrażenie. Jeśli to zrobisz, dobierz o 1 kartę mniej na koniec tej tury walki." },
+  { id: "kot", name: "Szkoła Kota", effect: "Raz na walkę: w swojej pierwszej turze walki dobierz 1 kartę ze swojej talii wytrzymałości." },
+  { id: "gryf", name: "Szkoła Gryfa", effect: "Raz na walkę: dobierz 1 kartę z wierzchu swojego stosu kart odrzuconych. Następnie odrzuć 1 kartę ze swojej ręki." },
+];
+
+function trophyCardHtml(t) {
+  return `<li><strong>${t.name}</strong><div>${t.effect}</div><details class="school-board-scan"><summary>Pokaż kartę</summary><img src="./img/trophy-cards/${t.id}.jpg" alt="Karta trofeum: ${t.name}" loading="lazy" decoding="async" style="max-width:260px;width:100%;height:auto" /></details></li>`;
+}
+
+export const TROPHIES_LEXICON = `
+  <h3>Karty trofeów — skąd się biorą i co robią</h3>
+  <p>Trofeum to karta, za którą rośnie reputacja (4. reputacji = wygrana). Są trzy sposoby, żeby je zdobyć:</p>
+  <ul class="checklist">
+    <li><strong>Pokonany potwór</strong> — podstawowy sposób; dostajesz kartę trofeum potwora.</li>
+    <li><strong>Wygrana walka z wiedźminem</strong>, którą Ty zacząłeś (jesteś aktywnym graczem): bierzesz od niego trofeum jego <em>szkoły</em>. Z każdej szkoły możesz mieć tylko 1 takie trofeum — jeśli już je masz, nie bierzesz drugiego (i nie dostajesz reputacji ani zmęczenia). Jeśli wygra obrońca, nic nie zabiera.</li>
+    <li><strong>Medytacja</strong> w fazie II, gdy któryś atrybut jest na <strong>V</strong> poziomie: bierzesz trofeum <em>tego atrybutu</em> (Atak, Obrona, Alchemia albo Zdolność specjalna), o ile jeszcze go nie masz. Medytacja nigdy nie kończy gry.</li>
+  </ul>
+  <p>Po zdobyciu karty: przeczytaj głośno tekst u góry, +1 reputacji, zmęczenie (usuwasz z gry tyle kart akcji, ile wskazuje tor reputacji), na końcu wsuń kartę pod planszetkę tak, by zdolność była widoczna — trofea szkół pod górną krawędź, trofea atrybutów pod dolną. 4. i kolejne trofea nie kosztują już żadnych kart akcji (FAQ). Opis na górze karty to tylko fabuła, liczy się ramka na dole.</p>
+  <h3>Trofea atrybutów (poziom V)</h3>
+  <ul class="checklist">${ATTRIBUTE_TROPHIES.map(trophyCardHtml).join("")}</ul>
+  <h3>Trofea szkół (za wygraną walkę z wiedźminem)</h3>
+  <ul class="checklist">${SCHOOL_TROPHIES.map(trophyCardHtml).join("")}</ul>
+  <p class="note">Efekty „raz na walkę” są zawsze opcjonalne (FAQ). Teksty przepisano z kart; zdjęcia kart są obcięte przy krawędzi skanu, a na karcie Alchemii ostatnia linijka jest ucięta — „dobierz 2 karty eliksirów” przeczytano z widocznego fragmentu i nie ma tego w instrukcji.</p>
+`;
+
 export const COMBAT_STEPS = `
   <h3>Tura walki wiedźmina (4 kroki)</h3>
   <ol class="checklist">
@@ -149,6 +186,7 @@ export function lexiconHtml() {
     <h3>Zdolności szkół (podstawka)</h3>
     <ul class="checklist">${schools}</ul>
     <p class="note">Liczby przy zdolnościach szkół spisano ze skanów planszetek; przy ikonach na planszetce zawsze możesz je sprawdzić (rozwiń podgląd planszetki).</p>
+    ${TROPHIES_LEXICON}
     ${TRAIL_LEXICON}
     ${COMBAT_STEPS}
     ${FAQ_BASICS}
