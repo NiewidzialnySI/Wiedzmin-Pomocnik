@@ -58,7 +58,7 @@ export const COMBAT_STEPS = `
     <li><strong>1. Eliksiry / zdolność / ekwipunek i trofea</strong> — eliksiry łącznie ≤ alchemii w całej walce; zdolność raz na walkę; efekty „raz na walkę” opcjonalne.</li>
     <li><strong>2. Kombinacja</strong> — zagraj ≥1 kartę z ręki (obowiązkowe, jeśli masz karty). Kolejne muszą pasować przedłużeniami. 1 karta na ręce = grasz tę jedną.</li>
     <li><strong>3. Rozpatrzenie</strong> — suma symboli obrażeń: potwór zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, ±dobór…) wg ikon.</li>
-    <li><strong>4. Dobór</strong> — z talii wytrzymałości dobierz = poziom <strong>Ataku</strong> ± modyfikatory. Na rękę. Limit 7 w walce = stop.</li>
+    <li><strong>4. Dobór</strong> — z talii wytrzymałości dobierz = poziom <strong>Ataku</strong> ± modyfikatory. Na rękę. Limit 7 w walce = stop. Wynik 0 lub mniej = nic nie dobierasz. Skończyła się talia? <strong>W walce jej nie tasujesz</strong> — po prostu przestajesz dobierać.</li>
   </ol>
   <p class="tip"><strong>Co liczyć?</strong> Obrażenia = liczba mieczy/symboli obrażeń na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego życie.</p>
   <p class="tip">Potwór: szarża albo ugryzienie → odkryj 1 kartę walki → efekty. Solo: kość 1–3 szarża / 4–6 ugryzienie.</p>
@@ -98,6 +98,20 @@ export const WHAT_WE_DONT_HAVE = `
   <p class="tip">Tak ma być: przy stole karty = treść, telefon/laptop = kto kiedy co robi i FAQ. Pełne skopiowanie wszystkich kart do sieci łamałoby prawa CDPR/Go On Board.</p>
 `;
 
+export const FAQ_BASICS = `
+  <h3>Drobiazgi z FAQ, o które łatwo się potknąć</h3>
+  <ul class="checklist">
+    <li><strong>Pusta talia akcji:</strong> kiedy musisz dobrać kartę, a talia jest pusta, zawsze tasujesz swoje odrzucone i dobierasz dalej — nie tylko w fazie III. <em>Wyjątek: w walce nigdy nie tasujesz</em>, wtedy po prostu przestajesz dobierać.</li>
+    <li><strong>„Weź kartę z tym symbolem z powrotem na rękę”:</strong> jeśli zagrałeś w kombinacji kilka takich kart, bierzesz z powrotem wszystkie.</li>
+    <li><strong>Kolejność efektów w kombinacji:</strong> możesz je rozpatrzyć w dowolnej kolejności.</li>
+    <li><strong>Gdzie odkładać zużyte karty:</strong> odrzucone eliksiry idą na stos odrzuconych eliksirów obok talii eliksirów. Odrzucone karty zdarzeń, eksploracji i potworów odkładasz gdziekolwiek na stół. Tylko Twoje karty akcji lądują na Twoim stosie odrzuconych.</li>
+    <li><strong>Nagroda „podnieś atrybut”, a atrybut jest już na V:</strong> po prostu nic się nie dzieje. Kością nie rzucasz drugi raz.</li>
+    <li><strong>Koszt karty z eksploracji:</strong> liczy się koszt nadrukowany na karcie. Pola „−1 / +1” na planszy zmieniają koszt tylko przy kupowaniu w fazie III.</li>
+    <li><strong>Limit 7 kart na ręce:</strong> jeśli dobranie ma Cię przekroczyć, najpierw odrzuć tyle kart, żebyś się zmieścił. W walce przy 7 kartach po prostu nie dobierasz.</li>
+    <li><strong>Karty „raz na walkę”:</strong> zawsze możesz z nich nie skorzystać.</li>
+  </ul>
+`;
+
 export function lexiconHtml() {
   const attrs = ATTRIBUTES.map(
     (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
@@ -116,5 +130,6 @@ export function lexiconHtml() {
     <p class="note">Dokładne liczby obrażeń/doboru na każdym poziomie I–V są na <strong>planszetce</strong> (ikony obok toru) — helper nie zastępuje ikon.</p>
     ${TRAIL_LEXICON}
     ${COMBAT_STEPS}
+    ${FAQ_BASICS}
   `;
 }
