@@ -514,7 +514,7 @@
   }
   var logo = (sid) => `./img/schools/${sid}.webp`;
   function mapCrop(vb, inner) {
-    return `<svg class="pc-mapsvg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${MAP_IMG}" x="0" y="0" width="100" height="85"/>${inner}</svg>`;
+    return `<svg class="pc-mapsvg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="${MAP_IMG}" x="0" y="0" width="100" height="85"/>${inner}</svg>`;
   }
   function repCropHtml(sid) {
     const cx = 4.4;
@@ -566,7 +566,7 @@
       <img class="pc-head__medal" src="${logo(sid)}" alt="" />
       <div class="pc-head__who"><strong>Uk\u0142ada: ${who}</strong><span>${esc(schoolName)}${solo ? " \xB7 solo" : ` \xB7 ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
       <nav class="pc-chips" aria-label="Kolejno\u015B\u0107 uk\u0142adania">${chips}</nav>
-      <button type="button" class="pc-viewbtn" data-pc-view aria-label="Prze\u0142\u0105cz st\xF3\u0142 / plansza g\u0142\xF3wna">\u{1F5FA}</button>
+      <button type="button" class="pc-viewbtn" data-pc-view aria-label="Prze\u0142\u0105cz st\xF3\u0142 / plansza g\u0142\xF3wna">Mapa</button>
     </header>
     <div class="pc-stage">
       <div class="pc-table">
@@ -2591,7 +2591,7 @@
     const cardW = Math.max(flagW * 1.85, 5.8);
     const cardH = Math.max(slotH * 1.05, 7.2);
     const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
-    const layerStep = 0.32;
+    const layerStep = 2 * 2.4 * 0.1;
     const stacks = monsterFlagLayout().map((f, i) => {
       const cardX = f.cx - cardW / 2;
       const cardY = yTop - cardH - 0.35;
@@ -2637,12 +2637,17 @@
       x: tokenRight - (arr.length - 1 - i) * tokenGap
     }));
     const cy = yTop - r - mapGap;
+    const layers = 6;
+    const step = img * 0.09;
     const tokens = terrains.map(
       (t, i) => `
       <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="\u017Betony obszar\xF3w \u2014 ${t.label}">
         <ellipse class="map-loc-token-shadow" cx="${t.x}" cy="${cy + 0.55}" rx="${r}" ry="${r * 0.92}"/>
-        <circle class="map-loc-token-well" cx="${t.x}" cy="${cy}" r="${r}" fill="none"/>
-        <image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${cy - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/>
+        ${Array.from({ length: layers }, (_, k) => {
+        const y = cy - k * step;
+        const top = k === layers - 1;
+        return `<g class="map-loc-token-layer${top ? " is-top" : ""}" style="--k:${k}"><circle class="map-loc-token-well" cx="${t.x}" cy="${y}" r="${r}" fill="none"/><image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${y - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/></g>`;
+      }).join("")}
       </g>`
     ).join("");
     const fight = `
@@ -2682,11 +2687,11 @@
     const baseY = 0.6;
     const x0 = -15.2;
     const spots = [
-      [0, 0, -9],
-      [7.6, 0.4, 7],
-      [0.3, 7.6, -4],
-      [7.8, 8.2, 11],
-      [4, 15.6, -7]
+      [0, 0, 0],
+      [6.6, 0, 0],
+      [0, 6.6, 0],
+      [6.6, 6.6, 0],
+      [3.3, 13.2, 0]
     ];
     const dice = spots.map(([dx, dy, rot], i) => {
       const x = x0 + dx;
@@ -2701,7 +2706,7 @@
     }).join("");
     const goldR = 2.15;
     const cx = -10.6;
-    const cy = baseY + 28;
+    const cy = baseY + 28.5;
     const coinSpots = [
       [-4.8, 1, 0, 1],
       [-0.6, 1.7, 1, 1],
@@ -3496,14 +3501,11 @@
           const sid = p.schoolId || "wilk";
           const dx = (idx - (here2.length - 1) / 2) * 5.2;
           const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
-          const emb = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
           return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
-            <ellipse cx="0" cy="0.7" rx="2.6" ry="0.95" fill="rgba(20,16,10,0.45)"/>
-            <ellipse cx="0" cy="0" rx="2.4" ry="0.9" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
-            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.2" width="3.4" height="6.3" preserveAspectRatio="xMidYMax meet"/>
-            <circle cx="2.7" cy="-4.6" r="1.55" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
-            <image class="map-setup-school-pawn__art" href="${emb}" x="1.35" y="-5.95" width="2.7" height="2.7" preserveAspectRatio="xMidYMid meet"/>
-            <text y="2.6" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(num)}</text>
+            <ellipse cx="0" cy="0.7" rx="3" ry="1.15" fill="rgba(20,16,10,0.45)"/>
+            <ellipse cx="0" cy="0" rx="2.8" ry="1.05" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
+            <text x="0" y="0.5" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
           </g>`;
         }).join("");
       })() : "";
@@ -9070,7 +9072,7 @@
     const notchActive = elixirActive;
     const topActive = monsterStacksVisible;
     const boardPreview = showBoardMap || monstersStep ? `
-      <div class="setup-board-preview${coachLike ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}" ${coachLike ? "" : 'aria-hidden="true"'}>
+      <div class="setup-board-preview${coachLike ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}${monstersStep ? " table-static" : ""}" ${coachLike ? "" : 'aria-hidden="true"'}>
         ${mapSvgHtml(state4.board || defaultBoard(), state4.roster, {
       schoolById: schoolById5,
       setupCoachPhase: coachLike ? coachPhase : null,

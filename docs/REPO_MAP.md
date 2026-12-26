@@ -8,7 +8,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | Plik | Linie | Opis (pierwszy komentarz) |
 |---|--:|---|
 | `js/app.js` | 4520 |  |
-| `js/board.js` | 1190 |  |
+| `js/board.js` | 1187 |  |
 | `js/content.js` | 739 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
 | `js/die-faces.js` | 28 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–VI). |
 | `js/explore-deck-prep.js` | 109 |  |
@@ -25,7 +25,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/map/constants.js` | 23 | Wspólne wymiary flag / desek (jednostki viewBox SVG planszy stołu). |
 | `js/map/layers/card-slots.js` | 159 |  |
 | `js/map/layers/gold-dice.js` | 73 |  |
-| `js/map/layers/location-fight.js` | 47 |  |
+| `js/map/layers/location-fight.js` | 53 |  |
 | `js/map/layers/monster-stacks.js` | 47 |  |
 | `js/map/layers/round-flags.js` | 27 |  |
 | `js/map/layers/wood-panel.js` | 36 | Drewniane deski po prawej — złączone z mapą. |
@@ -62,7 +62,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 loadUiScale:141, applyUiScale:151, defaultState:205, isSolo:229, normalizeState:233, locByIdSafe:343, loadState:347, saveState:361, hasContinueSave:376, formatSavedAt:380, continueSummaryParts:392, splashSchoolMedallionsHtml:408, leaveSplashThen:435, startNewAdventure:466, continueAdventure:485, goToTitle:496, ensureRoster:511, applySchoolStarts:545, schoolById:555, activePlayer:559, playerLabel:564, setPlayers:569, leavePanelThen:579, go:583, goBack:599, transitionRender:603, viewCtx:612, render:616, schoolIcon:637, playersLabel:642, exitDoorHtml:650, shell:686, schoolArtSrc:751, playerBoardStepIndex:756, finishPlayerBoardPrep:761, renderPlayerBoard:773, paintOrderItem:952, applyOrderRoster:980, renderOrder:1061, renderDeal:1186, escapeAttr:1222, leaveCoachThen:1266, setPoolDealCardCost:1296, mapBoardFaceBoundsEl:1308, syncZeroPoolPreviewToBoardFace:1315, ensureZeroPoolSlotPreviewHost:1327, addZeroPoolSlotHitArea:1346, poolPreviewCardImg:1367, bindPoolSlotPreviews:1374, bindZeroPoolSlotPreviews:1550, bindRestPoolSlotPreviews:1597, settleCoachDealRoot:1613, coachDealBuilders:1643, startingMonsterLevels:1678, liveMonsterRows:1686, demoMonsterSetupRows:1694, ensureCoachSvgExtras:1710, syncCoachScreenMods:1730, applyCoachPhaseDom:1749, softSetCoachPhase:1838, dealSettledClass:1845, dealRootClass:1849, setupDeckCoachCopy:1853, setupDeckCoachTitle:1935, setupDiePipsHtml:1948, setupAreaTokensOnCardsHtml:1953, setupMonsterSpawnHtml:1971, setupGoldDiceHtml:1994, setupLocFightHtml:2019, setupMonsterStacksHtml:2058, deckArtImgHtml:2085, setupElixirDeckHtml:2102, setupTrophyDeckHtml:2118, applyMainDeckLandedState:2134, settleMainDeckRoot:2151, snapMainDeckToSlot:2159, resetMainDeckCycle:2178, setupMainDeckStackHtml:2211, setupDealCardsHtml:2229, renderSetup:2265, bindSetupDeckCoach:2607, escapeHtml:4007, turnShell:4014, setTurn:4062, nextPlayer:4099, soloTurnBadgeHtml:4114, bindSoloTurnCounter:4128, setupMonstersStepActive:4139, refreshSetupMonstersDom:4147, afterMonsterBoardChange:4188, bindSetupMonsterMapClicks:4196, bindMonsterPanelControls:4208, bindChoices:4263, fightOptionsFor:4287, bindMovePick:4295, bindMoveCostTurn:4304, finishMoveTo:4326, proceedAfterFieldConfirm:4331, bindResourceAdjust:4337, bindAttrAdjust:4352, bindTrailForms:4378, bindFieldChangeModal:4401, bindQuestForms:4423, addTurnButtons:4458, resourcesTable:4475, tableOverlayHtml:4490, bindTableOverlay:4506
 
 ### js/board.js
-mapArtHref:32, defaultBoard:51, noteReputationClaim:75, ensureReputationClaims:89, monsterAt:114, monstersList:120, locationsForTerrain:135, monsterOccupyingTerrain:146, setMonsterForTerrain:159, cycleMonsterTerrain:194, setMonsterTerrainByNumber:206, setMonsterTerrainLevel:225, monsterLevelRule:240, normalizeMonsterLevels:262, chooseMonsterLevel:290, sanitizeMonstersUniqueTerrain:309, monsterEncounterHtml:338, normalizeMonsterLevel:358, nextMonsterLevelAfterDefeat:367, monsterFightOutcomePlan:377, monsterSpawnSlotHtml:463, monstersPanelHtml:492, ensurePlayerTrack:558, handAfterFatigue:578, phase3DrawHint:586, escapeXml:606, mapSvgHtml:624, schoolRepFill:831, reputationTrackSvg:839, bindMapLocPopup:907, mapToolbarHtml:945, escapeHtml:949, terrainIcon:956, selectedLocPanel:963, movePromptHtml:1031, playerTrackerHtml:1044
+mapArtHref:32, defaultBoard:51, noteReputationClaim:75, ensureReputationClaims:89, monsterAt:114, monstersList:120, locationsForTerrain:135, monsterOccupyingTerrain:146, setMonsterForTerrain:159, cycleMonsterTerrain:194, setMonsterTerrainByNumber:206, setMonsterTerrainLevel:225, monsterLevelRule:240, normalizeMonsterLevels:262, chooseMonsterLevel:290, sanitizeMonstersUniqueTerrain:309, monsterEncounterHtml:338, normalizeMonsterLevel:358, nextMonsterLevelAfterDefeat:367, monsterFightOutcomePlan:377, monsterSpawnSlotHtml:463, monstersPanelHtml:492, ensurePlayerTrack:558, handAfterFatigue:578, phase3DrawHint:586, escapeXml:606, mapSvgHtml:624, schoolRepFill:828, reputationTrackSvg:836, bindMapLocPopup:904, mapToolbarHtml:942, escapeHtml:946, terrainIcon:953, selectedLocPanel:960, movePromptHtml:1028, playerTrackerHtml:1041
 
 ### js/content.js
 buildSetupSteps:78, buildSoloSetupSteps:83, escapeLite:198, buildMultiSetupSteps:205, buildMonsterSetupHtml:307, schoolMedalSrc:335, prepTile:339, buildPlayerSetupStep:343, schoolShortName:368, buildPlayerBoardSteps:374, phase1AfterMove:434, phase2Choices:463, fightBranchHtml:493, fightMonster:512, meditate:596, explore:617, phase3:640, quickRef:711
@@ -85,7 +85,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:14, ledgerApply:28, ledgerUndo:43, ledgerBoxHtml:61, bindLedger:87, handFaces:101, fanHtml:105, deckHtml:111, p3SceneDiscard:114, p3SceneDraw:119, p3SceneBuy:123, registerViewContext:132, renderTurn:136
 
-## css/styles.css (9028 linii) — sekcje
+## css/styles.css (9059 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
