@@ -93,7 +93,7 @@ function buildSoloSetupSteps(player) {
           <span class="badge">Tylko podstawka</span>
           <span class="badge">Cel: 3 potwory + trofeum atrybutu</span>
         </div>
-        <p class="tip">Gracz: ${who}. Helper <strong>sam liczy tury</strong> (widać je w zakładce Tura).</p>
+        <p class="tip">Gracz: ${who}. Poradnik <strong>sam liczy tury</strong> (widać je w zakładce Tura).</p>
       `,
     },
     {
@@ -145,7 +145,7 @@ function buildSoloSetupSteps(player) {
           <li><strong>7.</strong> Potasuj 10 startowych kart akcji swojej szkoły → talia z lewej.</li>
           <li><strong>8. Start solo:</strong> <strong>3 złota</strong> z banku + <strong>5 kart</strong> na rękę.</li>
         </ol>
-        <p class="tip"><strong>Helper dopisał trackerowi:</strong> ${actionCardsHtml(5, { height: 28 })} ${goldCoinsHtml(3, { size: 26 })}</p>
+        <p class="tip"><strong>Poradnik dopisał w trackerze:</strong> ${actionCardsHtml(5, { height: 28 })} ${goldCoinsHtml(3, { size: 26 })}</p>
         <p class="note">Niewykorzystane zestawy wróć do pudełka.</p>
       `,
     },
@@ -304,7 +304,7 @@ function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEnt
         <li><strong>7.</strong> Talia 10 startowych kart szkoły.</li>
         <li><strong>8.</strong> Z banku i talii: ${goldCoinsHtml(res.gold, { size: 28 })} + ${actionCardsHtml(res.cards, { height: 28 })} na rękę.</li>
       </ol>
-      <p class="tip"><strong>Helper dopisał trackerowi:</strong> ${actionCardsHtml(res.cards, { height: 24 })} ${goldCoinsHtml(res.gold, { size: 24 })} (kolejność przy stole = pozycja gracza).</p>
+      <p class="tip"><strong>Poradnik dopisał w trackerze:</strong> ${actionCardsHtml(res.cards, { height: 24 })} ${goldCoinsHtml(res.gold, { size: 24 })} (kolejność przy stole = pozycja gracza).</p>
     `,
   };
 }

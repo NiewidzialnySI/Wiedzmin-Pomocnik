@@ -124,7 +124,7 @@ export function questAddFormHtml() {
   return `
     <div class="guide-box quest-add">
       <p class="step-kicker" style="margin:0">${ICO.quest()} Zadania (u góry)</p>
-      <p class="lead" style="margin:0.3rem 0 0">Tu zapisujesz zadania z kart (lokacja + nr Event) oraz dojście z żetonu tropienia. Po wejściu na pole helper przypomni o karcie zdarzenia.</p>
+      <p class="lead" style="margin:0.3rem 0 0">Tu zapisujesz zadania z kart (lokacja + nr Event) oraz dojście z żetonu tropienia. Po wejściu na pole poradnik przypomni o karcie zdarzenia.</p>
       <label>Tytuł / skrót z karty
         <input type="text" id="quest-title" maxlength="80" placeholder="np. Quest: Kaer Seren / trop" />
       </label>
@@ -213,7 +213,7 @@ export function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, is
   const hint = phase3Hint || {};
   const turnLine =
     turnNumber != null
-      ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo ? " <span class=\"note\">(helper liczy automatycznie)</span>" : ""}</li>`
+      ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo ? " <span class=\"note\">(poradnik liczy automatycznie)</span>" : ""}</li>`
       : "";
   return `
     <div class="guide-box turn-summary">

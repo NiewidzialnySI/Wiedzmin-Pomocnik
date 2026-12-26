@@ -460,7 +460,7 @@
       (f) => `<li><strong>${f.title}</strong><div>${f.body}</div></li>`
     ).join("");
     return `
-    <p class="lead">Zasady w helperze s\u0105 oparte na instrukcji Rebel + FAQ oficjalnym. Poni\u017Cej skr\xF3ty film\xF3w/for\xF3w (tylko podstawka).</p>
+    <p class="lead">Zasady w poradniku s\u0105 oparte na instrukcji Rebel + FAQ oficjalnym. Poni\u017Cej skr\xF3ty film\xF3w/for\xF3w (tylko podstawka).</p>
     <p class="note">YouTube blokuje bezpo\u015Brednie pobieranie napis\xF3w z serwer\xF3w chmurowych \u2014 w projekcie jest pakiet <code>research/</code> ze spisami rozdzia\u0142\xF3w YT, cytatami z PDF Rebel i FAQ spo\u0142eczno\u015Bci.</p>
     <h3>\u0179r\xF3d\u0142a</h3>
     <ul class="checklist">${list}</ul>
@@ -595,7 +595,7 @@
           <span class="badge">Tylko podstawka</span>
           <span class="badge">Cel: 3 potwory + trofeum atrybutu</span>
         </div>
-        <p class="tip">Gracz: ${who}. Helper <strong>sam liczy tury</strong> (wida\u0107 je w zak\u0142adce Tura).</p>
+        <p class="tip">Gracz: ${who}. Poradnik <strong>sam liczy tury</strong> (wida\u0107 je w zak\u0142adce Tura).</p>
       `
       },
       {
@@ -647,7 +647,7 @@
           <li><strong>7.</strong> Potasuj 10 startowych kart akcji swojej szko\u0142y \u2192 talia z lewej.</li>
           <li><strong>8. Start solo:</strong> <strong>3 z\u0142ota</strong> z banku + <strong>5 kart</strong> na r\u0119k\u0119.</li>
         </ol>
-        <p class="tip"><strong>Helper dopisa\u0142 trackerowi:</strong> ${actionCardsHtml(5, { height: 28 })} ${goldCoinsHtml(3, { size: 26 })}</p>
+        <p class="tip"><strong>Poradnik dopisa\u0142 w trackerze:</strong> ${actionCardsHtml(5, { height: 28 })} ${goldCoinsHtml(3, { size: 26 })}</p>
         <p class="note">Niewykorzystane zestawy wr\xF3\u0107 do pude\u0142ka.</p>
       `
       },
@@ -781,7 +781,7 @@
         <li><strong>7.</strong> Talia 10 startowych kart szko\u0142y.</li>
         <li><strong>8.</strong> Z banku i talii: ${goldCoinsHtml(res.gold, { size: 28 })} + ${actionCardsHtml(res.cards, { height: 28 })} na r\u0119k\u0119.</li>
       </ol>
-      <p class="tip"><strong>Helper dopisa\u0142 trackerowi:</strong> ${actionCardsHtml(res.cards, { height: 24 })} ${goldCoinsHtml(res.gold, { size: 24 })} (kolejno\u015B\u0107 przy stole = pozycja gracza).</p>
+      <p class="tip"><strong>Poradnik dopisa\u0142 w trackerze:</strong> ${actionCardsHtml(res.cards, { height: 24 })} ${goldCoinsHtml(res.gold, { size: 24 })} (kolejno\u015B\u0107 przy stole = pozycja gracza).</p>
     `
     };
   }
@@ -1491,7 +1491,7 @@
           </button>`
     ).join("")}
       </div>
-      <p class="note" style="margin:0.55rem 0 0">Po klikni\u0119ciu helper odejmie karty / z\u0142oto w trackerze (mo\u017Cesz potem poprawi\u0107 r\u0119cznie).</p>
+      <p class="note" style="margin:0.55rem 0 0">Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz potem poprawi\u0107 r\u0119cznie).</p>
     </div>
   `;
   }
@@ -1571,7 +1571,7 @@
           <button type="button" class="choice ${mon ? "choice-danger" : ""}" data-move-to="${n.id}">
             <strong>${escapeHtml(n.name)} (#${n.number})${mon ? ` ${ICO.monster()} potw\xF3r!` : ""}</strong>
             <span>Teren celu: ${terrainChip(n.terrain)}</span>
-            ${mon ? `<span class="warn" style="margin:0.25rem 0 0">Wej\u015Bcie \u2192 helper odpala walk\u0119</span>` : ""}
+            ${mon ? `<span class="warn" style="margin:0.25rem 0 0">Wej\u015Bcie \u2192 poradnik uruchomi walk\u0119</span>` : ""}
             <span class="move-cost-lines">
               <span><strong>Najtaniej:</strong> 1 karta ${escapeHtml(tLabel)} <em>(${escapeHtml(matchOk)})</em></span>
               <span><strong>Albo:</strong> 1\xD7 uniwersalna (3 tereny) \xB7 2 dowolne karty <em>(${escapeHtml(twoOk)})</em> \xB7 1 karta + 1 z\u0142oto <em>(${escapeHtml(mixOk)})</em></span>
@@ -4008,7 +4008,7 @@
     return `
     <div class="guide-box quest-add">
       <p class="step-kicker" style="margin:0">${ICO.quest()} Zadania (u g\xF3ry)</p>
-      <p class="lead" style="margin:0.3rem 0 0">Tu zapisujesz zadania z kart (lokacja + nr Event) oraz doj\u015Bcie z \u017Cetonu tropienia. Po wej\u015Bciu na pole helper przypomni o karcie zdarzenia.</p>
+      <p class="lead" style="margin:0.3rem 0 0">Tu zapisujesz zadania z kart (lokacja + nr Event) oraz doj\u015Bcie z \u017Cetonu tropienia. Po wej\u015Bciu na pole poradnik przypomni o karcie zdarzenia.</p>
       <label>Tytu\u0142 / skr\xF3t z karty
         <input type="text" id="quest-title" maxlength="80" placeholder="np. Quest: Kaer Seren / trop" />
       </label>
@@ -4082,7 +4082,7 @@
     const gold = player.gold ?? 0;
     const elixirs = player.elixirs ?? 0;
     const hint = phase3Hint || {};
-    const turnLine = turnNumber != null ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo5 ? ' <span class="note">(helper liczy automatycznie)</span>' : ""}</li>` : "";
+    const turnLine = turnNumber != null ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo5 ? ' <span class="note">(poradnik liczy automatycznie)</span>' : ""}</li>` : "";
     return `
     <div class="guide-box turn-summary">
       <p class="step-kicker" style="margin:0">Koniec tury \u2014 podsumowanie</p>
@@ -5142,13 +5142,13 @@
   </ul>
 `;
   var WHAT_WE_DONT_HAVE = `
-  <h3>Czego helper NIE zast\u0105pi</h3>
+  <h3>Czego poradnik NIE zast\u0105pi</h3>
   <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
   <ul class="checklist">
-    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (helper prowadzi procedur\u0119 walki).</li>
+    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (poradnik prowadzi procedur\u0119 walki).</li>
     <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
     <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
-    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (helper m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
+    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (poradnik m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
   </ul>
   <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
 `;
@@ -5206,7 +5206,7 @@
     appEl5.querySelector("#to-turn").addEventListener("click", () => go5("turn"));
     appEl5.querySelector("#to-sources").addEventListener("click", () => go5("sources"));
     appEl5.querySelector("#reset").addEventListener("click", () => {
-      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis helpera (gracze, mapa, reputacja)?")) return;
+      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis poradnika (gracze, mapa, reputacja)?")) return;
       startNewAdventure3();
     });
   }

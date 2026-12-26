@@ -115,7 +115,7 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
           </button>`
         ).join("")}
       </div>
-      <p class="note" style="margin:0.55rem 0 0">Po kliknięciu helper odejmie karty / złoto w trackerze (możesz potem poprawić ręcznie).</p>
+      <p class="note" style="margin:0.55rem 0 0">Po kliknięciu poradnik odejmie karty / złoto w trackerze (możesz potem poprawić ręcznie).</p>
     </div>
   `;
 }
@@ -241,7 +241,7 @@ export function neighborPickerHtml(fromId, { player, monsters } = {}) {
             <span>Teren celu: ${terrainChip(n.terrain)}</span>
             ${
               mon
-                ? `<span class="warn" style="margin:0.25rem 0 0">Wejście → helper odpala walkę</span>`
+                ? `<span class="warn" style="margin:0.25rem 0 0">Wejście → poradnik uruchomi walkę</span>`
                 : ""
             }
             <span class="move-cost-lines">

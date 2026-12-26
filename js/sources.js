@@ -163,7 +163,7 @@ export function sourcesHtml() {
   ).join("");
 
   return `
-    <p class="lead">Zasady w helperze są oparte na instrukcji Rebel + FAQ oficjalnym. Poniżej skróty filmów/forów (tylko podstawka).</p>
+    <p class="lead">Zasady w poradniku są oparte na instrukcji Rebel + FAQ oficjalnym. Poniżej skróty filmów/forów (tylko podstawka).</p>
     <p class="note">YouTube blokuje bezpośrednie pobieranie napisów z serwerów chmurowych — w projekcie jest pakiet <code>research/</code> ze spisami rozdziałów YT, cytatami z PDF Rebel i FAQ społeczności.</p>
     <h3>Źródła</h3>
     <ul class="checklist">${list}</ul>

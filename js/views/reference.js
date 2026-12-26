@@ -22,7 +22,7 @@ export function renderRef(c) {
   appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
   appEl.querySelector("#to-sources").addEventListener("click", () => go("sources"));
   appEl.querySelector("#reset").addEventListener("click", () => {
-    if (!window.confirm("Wyczyścić cały zapis helpera (gracze, mapa, reputacja)?")) return;
+    if (!window.confirm("Wyczyścić cały zapis poradnika (gracze, mapa, reputacja)?")) return;
     startNewAdventure();
   });
 }
