@@ -655,19 +655,12 @@
         id: "box",
         title: "Do pude\u0142ka",
         body: (() => {
-          const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter((id) => id !== (player?.schoolId || ""));
           const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-          const tiles = [
-            prepTile(
-              unused.map((id) => img(schoolMedalSrc(id), "prep-img--medal")).join(""),
-              "Nieu\u017Cywane zestawy graczy: planszetka, karty startowe, trofea szko\u0142y, znaczniki, figurka, \u017Ceton reputacji"
-            ),
-            prepTile(
-              ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-              "4 karty trofe\xF3w atrybut\xF3w: dobierz 1 i po\u0142\xF3\u017C odkryt\u0105 obok planszy, pozosta\u0142e 3 \u2014 do pude\u0142ka"
-            )
-          ].join("");
-          return `<p class="prep-lead">Co wraca do pude\u0142ka:</p><ul class="prep-tiles">${tiles}</ul>`;
+          const trophies = prepTile(
+            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
+            "4 karty trofe\xF3w atrybut\xF3w: dobierz 1 i po\u0142\xF3\u017C odkryt\u0105 obok planszy, pozosta\u0142e 3 \u2014 do pude\u0142ka"
+          );
+          return `${boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1)}<ul class="prep-tiles">${trophies}</ul>`;
         })()
       },
       {
@@ -750,10 +743,6 @@
     );
     const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
     const backTiles = [
-      prepTile(
-        unused.length ? unused.map((id) => imgc(schoolMedalSrc(id), "prep-img--medal")).join("") : "\u2014",
-        "Zestawy nieu\u017Cywanych graczy: planszetka, karty startowe, trofea szko\u0142y, znaczniki, figurka, \u017Ceton reputacji"
-      ),
       ...n <= 3 ? [
         prepTile(
           ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => imgc(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
@@ -765,7 +754,7 @@
       id: "cleanup",
       title: "Do pude\u0142ka",
       body: `
-      <p class="prep-lead">Co wraca do pude\u0142ka:</p>
+      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n)}
       <ul class="prep-tiles">${backTiles}</ul>
       <details class="prep-more"><summary>Cel gry</summary>
         <p><strong>Cel:</strong> 4 reputacji. Trofea: potw\xF3r / walka z wied\u017Aminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie ko\u0144czy</em> gry \u2014 wygrywa tylko trofeum z walki.</p>
@@ -810,6 +799,37 @@
   }
   function schoolMedalSrc(id) {
     return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  }
+  var BOX_SCHOOL_BG = { wilk: "#2b2b2b", gryf: "#c08a1c", niedzwiedz: "#b8362d", kot: "#1f2b4d", zmija: "#3f6d3a" };
+  var BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Nied\u017Awied\u017A", kot: "Kot", zmija: "\u017Bmija" };
+  function boxSchoolsHtml(playedIds, playerCount) {
+    const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
+    const played = all.filter((id) => playedIds.includes(id));
+    const unused = all.filter((id) => !playedIds.includes(id));
+    const trophyBack = (id) => `<img class="box-pc box-pc--trophy" src="./img/trophies/school/${id}-back.png" alt="" decoding="async" onerror="this.onerror=null;this.src='./img/cards/trophy-back.webp'" />`;
+    const piece = (inner, count, label) => `<span class="box-piece" title="${label}"><span class="box-piece__art">${inner}</span><b class="box-piece__n">\xD7${count}</b></span>`;
+    const row = (id, { full }) => {
+      const bg = BOX_SCHOOL_BG[id];
+      const leftover = full ? 4 : Math.max(0, 4 - Math.max(0, playerCount - 1));
+      if (!leftover && !full) return "";
+      const trophies = piece(Array.from({ length: Math.min(leftover, 4) }, () => trophyBack(id)).join(""), leftover, "Trofea szko\u0142y");
+      const parts = full ? [
+        piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka"),
+        piece(
+          `<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`,
+          1,
+          "Figurka na podstawce"
+        ),
+        piece(actionCardsHtml(3, { height: 34 }), 10, "Startowe karty akcji"),
+        trophies,
+        piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "\u017Beton reputacji"),
+        piece(`<span class="box-dot" style="background:${bg}"></span>`, 5, "Znaczniki"),
+        piece(`<span class="box-shield" style="background:${bg}"></span>`, 1, "Znacznik tarczy")
+      ] : [trophies];
+      return `<li class="box-school${full ? "" : " box-school--partial"}"><span class="box-school__logo"><img src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" /><small>${BOX_SCHOOL_NAME[id]}</small></span><span class="box-school__pieces">${parts.join("")}</span><span class="box-school__arrow" aria-hidden="true">\u{1F4E6}</span></li>`;
+    };
+    const rows = [...unused.map((id) => row(id, { full: true })), ...played.map((id) => row(id, { full: false }))].filter(Boolean).join("");
+    return `<p class="prep-lead">Do pude\u0142ka:</p><ul class="box-schools">${rows}</ul>`;
   }
   function prepTile(imgHtml, caption, { wide = false } = {}) {
     return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
@@ -2305,7 +2325,7 @@
       const rh2 = Math.min(h * 0.38, w * 0.16);
       return `<path class="map-card-diamond" d="M${cx} ${cy - rh2} L${cx + rw2} ${cy} L${cx} ${cy + rh2} L${cx - rw2} ${cy} Z"/>`;
     };
-    const CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
+    const CARD_TOKEN_TERRAINS = ["forest", "mountain", "water"];
     const fieldSpec = rightColumnCardFieldSpec();
     const slotHtml = (i, x, y, w, h, withToken, withDiamond = false, terrain = null, mapSlot = null) => {
       const token = withToken ? `<g class="map-token-slot" data-slot="card-token-${i}" data-terrain="${terrain || ""}" aria-label="\u017Beton obszaru \u2014 ${terrain === "forest" ? "Las" : terrain === "water" ? "Woda" : terrain === "mountain" ? "G\xF3ry" : "\u017Beton"}">
@@ -2421,6 +2441,7 @@
     const { slotH } = woodCardLayout();
     const cardW = Math.max(flagW * 1.85, 5.8);
     const cardH = Math.max(slotH * 1.05, 7.2);
+    const deckStep = cardH * 0.06;
     const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
     const layerStep = 2 * 2.4 * 0.1;
     const stacks = monsterFlagLayout().map((f, i) => {
@@ -2431,9 +2452,9 @@
       return `
       <g class="map-monster-stack" style="--i:${i}" data-monster-level="${f.level}" data-slot="monster-${f.level}" aria-label="Potwory ${f.roman}">
         <g class="map-card-slot map-monster-card-slot" data-slot="monster-card-${f.level}">
+          ${[0, 1, 2, 3, 4].map((k) => `<rect class="map-monster-deck-layer" x="${cardX}" y="${cardY - k * deckStep}" width="${cardW}" height="${cardH}" rx="0.45"/>`).join("")}
           <rect class="map-card-slot-well map-monster-card-well" x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="0.45"/>
           <rect class="map-card-slot-lip" x="${cardX + 0.28}" y="${cardY + 0.28}" width="${cardW - 0.56}" height="${cardH - 0.56}" rx="0.3"/>
-          <text class="map-monster-card-lvl" x="${f.cx}" y="${cardY + cardH * 0.52}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
         <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}" data-card-hint="Stos zakrytych \u017Ceton\xF3w potwor\xF3w poziomu ${f.roman}. Przy \u201EPotworach na start\u201D bierzesz z jego wierzchu \u017Ceton obszaru potwora; reszta zostaje na stole na ca\u0142\u0105 rozgrywk\u0119.">
           <path class="map-monster-token-shadow" d="${hexagonPath(tokenCx, tokenCy + 0.5, tokenR[f.level])}"/>
@@ -7937,7 +7958,7 @@
   var _setupDeckCoachPhase = 0;
   var SETUP_DECK_COACH_LAST = 8;
   var _setupCoachRestored = false;
-  var SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
+  var SETUP_CARD_TOKEN_TERRAINS = ["forest", "mountain", "water"];
   var _coachBindGen = 0;
   var _coachResizeAbort = null;
   var SETUP_POOL_ZERO_SLOTS = [12, 11, 10];
@@ -9066,6 +9087,11 @@
     _coachResizeAbort = new AbortController();
     const deck = queryActionDeckSlot2(preview);
     const slotsOf = (ids) => ids.map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
+    const previewOrigin = () => {
+      const root = preview.querySelector(".setup-deal");
+      const r = (root?.offsetParent ?? preview).getBoundingClientRect();
+      return { left: r.left, top: r.top, width: r.width, height: r.height };
+    };
     const zeroSlots = slotsOf(SETUP_POOL_ZERO_SLOTS);
     const restSlots = slotsOf(SETUP_POOL_REST_SLOTS);
     const exploreSlots = slotsOf(SETUP_EXPLORE_SLOTS);
@@ -9096,7 +9122,7 @@
     const layoutCoachSideTile = () => {
       const tile = appEl4.querySelector("#setup-coach-side-tile");
       if (!tile || phase !== 0) return;
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       if (pr.width < 8) return;
       const mapFace = preview.querySelector(".map-board-face");
       const united = preview.querySelector(".map-board-united") || preview.querySelector(".map-svg");
@@ -9124,7 +9150,7 @@
         arrow.innerHTML = "";
         return null;
       }
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       const tr = anchorEl.getBoundingClientRect();
       if (pr.width < 8 || tr.width < 2) return null;
       const tx = tr.left + tr.width / 2 - pr.left;
@@ -9802,7 +9828,7 @@
         layoutExploreGroup(dealRoot);
         return;
       }
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
       const isNotchDeal = dealRoot.id === "setup-deal-elixir" || dealRoot.id === "setup-deal-trophy";
@@ -9846,7 +9872,7 @@
       if (phase < 6 || !deck) return;
       const dealRoot = appEl4.querySelector("#setup-deal-monsters");
       if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
       dealRoot.querySelectorAll(".setup-deal-card--monster").forEach((card, i) => {
@@ -9860,7 +9886,7 @@
         card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
         card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
         card.style.setProperty("--x1", `${sr.left - pr.left}px`);
-        card.style.setProperty("--y1", `${sr.top - pr.top}px`);
+        card.style.setProperty("--y1", `${sr.top - pr.top - 5 * h * 0.06}px`);
         card.style.zIndex = String(24 - i);
       });
       dealRoot.querySelectorAll(".setup-monster-token-chip").forEach((chip2, i) => {
@@ -9892,7 +9918,7 @@
       if (phase < 7 || !deck) return;
       const dealRoot = appEl4.querySelector("#setup-deal-loc-fight");
       if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
       dealRoot.querySelectorAll(".setup-loc-token-chip").forEach((chip2, i) => {
@@ -9925,7 +9951,7 @@
       if (phase < 8 || !deck) return;
       const dealRoot = appEl4.querySelector("#setup-deal-gold-dice");
       if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
       const goldEls = [...preview.querySelectorAll(".map-gold-coin")];
@@ -9958,7 +9984,7 @@
       if (phase < 9 || !deck) return;
       const dealRoot = appEl4.querySelector("#setup-deal-area-cards");
       if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
       dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip2, n) => {
@@ -9966,7 +9992,7 @@
         const slot = cardTokenSlots[i];
         if (!slot) return;
         const sr = slot.getBoundingClientRect();
-        const size = Math.max(24, Math.min(sr.width, sr.height) * 1.08);
+        const size = Math.max(24, Math.min(sr.width, sr.height));
         chip2.style.setProperty("--s", `${size}px`);
         chip2.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
         chip2.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
@@ -9979,24 +10005,22 @@
       if (phase < 9 || !deck) return;
       const dealRoot = appEl4.querySelector("#setup-deal-monster-spawn");
       if (!dealRoot) return;
-      const pr = preview.getBoundingClientRect();
+      const pr = previewOrigin();
       const dr = deck.getBoundingClientRect();
       if (pr.width < 8 || dr.width < 2) return;
       dealRoot.querySelectorAll(".setup-deal-card--spawn").forEach((card, n) => {
         const i = Number(card.dataset.deal ?? n);
         const slot = spawnCardSlots[i];
         if (!slot) return;
-        const sr = slot.getBoundingClientRect();
-        const w = Math.max(20, sr.width * 0.55);
-        const h = Math.max(30, sr.height * 0.78);
-        const padX = Math.max(2, sr.width * 0.05);
-        const padY = (sr.height - h) / 2;
+        const sr = (slot.querySelector(".map-card-slot-well") || slot).getBoundingClientRect();
+        const w = sr.width;
+        const h = sr.height;
         card.style.setProperty("--w", `${w}px`);
         card.style.setProperty("--h", `${h}px`);
         card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
         card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
-        card.style.setProperty("--x1", `${sr.left - pr.left + padX}px`);
-        card.style.setProperty("--y1", `${sr.top - pr.top + padY}px`);
+        card.style.setProperty("--x1", `${sr.left - pr.left}px`);
+        card.style.setProperty("--y1", `${sr.top - pr.top}px`);
         card.style.zIndex = String(34 - i);
       });
       dealRoot.querySelectorAll(".setup-spawn-token-chip").forEach((chip2, i) => {
@@ -10163,7 +10187,16 @@
     const afterLayout = (run) => {
       requestAnimationFrame(() => syncCoachLayout(run));
       window.setTimeout(() => syncCoachLayout(), 440);
+      window.setTimeout(() => syncCoachLayout(), 1300);
     };
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        if (bindGen !== _coachBindGen) return ro.disconnect();
+        layoutAll();
+      });
+      ro.observe(preview);
+      _coachResizeAbort.signal.addEventListener("abort", () => ro.disconnect());
+    }
     if (hl === 1) {
       bindZeroPoolSlotPreviews(preview, zeroSlots, _coachResizeAbort.signal);
       afterLayout(() => runZeroPoolDeal());

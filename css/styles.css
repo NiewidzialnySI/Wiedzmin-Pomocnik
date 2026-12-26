@@ -8998,3 +8998,47 @@ summary.monster-terrain-head {
   .pawn-chip__where { font-size: 0.7rem; }
   .pawn-chip__figure { display: none; }
 }
+
+/* „Potwory na start”: SVG ma się zmieścić w polu (talie pod planszą nie mogą być ucięte) */
+.setup-monsters-grid .setup-board-preview.table-static .map-wrap { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.setup-monsters-grid .setup-board-preview.table-static .map-svg { min-height: 0; min-width: 0; overflow: visible; }
+
+/* Stos kart potworów: cienkie, równe krawędzie w górę (jak stosy żetonów) */
+.map-monster-deck-layer { fill: #3b2a24; stroke: rgba(12, 8, 4, 0.85); stroke-width: 0.12; }
+/* Karta potwora w slocie na panelu: cały skan, obrócony jak karty akcji, bez czerwonego tła */
+.setup-deal-card--spawn .setup-deal-card__face { position: absolute; inset: 0; overflow: hidden; background: none; border: 0; box-shadow: none; }
+.setup-deal-card--spawn .setup-deal-card__art-img {
+  position: absolute; inset: auto; left: 50%; top: 50%;
+  width: var(--h, 46px); height: var(--w, 78px);
+  object-fit: cover; border-radius: 3px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.setup-deal--area-cards { z-index: 12 !important; }
+
+/* „Do pudełka”: rząd na szkołę — logo, elementy zestawu jako obrazki z liczbą */
+.box-schools { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; gap: 0.45rem; }
+.box-school { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.6); }
+.box-school__logo { display: grid; justify-items: center; gap: 0.1rem; width: 4.4rem; }
+.box-school__logo img { width: 3.2rem; height: 3.2rem; object-fit: contain; }
+.box-school__logo small { font-size: 0.72rem; line-height: 1; }
+.box-school__pieces { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; }
+.box-school__arrow { font-size: 1.3rem; opacity: 0.8; }
+.box-piece { display: inline-flex; align-items: center; gap: 0.25rem; }
+.box-piece__art { display: inline-flex; align-items: center; height: 2.6rem; }
+.box-piece__n { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft, #5a4f3e); }
+.box-pc { height: 2.6rem; width: auto; object-fit: contain; border-radius: 3px; }
+.box-pc--trophy { height: 2rem; margin-left: -0.7rem; box-shadow: 0 1px 3px rgba(26,24,20,.4); }
+.box-pc--trophy:first-child { margin-left: 0; }
+.box-pc--board { height: 2.2rem; box-shadow: 0 1px 3px rgba(26,24,20,.4); }
+.box-pc--rep { height: 2rem; }
+.box-figure { position: relative; display: inline-block; height: 2.6rem; width: 1.8rem; }
+.box-figure img { position: absolute; left: 50%; bottom: 0.25rem; height: 2.3rem; transform: translateX(-50%); z-index: 1; }
+.box-figure i { position: absolute; left: 0; right: 0; bottom: 0; height: 0.7rem; border-radius: 50%; border: 1px solid #f4ebd6; }
+.box-dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; border: 1px solid rgba(0,0,0,.45); margin-left: -0.25rem; box-shadow: 2px 0 0 -0.0rem rgba(0,0,0,.25); }
+.box-shield { display: inline-block; width: 1.1rem; height: 1.3rem; border: 1px solid rgba(0,0,0,.45); clip-path: polygon(0 0,100% 0,100% 60%,50% 100%,0 60%); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .box-school { padding: 0.2rem 0.4rem; gap: 0.4rem; }
+  .box-school__logo { width: 3rem; } .box-school__logo img { width: 2rem; height: 2rem; }
+  .box-piece__art, .box-figure { height: 1.8rem; } .box-pc { height: 1.8rem; } .box-pc--trophy { height: 1.5rem; } .box-pc--board { height: 1.6rem; }
+  .box-figure img { height: 1.6rem; } .box-school__arrow { display: none; }
+}

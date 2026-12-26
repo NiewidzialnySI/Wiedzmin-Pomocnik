@@ -1236,7 +1236,7 @@ let _setupDeckCoachPhase = 0;
 const SETUP_DECK_COACH_LAST = 8;
 let _setupCoachRestored = false;
 /** Od góry przy lewej kolumnie: las → woda → góry */
-const SETUP_CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
+const SETUP_CARD_TOKEN_TERRAINS = ["forest", "mountain", "water"];
 let _coachBindGen = 0;
 let _coachResizeAbort = null;
 
@@ -2615,6 +2615,13 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   const slotsOf = (ids) =>
     ids.map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
 
+  /* Warstwy .setup-deal mają inset:0 — liczymy od krawędzi wewnętrznej (bez ramki/paddingu), inaczej wszystko ucieka o grubość ramki. */
+  const previewOrigin = () => {
+    const root = preview.querySelector(".setup-deal");
+    const r = (root?.offsetParent ?? preview).getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  };
+
   const zeroSlots = slotsOf(SETUP_POOL_ZERO_SLOTS);
   const restSlots = slotsOf(SETUP_POOL_REST_SLOTS);
   const exploreSlots = slotsOf(SETUP_EXPLORE_SLOTS);
@@ -2683,7 +2690,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   const layoutCoachSideTile = () => {
     const tile = appEl.querySelector("#setup-coach-side-tile");
     if (!tile || phase !== 0) return;
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     if (pr.width < 8) return;
     const mapFace = preview.querySelector(".map-board-face");
     const united = preview.querySelector(".map-board-united") || preview.querySelector(".map-svg");
@@ -2716,7 +2723,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       return null;
     }
 
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     const tr = anchorEl.getBoundingClientRect();
     if (pr.width < 8 || tr.width < 2) return null;
 
@@ -3530,7 +3537,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       layoutExploreGroup(dealRoot);
       return;
     }
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
     const isNotchDeal =
@@ -3581,7 +3588,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     if (phase < 6 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-monsters");
     if (!dealRoot) return;
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
 
@@ -3596,7 +3603,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
       card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
       card.style.setProperty("--x1", `${sr.left - pr.left}px`);
-      card.style.setProperty("--y1", `${sr.top - pr.top}px`);
+      card.style.setProperty("--y1", `${sr.top - pr.top - 5 * h * 0.06}px`);
       card.style.zIndex = String(24 - i);
     });
 
@@ -3630,7 +3637,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     if (phase < 7 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-loc-fight");
     if (!dealRoot) return;
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
 
@@ -3666,7 +3673,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     if (phase < 8 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-gold-dice");
     if (!dealRoot) return;
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
 
@@ -3703,7 +3710,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     if (phase < 9 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-area-cards");
     if (!dealRoot) return;
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
     dealRoot.querySelectorAll(".setup-area-card-chip").forEach((chip, n) => {
@@ -3711,7 +3718,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       const slot = cardTokenSlots[i];
       if (!slot) return;
       const sr = slot.getBoundingClientRect();
-      const size = Math.max(24, Math.min(sr.width, sr.height) * 1.08);
+      const size = Math.max(24, Math.min(sr.width, sr.height));
       chip.style.setProperty("--s", `${size}px`);
       chip.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
       chip.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - size) / 2}px`);
@@ -3725,7 +3732,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     if (phase < 9 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-monster-spawn");
     if (!dealRoot) return;
-    const pr = preview.getBoundingClientRect();
+    const pr = previewOrigin();
     const dr = deck.getBoundingClientRect();
     if (pr.width < 8 || dr.width < 2) return;
 
@@ -3733,18 +3740,16 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       const i = Number(card.dataset.deal ?? n);
       const slot = spawnCardSlots[i];
       if (!slot) return;
-      const sr = slot.getBoundingClientRect();
-      /* Mniejsze niż pole — zostaw miejsce na żeton obszaru po prawej */
-      const w = Math.max(20, sr.width * 0.55);
-      const h = Math.max(30, sr.height * 0.78);
-      const padX = Math.max(2, sr.width * 0.05);
-      const padY = (sr.height - h) / 2;
+      const sr = (slot.querySelector(".map-card-slot-well") || slot).getBoundingClientRect();
+      /* Cała karta w rozmiarze pola (jak karty akcji po prawej) */
+      const w = sr.width;
+      const h = sr.height;
       card.style.setProperty("--w", `${w}px`);
       card.style.setProperty("--h", `${h}px`);
       card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
       card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
-      card.style.setProperty("--x1", `${sr.left - pr.left + padX}px`);
-      card.style.setProperty("--y1", `${sr.top - pr.top + padY}px`);
+      card.style.setProperty("--x1", `${sr.left - pr.left}px`);
+      card.style.setProperty("--y1", `${sr.top - pr.top}px`);
       card.style.zIndex = String(34 - i);
     });
 
@@ -3951,7 +3956,16 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   const afterLayout = (run) => {
     requestAnimationFrame(() => syncCoachLayout(run));
     window.setTimeout(() => syncCoachLayout(), 440);
+    window.setTimeout(() => syncCoachLayout(), 1300);
   };
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => {
+      if (bindGen !== _coachBindGen) return ro.disconnect();
+      layoutAll();
+    });
+    ro.observe(preview);
+    _coachResizeAbort.signal.addEventListener("abort", () => ro.disconnect());
+  }
   if (hl === 1) {
     bindZeroPoolSlotPreviews(preview, zeroSlots, _coachResizeAbort.signal);
     afterLayout(() => runZeroPoolDeal());

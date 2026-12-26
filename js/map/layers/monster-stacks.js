@@ -16,6 +16,7 @@ export function monsterLevelStacksSvg() {
   const { slotH } = woodCardLayout();
   const cardW = Math.max(flagW * 1.85, 5.8);
   const cardH = Math.max(slotH * 1.05, 7.2);
+  const deckStep = cardH * 0.06;
   const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
   const layerStep = 2 * 2.4 * 0.1;
 
@@ -24,12 +25,15 @@ export function monsterLevelStacksSvg() {
     const cardY = yTop - cardH - 0.35;
     const tokenCx = f.cx + cardW / 2 + tokenR[f.level] + 2.6;
     const tokenCy = cardY + cardH * 0.55;
+    // znacznik poziomu zostaje pod talią (flaga), tekst wewnątrz nie jest potrzebny
     return `
       <g class="map-monster-stack" style="--i:${i}" data-monster-level="${f.level}" data-slot="monster-${f.level}" aria-label="Potwory ${f.roman}">
         <g class="map-card-slot map-monster-card-slot" data-slot="monster-card-${f.level}">
+          ${[0, 1, 2, 3, 4]
+            .map((k) => `<rect class="map-monster-deck-layer" x="${cardX}" y="${cardY - k * deckStep}" width="${cardW}" height="${cardH}" rx="0.45"/>`)
+            .join("")}
           <rect class="map-card-slot-well map-monster-card-well" x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="0.45"/>
           <rect class="map-card-slot-lip" x="${cardX + 0.28}" y="${cardY + 0.28}" width="${cardW - 0.56}" height="${cardH - 0.56}" rx="0.3"/>
-          <text class="map-monster-card-lvl" x="${f.cx}" y="${cardY + cardH * 0.52}" text-anchor="middle" dominant-baseline="middle">${f.roman}</text>
         </g>
         <g class="map-monster-token" data-slot="monster-token-${f.level}" data-token-level="${f.level}" data-card-hint="Stos zakrytych żetonów potworów poziomu ${f.roman}. Przy „Potworach na start” bierzesz z jego wierzchu żeton obszaru potwora; reszta zostaje na stole na całą rozgrywkę.">
           <path class="map-monster-token-shadow" d="${hexagonPath(tokenCx, tokenCy + 0.5, tokenR[f.level])}"/>
