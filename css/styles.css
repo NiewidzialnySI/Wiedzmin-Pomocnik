@@ -2245,8 +2245,10 @@ h3 {
 }
 
 @media (max-width: 600px) {
-  .map-num--banner {
-    font-size: 3.05px;
+  .map-num-banner-in {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    transform: scale(1.7);
   }
 }
 

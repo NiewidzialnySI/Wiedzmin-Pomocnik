@@ -1143,7 +1143,7 @@
       number: 5,
       terrain: "water",
       x: 14,
-      y: 30.9,
+      y: 29,
       actionKey: "defenseLevel"
     },
     {
@@ -1151,7 +1151,7 @@
       name: "Novigrad",
       number: 6,
       terrain: "forest",
-      x: 26.3,
+      x: 28.3,
       y: 24.8,
       actionKey: "dicePoker"
     },
@@ -1169,7 +1169,7 @@
       name: "Vengerberg",
       number: 8,
       terrain: "forest",
-      x: 75.5,
+      x: 74,
       y: 34,
       actionKey: "trashDraw"
     },
@@ -1207,7 +1207,7 @@
       number: 12,
       terrain: "water",
       x: 24.2,
-      y: 58.7,
+      y: 57.3,
       actionKey: "specialtyLevel"
     },
     {
@@ -3224,9 +3224,10 @@
            <circle r="2.35" fill="${SCHOOL_MEDAL_BG[loc.school] || "#444"}" stroke="#f4ebd6" stroke-width="0.4"/>
            <image href="${schoolRepTokenSrc(loc.school)}?v=${MAP_PREP_PAWN_ASSET_V}" x="-1.75" y="-1.75" width="3.5" height="3.5" preserveAspectRatio="xMidYMid meet"/>
          </g>` : "";
-      const banner = `<g class="map-num-banner" transform="translate(${loc.x},${loc.y + 3.2})">
-        <path d="M-1.9 0 H1.9 V3.7 L0 2.7 L-1.9 3.7 Z" fill="#1d2c3d" stroke="#f4ebd6" stroke-width="0.25"/>
-      </g>`;
+      const banner = `<g class="map-num-banner" transform="translate(${loc.x},${loc.y + 3.2})"><g class="map-num-banner-in">
+        <path d="M-2.3 0 H2.3 V3.9 L0 2.8 L-2.3 3.9 Z" fill="#1d2c3d" stroke="#f4ebd6" stroke-width="0.25"/>
+        <text x="0" y="2.5" text-anchor="middle" class="map-num map-num--banner">${escapeXml(numLabel)}</text>
+      </g></g>`;
       const disc = `<ellipse cx="${loc.x}" cy="${loc.y + 3}" rx="3.7" ry="1.1" fill="rgba(20,16,10,0.3)"/>
         <circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.6" fill="${isWild ? "#7a6b4a" : fill}" opacity="0.2"/>
         <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="${isWild ? "#6f6a4a" : fill}" stroke="#f4ebd6" stroke-width="0.55"/>
@@ -3238,7 +3239,7 @@
       <g class="map-node${terrainClass}${selected}${here}${reach}" data-loc="${loc.id}" style="cursor:pointer">
         ${reach ? `<circle cx="${loc.x}" cy="${loc.y}" r="5" fill="none" stroke="#b8923e" stroke-width="0.5" stroke-dasharray="1.1 0.7" opacity="0.95"/>` : ""}
         ${disc}
-        <text x="${loc.x}" y="${loc.y + 5.55}" text-anchor="middle" class="map-num map-num--banner">${escapeXml(numLabel)}</text>
+        
         <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 5.2}) rotate(${labelUpright})">
           <clipPath id="${clipId}"><rect x="${labelX + clipPad}" y="${labelY}" width="${labelW - clipPad * 2}" height="${labelH}" rx="0.25"/></clipPath>
           <rect class="map-label-bg" x="${labelX}" y="${labelY}" width="${labelW}" height="${labelH}" rx="0.35"/>
