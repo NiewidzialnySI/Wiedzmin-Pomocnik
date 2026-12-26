@@ -154,19 +154,12 @@ function buildSoloSetupSteps(player) {
       id: "box",
       title: "Do pudełka",
       body: (() => {
-        const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter((id) => id !== (player?.schoolId || ""));
         const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-        const tiles = [
-          prepTile(
-            unused.map((id) => img(schoolMedalSrc(id), "prep-img--medal")).join(""),
-            "Nieużywane zestawy graczy: planszetka, karty startowe, trofea szkoły, znaczniki, figurka, żeton reputacji"
-          ),
-          prepTile(
-            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-            "4 karty trofeów atrybutów: dobierz 1 i połóż odkrytą obok planszy, pozostałe 3 — do pudełka"
-          ),
-        ].join("");
-        return `<p class="prep-lead">Co wraca do pudełka:</p><ul class="prep-tiles">${tiles}</ul>`;
+        const trophies = prepTile(
+          ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
+          "4 karty trofeów atrybutów: dobierz 1 i połóż odkrytą obok planszy, pozostałe 3 — do pudełka"
+        );
+        return `${boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1)}<ul class="prep-tiles">${trophies}</ul>`;
       })(),
     },
     {
@@ -259,10 +252,6 @@ function buildMultiSetupSteps(n, roster = []) {
   );
   const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
   const backTiles = [
-    prepTile(
-      unused.length ? unused.map((id) => imgc(schoolMedalSrc(id), "prep-img--medal")).join("") : "—",
-      "Zestawy nieużywanych graczy: planszetka, karty startowe, trofea szkoły, znaczniki, figurka, żeton reputacji"
-    ),
     ...(n <= 3
       ? [
           prepTile(
@@ -276,7 +265,7 @@ function buildMultiSetupSteps(n, roster = []) {
     id: "cleanup",
     title: "Do pudełka",
     body: `
-      <p class="prep-lead">Co wraca do pudełka:</p>
+      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n)}
       <ul class="prep-tiles">${backTiles}</ul>
       <details class="prep-more"><summary>Cel gry</summary>
         <p><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry — wygrywa tylko trofeum z walki.</p>
@@ -334,6 +323,45 @@ function buildMonsterSetupHtml(n, firstName = "") {
 
 function schoolMedalSrc(id) {
   return `./img/schools/${id}.webp?v=11`;
+}
+
+
+const BOX_SCHOOL_BG = { wilk: "#2b2b2b", gryf: "#c08a1c", niedzwiedz: "#b8362d", kot: "#1f2b4d", zmija: "#3f6d3a" };
+const BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Niedźwiedź", kot: "Kot", zmija: "Żmija" };
+
+/** „Do pudełka”: jeden rząd na szkołę, której nikt nie gra (cały zestaw) + dla grających szkół — nadmiarowe trofea. */
+function boxSchoolsHtml(playedIds, playerCount) {
+  const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
+  const played = all.filter((id) => playedIds.includes(id));
+  const unused = all.filter((id) => !playedIds.includes(id));
+  const trophyBack = (id) =>
+    `<img class="box-pc box-pc--trophy" src="./img/trophies/school/${id}-back.png" alt="" decoding="async" onerror="this.onerror=null;this.src='./img/cards/trophy-back.webp'" />`;
+  const piece = (inner, count, label) =>
+    `<span class="box-piece" title="${label}"><span class="box-piece__art">${inner}</span><b class="box-piece__n">×${count}</b></span>`;
+  const row = (id, { full }) => {
+    const bg = BOX_SCHOOL_BG[id];
+    const leftover = full ? 4 : Math.max(0, 4 - Math.max(0, playerCount - 1));
+    if (!leftover && !full) return "";
+    const trophies = piece(Array.from({ length: Math.min(leftover, 4) }, () => trophyBack(id)).join(""), leftover, "Trofea szkoły");
+    const parts = full
+      ? [
+          piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka"),
+          piece(
+            `<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`,
+            1,
+            "Figurka na podstawce"
+          ),
+          piece(actionCardsHtml(3, { height: 34 }), 10, "Startowe karty akcji"),
+          trophies,
+          piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "Żeton reputacji"),
+          piece(`<span class="box-dot" style="background:${bg}"></span>`, 5, "Znaczniki"),
+          piece(`<span class="box-shield" style="background:${bg}"></span>`, 1, "Znacznik tarczy"),
+        ]
+      : [trophies];
+    return `<li class="box-school${full ? "" : " box-school--partial"}"><span class="box-school__logo"><img src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" /><small>${BOX_SCHOOL_NAME[id]}</small></span><span class="box-school__pieces">${parts.join("")}</span><span class="box-school__arrow" aria-hidden="true">📦</span></li>`;
+  };
+  const rows = [...unused.map((id) => row(id, { full: true })), ...played.map((id) => row(id, { full: false }))].filter(Boolean).join("");
+  return `<p class="prep-lead">Do pudełka:</p><ul class="box-schools">${rows}</ul>`;
 }
 
 function prepTile(imgHtml, caption, { wide = false } = {}) {

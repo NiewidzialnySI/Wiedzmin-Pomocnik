@@ -63,7 +63,7 @@ export function woodCardSlotsSvg() {
     return `<path class="map-card-diamond" d="M${cx} ${cy - rh} L${cx + rw} ${cy} L${cx} ${cy + rh} L${cx - rw} ${cy} Z"/>`;
   };
 
-  const CARD_TOKEN_TERRAINS = ["forest", "water", "mountain"];
+  const CARD_TOKEN_TERRAINS = ["forest", "mountain", "water"];
   const fieldSpec = rightColumnCardFieldSpec();
 
   const slotHtml = (i, x, y, w, h, withToken, withDiamond = false, terrain = null, mapSlot = null) => {
