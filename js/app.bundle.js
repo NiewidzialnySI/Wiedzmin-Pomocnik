@@ -5162,17 +5162,12 @@
       ensureCombatTrack(p);
       const med = meditationStatus(p, { isSolo: solo });
       const fight = fightOptionsFor(p);
-      if (!fight.can && !med.can) {
-        p.nowDoing = "eksploracja";
-        saveState3();
-        setTurn("II", "explore");
-        return;
-      }
       turnShell(
         "Faza II \u2014 wyb\xF3r",
         `
         ${med.can ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dost\u0119pna!</strong> ${escapeHtml5(med.reason)}</p>` : ""}
-        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : ""}
+        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : `<p class="warn" style="padding:0.55rem 0.9rem"><strong>Walka niedost\u0119pna:</strong> ${escapeHtml5(fight.reason)}</p>`}
+        ${!med.can ? `<p class="note" style="margin:0.2rem 0 0.5rem"><strong>Medytacja niedost\u0119pna:</strong> ${escapeHtml5(med.reason)}</p>` : ""}
         ${phase2Choices(solo, {
           meditateEnabled: med.can,
           meditateHint: med.reason,

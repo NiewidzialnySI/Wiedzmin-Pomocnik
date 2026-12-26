@@ -375,13 +375,6 @@ export function renderTurn() {
     ensureCombatTrack(p);
     const med = meditationStatus(p, { isSolo: solo });
     const fight = fightOptionsFor(p);
-    // Bez celu walki i bez medytacji → od razu eksploracja
-    if (!fight.can && !med.can) {
-      p.nowDoing = "eksploracja";
-      saveState();
-      setTurn("II", "explore");
-      return;
-    }
     turnShell(
       "Faza II — wybór",
       `
@@ -393,6 +386,11 @@ export function renderTurn() {
         ${
           fight.can
             ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml(fight.reason)}</p>`
+            : `<p class="warn" style="padding:0.55rem 0.9rem"><strong>Walka niedostępna:</strong> ${escapeHtml(fight.reason)}</p>`
+        }
+        ${
+          !med.can
+            ? `<p class="note" style="margin:0.2rem 0 0.5rem"><strong>Medytacja niedostępna:</strong> ${escapeHtml(med.reason)}</p>`
             : ""
         }
         ${phase2Choices(solo, {
