@@ -2202,22 +2202,66 @@ h3 {
 }
 
 .map-road-under {
-  stroke: rgba(90, 70, 40, 0.28);
-  stroke-width: 1.55;
+  fill: none;
+  stroke: rgba(60, 45, 25, 0.38);
+  stroke-width: 1.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .map-road {
-  stroke: #d2b889;
-  stroke-width: 0.95;
+  fill: none;
+  stroke: #dcc896;
+  stroke-width: 0.85;
   stroke-linecap: round;
-  opacity: 0.92;
+  stroke-linejoin: round;
+  opacity: 0.95;
+}
+
+.map-sea-route {
+  fill: none;
+  stroke: #e8f0ee;
+  stroke-width: 0.35;
+  stroke-dasharray: 0.9 0.9;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.map-sea-route-lit {
+  stroke: #f0c15a;
+  stroke-width: 0.55;
+  opacity: 1;
 }
 
 .map-label-bg {
-  fill: rgba(244, 234, 210, 0.94);
-  stroke: rgba(120, 95, 55, 0.35);
-  stroke-width: 0.22;
+  fill: #e6d8b6;
+  stroke: rgba(90, 68, 38, 0.65);
+  stroke-width: 0.25;
+}
+
+.map-num--banner {
+  font-size: 2.4px;
+  stroke: none;
+}
+
+@media (max-width: 600px) {
+  .map-num-banner-in {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    transform: scale(1.7);
+  }
+}
+
+.map-monster-lvl {
+  font-size: 2.1px;
+}
+
+.map-monster-count {
+  fill: #6b3a2f;
+  font-size: 1.5px;
+  font-weight: 700;
+  pointer-events: none;
+  font-family: var(--font-display), serif;
 }
 
 .map-label {
@@ -6631,7 +6675,7 @@ h3 {
 .setup-board-preview--monsters .map-stage {
   /* Bez filter — mniej repaintów przy resize (faza potworów / spawn). */
   opacity: 0.97;
-  transform: translateY(-6%);
+  transform: translateY(0);
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   contain: layout paint;
 }
@@ -6647,7 +6691,7 @@ h3 {
   margin-right: auto;
   margin-left: 0;
   justify-self: start;
-  transform: translateY(-4%);
+  transform: translateY(0);
   transition:
     transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     width 0.35s ease;
@@ -6675,11 +6719,11 @@ h3 {
 @keyframes setupMonsterMapLift {
   from {
     opacity: 0.9;
-    transform: translateY(4%);
+    transform: translateY(2%);
   }
   to {
     opacity: 1;
-    transform: translateY(-6%);
+    transform: translateY(0);
   }
 }
 
@@ -6688,7 +6732,7 @@ h3 {
   .setup-screen--enter-coach.setup-screen--monster-stacks .setup-board-preview--monsters .map-stage {
     animation: none !important;
     transition: none !important;
-    transform: translateY(-6%);
+    transform: translateY(0);
   }
 
   .setup-board-preview--spawn .map-stage {
@@ -7109,7 +7153,7 @@ h3 {
   width: 100%;
   height: 100%;
   min-height: 0;
-  transform: translateY(-14%);
+  transform: translateY(0);
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -7135,7 +7179,7 @@ h3 {
   }
   to {
     opacity: 1;
-    transform: translateY(-14%);
+    transform: translateY(0);
   }
 }
 
@@ -7144,7 +7188,7 @@ h3 {
   .setup-screen--elixir-deck .setup-board-preview--elixir .map-stage {
     animation: none !important;
     transition: none !important;
-    transform: translateY(-14%);
+    transform: translateY(0);
   }
 }
 
@@ -7636,7 +7680,7 @@ h3 {
 }
 
 .setup-screen--coach-flow.setup-screen--elixir-deck .setup-board-preview--elixir .map-stage {
-  transform: translateY(-8%);
+  transform: translateY(0);
   max-height: 100%;
 }
 
@@ -7681,7 +7725,7 @@ h3 {
   .setup-screen--coach-flow.setup-screen--coach-spawn .setup-board-preview--spawn .map-stage {
     width: 100%;
     max-width: 100%;
-    transform: translateY(-2%);
+    transform: translateY(0);
   }
 }
 
@@ -8334,3 +8378,151 @@ summary.monster-terrain-head {
   line-height: 1.4;
 }
 .setup-coach-side-tile.is-narrow { padding: 0.9rem 1rem 1rem; }
+
+/* --- Bank złota i kości (u dołu po prawej): wygląd i wejście --- */
+.map-die-slot,
+.map-gold-coin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.map-die-slot { filter: drop-shadow(0 0.35px 0.35px rgba(20, 14, 6, 0.55)); }
+.map-die-well { fill: rgba(20, 14, 6, 0.28); stroke: none; }
+.map-gold-coin-outer { fill: #d2a94a; stroke: #7d5d1e; stroke-width: 0.3; }
+.map-gold-coin-inner { fill: #ecd27c; stroke: #a8832f; stroke-width: 0.2; }
+.map-gold-coin-mark { fill: #6b4e18; font-size: 1.9px; font-weight: 700; font-family: var(--font-display), serif; }
+.map-gold-coin { filter: drop-shadow(0 0.25px 0.25px rgba(20, 14, 6, 0.5)); }
+.map-gold-coin--silver .map-gold-coin-outer { fill: #b9bcc2; stroke: #6f737a; }
+.map-gold-coin--silver .map-gold-coin-inner { fill: #dfe1e4; stroke: #8b8f96; }
+.map-gold-coin--silver .map-gold-coin-mark { fill: #55595f; }
+
+@keyframes map-die-drop {
+  0% { opacity: 0; translate: 0 -9px; rotate: -160deg; scale: 0.7; }
+  65% { opacity: 1; translate: 0 0.6px; rotate: 12deg; scale: 1.08; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+@keyframes map-coin-drop {
+  0% { opacity: 0; translate: 0 -7px; scale: 0.6; }
+  70% { opacity: 1; translate: 0 0.4px; scale: 1.08; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+.map-gold-dice-setup .map-die-slot { animation: map-die-drop 0.62s cubic-bezier(0.3, 0.6, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+.map-gold-dice-setup .map-gold-coin { animation: map-coin-drop 0.5s cubic-bezier(0.25, 0.8, 0.35, 1) both; animation-delay: calc(var(--i, 0) * 55ms + 380ms); }
+@media (prefers-reduced-motion: reduce) {
+  .map-gold-dice-setup .map-die-slot,
+  .map-gold-dice-setup .map-gold-coin { animation: none; }
+}
+
+/* --- Żetony obok mapy: obszary i potwory (wejście) --- */
+.map-loc-token-shadow { fill: rgba(20, 14, 6, 0.3); }
+.map-monster-token-shadow { fill: rgba(20, 14, 6, 0.35); }
+.map-monster-token-well { fill: #403b34; stroke: rgba(240, 230, 210, 0.18); stroke-width: 0.2; stroke-linejoin: round; }
+.map-monster-token-num { fill: #f0e6d2; font-weight: 700; }
+.map-loc-token-stack, .map-monster-token {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes map-token-pop {
+  0% { opacity: 0; translate: 0 -2.4px; scale: 0.55; rotate: -14deg; }
+  65% { opacity: 1; translate: 0 0.2px; scale: 1.1; rotate: 3deg; }
+  100% { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
+}
+.map-loc-fight-setup .map-loc-token-stack { animation: map-token-pop 0.5s cubic-bezier(0.25, 0.8, 0.35, 1) both; animation-delay: calc(var(--i, 0) * 110ms + 100ms); }
+.map-monster-stacks .map-monster-token { animation: map-token-pop 0.5s cubic-bezier(0.25, 0.8, 0.35, 1) both; animation-delay: calc(var(--i, 0) * 110ms + 250ms); }
+@media (prefers-reduced-motion: reduce) {
+  .map-loc-fight-setup .map-loc-token-stack,
+  .map-monster-stacks .map-monster-token { animation: none; }
+}
+
+/* Żetony na kartach — te same obrazki co na planszy */
+.setup-area-card-chip { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; filter: drop-shadow(0 2px 3px rgba(26, 20, 10, 0.5)); }
+.setup-area-card-chip img { width: 100% !important; height: 100% !important; }
+.setup-gold-chip { background: url("../img/gold/coin-gold.png") center / contain no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 2px 2px rgba(26, 20, 10, 0.5)); }
+.setup-gold-chip__ring, .setup-gold-chip__mark { display: none; }
+@keyframes wp-token-pop {
+  0% { rotate: -20deg; scale: 0.6; }
+  65% { rotate: 5deg; scale: 1.12; }
+  100% { rotate: 0deg; scale: 1; }
+}
+.setup-area-card-chip.is-dealt,
+.setup-spawn-token-chip.is-dealt,
+.setup-loc-token-chip.is-dealt,
+.setup-monster-token-chip.is-dealt { animation: wp-token-pop 0.5s cubic-bezier(0.25, 0.8, 0.35, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .setup-area-card-chip.is-dealt,
+  .setup-spawn-token-chip.is-dealt,
+  .setup-loc-token-chip.is-dealt,
+  .setup-monster-token-chip.is-dealt,
+  .setup-die-chip.is-dealt { animation: none !important; }
+}
+
+@media (max-width: 600px) {
+  .wp-door { height: calc(var(--brand-fs, 1.5rem) * 1.1); width: calc(var(--brand-fs, 1.5rem) * 0.88); }
+  .wp-door-btn { padding: 0 0.55rem 0.65rem; margin: 0 -0.55rem -0.65rem; }
+}
+
+/* Telefon: wskazówka kroku leży nad mapą na całą szerokość (nie zasłania mapy i nie jest ucinana) */
+@media (max-width: 600px) {
+  .setup-board-preview.setup-board-preview--coach {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.45rem;
+  }
+  .setup-board-preview--coach .setup-coach {
+    position: relative !important;
+    inset: auto !important;
+    order: -1;
+    flex: 0 0 auto;
+    z-index: 41;
+    /* stała wysokość: mapa nie przesuwa się między krokami, a rozdane karty zostają na swoich polach */
+    min-height: 9.4rem;
+  }
+  .setup-board-preview--coach .setup-coach-bubble,
+  .setup-board-preview--coach .setup-coach-side-tile {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    transform: none !important;
+    animation: none !important;
+    padding: 0.55rem 0.75rem 0.65rem !important;
+  }
+  .setup-board-preview--coach .setup-coach-arrow { display: none !important; }
+  .setup-board-preview--coach .setup-coach-kicker,
+  .setup-screen--coach-flow .setup-board-preview--coach .setup-coach-kicker {
+    font-size: 0.78rem !important;
+    margin: 0 0 0.2rem !important;
+  }
+  .setup-board-preview--coach .setup-coach-text,
+  .setup-screen--coach-flow .setup-board-preview--coach .setup-coach-text {
+    font-size: 0.86rem !important;
+    line-height: 1.34 !important;
+  }
+  .setup-board-preview--coach .map-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    place-items: start center;
+  }
+}
+
+/* Podpowiedzi na kartach: kursor ma dosięgać kart (warstwa kroku leży nad nimi, ale przepuszcza zdarzenia) */
+.setup-deal-card[data-card-hint] { pointer-events: auto !important; }
+
+/* Telefon: lista graczy (kolejność, rozdanie) — 2 kolumny, zawartość nie wystaje poza kafelek */
+@media (max-width: 640px) {
+  .roster-grid[data-count="5"], .roster-grid[data-count="4"], .roster-grid[data-count="3"],
+  .order-list[data-count="5"], .order-list[data-count="4"], .order-list[data-count="3"],
+  .deal-list[data-count="5"], .deal-list[data-count="4"], .deal-list[data-count="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .order-item { min-width: 0; overflow: hidden; }
+  .order-item .order-res,
+  .order-item .order-res__pile { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+  .order-item .action-cards,
+  .order-item .gold-coins { max-width: 100%; overflow: hidden; }
+}

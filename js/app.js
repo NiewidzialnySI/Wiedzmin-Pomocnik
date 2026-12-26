@@ -103,7 +103,7 @@ import {
   destinationPreviewHtml,
   mapLocPopupHtml,
 } from "./guide.js";
-import { dieFaceSvgHtml } from "./die-faces.js";
+import { dieFaceSvgHtml, DEMO_DIE_FACES } from "./die-faces.js";
 import { initScanZoom, initCardArtFallback, initCardHints } from "./zoom.js";
 import {
   exploreDeckChooserHtml,
@@ -1698,12 +1698,10 @@ function ensureCoachSvgExtras(preview, phase) {
   if (!svg) return;
   const united = svg.querySelector(".map-board-united");
   const outline = svg.querySelector(".map-board-outline");
-  if (phase >= 6 && united && !svg.querySelector(".map-monster-stacks")) {
-    united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-  }
-  if (phase >= 7 && united && !svg.querySelector(".map-loc-fight-setup")) {
-    united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-  }
+  /* Stosy i żetony są nad planszą (y < 0) — wstawiamy poza maską `united`, żeby nie były ucięte. */
+  const addOutside = (html) => (outline || united)?.insertAdjacentHTML("beforebegin", html);
+  if (phase >= 6 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
+  if (phase >= 7 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
   if (phase >= 8 && outline && !svg.querySelector(".map-gold-dice-setup")) {
     outline.insertAdjacentHTML("beforebegin", goldBankAndDiceSvg());
   }
@@ -1711,12 +1709,8 @@ function ensureCoachSvgExtras(preview, phase) {
   if (phase < 7) svg.querySelector(".map-loc-fight-setup")?.remove();
   if (phase < 6) svg.querySelector(".map-monster-stacks")?.remove();
   /* Fazy 9–10 potrzebują stosów potworów (żeby brać żetony I–III) */
-  if (phase >= 9 && united && !svg.querySelector(".map-monster-stacks")) {
-    united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-  }
-  if (phase >= 9 && united && !svg.querySelector(".map-loc-fight-setup")) {
-    united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-  }
+  if (phase >= 9 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
+  if (phase >= 9 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
 }
 
 function syncCoachScreenMods(phase) {
@@ -1891,8 +1885,8 @@ function setupDeckCoachCopy(phase) {
     return {
       kicker: "Bank i kości",
       text: isSolo()
-        ? `Po lewej u góry połóż <strong>1 zestaw 5 kości</strong>. Pod nimi — <strong>bank złota</strong>.`
-        : `Po lewej u góry — <strong>2 zestawy po 5 kości</strong>. Pod nimi wspólny <strong>bank złota</strong>.`,
+        ? `Po prawej na dole, pod drewnianą częścią stołu, połóż <strong>1 zestaw 5 kości</strong>. Obok — <strong>bank złota</strong>.`
+        : `Po prawej na dole, pod drewnianą częścią stołu — <strong>2 zestawy po 5 kości</strong>. Obok wspólny <strong>bank złota</strong>.`,
     };
   }
   if (phase === 9) {
@@ -1985,7 +1979,7 @@ function setupMonsterSpawnHtml({ settled = false } = {}) {
 
 function setupGoldDiceHtml({ settled = false } = {}) {
   const chipDone = settled ? " is-dealt" : "";
-  const faces = [1, 2, 3, 4, 5];
+  const faces = DEMO_DIE_FACES;
   return `
     <div class="setup-deal setup-deal--gold-dice${dealRootClass(settled)}" id="setup-deal-gold-dice" aria-hidden="true">
       ${[0, 1, 2, 3, 4]

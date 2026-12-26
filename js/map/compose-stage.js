@@ -14,7 +14,7 @@ export function mapWrapOpen({ setupFill = false, rot = 0 } = {}) {
 /** @param {{ setupFill?: boolean, uid?: string }} opts */
 export function mapSvgOpen({ setupFill = false, uid = "m" } = {}) {
   return `
-        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="-13 -12.5 ${MAP_FLAG.viewW + 13} 105.5"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszarów" data-map-layer="board">`;
+        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="-13 -12.5 ${MAP_FLAG.viewW + 13} ${setupFill ? 114 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszarów" data-map-layer="board">`;
 }
 
 export function mapSvgClose() {

@@ -11,7 +11,7 @@ export function locationTokensAndFightDeckSvg() {
   const fightY = yTop - fightH - mapGap;
 
   const r = 3.15;
-  const img = 4.5;
+  const img = r * 2;
   const tokenGap = 7.05;
   const tokenRight = fightX - 0.85 - r;
   const terrains = [
@@ -26,8 +26,9 @@ export function locationTokensAndFightDeckSvg() {
 
   const tokens = terrains
     .map(
-      (t) => `
-      <g class="map-loc-token-stack" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="Żetony obszarów — ${t.label}">
+      (t, i) => `
+      <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="Żetony obszarów — ${t.label}">
+        <ellipse class="map-loc-token-shadow" cx="${t.x}" cy="${cy + 0.55}" rx="${r}" ry="${r * 0.92}"/>
         <circle class="map-loc-token-well" cx="${t.x}" cy="${cy}" r="${r}" fill="none"/>
         <image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${cy - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/>
       </g>`
