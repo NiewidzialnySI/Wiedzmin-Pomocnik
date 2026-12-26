@@ -1,6 +1,7 @@
 /** Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). */
 import { ICO, chip, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
 import { SCHOOLS } from "./sources.js";
+import { tileGridHtml, moreHtml } from "./tiles.js";
 import { schoolTrophyPrepScenario } from "./school-trophy-prep.js";
 
 /** Skan planszetki (przezroczyste tło). */
@@ -472,50 +473,40 @@ export function phase2Choices(
     fightHint = "",
   } = {}
 ) {
-  const medClass = meditateEnabled ? "choice choice-meditate-ready" : "choice choice-disabled";
-  const medSpan = meditateEnabled
-    ? meditateHint || "Atrybut na V — możesz wziąć trofeum"
-    : meditateHint || "Zablokowane — żaden atrybut nie jest na V";
-  const fightClass = fightEnabled ? "choice" : "choice choice-disabled";
-  const fightSpan = fightEnabled
-    ? fightHint || (isSolo ? "Jeśli żeton na stole" : "Potwór (stół) lub wiedźmin")
-    : fightHint || "Brak lokacji";
-  if (isSolo) {
-    return `
-      <p class="lead">Wybierz <strong>dokładnie 1</strong> opcję. Potem nie wracasz do ruchu.</p>
-      <div class="choice-grid" data-choices="phase2">
-        <button class="${fightClass}" data-goto="fight-monster" ${fightEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${fightSpan}</span></button>
-        <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-        <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Sam czytasz kartę ostrożnie</span></button>
-      </div>
-      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: „możesz walczyć”). W solo nie ma walki z innymi wiedźminami. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
-    `;
-  }
+  const fightCap = fightEnabled ? "Masz z kim" : fightHint || "Nie ma z kim";
+  const medCap = meditateEnabled ? "Atrybut na V — weź trofeum" : "Żaden atrybut nie jest na V";
   return `
-    <p class="lead">Wybierz <strong>dokładnie 1</strong> opcję. Potem nie wracasz do ruchu w tej turze.</p>
-    <div class="choice-grid" data-choices="phase2">
-      <button class="${fightClass}" data-goto="fight" ${fightEnabled ? "" : "disabled"}><strong>Walka</strong><span>${fightSpan}</span></button>
-      <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-      <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Miasto albo dzikie ostępy</span></button>
-    </div>
-    <p class="note">Walka jest <strong>opcjonalna</strong> — nawet z potworem na polu możesz wybrać medytację albo eksplorację. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
+    <p class="tile-lead">Wybierz <strong>jedno</strong>:</p>
+    ${tileGridHtml(
+      [
+        { goto: isSolo ? "fight-monster" : "fight", title: "Walka", cap: fightCap, img: "./img/cards/monster-back.webp", disabled: !fightEnabled },
+        { goto: "meditate", title: "Medytacja", cap: medCap, img: "./img/cards/trophy-back.webp", disabled: !meditateEnabled, ready: meditateEnabled },
+        { goto: "explore", title: "Eksploracja", cap: "Miasto albo dzicz", img: "./img/explore/wilds.webp" },
+      ],
+      { dataChoices: "phase2" }
+    )}
+    ${moreHtml(
+      "Zasady fazy II",
+      `<p>Wybierasz <strong>dokładnie 1</strong> opcję i nie wracasz już do ruchu. Walka jest <strong>opcjonalna</strong> — nawet z potworem na polu możesz medytować albo eksplorować. ${
+        isSolo ? "W solo nie ma walki z innymi wiedźminami." : ""
+      } Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>`
+    )}
   `;
 }
 
 export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "" } = {}) {
-  const mClass = monsterEnabled ? "choice" : "choice choice-disabled";
-  const wClass = witcherEnabled ? "choice" : "choice choice-disabled";
   return `
-  <div class="choice-grid" data-choices="fight-type">
-    <button class="${mClass}" data-goto="fight-monster" ${monsterEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${
-      monsterEnabled ? "Jeśli żeton stoi na stole na Twoim polu" : "Brak lokacji"
-    }</span></button>
-    <button class="${wClass}" data-goto="fight-witcher" ${witcherEnabled ? "" : "disabled"}><strong>Walka z wiedźminem</strong><span>${
-      witcherEnabled ? "Na tym samym obszarze" : "Brak innego wiedźmina tu"
-    }</span></button>
-  </div>
-  ${hint ? `<p class="note">${hint}</p>` : ""}
-  <p class="note">Tylko 1 walka na turę. <strong>Walka z wiedźminem</strong> zabroniona na szkole i na zamkniętej karczmie. Bez walki z kimś po pokerze w tej turze.</p>
+  ${tileGridHtml(
+    [
+      { goto: "fight-monster", title: "Potwór", cap: monsterEnabled ? "Żeton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
+      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Ktoś stoi na Twoim polu" : "Brak wiedźmina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled },
+    ],
+    { dataChoices: "fight-type" }
+  )}
+  ${moreHtml(
+    "Zasady",
+    `${hint ? `<p>${hint}</p>` : ""}<p>Tylko 1 walka na turę. Walka z wiedźminem jest zabroniona na szkole i na zamkniętej karczmie oraz po pokerze z nim w tej turze.</p>`
+  )}
 `;
 }
 

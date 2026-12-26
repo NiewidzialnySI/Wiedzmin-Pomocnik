@@ -3,6 +3,9 @@ import { phase1AfterMove, phase2Choices, fightBranchHtml, fightMonster, FIGHT_WI
 import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locById, neighborsOf, placeAtSchool, monsterAt, monsterEncounterHtml, monsterSpawnSlotHtml, monsterFightOutcomePlan, normalizeMonsterLevel, cycleMonsterTerrain, setMonsterTerrainByNumber, setMonsterTerrainLevel } from "../board.js";
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
+import { ICO } from "../icons.js";
+import { tileGridHtml, moreHtml } from "../tiles.js";
+import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation } from "../map-data.js";
 import { ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
 
@@ -109,9 +112,9 @@ export function renderTurn() {
            ${state.roster
              .map(
                (r, i) => `
-             <button class="choice ${i === state.activeIndex ? "active" : ""}" data-active="${i}">
-               <strong>${escapeHtml(r.name)}</strong>
-               <span>${schoolById(r.schoolId).name}${i === 0 ? " · pierwszy" : ""}</span>
+             <button class="choice tile ${i === state.activeIndex ? "active" : ""}" data-active="${i}">
+               <strong class="tile-title">${escapeHtml(r.name)}</strong>
+               <span class="tile-cap">${schoolById(r.schoolId).name}${i === 0 ? " · pierwszy" : ""}</span>
              </button>`
              )
              .join("")}
@@ -121,11 +124,11 @@ export function renderTurn() {
       solo ? `Twoja tura · nr ${state.turnNumber || 1}` : `Tura: ${escapeHtml(p.name)}`,
       `
         ${picker}
-        <p class="lead">${
-          solo
-            ? "Fazy I → II → III. Licznik tur liczy się automatycznie (po „Koniec tury”). Start: 5 kart, 3 złota."
-            : "Aktywny rozgrywa I → II → III. Kolejność zgodnie z zegarem."
-        }</p>
+        <ol class="p3-steps p3-steps--phases">
+          <li class="p3-step"><span class="tile-num">I</span><span class="tile-art tile-art--icon">${ICO.move()}</span><strong>Ruch i akcje</strong></li>
+          <li class="p3-step"><span class="tile-num">II</span><span class="tile-art"><img src="./img/cards/monster-back.webp" alt="" /></span><strong>Walka, medytacja albo eksploracja</strong></li>
+          <li class="p3-step"><span class="tile-num">III</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz i kup kartę</strong></li>
+        </ol>
         ${solo || (state.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
       `
     );
@@ -162,13 +165,13 @@ export function renderTurn() {
 
   if (screen === "phase1-start") {
     turnShell(
-      "Faza I — start",
+      "Faza I — ruch",
       `
-        <p class="lead"><strong>${escapeHtml(p.name)}</strong>: <em>obowiązkowy ruch</em> albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz.</p>
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam się</strong><span>Mapa — kliknij sąsiada</span></button>
-          <button class="choice" data-goto="phase2"><strong>Idę do fazy II</strong><span>Bez ruchu</span></button>
-        </div>
+        ${tileGridHtml([
+          { goto: "move", title: "Ruszam się", cap: "Wybierz sąsiednie pole", img: "./img/pawns/witcher-figure.png" },
+          { goto: "phase2", title: "Zostaję", cap: "Idę do fazy II", icon: ICO.phase2() },
+        ])}
+        ${moreHtml("Jak się ruszyć i zasady", `<p>Ruch jest obowiązkowy albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz.</p>${MOVE_HELP}`)}
       `
     );
     bindChoices();
@@ -351,14 +354,14 @@ export function renderTurn() {
       `
         ${questArrivalHtml(p, p.locationId)}
         ${mon && here ? monsterEncounterHtml(here, mon) : ""}
-        <p class="lead">Jesteś na <strong>${here ? escapeHtml(here.name) : "—"}</strong>. Możesz zrobić akcje obszaru, rozwiązać zadanie, ruszyć się znowu albo przejść do fazy II.</p>
+        <p class="tile-lead">Jesteś na: <strong>${here ? escapeHtml(here.name) : "—"}</strong></p>
         ${locationActionGuideHtml(here)}
-        ${phase1AfterMove(solo)}
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam się znowu</strong><span>Znowu wybór celu + koszt kart</span></button>
-          <button class="choice" data-goto="phase2"><strong>Przechodzę do fazy II</strong><span>Walka / medytacja / eksploracja — wybór 1</span></button>
-        </div>
-        <details style="margin-top:1rem"><summary><strong>Ściąga wszystkich akcji obszarów</strong></summary>${LOCATION_ACTIONS}</details>
+        ${tileGridHtml([
+          { goto: "move", title: "Ruszam się znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
+          { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() },
+        ])}
+        ${moreHtml("Co jeszcze mogę w fazie I?", phase1AfterMove(solo))}
+        ${moreHtml("Ściąga wszystkich akcji obszarów", LOCATION_ACTIONS)}
       `
     );
     bindChoices();
@@ -879,7 +882,12 @@ export function renderTurn() {
     turnShell(
       "Faza III — dobór i zakup",
       `
-        ${phase3(solo)}
+        <ol class="p3-steps">
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Masz więcej niż 3? Zostaw 3.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do 3</strong><span class="tile-cap">Pusta talia: potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kartę z puli</strong><span class="tile-cap">Płacisz kartami z ręki, nie złotem.</span></li>
+        </ol>
+        ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie — ustaw tracker" })}
         <p class="tip">${escapeHtml(hint.note)}</p>
         <div class="actions" style="margin:0.5rem 0">

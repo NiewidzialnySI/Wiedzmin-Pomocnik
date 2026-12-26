@@ -8694,3 +8694,23 @@ summary.monster-terrain-head {
   .prep-img--card { max-height: 44px; }
   .prep-tiles { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
 }
+
+/* Tura: duże kafelki z obrazkiem zamiast ściany tekstu */
+.tile-lead { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.tile-grid { display: grid; gap: clamp(0.5rem, 2vw, 1rem); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0.4rem 0 0.8rem; }
+.tile-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.3rem; padding: 0.7rem 0.5rem 0.8rem; }
+.tile-art { display: flex; align-items: center; justify-content: center; height: clamp(5.5rem, 22vw, 7.5rem); width: 100%; }
+.tile-art img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+.tile-art--icon svg, .tile-art--icon img { width: 4.2rem; height: 4.2rem; }
+.tile .tile-title { margin: 0; font-size: clamp(1rem, 3.6vw, 1.25rem); }
+.tile .tile-cap { font-size: clamp(0.82rem, 2.8vw, 0.98rem); }
+.tile-num { position: absolute; top: 0.4rem; left: 0.5rem; min-width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--brass); color: #fff; font-family: var(--font-display); display: grid; place-items: center; font-size: 0.9rem; }
+.tile-more { margin: 0.6rem 0; border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.8rem; background: rgba(255,255,255,.35); }
+.tile-more summary { cursor: pointer; font-family: var(--font-display); padding: 0.3rem 0; }
+.tile-more-body { padding-bottom: 0.5rem; }
+.p3-steps { list-style: none; padding: 0; margin: 0.4rem 0 0.8rem; display: grid; gap: 0.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.p3-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.3rem; padding: 0.7rem 0.4rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.48); }
+.p3-step strong { font-family: var(--font-display); font-size: clamp(0.9rem, 3.2vw, 1.1rem); }
+.p3-step .tile-cap { font-size: clamp(0.78rem, 2.6vw, 0.92rem); color: var(--ink-soft); }
+@media (max-width: 420px) { .tile-grid--3 { grid-template-columns: 1fr; } }

@@ -471,6 +471,28 @@
   `;
   }
 
+  // js/tiles.js
+  function tileHtml(t) {
+    const cls = ["choice", "tile"];
+    if (t.disabled) cls.push("choice-disabled");
+    if (t.ready) cls.push("choice-meditate-ready");
+    if (t.active) cls.push("active");
+    const attrs = [t.goto ? `data-goto="${t.goto}"` : "", t.data || "", t.disabled ? "disabled" : ""].filter(Boolean).join(" ");
+    const art = t.img ? `<span class="tile-art"><img src="${t.img}" alt="" draggable="false" decoding="async" /></span>` : t.icon ? `<span class="tile-art tile-art--icon">${t.icon}</span>` : "";
+    return `<button type="button" class="${cls.join(" ")}" ${attrs}>
+    ${t.num ? `<span class="tile-num">${t.num}</span>` : ""}
+    ${art}
+    <strong class="tile-title">${t.title}</strong>
+    ${t.cap ? `<span class="tile-cap">${t.cap}</span>` : ""}
+  </button>`;
+  }
+  function tileGridHtml(tiles, { dataChoices = "" } = {}) {
+    return `<div class="tile-grid tile-grid--${tiles.length}" ${dataChoices ? `data-choices="${dataChoices}"` : ""}>${tiles.map(tileHtml).join("")}</div>`;
+  }
+  function moreHtml(summary, inner) {
+    return `<details class="tile-more"><summary>${summary}</summary><div class="tile-more-body">${inner}</div></details>`;
+  }
+
   // js/school-trophy-prep.js
   var TROPHY_BACK_FALLBACK = "./img/trophies/school/niedzwiedz-back.png";
   var TROPHY_BACKS_AVAILABLE = /* @__PURE__ */ new Set(["niedzwiedz"]);
@@ -915,41 +937,37 @@
     fightEnabled = true,
     fightHint = ""
   } = {}) {
-    const medClass = meditateEnabled ? "choice choice-meditate-ready" : "choice choice-disabled";
-    const medSpan = meditateEnabled ? meditateHint || "Atrybut na V \u2014 mo\u017Cesz wzi\u0105\u0107 trofeum" : meditateHint || "Zablokowane \u2014 \u017Caden atrybut nie jest na V";
-    const fightClass = fightEnabled ? "choice" : "choice choice-disabled";
-    const fightSpan = fightEnabled ? fightHint || (isSolo5 ? "Je\u015Bli \u017Ceton na stole" : "Potw\xF3r (st\xF3\u0142) lub wied\u017Amin") : fightHint || "Brak lokacji";
-    if (isSolo5) {
-      return `
-      <p class="lead">Wybierz <strong>dok\u0142adnie 1</strong> opcj\u0119. Potem nie wracasz do ruchu.</p>
-      <div class="choice-grid" data-choices="phase2">
-        <button class="${fightClass}" data-goto="fight-monster" ${fightEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${fightSpan}</span></button>
-        <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-        <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Sam czytasz kart\u0119 ostro\u017Cnie</span></button>
-      </div>
-      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: \u201Emo\u017Cesz walczy\u0107\u201D). W solo nie ma walki z innymi wied\u017Aminami. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
-    `;
-    }
+    const fightCap = fightEnabled ? "Masz z kim" : fightHint || "Nie ma z kim";
+    const medCap = meditateEnabled ? "Atrybut na V \u2014 we\u017A trofeum" : "\u017Baden atrybut nie jest na V";
     return `
-    <p class="lead">Wybierz <strong>dok\u0142adnie 1</strong> opcj\u0119. Potem nie wracasz do ruchu w tej turze.</p>
-    <div class="choice-grid" data-choices="phase2">
-      <button class="${fightClass}" data-goto="fight" ${fightEnabled ? "" : "disabled"}><strong>Walka</strong><span>${fightSpan}</span></button>
-      <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-      <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Miasto albo dzikie ost\u0119py</span></button>
-    </div>
-    <p class="note">Walka jest <strong>opcjonalna</strong> \u2014 nawet z potworem na polu mo\u017Cesz wybra\u0107 medytacj\u0119 albo eksploracj\u0119. Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>
+    <p class="tile-lead">Wybierz <strong>jedno</strong>:</p>
+    ${tileGridHtml(
+      [
+        { goto: isSolo5 ? "fight-monster" : "fight", title: "Walka", cap: fightCap, img: "./img/cards/monster-back.webp", disabled: !fightEnabled },
+        { goto: "meditate", title: "Medytacja", cap: medCap, img: "./img/cards/trophy-back.webp", disabled: !meditateEnabled, ready: meditateEnabled },
+        { goto: "explore", title: "Eksploracja", cap: "Miasto albo dzicz", img: "./img/explore/wilds.webp" }
+      ],
+      { dataChoices: "phase2" }
+    )}
+    ${moreHtml(
+      "Zasady fazy II",
+      `<p>Wybierasz <strong>dok\u0142adnie 1</strong> opcj\u0119 i nie wracasz ju\u017C do ruchu. Walka jest <strong>opcjonalna</strong> \u2014 nawet z potworem na polu mo\u017Cesz medytowa\u0107 albo eksplorowa\u0107. ${isSolo5 ? "W solo nie ma walki z innymi wied\u017Aminami." : ""} Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>`
+    )}
   `;
   }
   function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "" } = {}) {
-    const mClass = monsterEnabled ? "choice" : "choice choice-disabled";
-    const wClass = witcherEnabled ? "choice" : "choice choice-disabled";
     return `
-  <div class="choice-grid" data-choices="fight-type">
-    <button class="${mClass}" data-goto="fight-monster" ${monsterEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${monsterEnabled ? "Je\u015Bli \u017Ceton stoi na stole na Twoim polu" : "Brak lokacji"}</span></button>
-    <button class="${wClass}" data-goto="fight-witcher" ${witcherEnabled ? "" : "disabled"}><strong>Walka z wied\u017Aminem</strong><span>${witcherEnabled ? "Na tym samym obszarze" : "Brak innego wied\u017Amina tu"}</span></button>
-  </div>
-  ${hint ? `<p class="note">${hint}</p>` : ""}
-  <p class="note">Tylko 1 walka na tur\u0119. <strong>Walka z wied\u017Aminem</strong> zabroniona na szkole i na zamkni\u0119tej karczmie. Bez walki z kim\u015B po pokerze w tej turze.</p>
+  ${tileGridHtml(
+      [
+        { goto: "fight-monster", title: "Potw\xF3r", cap: monsterEnabled ? "\u017Beton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
+        { goto: "fight-witcher", title: "Wied\u017Amin", cap: witcherEnabled ? "Kto\u015B stoi na Twoim polu" : "Brak wied\u017Amina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled }
+      ],
+      { dataChoices: "fight-type" }
+    )}
+  ${moreHtml(
+      "Zasady",
+      `${hint ? `<p>${hint}</p>` : ""}<p>Tylko 1 walka na tur\u0119. Walka z wied\u017Aminem jest zabroniona na szkole i na zamkni\u0119tej karczmie oraz po pokerze z nim w tej turze.</p>`
+    )}
 `;
   }
   var FIGHT_BRANCH = fightBranchHtml();
@@ -4880,9 +4898,9 @@
          <div class="choice-grid">
            ${state3.roster.map(
         (r, i) => `
-             <button class="choice ${i === state3.activeIndex ? "active" : ""}" data-active="${i}">
-               <strong>${escapeHtml5(r.name)}</strong>
-               <span>${schoolById2(r.schoolId).name}${i === 0 ? " \xB7 pierwszy" : ""}</span>
+             <button class="choice tile ${i === state3.activeIndex ? "active" : ""}" data-active="${i}">
+               <strong class="tile-title">${escapeHtml5(r.name)}</strong>
+               <span class="tile-cap">${schoolById2(r.schoolId).name}${i === 0 ? " \xB7 pierwszy" : ""}</span>
              </button>`
       ).join("")}
          </div>`;
@@ -4890,7 +4908,11 @@
         solo ? `Twoja tura \xB7 nr ${state3.turnNumber || 1}` : `Tura: ${escapeHtml5(p.name)}`,
         `
         ${picker}
-        <p class="lead">${solo ? "Fazy I \u2192 II \u2192 III. Licznik tur liczy si\u0119 automatycznie (po \u201EKoniec tury\u201D). Start: 5 kart, 3 z\u0142ota." : "Aktywny rozgrywa I \u2192 II \u2192 III. Kolejno\u015B\u0107 zgodnie z zegarem."}</p>
+        <ol class="p3-steps p3-steps--phases">
+          <li class="p3-step"><span class="tile-num">I</span><span class="tile-art tile-art--icon">${ICO.move()}</span><strong>Ruch i akcje</strong></li>
+          <li class="p3-step"><span class="tile-num">II</span><span class="tile-art"><img src="./img/cards/monster-back.webp" alt="" /></span><strong>Walka, medytacja albo eksploracja</strong></li>
+          <li class="p3-step"><span class="tile-num">III</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz i kup kart\u0119</strong></li>
+        </ol>
         ${solo || (state3.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
       `
       );
@@ -4924,13 +4946,13 @@
     }
     if (screen === "phase1-start") {
       turnShell(
-        "Faza I \u2014 start",
+        "Faza I \u2014 ruch",
         `
-        <p class="lead"><strong>${escapeHtml5(p.name)}</strong>: <em>obowi\u0105zkowy ruch</em> albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz.</p>
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam si\u0119</strong><span>Mapa \u2014 kliknij s\u0105siada</span></button>
-          <button class="choice" data-goto="phase2"><strong>Id\u0119 do fazy II</strong><span>Bez ruchu</span></button>
-        </div>
+        ${tileGridHtml([
+          { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: "./img/pawns/witcher-figure.png" },
+          { goto: "phase2", title: "Zostaj\u0119", cap: "Id\u0119 do fazy II", icon: ICO.phase2() }
+        ])}
+        ${moreHtml("Jak si\u0119 ruszy\u0107 i zasady", `<p>Ruch jest obowi\u0105zkowy albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz.</p>${MOVE_HELP}`)}
       `
       );
       bindChoices();
@@ -5097,14 +5119,14 @@
         `
         ${questArrivalHtml(p, p.locationId)}
         ${mon && here ? monsterEncounterHtml(here, mon) : ""}
-        <p class="lead">Jeste\u015B na <strong>${here ? escapeHtml5(here.name) : "\u2014"}</strong>. Mo\u017Cesz zrobi\u0107 akcje obszaru, rozwi\u0105za\u0107 zadanie, ruszy\u0107 si\u0119 znowu albo przej\u015B\u0107 do fazy II.</p>
+        <p class="tile-lead">Jeste\u015B na: <strong>${here ? escapeHtml5(here.name) : "\u2014"}</strong></p>
         ${locationActionGuideHtml(here)}
-        ${phase1AfterMove(solo)}
-        <div class="choice-grid">
-          <button class="choice" data-goto="move"><strong>Ruszam si\u0119 znowu</strong><span>Znowu wyb\xF3r celu + koszt kart</span></button>
-          <button class="choice" data-goto="phase2"><strong>Przechodz\u0119 do fazy II</strong><span>Walka / medytacja / eksploracja \u2014 wyb\xF3r 1</span></button>
-        </div>
-        <details style="margin-top:1rem"><summary><strong>\u015Aci\u0105ga wszystkich akcji obszar\xF3w</strong></summary>${LOCATION_ACTIONS}</details>
+        ${tileGridHtml([
+          { goto: "move", title: "Ruszam si\u0119 znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
+          { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() }
+        ])}
+        ${moreHtml("Co jeszcze mog\u0119 w fazie I?", phase1AfterMove(solo))}
+        ${moreHtml("\u015Aci\u0105ga wszystkich akcji obszar\xF3w", LOCATION_ACTIONS)}
       `
       );
       bindChoices();
@@ -5563,7 +5585,12 @@
       turnShell(
         "Faza III \u2014 dob\xF3r i zakup",
         `
-        ${phase3(solo)}
+        <ol class="p3-steps">
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Masz wi\u0119cej ni\u017C 3? Zostaw 3.</span></li>
+          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do 3</strong><span class="tile-cap">Pusta talia: potasuj odrzucone.</span></li>
+          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki, nie z\u0142otem.</span></li>
+        </ol>
+        ${moreHtml("Zasady fazy III", phase3(solo))}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie \u2014 ustaw tracker" })}
         <p class="tip">${escapeHtml5(hint.note)}</p>
         <div class="actions" style="margin:0.5rem 0">
