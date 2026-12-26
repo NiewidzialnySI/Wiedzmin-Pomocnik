@@ -969,7 +969,7 @@
     <li>Zanim zaczniecie, pozostali gracze mog\u0105 obstawi\u0107 wynik (1 z\u0142oto, po jednym zak\u0142adzie; w grze we dw\xF3ch nie ma zak\u0142ad\xF3w).</li>
     <li>Pierwsz\u0105 tur\u0119 gra atakuj\u0105cy, potem na zmian\u0119, a\u017C kto\u015B padnie. Obra\u017Cenia: najpierw tarcza, potem karty z wierzchu talii wytrzyma\u0142o\u015Bci, na ko\u0144cu karty z r\u0119ki (wybierasz sam). Bez kart na r\u0119ce przegrywasz.</li>
     <li>Je\u015Bli obaj stracicie ostatni\u0105 kart\u0119 w tej samej turze, wygrywa ten, kto j\u0105 zagra\u0142.</li>
-    <li><strong>Wygrywa atakuj\u0105cy:</strong> bierze trofeum szko\u0142y przeciwnika (tylko raz z ka\u017Cdej szko\u0142y), z\u0142oto wg reputacji przeciwnika, +reputacja i zm\u0119czenie. Potem normalna faza III. Obro\u0144ca bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
+    <li><strong>Wygrywa atakuj\u0105cy:</strong> bierze trofeum szko\u0142y przeciwnika (tylko raz z ka\u017Cdej szko\u0142y), z\u0142oto wg reputacji przeciwnika (tor na planszy: reputacja 0 \u2192 1 z\u0142oto, 1 \u2192 2, 2 \u2192 3, 3 \u2192 3), +reputacja i zm\u0119czenie. Potem normalna faza III. Obro\u0144ca bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
     <li><strong>Wygrywa obro\u0144ca:</strong> dostaje z\u0142oto, tasuje tali\u0119 i dobiera 4 karty. Atakuj\u0105cy bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
     <li>Zak\u0142ady: kto postawi\u0142 na przegranego, traci \u017Ceton. Kto trafi\u0142, zachowuje \u017Ceton i dostaje tyle z\u0142ota, ile zwyci\u0119zca.</li>
     <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, r\u0119ka) w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
@@ -1044,9 +1044,9 @@
   </ul>
   <h3>Tereny na planszy (ruch)</h3>
   <ul class="checklist">
-    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Cintra, Glenmore, Gorthur Gvaed</li>
-    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Loc Ichaer, Dhuwod, Stygga (+ Mantikora 0)</li>
-    <li>${ICO.mountain()} <strong>G\xF3ry:</strong> Hengfors, Kaer Morhen, Haern Caduch, Beauclair, Doldeth, Ard Modron</li>
+    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Glenmore, Loc Ichaer, Gorthur Gvaed</li>
+    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Haern Caduch, Dhuwod, Stygga (+ Mantikora 0)</li>
+    <li>${ICO.mountain()} <strong>G\xF3ry:</strong> Hengfors, Kaer Morhen, Cintra, Beauclair, Doldeth, Ard Modron</li>
   </ul>
   ${TRAIL_HELP}
 `;
@@ -1176,7 +1176,7 @@
       id: "cintra",
       name: "Cintra",
       number: 9,
-      terrain: "water",
+      terrain: "mountain",
       x: 20,
       y: 46,
       actionKey: "cintraElixir"
@@ -1185,7 +1185,7 @@
       id: "haern-caduch",
       name: "Haern Caduch",
       number: 10,
-      terrain: "mountain",
+      terrain: "forest",
       school: "niedzwiedz",
       x: 42,
       y: 48,
@@ -1222,7 +1222,7 @@
       id: "loc-ichaer",
       name: "Loc Ichaer",
       number: 14,
-      terrain: "forest",
+      terrain: "water",
       x: 56,
       y: 62,
       actionKey: "dicePoker"
@@ -1389,7 +1389,7 @@
     if (!loc?.actionKey) return "";
     return LOCATION_ACTION_HINTS[loc.actionKey] || "";
   }
-  var FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 4 };
+  var FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 0 };
   function fatigueForReputation(rep) {
     return FATIGUE_ON_REP[rep] ?? 0;
   }
@@ -3185,7 +3185,7 @@
             <summary><strong>Ile kart: traci / zostaje / dobiera</strong></summary>
             <ul class="checklist">
               <li><strong>Teraz na r\u0119ce:</strong> ${p.cards ?? 0} (sufit 7; w fazie III cel doboru = <strong>3</strong>)</li>
-              <li><strong>Przy +1 reputacji (\u2192 ${nextRep}):</strong> zm\u0119czenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y)
+              <li><strong>Przy +1 reputacji (\u2192 ${nextRep}):</strong> zm\u0119czenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y)${nextRep >= 4 ? " (4. reputacja = wygrana walk\u0105, bez zm\u0119czenia)" : ""}
                 \u2192 r\u0119ka orientacyjnie <strong>${afterFat.after}</strong> (je\u015Bli usuwasz z r\u0119ki)
                 <div>Instrukcja: mo\u017Cesz usuwa\u0107 z r\u0119ki / talii / odrzuconych; potem tasujesz tali\u0119. Przyk\u0142ad: 1. trofeum = 1 karta.</div>
               </li>
@@ -4318,7 +4318,7 @@
         const next = p.reputation + 1;
         const lose = fatigueForReputation(next);
         if (!window.confirm(
-          `+1 reputacja \u2192 ${next}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
+          next >= 4 ? `+1 reputacja \u2192 4: to koniec gry (wygrana walk\u0105), bez zm\u0119czenia.` : `+1 reputacja \u2192 ${next}. Usun\u0105\u0107 z gry ${lose} kart(y) z r\u0119ki (uproszczenie trackera)? Na stole mo\u017Cesz bra\u0107 te\u017C z talii/odrzuconych.`
         )) {
           return;
         }

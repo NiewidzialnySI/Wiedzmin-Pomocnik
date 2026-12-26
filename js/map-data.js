@@ -118,7 +118,7 @@ export const LOCATIONS = [
     id: "cintra",
     name: "Cintra",
     number: 9,
-    terrain: "water",
+    terrain: "mountain",
     x: 20,
     y: 46,
     actionKey: "cintraElixir",
@@ -127,7 +127,7 @@ export const LOCATIONS = [
     id: "haern-caduch",
     name: "Haern Caduch",
     number: 10,
-    terrain: "mountain",
+    terrain: "forest",
     school: "niedzwiedz",
     x: 42,
     y: 48,
@@ -164,7 +164,7 @@ export const LOCATIONS = [
     id: "loc-ichaer",
     name: "Loc Ichaer",
     number: 14,
-    terrain: "forest",
+    terrain: "water",
     x: 56,
     y: 62,
     actionKey: "dicePoker",
@@ -352,10 +352,21 @@ export function actionHintFor(loc) {
 }
 
 /**
- * Zmęczenie przy wejściu na pole reputacji N (instrukcja: symbol przy polu;
- * przykład: 1. trofeum = usuń 1 kartę).
+ * Zmęczenie przy wejściu na pole reputacji N (symbol po lewej stronie toru, między
+ * poprzednim a nowym polem; potwierdzone na skanie planszy: 1, 2, 3 karty).
+ * Wejście na 4. pole = natychmiastowa wygrana, więc zmęczenia już nie ma (0).
  */
-export const FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 4 };
+export const FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 0 };
+
+/**
+ * Złoto za wygraną walkę z wiedźminem wg reputacji PRZECIWNIKA (liczba przy polu toru
+ * na planszy, obok skrzyżowanych mieczy): 1, 2, 3, 3 dla reputacji 0, 1, 2, 3.
+ */
+export const GOLD_VS_WITCHER_BY_REP = { 0: 1, 1: 2, 2: 3, 3: 3 };
+
+export function goldForBeatingReputation(rep) {
+  return GOLD_VS_WITCHER_BY_REP[rep] ?? 0;
+}
 
 export function fatigueForReputation(rep) {
   return FATIGUE_ON_REP[rep] ?? 0;

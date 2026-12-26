@@ -535,7 +535,7 @@ export const FIGHT_WITCHER = `
     <li>Zanim zaczniecie, pozostali gracze mogą obstawić wynik (1 złoto, po jednym zakładzie; w grze we dwóch nie ma zakładów).</li>
     <li>Pierwszą turę gra atakujący, potem na zmianę, aż ktoś padnie. Obrażenia: najpierw tarcza, potem karty z wierzchu talii wytrzymałości, na końcu karty z ręki (wybierasz sam). Bez kart na ręce przegrywasz.</li>
     <li>Jeśli obaj stracicie ostatnią kartę w tej samej turze, wygrywa ten, kto ją zagrał.</li>
-    <li><strong>Wygrywa atakujący:</strong> bierze trofeum szkoły przeciwnika (tylko raz z każdej szkoły), złoto wg reputacji przeciwnika, +reputacja i zmęczenie. Potem normalna faza III. Obrońca bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
+    <li><strong>Wygrywa atakujący:</strong> bierze trofeum szkoły przeciwnika (tylko raz z każdej szkoły), złoto wg reputacji przeciwnika (tor na planszy: reputacja 0 → 1 złoto, 1 → 2, 2 → 3, 3 → 3), +reputacja i zmęczenie. Potem normalna faza III. Obrońca bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
     <li><strong>Wygrywa obrońca:</strong> dostaje złoto, tasuje talię i dobiera 4 karty. Atakujący bierze kartę kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
     <li>Zakłady: kto postawił na przegranego, traci żeton. Kto trafił, zachowuje żeton i dostaje tyle złota, ile zwycięzca.</li>
     <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji (talia, odrzucone, ręka) w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
@@ -650,9 +650,9 @@ export const LOCATION_ACTIONS = `
   </ul>
   <h3>Tereny na planszy (ruch)</h3>
   <ul class="checklist">
-    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Cintra, Glenmore, Gorthur Gvaed</li>
-    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Loc Ichaer, Dhuwod, Stygga (+ Mantikora 0)</li>
-    <li>${ICO.mountain()} <strong>Góry:</strong> Hengfors, Kaer Morhen, Haern Caduch, Beauclair, Doldeth, Ard Modron</li>
+    <li>${ICO.water()} <strong>Woda:</strong> Kaer Seren, Ban Ard, Cidaris, Glenmore, Loc Ichaer, Gorthur Gvaed</li>
+    <li>${ICO.forest()} <strong>Las:</strong> Novigrad, Wyzima, Vengerberg, Haern Caduch, Dhuwod, Stygga (+ Mantikora 0)</li>
+    <li>${ICO.mountain()} <strong>Góry:</strong> Hengfors, Kaer Morhen, Cintra, Beauclair, Doldeth, Ard Modron</li>
   </ul>
   ${TRAIL_HELP}
 `;

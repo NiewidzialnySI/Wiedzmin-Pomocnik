@@ -1007,7 +1007,7 @@ export function playerTrackerHtml(roster, { schoolById, activeIndex, START_RESOU
             <summary><strong>Ile kart: traci / zostaje / dobiera</strong></summary>
             <ul class="checklist">
               <li><strong>Teraz na ręce:</strong> ${p.cards ?? 0} (sufit 7; w fazie III cel doboru = <strong>3</strong>)</li>
-              <li><strong>Przy +1 reputacji (→ ${nextRep}):</strong> zmęczenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y)
+              <li><strong>Przy +1 reputacji (→ ${nextRep}):</strong> zmęczenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y)${nextRep >= 4 ? " (4. reputacja = wygrana walką, bez zmęczenia)" : ""}
                 → ręka orientacyjnie <strong>${afterFat.after}</strong> (jeśli usuwasz z ręki)
                 <div>Instrukcja: możesz usuwać z ręki / talii / odrzuconych; potem tasujesz talię. Przykład: 1. trofeum = 1 karta.</div>
               </li>
