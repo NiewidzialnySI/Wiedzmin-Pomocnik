@@ -8958,3 +8958,34 @@ summary.monster-terrain-head {
 @media (orientation: landscape) and (max-height: 520px) {
   .setup-screen--monsters .setup-monsters-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); }
 }
+
+/* Jedno rysowanie stołu: stosy żetonów, kości i złoto leżą w SVG; kopie HTML (do dawnych animacji) są ukryte */
+.setup-loc-token-chip, .setup-gold-chip, .setup-die-chip { display: none !important; }
+.map-loc-token-layer { filter: brightness(calc(0.58 + 0.084 * var(--k, 0))); }
+.map-loc-token-layer.is-top { filter: none; }
+.map-loc-token-layer .map-loc-token-well { stroke: rgba(20, 14, 6, 0.55); stroke-width: 0.1; }
+.map-gold-dice-setup .map-die-slot, .map-gold-dice-setup .map-gold-coin {
+  animation: map-token-pop 0.5s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+.table-static .map-svg *, .setup-screen--map-pawns .map-svg *, .setup-screen--monsters .map-svg * { animation: none !important; }
+.setup-monsters-grid .setup-board-preview.table-static { height: 100% !important; width: 100% !important; aspect-ratio: auto; position: relative; min-height: 0; }
+.setup-monsters-grid .setup-board-preview.table-static .map-svg { max-height: 100%; }
+.setup-monsters-grid .setup-board-preview.table-static .map-stage { height: 100% !important; }
+
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 521px) {
+  .setup-screen--monsters .setup-monsters-grid { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+  .setup-screen--monsters .setup-head h1 { display: none; }
+  .monsters-panel h3, .monsters-panel > .lead:nth-of-type(2), .monsters-panel > .note, .monster-terrain-hint { display: none !important; }
+  .monster-terrain-grid { display: grid; grid-template-columns: 1fr; gap: 0.35rem; }
+  .monster-terrain-slot { padding: 0.25rem 0.5rem !important; margin: 0 !important; }
+  .monster-terrain-slot > summary { float: left; display: inline-flex !important; align-items: center; width: 6.5rem; height: 2.2rem; margin: 0 !important; padding: 0 !important; }
+  .monster-terrain-slot > summary .monster-terrain-meta { display: none; }
+  .monster-terrain-slot > .monster-terrain-pick, .monster-terrain-slot > .monster-terrain-levels { display: inline-flex !important; flex-wrap: wrap; vertical-align: middle; margin: 0 0.3rem 0 0 !important; padding: 0 !important; }
+  .monster-terrain-slot::after { content: ""; display: block; clear: both; }
+  .monster-terrain-pick .btn, .monster-terrain-levels .btn { min-height: 2rem !important; padding: 0 0.6rem !important; width: auto; aspect-ratio: auto !important; }
+  .monster-num-input { height: 2rem; width: 3.6rem; }
+}
+.setup-monsters-grid .setup-board-preview.table-static .map-stage { width: 100% !important; max-width: none !important; }
+.setup-monsters-grid .setup-board-preview.table-static .map-wrap, .setup-monsters-grid .setup-board-preview.table-static .map-svg { width: 100% !important; height: 100% !important; max-height: 100%; }
+.setup-deal-card--monster.is-dealt, .setup-deal-card--monster { box-shadow: 0 5px 8px rgba(26, 24, 20, 0.3) !important; }

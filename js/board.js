@@ -720,15 +720,12 @@ export function mapSvgHtml(
                 const sid = p.schoolId || "wilk";
                 const dx = (idx - (here.length - 1) / 2) * 5.2;
                 const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
-                const emb = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
                 /* figurka na podstawce w kolorze szkoły, z godłem szkoły; numer to numer gracza z nazwy */
                 return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
-            <ellipse cx="0" cy="0.7" rx="2.6" ry="0.95" fill="rgba(20,16,10,0.45)"/>
-            <ellipse cx="0" cy="0" rx="2.4" ry="0.9" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
-            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.2" width="3.4" height="6.3" preserveAspectRatio="xMidYMax meet"/>
-            <circle cx="2.7" cy="-4.6" r="1.55" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
-            <image class="map-setup-school-pawn__art" href="${emb}" x="1.35" y="-5.95" width="2.7" height="2.7" preserveAspectRatio="xMidYMid meet"/>
-            <text y="2.6" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(num)}</text>
+            <ellipse cx="0" cy="0.7" rx="3" ry="1.15" fill="rgba(20,16,10,0.45)"/>
+            <ellipse cx="0" cy="0" rx="2.8" ry="1.05" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
+            <text x="0" y="0.5" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
           </g>`;
               })
               .join("");

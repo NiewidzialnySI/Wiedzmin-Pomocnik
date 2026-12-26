@@ -11,11 +11,11 @@ export function goldBankAndDiceSvg() {
   const x0 = -15.2;
   /* [x, y, obrót] — luźno rzucone, ale bez nakładania */
   const spots = [
-    [0, 0, -9],
-    [7.6, 0.4, 7],
-    [0.3, 7.6, -4],
-    [7.8, 8.2, 11],
-    [4, 15.6, -7],
+    [0, 0, 0],
+    [6.6, 0, 0],
+    [0, 6.6, 0],
+    [6.6, 6.6, 0],
+    [3.3, 13.2, 0],
   ];
   const dice = spots
     .map(([dx, dy, rot], i) => {
@@ -33,7 +33,7 @@ export function goldBankAndDiceSvg() {
 
   const goldR = 2.15;
   const cx = -10.6;
-  const cy = baseY + 28;
+  const cy = baseY + 28.5;
   /* 5 monet „rozdawanych” w krokach przygotowania + dodatkowe, tylko dla wyglądu kupki */
   const coinSpots = [
     [-4.8, 1.0, 0, 1],
