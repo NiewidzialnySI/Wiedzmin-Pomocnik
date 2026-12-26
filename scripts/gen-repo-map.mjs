@@ -17,7 +17,7 @@ jsFiles.sort();
 const fnRe = /^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z0-9_$]+)/;
 const out = [];
 out.push("# REPO_MAP (auto-generated — `node scripts/gen-repo-map.mjs`)\n");
-out.push("Czytaj tę mapę zamiast całych plików. Potem otwieraj tylko zakres linii (Read z offset/limit) lub `grep -n nazwa`.");
+out.push("Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast całych plików. Potem otwieraj tylko zakres linii (Read z offset/limit) lub `grep -n nazwa`.");
 out.push("`js/app.bundle.js` = artefakt buildu (`npm run build`), nie czytać ani edytować. `img/` = PNG, nie czytać.\n");
 out.push("## Pliki JS\n\n| Plik | Linie | Opis (pierwszy komentarz) |\n|---|--:|---|");
 const detail = [];

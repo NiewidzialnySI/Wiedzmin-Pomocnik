@@ -1,3 +1,4 @@
+import { ACTION_CARD_ASPECT_H, ACTION_CARD_ASPECT_W } from "../school-action-deck-prep.js";
 import { ACTION_DECK_SLOT_ID, actionDeckLipSvgRect } from "./wood-card-layout.js";
 import { MAP_SLOT, queryMapSlot } from "./slot-registry.js";
 import { projectSvgElementToHost } from "./svg-projection.js";
@@ -154,6 +155,56 @@ export function measureSlotBoxInLayer(positionRoot, slotEl, { metric = "lip" } =
  * @param {HTMLElement} positionRoot — overlay (`getMapPositionRoot`)
  * @param {ParentNode} searchRoot — preview / map-wrap (szukanie slotu)
  */
+/**
+ * Duży stos tasowania po lewej od planszy (ta sama geometria co `layoutMainDeck`).
+ * @returns {{ portraitW: number, portraitH: number, x0Base: number, y0Base: number }|null}
+ */
+export function coachLeftShufflePadBox(positionRoot, preview) {
+  const mapWrap = preview?.querySelector?.(".map-wrap");
+  if (!positionRoot || !mapWrap) return null;
+  const origin = positionRoot.getBoundingClientRect();
+  const svg = mapWrap.querySelector(".map-svg");
+  const united = svg?.querySelector(".map-board-united");
+  const boardEl = united || svg;
+  const boardScreen = boardEl?.getBoundingClientRect();
+  if (!boardScreen?.width || origin.width < 8) return null;
+
+  const aspect = ACTION_CARD_ASPECT_W / ACTION_CARD_ASPECT_H;
+  const gap = 10;
+  const pad = 6;
+  const boardTop = boardScreen.top - origin.top;
+  const boardLeft = boardScreen.left - origin.left;
+  const boardH = boardScreen.height;
+  const mapFace = svg?.querySelector(".map-board-face");
+  const mapFaceScreen = mapFace?.getBoundingClientRect();
+  const mapTopInLayer = mapFaceScreen ? mapFaceScreen.top - origin.top : boardTop;
+  const mapH = mapFaceScreen?.height ?? boardH;
+  const layerW = origin.width;
+
+  let portraitH = Math.min(Math.max(156, mapH * 0.9), mapH - 6);
+  portraitH = Math.min(portraitH, 300);
+  let portraitW = portraitH * aspect;
+  const maxStackW = Math.max(48, layerW - 2 * pad);
+  if (portraitW > maxStackW) {
+    portraitW = maxStackW;
+    portraitH = portraitW / aspect;
+  }
+
+  const roomLeftOfBoard = boardLeft - gap - pad;
+  let x0Base = pad;
+  if (roomLeftOfBoard >= portraitW * 0.92) {
+    x0Base = boardLeft - portraitW - gap;
+  } else if (roomLeftOfBoard >= 40) {
+    portraitW = Math.min(portraitW, roomLeftOfBoard);
+    portraitH = portraitW / aspect;
+    x0Base = boardLeft - portraitW - gap;
+  }
+  x0Base = Math.max(pad, Math.min(x0Base, layerW - portraitW - pad));
+  const y0Base = mapTopInLayer;
+
+  return { portraitW, portraitH, x0Base, y0Base };
+}
+
 export function measureActionDeckLipBox(positionRoot, searchRoot) {
   if (!positionRoot) return null;
   const lip = queryActionDeckLip(searchRoot);

@@ -1,5 +1,7 @@
 # Wiedźmin Pomocnik — wskazówki dla agenta
 
+**To jest poradnik do gry planszowej (Wiedźmin: Stary Świat), a nie gra.** Aplikacja uczy zasad i prowadzi przez przygotowanie i turę; nie implementuje rozgrywki. Zmiany oceniaj pod kątem zrozumiałości dla uczącego się gracza.
+
 Vanilla JS SPA (polski UI), build esbuild. Struktura i plan: `docs/STRUCTURE.md`.
 
 ## Szybka nawigacja (oszczędzaj tokeny)
