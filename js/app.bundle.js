@@ -6416,28 +6416,27 @@
   function schoolById4(id) {
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
-  function mapPawnsPrepCopy() {
-    return {
-      title: "\u017Betony i figurki na mapie",
-      lead: "Po\u0142\xF3\u017C \u017Ceton szko\u0142y na polu <strong>0</strong> toru reputacji (lewy dolny r\xF3g mapy). Figurki wied\u017Amin\xF3w ustaw na obszarach startowych szk\xF3\u0142 \u2014 jak na podgl\u0105dzie."
-    };
+  function medalSrc(id) {
+    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
   }
-  function mapPawnsRosterHintHtml(roster) {
-    return (roster || []).map((p, i) => {
+  function mapPawnsPrepPanelHtml({ roster }) {
+    const chips = (roster || []).map((p, i) => {
       const sid = p.schoolId || SCHOOLS[0].id;
       const school = schoolById4(sid);
       const start = locById(schoolStartId(sid));
-      const where = start?.name || "\u2014";
-      return `<li><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong> \xB7 ${escapeHtmlLite(school.short)} \u2192 ${escapeHtmlLite(where)}</li>`;
+      return `
+        <li class="pawn-chip">
+          <img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
+          <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span>
+          <span class="pawn-chip__arrow" aria-hidden="true">\u2192</span>
+          <img class="pawn-chip__figure" src="./img/pawns/witcher-figure.png" alt="" width="26" height="38" decoding="async" />
+          <span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span>
+        </li>`;
     }).join("");
-  }
-  function mapPawnsPrepPanelHtml({ roster }) {
-    const sc = mapPawnsPrepCopy();
-    const list = mapPawnsRosterHintHtml(roster);
     return `
-    <div class="map-pawns-prep-caption player-board-prep-panel">
-      <p class="player-board-prep-panel__body">${sc.lead}</p>
-      ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
+    <div class="map-pawns-prep-caption">
+      <ul class="pawn-chips">${chips}</ul>
+      <p class="pawn-caption"><strong>\u017Beton szko\u0142y</strong> na pole <strong>0</strong> toru reputacji (lewy dolny r\xF3g mapy), <strong>figurk\u0119</strong> na obszar startowy szko\u0142y.</p>
     </div>`;
   }
 

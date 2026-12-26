@@ -30,12 +30,29 @@ export function mapPawnsRosterHintHtml(roster) {
     .join("");
 }
 
+function medalSrc(id) {
+  return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+}
+
 export function mapPawnsPrepPanelHtml({ roster }) {
-  const sc = mapPawnsPrepCopy();
-  const list = mapPawnsRosterHintHtml(roster);
+  const chips = (roster || [])
+    .map((p, i) => {
+      const sid = p.schoolId || SCHOOLS[0].id;
+      const school = schoolById(sid);
+      const start = locById(schoolStartId(sid));
+      return `
+        <li class="pawn-chip">
+          <img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
+          <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span>
+          <span class="pawn-chip__arrow" aria-hidden="true">→</span>
+          <img class="pawn-chip__figure" src="./img/pawns/witcher-figure.png" alt="" width="26" height="38" decoding="async" />
+          <span class="pawn-chip__where">${escapeHtmlLite(start?.name || "—")}</span>
+        </li>`;
+    })
+    .join("");
   return `
-    <div class="map-pawns-prep-caption player-board-prep-panel">
-      <p class="player-board-prep-panel__body">${sc.lead}</p>
-      ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
+    <div class="map-pawns-prep-caption">
+      <ul class="pawn-chips">${chips}</ul>
+      <p class="pawn-caption"><strong>Żeton szkoły</strong> na pole <strong>0</strong> toru reputacji (lewy dolny róg mapy), <strong>figurkę</strong> na obszar startowy szkoły.</p>
     </div>`;
 }
