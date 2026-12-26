@@ -5,6 +5,8 @@
 import {
   LOCATIONS,
   ROADS,
+  SEA_ROUTES,
+  SEA_ONLY,
   TERRAIN,
   locById,
   neighborsOf,
@@ -26,6 +28,9 @@ import { roundFlagSvg } from "./map/layers/round-flags.js";
 import { monsterLevelStacksSvg } from "./map/layers/monster-stacks.js";
 import { locationTokensAndFightDeckSvg } from "./map/layers/location-fight.js";
 import { goldBankAndDiceSvg } from "./map/layers/gold-dice.js";
+import { terrainArtSvg } from "./map/layers/terrain-art.js";
+import { roadPathD, seaRoutePaths } from "./map/road-geometry.js";
+import { terrainGlyphSvg, hexPath } from "./map/node-art.js";
 
 export { woodCardPanelSvg, woodCardSlotsSvg, roundFlagSvg, monsterLevelStacksSvg, locationTokensAndFightDeckSvg, goldBankAndDiceSvg };
 
@@ -526,6 +531,16 @@ function escapeXml(s) {
     .replace(/"/g, "&quot;");
 }
 
+/** Tła medalionów szkół (jak kolory na planszy). */
+const SCHOOL_MEDAL_BG = {
+  wilk: "#2b2b2b",
+  gryf: "#c08a1c",
+  niedzwiedz: "#b8362d",
+  kot: "#1f2b4d",
+  zmija: "#3f6d3a",
+  mantikora: "#c8641f",
+};
+
 export function mapSvgHtml(
   board,
   roster,
@@ -545,16 +560,21 @@ export function mapSvgHtml(
   const fromId = highlightFromId || board.highlightFrom || null;
   const reachable = new Set(fromId ? neighborsOf(fromId) : []);
 
+  const isSeaOnly = (a, b) => SEA_ONLY.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   const roadSeg = ([a, b], cls) => {
-    const A = locMap[a];
-    const B = locMap[b];
-    if (!A || !B) return "";
+    if (!locMap[a] || !locMap[b] || isSeaOnly(a, b)) return "";
     const lit =
       fromId && ((a === fromId && reachable.has(b)) || (b === fromId && reachable.has(a)));
-    return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="${cls}${lit ? " map-road-lit" : ""}" />`;
+    return `<path d="${roadPathD([a, b])}" fill="none" class="${cls}${lit ? " map-road-lit" : ""}" />`;
   };
   const roadsUnder = ROADS.map((pair) => roadSeg(pair, "map-road-under")).join("");
   const roads = ROADS.map((pair) => roadSeg(pair, "map-road")).join("");
+  const seaD = seaRoutePaths();
+  const seaRoutes = SEA_ROUTES.map(([a, b], i) => {
+    const lit =
+      fromId && ((a === fromId && reachable.has(b)) || (b === fromId && reachable.has(a)));
+    return `<path d="${seaD[i]}" fill="none" class="map-sea-route${lit ? " map-sea-route-lit" : ""}" />`;
+  }).join("");
 
   const rot = board.rotation || 0;
   const labelUpright = -rot;
@@ -586,10 +606,19 @@ export function mapSvgHtml(
     const clipPad = 0.55;
     const isWild = loc.terrain === "wild" || loc.id === "behelt-nar";
 
+    /* Żeton potwora: sześciokąt z poziomem (I–III) obok lokacji, po stronie bez krawędzi planszy. */
+    const flip = loc.x > 84;
+    const monX = loc.x + (flip ? -6.2 : 6.2);
     const monsterBadge = monsters
-      ? `<g class="map-monster-badge" transform="translate(${loc.x + 3.4},${loc.y - 4}) rotate(${labelUpright})">
-           <circle r="2.15" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.35"/>
-           <text y="0.85" text-anchor="middle" class="map-badge-text">${escapeXml(String(monsters.count || 1))}</text>
+      ? `<g class="map-monster-badge" transform="translate(${monX},${loc.y + 0.4}) rotate(${labelUpright})">
+           <path d="${hexPath(0, 0, 3.15)}" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.4"/>
+           <path d="${hexPath(0, 0, 2.5)}" fill="none" stroke="rgba(240,230,210,0.35)" stroke-width="0.25"/>
+           <text y="0.85" text-anchor="middle" class="map-badge-text map-monster-lvl">${escapeXml(normalizeMonsterLevel(monsters.level))}</text>
+           ${
+             (monsters.count || 1) > 1
+               ? `<circle cx="2.4" cy="-2.4" r="1.25" fill="#f0e6d2" stroke="#6b3a2f" stroke-width="0.25"/><text x="2.4" y="-1.85" text-anchor="middle" class="map-monster-count">${escapeXml(String(monsters.count))}</text>`
+               : ""
+           }
          </g>`
       : "";
 
@@ -600,9 +629,9 @@ export function mapSvgHtml(
             .filter(({ p }) => schoolStartId(p.schoolId) === loc.id)
             .map(({ p, i }, idx) => {
               const sid = p.schoolId || "wilk";
-              const ox = -2.6 + idx * 2.4;
+              const ox = loc.x > 84 ? -10.4 - idx * 2.5 : 6.4 + idx * 2.5;
               const src = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
-              return `<g class="map-setup-school-pawn" transform="translate(${loc.x + ox},${loc.y + 3.6})">
+              return `<g class="map-setup-school-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6})">
             <circle r="2.05" fill="rgba(20,18,14,0.35)" stroke="#d4b05a" stroke-width="0.35"/>
             <image class="map-setup-school-pawn__art" href="${src}" x="-1.85" y="-1.85" width="3.7" height="3.7" preserveAspectRatio="xMidYMid meet"/>
             <text y="3.35" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(String(i + 1))}</text>
@@ -619,21 +648,30 @@ export function mapSvgHtml(
           ? ""
           : witches
               .map(({ i }, idx) => {
-                const ox = -3.2 + idx * 2.4;
-                return `<g transform="translate(${loc.x + ox},${loc.y + 4.4}) rotate(${labelUpright})">
+                const ox = flip ? -10.4 - idx * 2.5 : -6 - idx * 2.5;
+                return `<g class="map-witch-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6}) rotate(${labelUpright})">
           <circle r="1.7" fill="#244833" stroke="#d4b05a" stroke-width="0.35"/>
           <text y="0.7" text-anchor="middle" class="map-badge-text">${i + 1}</text>
         </g>`;
               })
               .join("");
 
-    const disc = isWild
-      ? `<circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.4" fill="#7a6b4a" opacity="0.2"/>
-        <image class="map-node-wild" href="./img/terrain/wild.png" x="${loc.x - 3.55}" y="${loc.y - 3.55}" width="7.1" height="7.1" preserveAspectRatio="xMidYMid slice"/>
-        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="none" stroke="#f4ebd6" stroke-width="0.55"/>`
-      : `<circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.4" fill="${fill}" opacity="0.18"/>
-        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="${fill}" stroke="#f4ebd6" stroke-width="0.55"/>
-        <circle cx="${loc.x}" cy="${loc.y}" r="2.55" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>`;
+    const schoolMedal = loc.school
+      ? `<g class="map-school-medal" transform="translate(${loc.x + (loc.x > 84 ? 4.9 : -4.9)},${loc.y - 1.2})">
+           <circle r="2.35" fill="${SCHOOL_MEDAL_BG[loc.school] || "#444"}" stroke="#f4ebd6" stroke-width="0.4"/>
+           <image href="${schoolRepTokenSrc(loc.school)}?v=${MAP_PREP_PAWN_ASSET_V}" x="-1.75" y="-1.75" width="3.5" height="3.5" preserveAspectRatio="xMidYMid meet"/>
+         </g>`
+      : "";
+    const banner = `<g class="map-num-banner" transform="translate(${loc.x},${loc.y + 3.2})">
+        <path d="M-1.9 0 H1.9 V3.7 L0 2.7 L-1.9 3.7 Z" fill="#1d2c3d" stroke="#f4ebd6" stroke-width="0.25"/>
+      </g>`;
+    const disc = `<ellipse cx="${loc.x}" cy="${loc.y + 3}" rx="3.7" ry="1.1" fill="rgba(20,16,10,0.3)"/>
+        <circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.6" fill="${isWild ? "#7a6b4a" : fill}" opacity="0.2"/>
+        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="${isWild ? "#6f6a4a" : fill}" stroke="#f4ebd6" stroke-width="0.55"/>
+        <circle cx="${loc.x}" cy="${loc.y}" r="2.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.3"/>
+        ${terrainGlyphSvg(isWild ? "wild" : loc.terrain, loc.x, loc.y)}
+        ${banner}
+        ${schoolMedal}`;
 
     return `
       <g class="map-node${terrainClass}${selected}${here}${reach}" data-loc="${loc.id}" style="cursor:pointer">
@@ -643,7 +681,7 @@ export function mapSvgHtml(
             : ""
         }
         ${disc}
-        <text x="${loc.x}" y="${loc.y + 1.1}" text-anchor="middle" class="map-num">${escapeXml(numLabel)}</text>
+        <text x="${loc.x}" y="${loc.y + 5.55}" text-anchor="middle" class="map-num map-num--banner">${escapeXml(numLabel)}</text>
         <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 5.2}) rotate(${labelUpright})">
           <clipPath id="${clipId}"><rect x="${labelX + clipPad}" y="${labelY}" width="${labelW - clipPad * 2}" height="${labelH}" rx="0.25"/></clipPath>
           <rect class="map-label-bg" x="${labelX}" y="${labelY}" width="${labelW}" height="${labelH}" rx="0.35"/>
@@ -663,9 +701,8 @@ export function mapSvgHtml(
             <g class="map-land" data-map-layer="land">
               <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-land)"/>
               <rect class="map-board-face-mist" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-mist)" pointer-events="none"/>
-              <ellipse cx="14" cy="16" rx="22" ry="16" fill="url(#${uid}-water)"/>
-              <ellipse cx="86" cy="14" rx="18" ry="14" fill="url(#${uid}-peak)"/>
-              <ellipse cx="78" cy="70" rx="20" ry="14" fill="url(#${uid}-peak)" opacity="0.7"/>
+              ${terrainArtSvg(uid)}
+              <g class="map-sea-routes">${seaRoutes}</g>
               <g class="map-roads-under">${roadsUnder}</g>
               <g class="map-roads">${roads}</g>
               <g class="map-nodes">${nodes}</g>
@@ -674,9 +711,10 @@ export function mapSvgHtml(
             ${woodCardPanelSvg(uid)}
             ${woodCardSlotsSvg()}
             ${roundFlagSvg(board)}
-            ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
-            ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           </g>
+          ${/* Stosy potworów i żetony leżą NAD planszą (y < 0) — poza maską kształtu planszy, inaczej są ucięte. */ ""}
+          ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
+          ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           ${setupCoachPhase != null && setupCoachPhase >= 8 ? goldBankAndDiceSvg() : ""}
       ${mapSvgClose()}
       ${mapStageClose({ popupHtml })}

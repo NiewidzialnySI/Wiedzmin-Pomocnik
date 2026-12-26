@@ -1105,8 +1105,8 @@
       number: 1,
       terrain: "water",
       school: "gryf",
-      x: 22,
-      y: 10,
+      x: 18.1,
+      y: 12.2,
       actionKey: "schoolTrain"
     },
     {
@@ -1114,8 +1114,8 @@
       name: "Hengfors",
       number: 2,
       terrain: "mountain",
-      x: 48,
-      y: 16,
+      x: 46.8,
+      y: 12.9,
       actionKey: "trailGold"
     },
     {
@@ -1124,8 +1124,8 @@
       number: 3,
       terrain: "mountain",
       school: "wilk",
-      x: 72,
-      y: 12,
+      x: 84.3,
+      y: 8.3,
       actionKey: "schoolTrain"
     },
     {
@@ -1133,8 +1133,8 @@
       name: "Ban Ard",
       number: 4,
       terrain: "water",
-      x: 78,
-      y: 28,
+      x: 84.3,
+      y: 23,
       actionKey: "alchemyLevel"
     },
     {
@@ -1143,7 +1143,7 @@
       number: 5,
       terrain: "water",
       x: 14,
-      y: 28,
+      y: 30.9,
       actionKey: "defenseLevel"
     },
     {
@@ -1151,8 +1151,8 @@
       name: "Novigrad",
       number: 6,
       terrain: "forest",
-      x: 32,
-      y: 30,
+      x: 26.3,
+      y: 24.8,
       actionKey: "dicePoker"
     },
     {
@@ -1160,8 +1160,8 @@
       name: "Wyzima",
       number: 7,
       terrain: "forest",
-      x: 48,
-      y: 34,
+      x: 44.7,
+      y: 27.4,
       actionKey: "cleanPool"
     },
     {
@@ -1169,8 +1169,8 @@
       name: "Vengerberg",
       number: 8,
       terrain: "forest",
-      x: 68,
-      y: 38,
+      x: 75.5,
+      y: 34,
       actionKey: "trashDraw"
     },
     {
@@ -1178,8 +1178,8 @@
       name: "Cintra",
       number: 9,
       terrain: "mountain",
-      x: 20,
-      y: 46,
+      x: 18.1,
+      y: 43,
       actionKey: "cintraElixir"
     },
     {
@@ -1188,8 +1188,8 @@
       number: 10,
       terrain: "forest",
       school: "niedzwiedz",
-      x: 42,
-      y: 48,
+      x: 44.7,
+      y: 48.6,
       actionKey: "schoolTrain"
     },
     {
@@ -1197,8 +1197,8 @@
       name: "Beauclair",
       number: 11,
       terrain: "mountain",
-      x: 62,
-      y: 50,
+      x: 76.1,
+      y: 49.4,
       actionKey: "gainElixir"
     },
     {
@@ -1206,8 +1206,8 @@
       name: "Glenmore",
       number: 12,
       terrain: "water",
-      x: 28,
-      y: 62,
+      x: 24.2,
+      y: 58.7,
       actionKey: "specialtyLevel"
     },
     {
@@ -1215,8 +1215,8 @@
       name: "Doldeth",
       number: 13,
       terrain: "mountain",
-      x: 44,
-      y: 68,
+      x: 25.6,
+      y: 71.5,
       actionKey: "trailGold"
     },
     {
@@ -1224,8 +1224,8 @@
       name: "Loc Ichaer",
       number: 14,
       terrain: "water",
-      x: 56,
-      y: 62,
+      x: 53.6,
+      y: 66.7,
       actionKey: "dicePoker"
     },
     {
@@ -1234,8 +1234,8 @@
       number: 15,
       terrain: "water",
       school: "zmija",
-      x: 82,
-      y: 58,
+      x: 91.1,
+      y: 59.5,
       actionKey: "schoolTrain"
     },
     {
@@ -1243,8 +1243,8 @@
       name: "Dhuwod",
       number: 16,
       terrain: "forest",
-      x: 48,
-      y: 78,
+      x: 38,
+      y: 74.5,
       actionKey: "gainElixir"
     },
     {
@@ -1253,8 +1253,8 @@
       number: 17,
       terrain: "forest",
       school: "kot",
-      x: 66,
-      y: 74,
+      x: 69,
+      y: 73.5,
       actionKey: "schoolTrain"
     },
     {
@@ -1262,8 +1262,8 @@
       name: "Ard Modron",
       number: 18,
       terrain: "mountain",
-      x: 86,
-      y: 74,
+      x: 87.7,
+      y: 74.5,
       actionKey: "attackLevel"
     },
     {
@@ -1272,8 +1272,8 @@
       number: 0,
       terrain: "wild",
       school: "mantikora",
-      x: 88,
-      y: 44,
+      x: 91.5,
+      y: 43.8,
       actionKey: "schoolTrain"
     }
   ];
@@ -1351,6 +1351,27 @@
     }
     return out;
   })();
+  var ROAD_FORKS = [
+    { id: "f-jezioro", members: ["kaer-seren", "hengfors", "novigrad"], w: [0.34, 0.4, 0.26] },
+    { id: "f-novigrad", members: ["novigrad", "wyzima", "cintra"], w: [0.42, 0.33, 0.25] },
+    { id: "f-morhen", members: ["wyzima", "kaer-morhen", "ban-ard"], w: [0.2, 0.38, 0.42] },
+    { id: "f-vengerberg-e", members: ["vengerberg", "ban-ard", "behelt-nar"], w: [0.3, 0.35, 0.35] },
+    { id: "f-vengerberg-s", members: ["vengerberg", "beauclair", "behelt-nar"], w: [0.3, 0.3, 0.4] },
+    { id: "f-glenmore", members: ["cintra", "glenmore", "haern-caduch"], w: [0.35, 0.25, 0.4] },
+    { id: "f-stygga", members: ["dhuwod", "loc-ichaer", "stygga"], w: [0.18, 0.42, 0.4] },
+    { id: "f-skrzyzowanie", members: ["beauclair", "loc-ichaer", "gorthur-gvaed"], w: [0.42, 0.28, 0.3] }
+  ];
+  var ARD_FORK = { id: "f-ard", from: "f-skrzyzowanie", to: "ard-modron", t: 0.78 };
+  var SEA_ROUTES = [
+    ["kaer-seren", "novigrad"],
+    ["kaer-seren", "cidaris"],
+    ["kaer-seren", "cintra"],
+    ["cidaris", "cintra"]
+  ];
+  var SEA_ONLY = [
+    ["kaer-seren", "cidaris"],
+    ["kaer-seren", "cintra"]
+  ];
   var SCHOOL_START = {
     wilk: "kaer-morhen",
     gryf: "kaer-seren",
@@ -1927,10 +1948,14 @@
     return `
           <defs>
             <linearGradient id="${uid}-land" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#8fa57a"/>
-              <stop offset="38%" stop-color="#c2b48a"/>
-              <stop offset="72%" stop-color="#9aaf7e"/>
-              <stop offset="100%" stop-color="#7e9470"/>
+              <stop offset="0%" stop-color="#8e9b6c"/>
+              <stop offset="35%" stop-color="#a39a6e"/>
+              <stop offset="70%" stop-color="#8a9a68"/>
+              <stop offset="100%" stop-color="#76895e"/>
+            </linearGradient>
+            <linearGradient id="${uid}-sea" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3f5963"/>
+              <stop offset="100%" stop-color="#5f7f88"/>
             </linearGradient>
             <radialGradient id="${uid}-mist" cx="50%" cy="42%" r="62%">
               <stop offset="0%" stop-color="rgba(255,248,230,0.28)"/>
@@ -2448,6 +2473,278 @@
     </g>`;
   }
 
+  // js/map/layers/terrain-art.js
+  var sx = (px) => Math.round(((px - 317) / 728 * 99.4 + 0.6) * 10) / 10;
+  var sy = (py) => Math.round(((py - 190) / 790 * 83.8 + 0.6) * 10) / 10;
+  var COAST_SCAN = [
+    [317, 252],
+    [372, 250],
+    [404, 266],
+    [414, 290],
+    [440, 304],
+    [452, 326],
+    [462, 366],
+    [468, 404],
+    [452, 432],
+    [430, 456],
+    [408, 482],
+    [402, 520],
+    [412, 548],
+    [404, 578],
+    [396, 604],
+    [406, 642],
+    [420, 690],
+    [440, 746],
+    [456, 792],
+    [470, 832],
+    [482, 884],
+    [502, 934],
+    [522, 990]
+  ];
+  function coastPath() {
+    const pts = COAST_SCAN.map(([x, y]) => ({ x: sx(x), y: sy(y) }));
+    let d = `M0 ${pts[0].y}`;
+    d += ` L${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1];
+      const q = pts[i];
+      d += ` Q${p.x + (q.x - p.x) * 0.2} ${q.y - (q.y - p.y) * 0.2} ${q.x} ${q.y}`;
+    }
+    return { fill: `${d} L0 90 Z`, line: d.replace(`M0 ${pts[0].y} L`, "M") };
+  }
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = s * 1664525 + 1013904223 >>> 0;
+      return s / 4294967296;
+    };
+  }
+  var f1 = (n) => Math.round(n * 10) / 10;
+  var RANGES = [
+    [30, 2.2, 22, 3.2, 11],
+    [58, 2.4, 22, 3.2, 12],
+    [86, 6, 14, 9, 14],
+    [60, 15, 6, 5, 5],
+    [66, 31, 8, 6, 7],
+    [54, 46, 6, 4, 4],
+    [30, 47, 5, 4, 3],
+    [66, 56, 9, 5, 7],
+    [86, 64, 12, 12, 14],
+    [78, 80, 12, 3, 7],
+    [50, 80, 6, 3, 5],
+    [18, 77, 6, 4, 4],
+    [30, 62, 3, 3, 3],
+    [22, 38, 3, 3, 2]
+  ];
+  function mountainsSvg() {
+    const r = rng(7);
+    const out = [];
+    for (const [cx, cy, rx, ry, n] of RANGES) {
+      const peaks = [];
+      for (let i = 0; i < n; i++) {
+        peaks.push({
+          x: cx + (r() * 2 - 1) * rx,
+          y: cy + (r() * 2 - 1) * ry,
+          s: 2.2 + r() * 2.2
+        });
+      }
+      peaks.sort((a, b) => a.y - b.y);
+      for (const p of peaks) {
+        const w = p.s;
+        const h = p.s * 1.15;
+        const tip = { x: p.x + (r() - 0.5) * 0.4, y: p.y - h };
+        out.push(
+          `<path d="M${f1(p.x - w)} ${f1(p.y)} L${f1(tip.x)} ${f1(tip.y)} L${f1(p.x + w)} ${f1(p.y)} Z" fill="#7d7a74"/><path d="M${f1(tip.x)} ${f1(tip.y)} L${f1(p.x + w)} ${f1(p.y)} L${f1(p.x + w * 0.1)} ${f1(p.y)} Z" fill="#5d5a55"/><path d="M${f1(tip.x)} ${f1(tip.y)} L${f1(tip.x - w * 0.34)} ${f1(tip.y + h * 0.34)} L${f1(tip.x + w * 0.05)} ${f1(tip.y + h * 0.26)} L${f1(tip.x + w * 0.3)} ${f1(tip.y + h * 0.36)} Z" fill="#e9e6df" opacity="0.9"/>`
+        );
+      }
+    }
+    return `<g class="map-art-mountains" opacity="0.9">${out.join("")}</g>`;
+  }
+  var FORESTS = [
+    [32, 38, 10, 5, 34],
+    [62, 22, 5, 5, 14],
+    [72, 25, 5, 4, 12],
+    [86, 22, 3, 5, 8],
+    [64, 36, 4, 3, 8],
+    [58, 66, 6, 3, 12],
+    [44, 70, 7, 3, 14],
+    [80, 66, 4, 3, 7],
+    [34, 28, 4, 3, 8],
+    [70, 48, 3, 3, 6],
+    [12, 78, 6, 3, 8],
+    [52, 33, 5, 3, 8]
+  ];
+  function forestsSvg() {
+    const r = rng(21);
+    const out = [];
+    for (const [cx, cy, rx, ry, n] of FORESTS) {
+      const trees = [];
+      for (let i = 0; i < n; i++) {
+        trees.push({ x: cx + (r() * 2 - 1) * rx, y: cy + (r() * 2 - 1) * ry, s: 0.8 + r() * 0.5 });
+      }
+      trees.sort((a, b) => a.y - b.y);
+      for (const t of trees) {
+        const w = 0.85 * t.s;
+        const h = 2.1 * t.s;
+        out.push(
+          `<path d="M${f1(t.x)} ${f1(t.y - h)} L${f1(t.x + w)} ${f1(t.y)} L${f1(t.x - w)} ${f1(t.y)} Z" fill="#355a36"/><path d="M${f1(t.x)} ${f1(t.y - h)} L${f1(t.x + w)} ${f1(t.y)} L${f1(t.x + w * 0.05)} ${f1(t.y)} Z" fill="#274a2c"/>`
+        );
+      }
+    }
+    return `<g class="map-art-forests" opacity="0.82">${out.join("")}</g>`;
+  }
+  var RIVERS = [
+    "M52 3 C50 9 47 13 49 20 C51 26 46 31 38 36 C31 40 26 44 22 49",
+    "M70 7 C68 14 72 20 66 26 C61 31 62 38 57 46 C55 52 55 58 53 62",
+    "M24 62 C32 60 40 64 50 62 C60 60 68 62 78 58 C84 56 88 50 90 46",
+    "M85 22 C80 28 82 36 76 44",
+    "M40 75 C44 70 48 72 56 70 C62 68 66 70 72 66"
+  ];
+  function riversSvg() {
+    return `<g class="map-art-rivers" fill="none" stroke-linecap="round">
+    ${RIVERS.map((d) => `<path d="${d}" stroke="#4d7d8c" stroke-width="0.9" opacity="0.55"/><path d="${d}" stroke="#9cc4cf" stroke-width="0.35" opacity="0.7"/>`).join("")}
+  </g>`;
+  }
+  function wavesSvg() {
+    const r = rng(99);
+    const out = [];
+    for (let i = 0; i < 26; i++) {
+      const x = 1.5 + r() * 17;
+      const y = 18 + r() * 64;
+      if (y > 28 && y < 60 && x > 14) continue;
+      out.push(`<path d="M${f1(x)} ${f1(y)} q0.9 -0.8 1.8 0 t1.8 0" fill="none" stroke="#a9c3c9" stroke-width="0.22" opacity="0.5"/>`);
+    }
+    return out.join("");
+  }
+  function terrainArtSvg(uid) {
+    const coast = coastPath();
+    return `
+    <g class="map-art" pointer-events="none" aria-hidden="true">
+      <ellipse cx="14" cy="4" rx="22" ry="9" fill="#e4dfd0" opacity="0.75"/>
+      <path d="${coast.fill}" fill="url(#${uid}-sea)"/>
+      ${wavesSvg()}
+      <path d="${coast.line}" fill="none" stroke="#d8cfae" stroke-width="0.9" opacity="0.8"/>
+      <path d="${coast.line}" fill="none" stroke="#5b6e5a" stroke-width="0.25" opacity="0.7"/>
+      ${riversSvg()}
+      ${forestsSvg()}
+      ${mountainsSvg()}
+    </g>`;
+  }
+
+  // js/map/road-geometry.js
+  var locMap = Object.fromEntries(LOCATIONS.map((l) => [l.id, l]));
+  function forkPoints() {
+    const pts = {};
+    for (const f of ROAD_FORKS) {
+      const sum = f.w.reduce((a2, b2) => a2 + b2, 0);
+      let x = 0;
+      let y = 0;
+      f.members.forEach((id, i) => {
+        x += locMap[id].x * (f.w[i] / sum);
+        y += locMap[id].y * (f.w[i] / sum);
+      });
+      pts[f.id] = { x, y };
+    }
+    const a = pts[ARD_FORK.from];
+    const b = locMap[ARD_FORK.to];
+    pts[ARD_FORK.id] = { x: a.x + (b.x - a.x) * ARD_FORK.t, y: a.y + (b.y - a.y) * ARD_FORK.t };
+    return pts;
+  }
+  var FORK_POINTS = forkPoints();
+  function roadWaypoints(a, b) {
+    const pair = /* @__PURE__ */ new Set([a, b]);
+    const has = (x, y) => pair.has(x) && pair.has(y);
+    let via = null;
+    if (has("ard-modron", "beauclair")) via = ["f-skrzyzowanie", ARD_FORK.id];
+    else if (has("ard-modron", "gorthur-gvaed")) via = ["f-skrzyzowanie", ARD_FORK.id];
+    else if (has("ard-modron", "loc-ichaer")) via = [ARD_FORK.id];
+    else {
+      const f = ROAD_FORKS.find((g) => g.members.includes(a) && g.members.includes(b));
+      if (f) via = [f.id];
+    }
+    const A = locMap[a];
+    const B = locMap[b];
+    if (!A || !B) return null;
+    const pts = [{ x: A.x, y: A.y }];
+    for (const id of via || []) pts.push(FORK_POINTS[id]);
+    pts.push({ x: B.x, y: B.y });
+    return pts;
+  }
+  function hash(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = h * 31 + str.charCodeAt(i) >>> 0;
+    return h;
+  }
+  var f12 = (n) => Math.round(n * 10) / 10;
+  function smoothPath(pts, seed = "", bend = 0.07) {
+    if (pts.length === 2) {
+      const [p, q] = pts;
+      const dx = q.x - p.x;
+      const dy = q.y - p.y;
+      const sign = hash(seed) % 2 ? 1 : -1;
+      const k = bend * (0.6 + hash(seed + "k") % 100 / 100 * 0.8) * sign;
+      const cx = (p.x + q.x) / 2 - dy * k;
+      const cy = (p.y + q.y) / 2 + dx * k;
+      return `M${f12(p.x)} ${f12(p.y)} Q${f12(cx)} ${f12(cy)} ${f12(q.x)} ${f12(q.y)}`;
+    }
+    let d = `M${f12(pts[0].x)} ${f12(pts[0].y)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      const c1x = p1.x + (p2.x - p0.x) / 6;
+      const c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6;
+      const c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C${f12(c1x)} ${f12(c1y)} ${f12(c2x)} ${f12(c2y)} ${f12(p2.x)} ${f12(p2.y)}`;
+    }
+    return d;
+  }
+  function roadPathD([a, b]) {
+    const pts = roadWaypoints(a, b);
+    if (!pts) return "";
+    return smoothPath(pts, `${a}|${b}`);
+  }
+  var SEA_FORK = { x: 6.5, y: 28 };
+  function seaRoutePaths() {
+    return SEA_ROUTES.map(([a, b]) => {
+      const A = locMap[a];
+      const B = locMap[b];
+      let pts;
+      if (a === "kaer-seren" && b === "novigrad") {
+        pts = [A, { x: 14.5, y: 21 }, { x: 19.5, y: 25 }, B];
+      } else if (a === "kaer-seren") {
+        pts = [A, { x: 7.5, y: 14 }, SEA_FORK, B];
+      } else {
+        pts = [A, { x: 8.5, y: 33.5 }, B];
+      }
+      return smoothPath(pts.map((p) => ({ x: p.x, y: p.y })), `${a}~${b}`);
+    });
+  }
+
+  // js/map/node-art.js
+  function hexPath(cx, cy, r) {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 180 * (60 * i - 30);
+      pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+    }
+    return `M${pts.join(" L")} Z`;
+  }
+  var LIGHT = "#f4ecd8";
+  var TREE = (x, y, s = 1) => `<path d="M${x} ${y - 2.1 * s} L${x + 1.05 * s} ${y - 0.3 * s} H${x + 0.55 * s} L${x + 1.35 * s} ${y + 1 * s} H${x - 1.35 * s} L${x - 0.55 * s} ${y - 0.3 * s} H${x - 1.05 * s} Z" fill="${LIGHT}"/><rect x="${x - 0.2 * s}" y="${y + 1 * s}" width="${0.4 * s}" height="${0.5 * s}" fill="${LIGHT}"/>`;
+  var MOUNTAIN = (x, y, s = 1) => `<path d="M${x - 2.2 * s} ${y + 1.4 * s} L${x - 0.5 * s} ${y - 1.5 * s} L${x + 0.5 * s} ${y + 0.1 * s} L${x + 1.2 * s} ${y - 0.8 * s} L${x + 2.3 * s} ${y + 1.4 * s} Z" fill="${LIGHT}"/>`;
+  var WAVE = (x, y, s = 1) => `<path d="M${x - 2.1 * s} ${y + 0.2 * s} q0.7 -1.3 1.4 0 t1.4 0 t1.4 0" fill="none" stroke="${LIGHT}" stroke-width="${0.5 * s}" stroke-linecap="round"/><path d="M${x - 1.8 * s} ${y + 1.5 * s} q0.7 -1.2 1.4 0 t1.4 0 t1.2 0" fill="none" stroke="${LIGHT}" stroke-width="${0.45 * s}" stroke-linecap="round"/><path d="M${x - 1.2 * s} ${y - 1.2 * s} q0.6 -1.1 1.2 0 t1.2 0" fill="none" stroke="${LIGHT}" stroke-width="${0.4 * s}" stroke-linecap="round"/>`;
+  function terrainGlyphSvg(terrain, cx, cy) {
+    let inner;
+    if (terrain === "forest") inner = TREE(0, 0.2, 1.05);
+    else if (terrain === "mountain") inner = MOUNTAIN(0, 0, 1.05);
+    else if (terrain === "water") inner = WAVE(0, 0, 1);
+    else inner = WAVE(0, 0.5, 0.75) + MOUNTAIN(-0.3, -0.4, 0.62) + TREE(0.9, -0.2, 0.7);
+    return `<g class="map-node-glyph" transform="translate(${cx},${cy})" pointer-events="none">${inner}</g>`;
+  }
+
   // js/board.js
   var NOW_ACTIONS = [
     { id: "czekam", label: "Czeka" },
@@ -2839,6 +3136,14 @@
   function escapeXml(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  var SCHOOL_MEDAL_BG = {
+    wilk: "#2b2b2b",
+    gryf: "#c08a1c",
+    niedzwiedz: "#b8362d",
+    kot: "#1f2b4d",
+    zmija: "#3f6d3a",
+    mantikora: "#c8641f"
+  };
   function mapSvgHtml(board, roster, {
     schoolById: schoolById6,
     highlightFromId,
@@ -2850,18 +3155,22 @@
   } = {}) {
     const setupLite = (setupPreview || setupCoachPhase != null) && !setupMapPawns;
     const setupFill = setupPreview || setupMapPawns || setupCoachPhase != null;
-    const locMap = Object.fromEntries(LOCATIONS.map((l) => [l.id, l]));
+    const locMap2 = Object.fromEntries(LOCATIONS.map((l) => [l.id, l]));
     const fromId = highlightFromId || board.highlightFrom || null;
     const reachable = new Set(fromId ? neighborsOf(fromId) : []);
+    const isSeaOnly = (a, b) => SEA_ONLY.some(([x, y]) => x === a && y === b || x === b && y === a);
     const roadSeg = ([a, b], cls) => {
-      const A = locMap[a];
-      const B = locMap[b];
-      if (!A || !B) return "";
+      if (!locMap2[a] || !locMap2[b] || isSeaOnly(a, b)) return "";
       const lit = fromId && (a === fromId && reachable.has(b) || b === fromId && reachable.has(a));
-      return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="${cls}${lit ? " map-road-lit" : ""}" />`;
+      return `<path d="${roadPathD([a, b])}" fill="none" class="${cls}${lit ? " map-road-lit" : ""}" />`;
     };
     const roadsUnder = ROADS.map((pair) => roadSeg(pair, "map-road-under")).join("");
     const roads = ROADS.map((pair) => roadSeg(pair, "map-road")).join("");
+    const seaD = seaRoutePaths();
+    const seaRoutes = SEA_ROUTES.map(([a, b], i) => {
+      const lit = fromId && (a === fromId && reachable.has(b) || b === fromId && reachable.has(a));
+      return `<path d="${seaD[i]}" fill="none" class="map-sea-route${lit ? " map-sea-route-lit" : ""}" />`;
+    }).join("");
     const rot = board.rotation || 0;
     const labelUpright = -rot;
     const uid = `m${Math.random().toString(36).slice(2, 9)}`;
@@ -2886,37 +3195,50 @@
       const clipId = `${uid}-lbl-${loc.id}`;
       const clipPad = 0.55;
       const isWild = loc.terrain === "wild" || loc.id === "behelt-nar";
-      const monsterBadge = monsters ? `<g class="map-monster-badge" transform="translate(${loc.x + 3.4},${loc.y - 4}) rotate(${labelUpright})">
-           <circle r="2.15" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.35"/>
-           <text y="0.85" text-anchor="middle" class="map-badge-text">${escapeXml(String(monsters.count || 1))}</text>
+      const flip = loc.x > 84;
+      const monX = loc.x + (flip ? -6.2 : 6.2);
+      const monsterBadge = monsters ? `<g class="map-monster-badge" transform="translate(${monX},${loc.y + 0.4}) rotate(${labelUpright})">
+           <path d="${hexPath(0, 0, 3.15)}" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.4"/>
+           <path d="${hexPath(0, 0, 2.5)}" fill="none" stroke="rgba(240,230,210,0.35)" stroke-width="0.25"/>
+           <text y="0.85" text-anchor="middle" class="map-badge-text map-monster-lvl">${escapeXml(normalizeMonsterLevel(monsters.level))}</text>
+           ${(monsters.count || 1) > 1 ? `<circle cx="2.4" cy="-2.4" r="1.25" fill="#f0e6d2" stroke="#6b3a2f" stroke-width="0.25"/><text x="2.4" y="-1.85" text-anchor="middle" class="map-monster-count">${escapeXml(String(monsters.count))}</text>` : ""}
          </g>` : "";
       const setupSchoolPawns = setupMapPawns && loc.school ? (roster || []).map((p, i) => ({ p, i })).filter(({ p }) => schoolStartId(p.schoolId) === loc.id).map(({ p, i }, idx) => {
         const sid = p.schoolId || "wilk";
-        const ox = -2.6 + idx * 2.4;
+        const ox = loc.x > 84 ? -10.4 - idx * 2.5 : 6.4 + idx * 2.5;
         const src = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
-        return `<g class="map-setup-school-pawn" transform="translate(${loc.x + ox},${loc.y + 3.6})">
+        return `<g class="map-setup-school-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6})">
             <circle r="2.05" fill="rgba(20,18,14,0.35)" stroke="#d4b05a" stroke-width="0.35"/>
             <image class="map-setup-school-pawn__art" href="${src}" x="-1.85" y="-1.85" width="3.7" height="3.7" preserveAspectRatio="xMidYMid meet"/>
             <text y="3.35" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(String(i + 1))}</text>
           </g>`;
       }).join("") : "";
       const witchBadges = setupSchoolPawns ? setupSchoolPawns : setupLite || loc.school ? "" : witches.map(({ i }, idx) => {
-        const ox = -3.2 + idx * 2.4;
-        return `<g transform="translate(${loc.x + ox},${loc.y + 4.4}) rotate(${labelUpright})">
+        const ox = flip ? -10.4 - idx * 2.5 : -6 - idx * 2.5;
+        return `<g class="map-witch-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6}) rotate(${labelUpright})">
           <circle r="1.7" fill="#244833" stroke="#d4b05a" stroke-width="0.35"/>
           <text y="0.7" text-anchor="middle" class="map-badge-text">${i + 1}</text>
         </g>`;
       }).join("");
-      const disc = isWild ? `<circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.4" fill="#7a6b4a" opacity="0.2"/>
-        <image class="map-node-wild" href="./img/terrain/wild.png" x="${loc.x - 3.55}" y="${loc.y - 3.55}" width="7.1" height="7.1" preserveAspectRatio="xMidYMid slice"/>
-        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="none" stroke="#f4ebd6" stroke-width="0.55"/>` : `<circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.4" fill="${fill}" opacity="0.18"/>
-        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="${fill}" stroke="#f4ebd6" stroke-width="0.55"/>
-        <circle cx="${loc.x}" cy="${loc.y}" r="2.55" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>`;
+      const schoolMedal = loc.school ? `<g class="map-school-medal" transform="translate(${loc.x + (loc.x > 84 ? 4.9 : -4.9)},${loc.y - 1.2})">
+           <circle r="2.35" fill="${SCHOOL_MEDAL_BG[loc.school] || "#444"}" stroke="#f4ebd6" stroke-width="0.4"/>
+           <image href="${schoolRepTokenSrc(loc.school)}?v=${MAP_PREP_PAWN_ASSET_V}" x="-1.75" y="-1.75" width="3.5" height="3.5" preserveAspectRatio="xMidYMid meet"/>
+         </g>` : "";
+      const banner = `<g class="map-num-banner" transform="translate(${loc.x},${loc.y + 3.2})">
+        <path d="M-1.9 0 H1.9 V3.7 L0 2.7 L-1.9 3.7 Z" fill="#1d2c3d" stroke="#f4ebd6" stroke-width="0.25"/>
+      </g>`;
+      const disc = `<ellipse cx="${loc.x}" cy="${loc.y + 3}" rx="3.7" ry="1.1" fill="rgba(20,16,10,0.3)"/>
+        <circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.6" fill="${isWild ? "#7a6b4a" : fill}" opacity="0.2"/>
+        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="${isWild ? "#6f6a4a" : fill}" stroke="#f4ebd6" stroke-width="0.55"/>
+        <circle cx="${loc.x}" cy="${loc.y}" r="2.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.3"/>
+        ${terrainGlyphSvg(isWild ? "wild" : loc.terrain, loc.x, loc.y)}
+        ${banner}
+        ${schoolMedal}`;
       return `
       <g class="map-node${terrainClass}${selected}${here}${reach}" data-loc="${loc.id}" style="cursor:pointer">
         ${reach ? `<circle cx="${loc.x}" cy="${loc.y}" r="5" fill="none" stroke="#b8923e" stroke-width="0.5" stroke-dasharray="1.1 0.7" opacity="0.95"/>` : ""}
         ${disc}
-        <text x="${loc.x}" y="${loc.y + 1.1}" text-anchor="middle" class="map-num">${escapeXml(numLabel)}</text>
+        <text x="${loc.x}" y="${loc.y + 5.55}" text-anchor="middle" class="map-num map-num--banner">${escapeXml(numLabel)}</text>
         <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 5.2}) rotate(${labelUpright})">
           <clipPath id="${clipId}"><rect x="${labelX + clipPad}" y="${labelY}" width="${labelW - clipPad * 2}" height="${labelH}" rx="0.25"/></clipPath>
           <rect class="map-label-bg" x="${labelX}" y="${labelY}" width="${labelW}" height="${labelH}" rx="0.35"/>
@@ -2935,9 +3257,8 @@
             <g class="map-land" data-map-layer="land">
               <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-land)"/>
               <rect class="map-board-face-mist" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-mist)" pointer-events="none"/>
-              <ellipse cx="14" cy="16" rx="22" ry="16" fill="url(#${uid}-water)"/>
-              <ellipse cx="86" cy="14" rx="18" ry="14" fill="url(#${uid}-peak)"/>
-              <ellipse cx="78" cy="70" rx="20" ry="14" fill="url(#${uid}-peak)" opacity="0.7"/>
+              ${terrainArtSvg(uid)}
+              <g class="map-sea-routes">${seaRoutes}</g>
               <g class="map-roads-under">${roadsUnder}</g>
               <g class="map-roads">${roads}</g>
               <g class="map-nodes">${nodes}</g>
@@ -2946,9 +3267,11 @@
             ${woodCardPanelSvg(uid)}
             ${woodCardSlotsSvg()}
             ${roundFlagSvg(board)}
-            ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
-            ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           </g>
+          ${/* Stosy potworów i żetony leżą NAD planszą (y < 0) — poza maską kształtu planszy, inaczej są ucięte. */
+    ""}
+          ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
+          ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           ${setupCoachPhase != null && setupCoachPhase >= 8 ? goldBankAndDiceSvg() : ""}
       ${mapSvgClose()}
       ${mapStageClose({ popupHtml })}
@@ -6094,12 +6417,12 @@
     let maxX = -Infinity;
     let maxY = -Infinity;
     for (const [x, y] of corners) {
-      const sx = ctm.a * x + ctm.c * y + ctm.e;
-      const sy = ctm.b * x + ctm.d * y + ctm.f;
-      minX = Math.min(minX, sx);
-      minY = Math.min(minY, sy);
-      maxX = Math.max(maxX, sx);
-      maxY = Math.max(maxY, sy);
+      const sx2 = ctm.a * x + ctm.c * y + ctm.e;
+      const sy2 = ctm.b * x + ctm.d * y + ctm.f;
+      minX = Math.min(minX, sx2);
+      minY = Math.min(minY, sy2);
+      maxX = Math.max(maxX, sx2);
+      maxY = Math.max(maxY, sy2);
     }
     if (!Number.isFinite(minX)) return null;
     return {
@@ -7798,24 +8121,17 @@
     if (!svg2) return;
     const united = svg2.querySelector(".map-board-united");
     const outline = svg2.querySelector(".map-board-outline");
-    if (phase >= 6 && united && !svg2.querySelector(".map-monster-stacks")) {
-      united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-    }
-    if (phase >= 7 && united && !svg2.querySelector(".map-loc-fight-setup")) {
-      united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-    }
+    const addOutside = (html) => (outline || united)?.insertAdjacentHTML("beforebegin", html);
+    if (phase >= 6 && !svg2.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
+    if (phase >= 7 && !svg2.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
     if (phase >= 8 && outline && !svg2.querySelector(".map-gold-dice-setup")) {
       outline.insertAdjacentHTML("beforebegin", goldBankAndDiceSvg());
     }
     if (phase < 8) svg2.querySelector(".map-gold-dice-setup")?.remove();
     if (phase < 7) svg2.querySelector(".map-loc-fight-setup")?.remove();
     if (phase < 6) svg2.querySelector(".map-monster-stacks")?.remove();
-    if (phase >= 9 && united && !svg2.querySelector(".map-monster-stacks")) {
-      united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-    }
-    if (phase >= 9 && united && !svg2.querySelector(".map-loc-fight-setup")) {
-      united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-    }
+    if (phase >= 9 && !svg2.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
+    if (phase >= 9 && !svg2.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
   }
   function syncCoachScreenMods(phase) {
     const screen = appEl4.querySelector(".setup-screen");

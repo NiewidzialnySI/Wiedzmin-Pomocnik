@@ -1697,12 +1697,10 @@ function ensureCoachSvgExtras(preview, phase) {
   if (!svg) return;
   const united = svg.querySelector(".map-board-united");
   const outline = svg.querySelector(".map-board-outline");
-  if (phase >= 6 && united && !svg.querySelector(".map-monster-stacks")) {
-    united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-  }
-  if (phase >= 7 && united && !svg.querySelector(".map-loc-fight-setup")) {
-    united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-  }
+  /* Stosy i żetony są nad planszą (y < 0) — wstawiamy poza maską `united`, żeby nie były ucięte. */
+  const addOutside = (html) => (outline || united)?.insertAdjacentHTML("beforebegin", html);
+  if (phase >= 6 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
+  if (phase >= 7 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
   if (phase >= 8 && outline && !svg.querySelector(".map-gold-dice-setup")) {
     outline.insertAdjacentHTML("beforebegin", goldBankAndDiceSvg());
   }
@@ -1710,12 +1708,8 @@ function ensureCoachSvgExtras(preview, phase) {
   if (phase < 7) svg.querySelector(".map-loc-fight-setup")?.remove();
   if (phase < 6) svg.querySelector(".map-monster-stacks")?.remove();
   /* Fazy 9–10 potrzebują stosów potworów (żeby brać żetony I–III) */
-  if (phase >= 9 && united && !svg.querySelector(".map-monster-stacks")) {
-    united.insertAdjacentHTML("beforeend", monsterLevelStacksSvg());
-  }
-  if (phase >= 9 && united && !svg.querySelector(".map-loc-fight-setup")) {
-    united.insertAdjacentHTML("beforeend", locationTokensAndFightDeckSvg());
-  }
+  if (phase >= 9 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
+  if (phase >= 9 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
 }
 
 function syncCoachScreenMods(phase) {

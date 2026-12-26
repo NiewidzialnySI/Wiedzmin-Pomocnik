@@ -5,10 +5,14 @@ export function mapSvgDefsHtml(uid) {
   return `
           <defs>
             <linearGradient id="${uid}-land" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#8fa57a"/>
-              <stop offset="38%" stop-color="#c2b48a"/>
-              <stop offset="72%" stop-color="#9aaf7e"/>
-              <stop offset="100%" stop-color="#7e9470"/>
+              <stop offset="0%" stop-color="#8e9b6c"/>
+              <stop offset="35%" stop-color="#a39a6e"/>
+              <stop offset="70%" stop-color="#8a9a68"/>
+              <stop offset="100%" stop-color="#76895e"/>
+            </linearGradient>
+            <linearGradient id="${uid}-sea" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3f5963"/>
+              <stop offset="100%" stop-color="#5f7f88"/>
             </linearGradient>
             <radialGradient id="${uid}-mist" cx="50%" cy="42%" r="62%">
               <stop offset="0%" stop-color="rgba(255,248,230,0.28)"/>

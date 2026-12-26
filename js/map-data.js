@@ -46,8 +46,8 @@ export const LOCATIONS = [
     number: 1,
     terrain: "water",
     school: "gryf",
-    x: 22,
-    y: 10,
+    x: 18.1,
+    y: 12.2,
     actionKey: "schoolTrain",
   },
   {
@@ -55,8 +55,8 @@ export const LOCATIONS = [
     name: "Hengfors",
     number: 2,
     terrain: "mountain",
-    x: 48,
-    y: 16,
+    x: 46.8,
+    y: 12.9,
     actionKey: "trailGold",
   },
   {
@@ -65,8 +65,8 @@ export const LOCATIONS = [
     number: 3,
     terrain: "mountain",
     school: "wilk",
-    x: 72,
-    y: 12,
+    x: 84.3,
+    y: 8.3,
     actionKey: "schoolTrain",
   },
   {
@@ -74,8 +74,8 @@ export const LOCATIONS = [
     name: "Ban Ard",
     number: 4,
     terrain: "water",
-    x: 78,
-    y: 28,
+    x: 84.3,
+    y: 23,
     actionKey: "alchemyLevel",
   },
   {
@@ -83,8 +83,8 @@ export const LOCATIONS = [
     name: "Cidaris",
     number: 5,
     terrain: "water",
-    x: 14,
-    y: 28,
+    x: 14.0,
+    y: 30.9,
     actionKey: "defenseLevel",
   },
   {
@@ -92,8 +92,8 @@ export const LOCATIONS = [
     name: "Novigrad",
     number: 6,
     terrain: "forest",
-    x: 32,
-    y: 30,
+    x: 26.3,
+    y: 24.8,
     actionKey: "dicePoker",
   },
   {
@@ -101,8 +101,8 @@ export const LOCATIONS = [
     name: "Wyzima",
     number: 7,
     terrain: "forest",
-    x: 48,
-    y: 34,
+    x: 44.7,
+    y: 27.4,
     actionKey: "cleanPool",
   },
   {
@@ -110,8 +110,8 @@ export const LOCATIONS = [
     name: "Vengerberg",
     number: 8,
     terrain: "forest",
-    x: 68,
-    y: 38,
+    x: 75.5,
+    y: 34,
     actionKey: "trashDraw",
   },
   {
@@ -119,8 +119,8 @@ export const LOCATIONS = [
     name: "Cintra",
     number: 9,
     terrain: "mountain",
-    x: 20,
-    y: 46,
+    x: 18.1,
+    y: 43.0,
     actionKey: "cintraElixir",
   },
   {
@@ -129,8 +129,8 @@ export const LOCATIONS = [
     number: 10,
     terrain: "forest",
     school: "niedzwiedz",
-    x: 42,
-    y: 48,
+    x: 44.7,
+    y: 48.6,
     actionKey: "schoolTrain",
   },
   {
@@ -138,8 +138,8 @@ export const LOCATIONS = [
     name: "Beauclair",
     number: 11,
     terrain: "mountain",
-    x: 62,
-    y: 50,
+    x: 76.1,
+    y: 49.4,
     actionKey: "gainElixir",
   },
   {
@@ -147,8 +147,8 @@ export const LOCATIONS = [
     name: "Glenmore",
     number: 12,
     terrain: "water",
-    x: 28,
-    y: 62,
+    x: 24.2,
+    y: 58.7,
     actionKey: "specialtyLevel",
   },
   {
@@ -156,8 +156,8 @@ export const LOCATIONS = [
     name: "Doldeth",
     number: 13,
     terrain: "mountain",
-    x: 44,
-    y: 68,
+    x: 25.6,
+    y: 71.5,
     actionKey: "trailGold",
   },
   {
@@ -165,8 +165,8 @@ export const LOCATIONS = [
     name: "Loc Ichaer",
     number: 14,
     terrain: "water",
-    x: 56,
-    y: 62,
+    x: 53.6,
+    y: 66.7,
     actionKey: "dicePoker",
   },
   {
@@ -175,8 +175,8 @@ export const LOCATIONS = [
     number: 15,
     terrain: "water",
     school: "zmija",
-    x: 82,
-    y: 58,
+    x: 91.1,
+    y: 59.5,
     actionKey: "schoolTrain",
   },
   {
@@ -184,8 +184,8 @@ export const LOCATIONS = [
     name: "Dhuwod",
     number: 16,
     terrain: "forest",
-    x: 48,
-    y: 78,
+    x: 38,
+    y: 74.5,
     actionKey: "gainElixir",
   },
   {
@@ -194,8 +194,8 @@ export const LOCATIONS = [
     number: 17,
     terrain: "forest",
     school: "kot",
-    x: 66,
-    y: 74,
+    x: 69,
+    y: 73.5,
     actionKey: "schoolTrain",
   },
   {
@@ -203,8 +203,8 @@ export const LOCATIONS = [
     name: "Ard Modron",
     number: 18,
     terrain: "mountain",
-    x: 86,
-    y: 74,
+    x: 87.7,
+    y: 74.5,
     actionKey: "attackLevel",
   },
   {
@@ -213,8 +213,8 @@ export const LOCATIONS = [
     number: 0,
     terrain: "wild",
     school: "mantikora",
-    x: 88,
-    y: 44,
+    x: 91.5,
+    y: 43.8,
     actionKey: "schoolTrain",
   },
 ];
@@ -299,6 +299,38 @@ export const ROADS = (() => {
   }
   return out;
 })();
+
+/**
+ * Rozwidlenia dróg bez lokacji (wg zdjęć planszy). Tylko do RYSOWANIA — graf ruchu to ROADS wyżej.
+ * `w` = wagi lokacji, z których liczymy położenie rozwidlenia (suma dowolna).
+ */
+export const ROAD_FORKS = [
+  { id: "f-jezioro", members: ["kaer-seren", "hengfors", "novigrad"], w: [0.34, 0.4, 0.26] },
+  { id: "f-novigrad", members: ["novigrad", "wyzima", "cintra"], w: [0.42, 0.33, 0.25] },
+  { id: "f-morhen", members: ["wyzima", "kaer-morhen", "ban-ard"], w: [0.2, 0.38, 0.42] },
+  { id: "f-vengerberg-e", members: ["vengerberg", "ban-ard", "behelt-nar"], w: [0.3, 0.35, 0.35] },
+  { id: "f-vengerberg-s", members: ["vengerberg", "beauclair", "behelt-nar"], w: [0.3, 0.3, 0.4] },
+  { id: "f-glenmore", members: ["cintra", "glenmore", "haern-caduch"], w: [0.35, 0.25, 0.4] },
+  { id: "f-stygga", members: ["dhuwod", "loc-ichaer", "stygga"], w: [0.18, 0.42, 0.4] },
+  { id: "f-skrzyzowanie", members: ["beauclair", "loc-ichaer", "gorthur-gvaed"], w: [0.42, 0.28, 0.3] },
+];
+
+/** Rozwidlenie tuż przed Ard Modron (dochodzą tu drogi z Gorthur Gvaed, Loc Ichaer i skrzyżowania). */
+export const ARD_FORK = { id: "f-ard", from: "f-skrzyzowanie", to: "ard-modron", t: 0.78 };
+
+/** Trasy morskie (linie przerywane) — rysowane osobno od dróg. */
+export const SEA_ROUTES = [
+  ["kaer-seren", "novigrad"],
+  ["kaer-seren", "cidaris"],
+  ["kaer-seren", "cintra"],
+  ["cidaris", "cintra"],
+];
+
+/** Trasy morskie bez drogi lądowej (nie rysujemy ich jako drogi). */
+export const SEA_ONLY = [
+  ["kaer-seren", "cidaris"],
+  ["kaer-seren", "cintra"],
+];
 
 /** Szkoła gracza → lokacja startowa na planszy (podstawka). */
 export const SCHOOL_START = {
