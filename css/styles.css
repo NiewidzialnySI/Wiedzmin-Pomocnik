@@ -8550,3 +8550,65 @@ summary.monster-terrain-head {
 .map-board-united .map-road:not(.map-road-lit) {
   opacity: 0;
 }
+
+
+/* Żetony potworów: rysuje je żeton z animacji, więc sześciokąt z SVG pod spodem chowamy (był podwójny zestaw). */
+.setup-board-preview--coach:has(.setup-deal--monsters) .map-monster-token-well,
+.setup-board-preview--coach:has(.setup-deal--monsters) .map-monster-token-shadow,
+.setup-board-preview--coach:has(.setup-deal--monsters) .map-monster-token-num {
+  opacity: 0;
+}
+
+/* Wylądowane karty potworów — pod spodem widać następne karty talii */
+.setup-deal-card--monster.is-dealt {
+  box-shadow:
+    2px -2px 0 #3d2418,
+    4px -4px 0 #2a1814,
+    0 6px 10px rgba(26, 24, 20, 0.3);
+}
+
+/* Żetony obszarów — stosik */
+.setup-loc-token-chip__layer {
+  position: absolute;
+  left: 0;
+  top: calc(var(--k, 0) * var(--s, 32px) * -0.07);
+}
+.setup-loc-token-chip {
+  margin-top: calc(var(--s, 32px) * 0.1);
+}
+
+/* Talia walki — tasowanie */
+.setup-deal-fight-shuffle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.setup-deal-fight-shuffle__card {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #6a3a30 0%, #2e1814 100%);
+  border: 1px solid rgba(180, 110, 80, 0.45);
+  opacity: 0;
+}
+.setup-deal-card--fight.is-shuffling .setup-deal-fight-shuffle__card {
+  opacity: 1;
+  animation: pb-trophy-shuffle-deal 0.82s cubic-bezier(0.65, 0, 0.35, 1) 3;
+  animation-delay: calc(var(--stack-i, 0) * 0.08s);
+}
+.setup-deal-card--fight.is-shuffling .setup-deal-card__inner {
+  position: relative;
+  z-index: 2;
+}
+
+.setup-screen--monsters .setup-coach { display: none; }
+
+/* „Potwory na start”: pierwszy wiersz (ukryta checklista) nie zajmuje miejsca, mapa i panel dostają całą wysokość. */
+.setup-screen--monsters .setup-main--monsters {
+  grid-template-rows: minmax(0, 1fr);
+}
+.setup-screen--monsters .setup-monsters-grid .setup-board-preview {
+  height: 100%;
+  min-height: 0;
+}
+.setup-screen--monsters .setup-monsters-panel-wrap { overflow: auto; }

@@ -256,16 +256,26 @@ function buildMultiSetupSteps(n, roster = []) {
 }
 
 function buildMonsterSetupHtml(n) {
-  const special2 =
-    n === 2
-      ? `<li><strong>3.</strong> <strong>2× poziom I</strong> + <strong>1× poziom II</strong>. Pierwszy gracz wybiera miejsce dla II.</li>`
-      : `<li><strong>3.</strong> <strong>3 żetony poziomu I</strong> — po 1 przy każdym żetonie obszaru.</li>`;
-
+  /* Zasady (instrukcja podstawowa, s. 6 krok 8, s. 8, s. 26, s. 33). */
+  let tokens;
+  if (n === 1) {
+    tokens = `<li><strong>3.</strong> Solo: weź <strong>1 żeton z wierzchu każdego stosu — I, II i III</strong>. Po pokonaniu potwora nie dobiera się nowego.</li>`;
+  } else if (n === 2) {
+    tokens = `<li><strong>3.</strong> <strong>2 żetony poziomu I</strong> i <strong>1 żeton poziomu II</strong>, zakryte. Pierwszy gracz wybiera, przy którym żetonie obszaru leży II — przy pozostałych dwóch leżą I.</li>`;
+  } else {
+    const extra =
+      n === 4
+        ? " Dodatkowy żeton poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4–5 graczy”)."
+        : n === 5
+          ? " Dwa dodatkowe żetony poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4–5 graczy”)."
+          : "";
+    tokens = `<li><strong>3.</strong> <strong>3 żetony poziomu I</strong>, zakryte, losowo po 1 przy każdym z trzech żetonów obszaru (las, góry, woda).${extra}</li>`;
+  }
   return `
     <ol class="checklist">
       <li><strong>1.</strong> Karty potworów: stosy I / II / III (odkryte).</li>
       <li><strong>2.</strong> Żetony: stosy I / II / III (zakryte, pomieszane).</li>
-      ${special2}
+      ${tokens}
       <li><strong>4–6.</strong> Odkryj → przenieś na obszary → dopasuj karty.</li>
       <li><strong>W poradniku:</strong> 3 ikony terenu → numer obszaru z żetonu + poziom (<strong>max 1 na teren</strong>).</li>
       <li><strong>7.</strong> Potasuj karty walki potworów.</li>

@@ -140,9 +140,10 @@ export function woodCardSlotsSvg() {
 
   const [nL, nR] = bottomNotches();
   const notchSlot = (id, label, notch, extraClass, mapSlot) => {
-    const w = notch.x1 - notch.x0;
-    const h = Math.max(slotH * 0.72, notch.d * 4.2);
-    const x = notch.x0;
+    /* Pole ma taki sam rozmiar jak pozostałe pola na karty; środek zostaje w wycięciu. */
+    const w = leftSlotW;
+    const h = slotH;
+    const x = (notch.x0 + notch.x1) / 2 - w / 2;
     const y = woodBottom - notch.d;
     return `
       <g class="map-card-slot ${extraClass}" data-slot="${id}" data-map-slot="${mapSlot}" aria-label="${label}">

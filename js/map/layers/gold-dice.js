@@ -1,23 +1,21 @@
-import { MAP_FLAG } from "../constants.js";
 import { MAP_SLOT } from "../slot-registry.js";
 import { dieFaceSvgInner, DEMO_DIE_FACES } from "../../die-faces.js";
 
 /**
- * Bank złota i kości — u dołu po prawej, pod drewnianą częścią stołu
- * (tak jak na rysunku z instrukcji, s. 7). Kości leżą luźno, obok kupka monet.
+ * Bank złota i kości — obok planszy, po lewej stronie na górze (w wolnym pasie przy morzu).
+ * Kości leżą luźno w dwóch kolumnach, pod nimi kupka monet.
  */
 export function goldBankAndDiceSvg() {
-  const { woodX, woodW } = MAP_FLAG;
   const dieSize = 5;
-  const baseY = 92.4;
-  const x0 = woodX + 4;
+  const baseY = 0.6;
+  const x0 = -15.2;
   /* [x, y, obrót] — luźno rzucone, ale bez nakładania */
   const spots = [
-    [0, 0.8, -9],
-    [6.1, -0.2, 7],
-    [12.3, 1, -4],
-    [18.6, 0, 11],
-    [24.8, 0.9, -7],
+    [0, 0, -9],
+    [6.2, 0.6, 7],
+    [0.3, 6.2, -4],
+    [6.5, 6.8, 11],
+    [3.2, 12.6, -7],
   ];
   const dice = spots
     .map(([dx, dy, rot], i) => {
@@ -34,8 +32,8 @@ export function goldBankAndDiceSvg() {
     .join("");
 
   const goldR = 2.15;
-  const cx = woodX + woodW - 14;
-  const cy = baseY + 5.2;
+  const cx = -9.2;
+  const cy = baseY + 25;
   /* 5 monet „rozdawanych” w krokach przygotowania + dodatkowe, tylko dla wyglądu kupki */
   const coinSpots = [
     [-4.8, 1.0, 0, 1],
@@ -50,7 +48,8 @@ export function goldBankAndDiceSvg() {
   ];
   const KINDS = ["gold", "silver", "copper"];
   const golds = coinSpots
-    .map(([dx, dy], i) => {
+    .map(([dx0, dy], i) => {
+      const dx = dx0 * 0.78;
       const data = i < 5 ? ` data-gold="${i}"` : "";
       const kind = KINDS[(i * 2 + (i > 4 ? 1 : 0)) % 3];
       return `
@@ -60,9 +59,9 @@ export function goldBankAndDiceSvg() {
     })
     .join("");
 
-  /* Na telefonie bank i kości są powiększone (skala wokół prawego górnego rogu strefy). */
-  const k = typeof window !== "undefined" && window.innerWidth <= 760 ? 1.4 : 1;
-  const ox = woodX + woodW;
+  /* Na telefonie bank i kości są powiększone (skala wokół lewego górnego rogu strefy). */
+  const k = typeof window !== "undefined" && window.innerWidth <= 760 ? 1.2 : 1;
+  const ox = x0;
   const oy = baseY;
   const scaleAttr = k === 1 ? "" : ` transform="translate(${ox} ${oy}) scale(${k}) translate(${-ox} ${-oy})"`;
   return `
