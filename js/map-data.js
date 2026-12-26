@@ -221,7 +221,9 @@ export const LOCATIONS = [
 
 /**
  * Połączenia (drogi + trasy morskie) — ruch tylko do sąsiada po ścieżce.
- * Graf od użytkownika (lokacje 0–18).
+ * Graf od użytkownika (lokacje 0–18), sprawdzony ze zdjęciami planszy. Rozwidlenie dróg bez lokacji
+ * łączy bezpośrednio wszystkie lokacje, do których prowadzą jego drogi (instrukcja: sąsiaduje obszar
+ * „bezpośrednio połączony drogą”), stąd pary typu Kaer Seren–Hengfors–Novigrad.
  */
 export const ROADS = (() => {
   const pairs = [

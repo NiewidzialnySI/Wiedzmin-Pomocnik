@@ -8,13 +8,13 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | Plik | Linie | Opis (pierwszy komentarz) |
 |---|--:|---|
 | `js/app.js` | 4354 |  |
-| `js/board.js` | 1044 |  |
+| `js/board.js` | 1056 |  |
 | `js/content.js` | 688 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
 | `js/explore-deck-prep.js` | 88 |  |
 | `js/guide.js` | 489 |  |
 | `js/icons.js` | 388 | Ikony-ściągi przy stole. Teren = PNG z Gemini; reszta = proste SVG (nie assety z pudełka). |
 | `js/lexicon.js` | 195 | Leksykon podstawki — reguły z instrukcji/FAQ (nie pełne teksty wszystkich kart). |
-| `js/map-data.js` | 374 |  |
+| `js/map-data.js` | 373 |  |
 | `js/map-prep-pawns.js` | 51 |  |
 | `js/map-setup-pawns.js` | 43 |  |
 | `js/map/action-deck-mount.js` | 30 |  |
@@ -68,7 +68,7 @@ moveCostById:49, applyMoveCost:54, escapeHtml:69, terrainChip:76, moveCostChoose
 svg:5, terrainPng:10, schoolPng:15, actionPng:21, goldCoinsHtml:52, actionCardsHtml:78, orderStartResourcesHtml:118, actionIconHtml:133, chip:307, iconsLegendHtml:311
 
 ### js/map-data.js
-locById:311, schoolStartId:315, isSchoolLocationId:319, placeAtSchool:325, neighborsOf:340, actionHintFor:349, goldForBeatingReputation:367, fatigueForReputation:371
+locById:313, schoolStartId:317, isSchoolLocationId:321, placeAtSchool:327, neighborsOf:342, actionHintFor:351, fatigueForReputation:370
 
 ### js/player-state.js
 ensureCombatTrack:17, applyStartResources:59, startResourcesFor:72, meditationStatus:76, phase2FightOptions:103, trailsHtml:140, attrsAdjustHtml:203, hasTrailForMonster:239, monstersForTrails:248, levelUpStatus:266, fieldChangePrompt:294, applyFieldChange:396, fieldChangeModalHtml:440, escapeHtmlLite:478

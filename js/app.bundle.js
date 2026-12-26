@@ -996,7 +996,7 @@
   <ol class="checklist">
     <li><strong>Opcjonalnie</strong> odrzu\u0107 dowoln\u0105 liczb\u0119 kart z r\u0119ki (instrukcja).</li>
     <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
-    <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole \u22121/+1 \u2014 <em>nie p\u0142acisz z\u0142otem</em>. We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
+    <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole puli \u2014 <em>nie p\u0142acisz z\u0142otem</em>. Na planszy s\u0105 trzy znaczniki: <strong>+1</strong> przy dw\xF3ch skrajnych lewych polach (kosztuje o 1 wi\u0119cej) i <strong>\u22121</strong> przy skrajnym prawym (o 1 mniej, ale nie poni\u017Cej 0). We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
     ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
   </ol>
   <p class="tip">Limit r\u0119ki: <strong>7</strong>. Kupno jest standardowo obowi\u0105zkowe \u2014 <em>FAQ Rebel:</em> je\u015Bli obiektywnie nie mo\u017Cesz kupi\u0107, pomijasz.</p>
@@ -5159,7 +5159,7 @@
     <li><strong>Kolejno\u015B\u0107 efekt\xF3w w kombinacji:</strong> mo\u017Cesz je rozpatrzy\u0107 w dowolnej kolejno\u015Bci.</li>
     <li><strong>Gdzie odk\u0142ada\u0107 zu\u017Cyte karty:</strong> odrzucone eliksiry id\u0105 na stos odrzuconych eliksir\xF3w obok talii eliksir\xF3w. Odrzucone karty zdarze\u0144, eksploracji i potwor\xF3w odk\u0142adasz gdziekolwiek na st\xF3\u0142. Tylko Twoje karty akcji l\u0105duj\u0105 na Twoim stosie odrzuconych.</li>
     <li><strong>Nagroda \u201Epodnie\u015B atrybut\u201D, a atrybut jest ju\u017C na V:</strong> po prostu nic si\u0119 nie dzieje. Ko\u015Bci\u0105 nie rzucasz drugi raz.</li>
-    <li><strong>Koszt karty z eksploracji:</strong> liczy si\u0119 koszt nadrukowany na karcie. Pola \u201E\u22121 / +1\u201D na planszy zmieniaj\u0105 koszt tylko przy kupowaniu w fazie III.</li>
+    <li><strong>Koszt karty z eksploracji:</strong> liczy si\u0119 koszt nadrukowany na karcie. Pola puli na planszy (dwa \u201E+1\u201D po lewej, jedno \u201E\u22121\u201D na ko\u0144cu po prawej) zmieniaj\u0105 koszt tylko przy kupowaniu w fazie III.</li>
     <li><strong>Limit 7 kart na r\u0119ce:</strong> je\u015Bli dobranie ma Ci\u0119 przekroczy\u0107, najpierw odrzu\u0107 tyle kart, \u017Ceby\u015B si\u0119 zmie\u015Bci\u0142. W walce przy 7 kartach po prostu nie dobierasz.</li>
     <li><strong>Karty \u201Eraz na walk\u0119\u201D:</strong> zawsze mo\u017Cesz z nich nie skorzysta\u0107.</li>
   </ul>
