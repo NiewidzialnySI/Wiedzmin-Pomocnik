@@ -955,12 +955,12 @@
     )}
   `;
   }
-  function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "" } = {}) {
+  function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false } = {}) {
     return `
   ${tileGridHtml(
       [
         { goto: "fight-monster", title: "Potw\xF3r", cap: monsterEnabled ? "\u017Beton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
-        { goto: "fight-witcher", title: "Wied\u017Amin", cap: witcherEnabled ? "Kto\u015B stoi na Twoim polu" : "Brak wied\u017Amina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled }
+        { goto: "fight-witcher", title: "Wied\u017Amin", cap: witcherEnabled ? "Nie mo\u017Cesz walczy\u0107, je\u015Bli: zamkni\u0119ta karczma albo poker z nim w tej turze" : onSchool ? "Nie na szkole wied\u017Amin\xF3w" : "Brak wied\u017Amina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled }
       ],
       { dataChoices: "fight-type" }
     )}
@@ -3737,13 +3737,16 @@
     const others = (roster || []).filter(
       (r) => r && r !== player && r.locationId && locId && r.locationId === locId
     );
-    const canWitcher = !isSolo5 && others.length > 0;
+    const onSchool = Boolean(locId && isSchoolLocationId(locId));
+    const canWitcher = !isSolo5 && others.length > 0 && !onSchool;
     const can = canMonster || canWitcher;
     let reason;
     if (!locId) {
       reason = "Walka zablokowana: brak lokacji (wybierz szko\u0142\u0119 w Graczach).";
     } else if (canMonster && canWitcher) {
       reason = `Mo\u017Cesz walczy\u0107 z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
+    } else if (onSchool && others.length > 0 && !canMonster) {
+      reason = "Na szkole wied\u017Amin\xF3w nie walczysz z wied\u017Aminem.";
     } else if (canMonster) {
       reason = "Na Twoim polu stoi potw\xF3r \u2014 walka opcjonalna (mo\u017Cesz te\u017C medytowa\u0107 / eksplorowa\u0107).";
     } else if (canWitcher) {
@@ -3756,6 +3759,7 @@
       canMonster,
       canWitcher,
       others,
+      onSchool,
       monster: canMonster ? m : null,
       reason
     };
@@ -4372,14 +4376,14 @@
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "wilds" ? "active" : ""}" data-explore-deck="wilds" aria-label="Dzikie ost\u0119py" aria-pressed="${selected === "wilds" ? "true" : "false"}">
             <img src="./img/explore/wilds.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Dzikie ost\u0119py</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Dzikie ost\u0119py</strong></span>
         </div>
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "city" ? "active" : ""}" data-explore-deck="city" aria-label="Miasto" aria-pressed="${selected === "city" ? "true" : "false"}">
             <img src="./img/explore/city.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Miasto</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Miasto</strong></span>
         </div>
       </div>
     </div>
@@ -5203,6 +5207,7 @@
         fightBranchHtml({
           monsterEnabled: fight.canMonster,
           witcherEnabled: fight.canWitcher,
+          onSchool: fight.onSchool,
           hint: fight.reason
         })
       );

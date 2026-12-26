@@ -435,6 +435,7 @@ export function renderTurn() {
       fightBranchHtml({
         monsterEnabled: fight.canMonster,
         witcherEnabled: fight.canWitcher,
+        onSchool: fight.onSchool,
         hint: fight.reason,
       })
     );

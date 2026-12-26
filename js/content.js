@@ -494,12 +494,12 @@ export function phase2Choices(
   `;
 }
 
-export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "" } = {}) {
+export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false } = {}) {
   return `
   ${tileGridHtml(
     [
       { goto: "fight-monster", title: "Potwór", cap: monsterEnabled ? "Żeton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
-      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Ktoś stoi na Twoim polu" : "Brak wiedźmina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled },
+      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Nie możesz walczyć, jeśli: zamknięta karczma albo poker z nim w tej turze" : onSchool ? "Nie na szkole wiedźminów" : "Brak wiedźmina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled },
     ],
     { dataChoices: "fight-type" }
   )}

@@ -2,7 +2,7 @@
  * Atrybuty, tropy, medytacja, startowe zasoby.
  */
 import { ICO } from "./icons.js";
-import { locById, LOCATIONS, TERRAIN, actionHintFor } from "./map-data.js";
+import { locById, LOCATIONS, TERRAIN, actionHintFor, isSchoolLocationId } from "./map-data.js";
 import { START_RESOURCES } from "./content.js";
 
 export const ATTR_KEYS = [
@@ -108,13 +108,16 @@ export function phase2FightOptions(player, { board, roster = [], isSolo = false 
   const others = (roster || []).filter(
     (r) => r && r !== player && r.locationId && locId && r.locationId === locId
   );
-  const canWitcher = !isSolo && others.length > 0;
+  const onSchool = Boolean(locId && isSchoolLocationId(locId));
+  const canWitcher = !isSolo && others.length > 0 && !onSchool;
   const can = canMonster || canWitcher;
   let reason;
   if (!locId) {
     reason = "Walka zablokowana: brak lokacji (wybierz szkołę w Graczach).";
   } else if (canMonster && canWitcher) {
     reason = `Możesz walczyć z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
+  } else if (onSchool && others.length > 0 && !canMonster) {
+    reason = "Na szkole wiedźminów nie walczysz z wiedźminem.";
   } else if (canMonster) {
     reason = "Na Twoim polu stoi potwór — walka opcjonalna (możesz też medytować / eksplorować).";
   } else if (canWitcher) {
@@ -127,6 +130,7 @@ export function phase2FightOptions(player, { board, roster = [], isSolo = false 
     canMonster,
     canWitcher,
     others,
+    onSchool,
     monster: canMonster ? m : null,
     reason,
   };
