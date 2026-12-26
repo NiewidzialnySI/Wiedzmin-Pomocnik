@@ -8156,7 +8156,7 @@ h3 {
 @media (max-width: 640px) {
   .phase-tabs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(4.8rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr));
     gap: 0.3rem;
   }
 
