@@ -7971,3 +7971,92 @@ h3 {
     max-height: none;
   }
 }
+
+/* ===== Ikona wyjścia: średniowieczne drzwi (projekt użytkownika) ===== */
+.wp-door-btn {
+  flex-shrink: 0;
+  padding: 0.15rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wp-door-btn:focus-visible {
+  outline: 2px solid var(--brass, #d4b05a);
+  outline-offset: 2px;
+}
+
+.wp-door {
+  position: relative;
+  display: block;
+  width: 2.2rem;
+  height: 2.75rem;
+}
+
+.wp-door-opening {
+  position: absolute;
+  inset: 11.67% 16.67% 5% 16.67%;
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+  perspective: 240px;
+  background: radial-gradient(circle at 50% 60%, #ffb347 0%, #5c2a00 45%, #120c08 100%);
+  box-shadow: inset 0 0 6px #000;
+}
+
+.wp-door-leaf {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-origin: left center;
+  transform: rotateY(0deg) translateZ(0);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.wp-door-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.wp-door-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wp-door-btn:focus-visible .wp-door-leaf,
+.wp-door-btn.is-open .wp-door-leaf {
+  transform: rotateY(82deg) translateZ(0);
+}
+
+.wp-door-btn:focus-visible .wp-door-leaf::after,
+.wp-door-btn.is-open .wp-door-leaf::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .wp-door-btn:hover .wp-door-leaf {
+    transform: rotateY(82deg) translateZ(0);
+  }
+
+  .wp-door-btn:hover .wp-door-leaf::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-door-leaf,
+  .wp-door-leaf::after {
+    transition: none;
+  }
+}

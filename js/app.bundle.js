@@ -6623,6 +6623,42 @@
     if (n === 1) return "Solo";
     return `${n} graczy`;
   }
+  var doorClipSeq = 0;
+  function exitDoorHtml() {
+    const clipId = `wp-door-clip-${++doorClipSeq}`;
+    return `<button type="button" class="wp-door-btn" id="to-title" title="Wr\xF3\u0107 do ekranu startowego" aria-label="Wyj\u015Bcie">
+    <span class="wp-door" aria-hidden="true">
+      <span class="wp-door-opening">
+        <span class="wp-door-leaf">
+          <svg viewBox="0 0 64 100" width="100%" height="100%" shape-rendering="geometricPrecision" focusable="false">
+            <defs><clipPath id="${clipId}"><path d="M0,100 L0,32 A32,32 0 0,1 64,32 L64,100 Z"/></clipPath></defs>
+            <g clip-path="url(#${clipId})">
+              <rect width="64" height="100" fill="#5b3a29"/>
+              <line x1="16" y1="0" x2="16" y2="100" stroke="#3a2217" stroke-width="1.5"/>
+              <line x1="32" y1="0" x2="32" y2="100" stroke="#3a2217" stroke-width="1.5"/>
+              <line x1="48" y1="0" x2="48" y2="100" stroke="#3a2217" stroke-width="1.5"/>
+              <rect x="0" y="36" width="52" height="5" fill="#2d2f33"/>
+              <rect x="0" y="74" width="52" height="5" fill="#2d2f33"/>
+              <circle cx="8" cy="38.5" r="1.3" fill="#6b7078"/><circle cx="24" cy="38.5" r="1.3" fill="#6b7078"/><circle cx="44" cy="38.5" r="1.3" fill="#6b7078"/>
+              <circle cx="8" cy="76.5" r="1.3" fill="#6b7078"/><circle cx="24" cy="76.5" r="1.3" fill="#6b7078"/><circle cx="44" cy="76.5" r="1.3" fill="#6b7078"/>
+              <circle cx="49" cy="56" r="4" fill="#222" stroke="#555" stroke-width="1"/>
+              <circle cx="49" cy="60" r="5" fill="none" stroke="#9aa0a6" stroke-width="2"/>
+            </g>
+            <path d="M0,100 L0,32 A32,32 0 0,1 64,32 L64,100 Z" fill="none" stroke="#2c1a11" stroke-width="2"/>
+          </svg>
+        </span>
+      </span>
+      <svg class="wp-door-frame" viewBox="0 0 96 120" width="100%" height="100%" focusable="false">
+        <path d="M6,120 L6,46 A42,42 0 0,1 90,46 L90,120 L79,120 L79,46 A31,31 0 0,0 17,46 L17,120 Z" fill="#6e7075" stroke="#2c2d30" stroke-width="2"/>
+        <line x1="6" y1="70" x2="17" y2="70" stroke="#2c2d30" stroke-width="1.5"/><line x1="6" y1="95" x2="17" y2="95" stroke="#2c2d30" stroke-width="1.5"/>
+        <line x1="79" y1="70" x2="90" y2="70" stroke="#2c2d30" stroke-width="1.5"/><line x1="79" y1="95" x2="90" y2="95" stroke="#2c2d30" stroke-width="1.5"/>
+        <line x1="48" y1="4" x2="48" y2="15" stroke="#2c2d30" stroke-width="1.5"/>
+        <line x1="25" y1="12" x2="31" y2="21" stroke="#2c2d30" stroke-width="1.5"/><line x1="71" y1="12" x2="65" y2="21" stroke="#2c2d30" stroke-width="1.5"/>
+        <rect x="2" y="113" width="92" height="7" rx="1" fill="#525459" stroke="#2c2d30" stroke-width="2"/>
+      </svg>
+    </span>
+  </button>`;
+  }
   function shell3(inner) {
     const scale = loadUiScale2();
     appEl4.innerHTML = `
@@ -6632,17 +6668,7 @@
           Wied\u017Amin: Stary \u015Awiat
           ${isSolo4() ? `<small>Solo</small>` : ""}
         </div>
-        <button type="button" class="btn btn-ghost btn-exit" id="to-title" title="Wr\xF3\u0107 do ekranu startowego" aria-label="Wyj\u015Bcie">
-          <svg class="btn-exit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M7 20.5V10.1C7 7 9.2 4.5 12 3.6c2.8.9 5 3.4 5 6.5v10.4H7Z" opacity=".18"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7 20.5V10.1C7 7 9.2 4.5 12 3.6c2.8.9 5 3.4 5 6.5v10.4Z"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" d="M9.4 20.3V9.6M12 20.3V7.5M14.6 20.3V9.6"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M7.7 12.1h8.6M7.7 15.9h8.6"/>
-            <circle cx="14.55" cy="14" r="1.25" fill="none" stroke="currentColor" stroke-width="1.4"/>
-            <circle cx="14.55" cy="14" r="0.32" fill="currentColor"/>
-            <path fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" d="M6.4 20.5h11.2"/>
-          </svg>
-        </button>
+        ${exitDoorHtml()}
       </div>
       <div class="top-actions">
         ${[
@@ -6671,7 +6697,14 @@
         render4();
       });
     });
-    appEl4.querySelector("#to-title")?.addEventListener("click", () => goToTitle());
+    const exitBtn = appEl4.querySelector("#to-title");
+    exitBtn?.addEventListener("click", () => {
+      if (exitBtn.classList.contains("is-open")) return;
+      exitBtn.classList.add("is-open");
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) goToTitle();
+      else setTimeout(goToTitle, 260);
+    });
     appEl4.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
         go4(btn.getAttribute("data-nav"));
