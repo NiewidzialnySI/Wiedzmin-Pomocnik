@@ -31,7 +31,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/map/layers/wood-panel.js` | 36 | Drewniane deski po prawej — złączone z mapą. |
 | `js/map/node-art.js` | 31 | Małe rysunki do węzłów mapy: znaki terenu na medalionie i sześciokąt żetonu potwora. |
 | `js/map/overlay-layer.js` | 59 |  |
-| `js/map/road-geometry.js` | 157 |  |
+| `js/map/road-geometry.js` | 258 |  |
 | `js/map/shell-geometry.js` | 41 |  |
 | `js/map/slot-registry.js` | 20 | Semantyczne id pól na mapie (HTML overlay + SVG). |
 | `js/map/svg-defs.js` | 53 | Gradienty i clipPath planszy. |
