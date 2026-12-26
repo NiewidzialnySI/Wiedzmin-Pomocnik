@@ -32,6 +32,8 @@ function openMap() {
   copy.style.width = "220vw";
   copy.style.maxWidth = "none";
   copy.style.height = "auto";
+  const art = copy.querySelector(".map-board-art");
+  if (art) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
   overlay.querySelector(".wp-zoom__map").appendChild(copy);
   overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
   overlay.addEventListener("click", close);

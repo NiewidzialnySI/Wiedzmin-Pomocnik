@@ -8,7 +8,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | Plik | Linie | Opis (pierwszy komentarz) |
 |---|--:|---|
 | `js/app.js` | 4426 |  |
-| `js/board.js` | 1102 |  |
+| `js/board.js` | 1106 |  |
 | `js/content.js` | 688 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
 | `js/die-faces.js` | 28 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–VI). |
 | `js/explore-deck-prep.js` | 88 |  |
@@ -51,7 +51,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/views/reference.js` | 85 | Ekrany pomocnicze (ściąga, ikony, leksykon, źródła). Zależności z app.js przez `c` (patrz registerViewContext). |
 | `js/views/splash-home.js` | 309 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
 | `js/views/turn.js` | 945 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
-| `js/zoom.js` | 147 | Powiększanie skanów (planszetki, karty trofeów) dotknięciem — czytelne na telefonie. |
+| `js/zoom.js` | 149 | Powiększanie skanów (planszetki, karty trofeów) dotknięciem — czytelne na telefonie. |
 | `src/main.js` | 6 |  |
 
 ## Indeks funkcji (nazwa:linia) — pliki >300 linii
@@ -60,7 +60,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 loadUiScale:137, applyUiScale:147, defaultState:201, isSolo:225, normalizeState:229, locByIdSafe:339, loadState:343, saveState:357, hasContinueSave:372, formatSavedAt:376, continueSummaryParts:388, splashSchoolMedallionsHtml:404, leaveSplashThen:431, startNewAdventure:462, continueAdventure:481, goToTitle:492, ensureRoster:507, applySchoolStarts:541, schoolById:551, activePlayer:555, playerLabel:560, setPlayers:565, leavePanelThen:575, go:579, goBack:595, transitionRender:599, viewCtx:608, render:612, schoolIcon:633, playersLabel:638, exitDoorHtml:646, shell:682, schoolArtSrc:747, playerBoardStepIndex:752, finishPlayerBoardPrep:757, renderPlayerBoard:769, paintOrderItem:948, applyOrderRoster:976, renderOrder:1057, renderDeal:1182, escapeAttr:1218, leaveCoachThen:1261, setPoolDealCardCost:1291, mapBoardFaceBoundsEl:1303, syncZeroPoolPreviewToBoardFace:1310, ensureZeroPoolSlotPreviewHost:1322, addZeroPoolSlotHitArea:1341, poolPreviewCardImg:1362, bindPoolSlotPreviews:1369, bindZeroPoolSlotPreviews:1545, bindRestPoolSlotPreviews:1592, settleCoachDealRoot:1608, coachDealBuilders:1638, startingMonsterLevels:1673, demoMonsterSetupRows:1680, ensureCoachSvgExtras:1696, syncCoachScreenMods:1716, applyCoachPhaseDom:1735, softSetCoachPhase:1824, dealSettledClass:1831, dealRootClass:1835, setupDeckCoachCopy:1839, setupDeckCoachTitle:1919, setupDiePipsHtml:1932, setupAreaTokensOnCardsHtml:1937, setupMonsterSpawnHtml:1954, setupGoldDiceHtml:1980, setupLocFightHtml:2005, setupMonsterStacksHtml:2043, deckArtImgHtml:2070, setupElixirDeckHtml:2087, setupTrophyDeckHtml:2103, applyMainDeckLandedState:2119, settleMainDeckRoot:2136, snapMainDeckToSlot:2144, resetMainDeckCycle:2163, setupMainDeckStackHtml:2196, setupDealCardsHtml:2214, renderSetup:2250, bindSetupDeckCoach:2569, escapeHtml:3962, turnShell:3969, setTurn:4014, nextPlayer:4051, soloTurnBadgeHtml:4064, bindSoloTurnCounter:4078, setupMonstersStepActive:4089, refreshSetupMonstersDom:4097, afterMonsterBoardChange:4120, bindSetupMonsterMapClicks:4126, bindMonsterPanelControls:4138, bindChoices:4193, fightOptionsFor:4217, bindMovePick:4225, bindMoveCostTurn:4234, finishMoveTo:4256, proceedAfterFieldConfirm:4261, bindResourceAdjust:4267, bindAttrAdjust:4282, bindTrailForms:4308, bindFieldChangeModal:4331, bindQuestForms:4353, addTurnButtons:4388, resourcesTable:4405
 
 ### js/board.js
-mapArtHref:32, defaultBoard:51, noteReputationClaim:75, ensureReputationClaims:89, monsterAt:114, monstersList:120, locationsForTerrain:135, monsterOccupyingTerrain:146, setMonsterForTerrain:159, cycleMonsterTerrain:194, setMonsterTerrainByNumber:206, setMonsterTerrainLevel:225, sanitizeMonstersUniqueTerrain:240, monsterEncounterHtml:269, normalizeMonsterLevel:289, nextMonsterLevelAfterDefeat:298, monsterFightOutcomePlan:308, monsterSpawnSlotHtml:394, monstersPanelHtml:423, ensurePlayerTrack:483, handAfterFatigue:503, phase3DrawHint:511, escapeXml:530, mapSvgHtml:548, schoolRepFill:743, reputationTrackSvg:751, bindMapLocPopup:819, mapToolbarHtml:857, escapeHtml:861, terrainIcon:868, selectedLocPanel:875, movePromptHtml:943, playerTrackerHtml:956
+mapArtHref:32, defaultBoard:51, noteReputationClaim:75, ensureReputationClaims:89, monsterAt:114, monstersList:120, locationsForTerrain:135, monsterOccupyingTerrain:146, setMonsterForTerrain:159, cycleMonsterTerrain:194, setMonsterTerrainByNumber:206, setMonsterTerrainLevel:225, sanitizeMonstersUniqueTerrain:240, monsterEncounterHtml:269, normalizeMonsterLevel:289, nextMonsterLevelAfterDefeat:298, monsterFightOutcomePlan:308, monsterSpawnSlotHtml:394, monstersPanelHtml:423, ensurePlayerTrack:483, handAfterFatigue:503, phase3DrawHint:511, escapeXml:530, mapSvgHtml:548, schoolRepFill:747, reputationTrackSvg:755, bindMapLocPopup:823, mapToolbarHtml:861, escapeHtml:865, terrainIcon:872, selectedLocPanel:879, movePromptHtml:947, playerTrackerHtml:960
 
 ### js/content.js
 buildSetupSteps:76, buildSoloSetupSteps:81, escapeLite:178, buildMultiSetupSteps:185, buildMonsterSetupHtml:258, buildPlayerSetupStep:276, buildPlayerBoardSteps:313, phase1AfterMove:373, phase2Choices:402, fightBranchHtml:441, fightMonster:461, meditate:545, explore:566, phase3:589, quickRef:660
@@ -83,7 +83,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, registerViewContext:95, renderTurn:99
 
-## css/styles.css (8535 linii) — sekcje
+## css/styles.css (8538 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -100,60 +100,60 @@ buildLedger:11, ledgerApply:25, ledgerUndo:40, ledgerBoxHtml:58, bindLedger:84, 
 - 1839: Wspólne przyciski Wstecz / Dalej (przygotowanie gry)
 - 1899: Ikony-ściągi (teren = PNG Gemini; reszta SVG — nie assety z pudełka)
 - 2054: Mapa-schemat + tracker
-- 2858: —— Planszetka gracza (jak roster / order) ——
-- 3036: Kroki 2+ — planszetka dominuje, krótka wskazówka pod / z boku
-- 3081: Instrukcja przy górnej krawędzi planszetki (nakładka na obraz)
-- 3097: Pierwszy krok — planszetka maksymalnie w pustej przestrzeni
-- 3364: Trofea + talia akcji — napisy u góry; tasowanie lewo, planszetka prawo
-- 3729: Talia startowa — tekst, pod spodem planszetka + karty w lewym wycięciu
-- 3985: Lewe wycięcie talii (jak data-focus="deck")
-- 4035: Linia wsuwania po lewej — połowa karty nad, połowa pod krawędzią
-- 4100: Tasowanie trofeów (panel po prawej)
-- 4112: Tasowanie talii akcji — szerokość karty ustawia JS (= wysokość planszetki × proporcję)
-- 4564: Stos monet — overlap jak w grach stołowych (DeckFX / Hearthstone-style pile)
-- 4604: Wachlarz: wspólny pivot u dołu, tylko rotate (→ naturalny łuk, środek najwyżej)
-- 5008: Romb = znacznik pustego pola; karta HTML leży nad planszą, nie „w jednej warstwie” z rombem
-- 5022: foreignObject — HTML w jednostkach SVG (jak svg-interactive / D3)
-- 5057: Po lądowaniu: tył w SVG (dopasowany lip), HTML schowany
-- 5486: Osadzone warstwy — bez ponownego „wylatywania” przy Dalej
-- 5611: Wspólna talia — wejście na mapę (faza 0 coacha)
-- 5686: Wlot talii z lewej (każda pętla coacha)
-- 5788: Faza 0: kafelek z tekstem po prawej od drewna (bez dymka i strzałki)
-- 5832: Wyższa specyficzność niż .setup-screen--coach-flow .setup-coach-* (inaczej ~0.88rem)
-- 5889: Fazy 1–2: pula — shell = lip (poziomy), tył jak talia (−90° na skanie)
-- 5984: Faza 1: karta poziomo na polu; odsłanianie góra–dół (rotateX), nie bokiem
-- 6076: Faza 3: jak talia akcji — duży stos po lewej od mapy, tasowanie, lot na pole
-- 6191: Jak wspólna talia: animacja na inner, nie na shellu
-- 6224: Obrót w miejscu: w trakcie osadzania shell zostaje pionowy, obraca się sam skan (jak wspólna talia).
-- 6244: Na polu = ten sam model co pula: shell = lip poziomy, sam skan −90°
-- 6683: Faza losowania potworów: mapa w lewo, dymek po prawej poza deską
-- 6714: Lift tylko przy pierwszym wejściu w fazę, nie przy każdym Dalej
-- 7469: ── Przygotowanie PRZED krokiem „Potwory na start”: intro → plansza → kreator talii (fazy 0–10) ──
-- 7498: Nagłówek jak na ekranach „Przygotuj planszetkę”
-- 7566: Flex fill + SVG preserveAspectRatio (xMidYMin meet) — jak „responsive SVG” / MDN
-- 7597: Na krokach z mapą: bez centrowania i translate — mapa od góry treści
-- 7732: Krok „Potwory na start”: jeden kadr — mapa + panel (checklista w HTML ukryta).
-- 7753: Krok „Potwory na start”: mapa po lewej, panel z numerami po prawej — jeden kadr, spójnie z kreatora.
-- 7826: Ramka mapy jak w krokach z podglądem planszy
-- 7866: Siatka numerów: 3 kolumny obok siebie, jak kafle terenu
-- 7878: Wąskie ekrany: powrót do układu pionowego (scroll)
-- 7899: Szersze okna: jeszcze ciaśniejsze boczne marginesy, więcej kolumn.
-- 7906: Tabele (zasoby graczy) na wąskim ekranie — bez poziomego przewijania.
-- 7918: ===== Telefon (≤640px): kompaktowy pasek, przewijanie całego ekranu zamiast wąskich okienek =====
-- 8071: ===== Ikona wyjścia: średniowieczne drzwi (projekt użytkownika) =====
-- 8161: ===== Powiększanie skanów =====
-- 8219: Zakładki faz tury — aktywna ma jasną ikonę, na telefonie w jednym rzędzie.
-- 8252: Grafika kart eliksirów / trofeów w kroku przygotowania
-- 8326: Skany potworów: karta stoi pionowo, wypełnia pole
-- 8347: Obrót w miejscu (pełny obrót) — talia kończy rewersem do góry
-- 8353: Kostki: grafika SVG jak prawdziwe (czarny sześcian, kremowa ściana, rzymska cyfra)
-- 8371: Wąski kafelek z podpowiedzią (faza 0): mniejsze litery, żeby tekst się mieścił
-- 8382: --- Bank złota i kości (u dołu po prawej): wygląd i wejście ---
-- 8415: --- Żetony obok mapy: obszary i potwory (wejście) ---
-- 8436: Żetony na kartach — te same obrazki co na planszy
-- 8463: Telefon: wskazówka kroku leży nad mapą na całą szerokość (nie zasłania mapy i nie jest ucinana)
-- 8516: Telefon: lista graczy (kolejność, rozdanie) — 2 kolumny, zawartość nie wystaje poza kafelek
-- 8530: Własna ilustracja planszy zawiera drogi — wektorowe pokazujemy tylko jako podświetlenie ruchu.
+- 2861: —— Planszetka gracza (jak roster / order) ——
+- 3039: Kroki 2+ — planszetka dominuje, krótka wskazówka pod / z boku
+- 3084: Instrukcja przy górnej krawędzi planszetki (nakładka na obraz)
+- 3100: Pierwszy krok — planszetka maksymalnie w pustej przestrzeni
+- 3367: Trofea + talia akcji — napisy u góry; tasowanie lewo, planszetka prawo
+- 3732: Talia startowa — tekst, pod spodem planszetka + karty w lewym wycięciu
+- 3988: Lewe wycięcie talii (jak data-focus="deck")
+- 4038: Linia wsuwania po lewej — połowa karty nad, połowa pod krawędzią
+- 4103: Tasowanie trofeów (panel po prawej)
+- 4115: Tasowanie talii akcji — szerokość karty ustawia JS (= wysokość planszetki × proporcję)
+- 4567: Stos monet — overlap jak w grach stołowych (DeckFX / Hearthstone-style pile)
+- 4607: Wachlarz: wspólny pivot u dołu, tylko rotate (→ naturalny łuk, środek najwyżej)
+- 5011: Romb = znacznik pustego pola; karta HTML leży nad planszą, nie „w jednej warstwie” z rombem
+- 5025: foreignObject — HTML w jednostkach SVG (jak svg-interactive / D3)
+- 5060: Po lądowaniu: tył w SVG (dopasowany lip), HTML schowany
+- 5489: Osadzone warstwy — bez ponownego „wylatywania” przy Dalej
+- 5614: Wspólna talia — wejście na mapę (faza 0 coacha)
+- 5689: Wlot talii z lewej (każda pętla coacha)
+- 5791: Faza 0: kafelek z tekstem po prawej od drewna (bez dymka i strzałki)
+- 5835: Wyższa specyficzność niż .setup-screen--coach-flow .setup-coach-* (inaczej ~0.88rem)
+- 5892: Fazy 1–2: pula — shell = lip (poziomy), tył jak talia (−90° na skanie)
+- 5987: Faza 1: karta poziomo na polu; odsłanianie góra–dół (rotateX), nie bokiem
+- 6079: Faza 3: jak talia akcji — duży stos po lewej od mapy, tasowanie, lot na pole
+- 6194: Jak wspólna talia: animacja na inner, nie na shellu
+- 6227: Obrót w miejscu: w trakcie osadzania shell zostaje pionowy, obraca się sam skan (jak wspólna talia).
+- 6247: Na polu = ten sam model co pula: shell = lip poziomy, sam skan −90°
+- 6686: Faza losowania potworów: mapa w lewo, dymek po prawej poza deską
+- 6717: Lift tylko przy pierwszym wejściu w fazę, nie przy każdym Dalej
+- 7472: ── Przygotowanie PRZED krokiem „Potwory na start”: intro → plansza → kreator talii (fazy 0–10) ──
+- 7501: Nagłówek jak na ekranach „Przygotuj planszetkę”
+- 7569: Flex fill + SVG preserveAspectRatio (xMidYMin meet) — jak „responsive SVG” / MDN
+- 7600: Na krokach z mapą: bez centrowania i translate — mapa od góry treści
+- 7735: Krok „Potwory na start”: jeden kadr — mapa + panel (checklista w HTML ukryta).
+- 7756: Krok „Potwory na start”: mapa po lewej, panel z numerami po prawej — jeden kadr, spójnie z kreatora.
+- 7829: Ramka mapy jak w krokach z podglądem planszy
+- 7869: Siatka numerów: 3 kolumny obok siebie, jak kafle terenu
+- 7881: Wąskie ekrany: powrót do układu pionowego (scroll)
+- 7902: Szersze okna: jeszcze ciaśniejsze boczne marginesy, więcej kolumn.
+- 7909: Tabele (zasoby graczy) na wąskim ekranie — bez poziomego przewijania.
+- 7921: ===== Telefon (≤640px): kompaktowy pasek, przewijanie całego ekranu zamiast wąskich okienek =====
+- 8074: ===== Ikona wyjścia: średniowieczne drzwi (projekt użytkownika) =====
+- 8164: ===== Powiększanie skanów =====
+- 8222: Zakładki faz tury — aktywna ma jasną ikonę, na telefonie w jednym rzędzie.
+- 8255: Grafika kart eliksirów / trofeów w kroku przygotowania
+- 8329: Skany potworów: karta stoi pionowo, wypełnia pole
+- 8350: Obrót w miejscu (pełny obrót) — talia kończy rewersem do góry
+- 8356: Kostki: grafika SVG jak prawdziwe (czarny sześcian, kremowa ściana, rzymska cyfra)
+- 8374: Wąski kafelek z podpowiedzią (faza 0): mniejsze litery, żeby tekst się mieścił
+- 8385: --- Bank złota i kości (u dołu po prawej): wygląd i wejście ---
+- 8418: --- Żetony obok mapy: obszary i potwory (wejście) ---
+- 8439: Żetony na kartach — te same obrazki co na planszy
+- 8466: Telefon: wskazówka kroku leży nad mapą na całą szerokość (nie zasłania mapy i nie jest ucinana)
+- 8519: Telefon: lista graczy (kolejność, rozdanie) — 2 kolumny, zawartość nie wystaje poza kafelek
+- 8533: Własna ilustracja planszy zawiera drogi — wektorowe pokazujemy tylko jako podświetlenie ruchu.
 
 ## Inne
 

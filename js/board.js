@@ -584,6 +584,14 @@ export function mapSvgHtml(
   const labelUpright = -rot;
   const uid = `m${Math.random().toString(36).slice(2, 9)}`;
 
+  const numBadges = LOCATIONS.map((loc) => {
+    if (typeof loc.number !== "number") return "";
+    return `<g class="map-num-badge" transform="translate(${loc.x + 2.15},${loc.y + 2.15})"><g class="map-num-badge-in">
+        <circle r="1.3" fill="#1e1a14" stroke="#d6be80" stroke-width="0.22"/>
+        <text y="0.55" text-anchor="middle" class="map-num map-num--badge">${loc.number}</text>
+      </g></g>`;
+  }).join("");
+
   const nodes = LOCATIONS.map((loc) => {
     const t = TERRAIN[loc.terrain] || TERRAIN.forest;
     const fill = t.color;
@@ -600,10 +608,10 @@ export function mapSvgHtml(
     const name = String(loc.name || "");
     const nameLen = name.length;
     /* uppercase + letter-spacing w CSS → szerszy tekst niż surowa długość */
-    const fontPx = nameLen >= 12 ? 1.55 : nameLen >= 9 ? 1.75 : 1.95;
-    const sidePad = 2.4; /* zapas L/P, żeby tekst nie stykał z krawędzią kafelka */
-    const labelW = Math.min(30, Math.max(9.5, nameLen * fontPx * 0.62 + sidePad * 2));
-    const labelH = 2.85;
+    const fontPx = nameLen >= 12 ? 1.2 : nameLen >= 9 ? 1.32 : 1.45;
+    const sidePad = 1.7; /* zapas L/P, żeby tekst nie stykał z krawędzią kafelka */
+    const labelW = Math.min(24, Math.max(7.2, nameLen * fontPx * 0.66 + sidePad * 2));
+    const labelH = 2.15;
     const labelX = -labelW / 2;
     const labelY = -labelH / 2;
     const clipId = `${uid}-lbl-${loc.id}`;
@@ -666,28 +674,23 @@ export function mapSvgHtml(
            <image href="${schoolRepTokenSrc(loc.school)}?v=${MAP_PREP_PAWN_ASSET_V}" x="-1.75" y="-1.75" width="3.5" height="3.5" preserveAspectRatio="xMidYMid meet"/>
          </g>`
       : "";
-    const banner = `<g class="map-num-banner" transform="translate(${loc.x},${loc.y + 3.2})"><g class="map-num-banner-in">
-        <path d="M-2.3 0 H2.3 V3.9 L0 2.8 L-2.3 3.9 Z" fill="#1d2c3d" stroke="#f4ebd6" stroke-width="0.25"/>
-        <text x="0" y="2.5" text-anchor="middle" class="map-num map-num--banner">${escapeXml(numLabel)}</text>
-      </g></g>`;
-    const disc = `<ellipse cx="${loc.x}" cy="${loc.y + 3}" rx="3.7" ry="1.1" fill="rgba(20,16,10,0.3)"/>
-        <circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.6" fill="${isWild ? "#7a6b4a" : fill}" opacity="0.2"/>
-        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="${isWild ? "#6f6a4a" : fill}" stroke="#f4ebd6" stroke-width="0.55"/>
-        <circle cx="${loc.x}" cy="${loc.y}" r="2.9" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.3"/>
+    const disc = `<ellipse cx="${loc.x}" cy="${loc.y + 2.3}" rx="2.8" ry="0.85" fill="rgba(20,16,10,0.3)"/>
+        <circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="3.5" fill="${isWild ? "#7a6b4a" : fill}" opacity="0.2"/>
+        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="2.7" fill="${isWild ? "#6f6a4a" : fill}" stroke="#f4ebd6" stroke-width="0.45"/>
+        <circle cx="${loc.x}" cy="${loc.y}" r="2.2" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.3"/>
         ${terrainGlyphSvg(isWild ? "wild" : loc.terrain, loc.x, loc.y)}
-        ${banner}
         ${schoolMedal}`;
 
     return `
       <g class="map-node${terrainClass}${selected}${here}${reach}" data-loc="${loc.id}" style="cursor:pointer">
         ${
           reach
-            ? `<circle cx="${loc.x}" cy="${loc.y}" r="5" fill="none" stroke="#b8923e" stroke-width="0.5" stroke-dasharray="1.1 0.7" opacity="0.95"/>`
+            ? `<circle cx="${loc.x}" cy="${loc.y}" r="4.1" fill="none" stroke="#b8923e" stroke-width="0.5" stroke-dasharray="1.1 0.7" opacity="0.95"/>`
             : ""
         }
         ${disc}
         
-        <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 5.2}) rotate(${labelUpright})">
+        <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 4.0}) rotate(${labelUpright})">
           <clipPath id="${clipId}"><rect x="${labelX + clipPad}" y="${labelY}" width="${labelW - clipPad * 2}" height="${labelH}" rx="0.25"/></clipPath>
           <rect class="map-label-bg" x="${labelX}" y="${labelY}" width="${labelW}" height="${labelH}" rx="0.35"/>
           <text y="0" text-anchor="middle" dominant-baseline="central" class="map-label" style="font-size:${fontPx}px" clip-path="url(#${clipId})">${escapeXml(name)}</text>
@@ -710,6 +713,7 @@ export function mapSvgHtml(
               <g class="map-roads-under">${roadsUnder}</g>
               <g class="map-roads">${roads}</g>
               <g class="map-nodes">${nodes}</g>
+              <g class="map-num-badges" pointer-events="none">${numBadges}</g>
               ${setupLite && !setupMapPawns ? "" : reputationTrackSvg(roster, board, { useTokenArt: setupMapPawns })}
             </g>
             ${woodCardPanelSvg(uid)}
