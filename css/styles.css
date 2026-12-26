@@ -9165,34 +9165,47 @@ body.pk-open { overflow: hidden; }
 }
 .setup-deal--area-cards { z-index: 12 !important; }
 
-/* „Do pudełka”: rząd na szkołę — logo, elementy zestawu jako obrazki z liczbą */
-.box-schools { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; gap: 0.45rem; }
-.box-school { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.6); }
-.box-school__logo { display: grid; justify-items: center; gap: 0.1rem; width: 4.4rem; }
-.box-school__logo img { width: 3.2rem; height: 3.2rem; object-fit: contain; }
-.box-school__logo small { font-size: 0.72rem; line-height: 1; }
-.box-school__pieces { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; }
-.box-school__arrow { font-size: 1.3rem; opacity: 0.8; }
-.box-piece { display: inline-flex; align-items: center; gap: 0.25rem; }
-.box-piece__art { display: inline-flex; align-items: center; height: 2.6rem; }
-.box-piece__n { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft, #5a4f3e); }
-.box-pc { height: 2.6rem; width: auto; object-fit: contain; border-radius: 3px; }
-.box-pc--trophy { height: 2rem; margin-left: -0.7rem; box-shadow: 0 1px 3px rgba(26,24,20,.4); }
-.box-pc--trophy:first-child { margin-left: 0; }
-.box-pc--board { height: 2.2rem; box-shadow: 0 1px 3px rgba(26,24,20,.4); }
-.box-pc--rep { height: 2rem; }
-.box-figure { position: relative; display: inline-block; height: 2.6rem; width: 1.8rem; }
-.box-figure img { position: absolute; left: 50%; bottom: 0.25rem; height: 2.3rem; transform: translateX(-50%); z-index: 1; }
-.box-figure i { position: absolute; left: 0; right: 0; bottom: 0; height: 0.7rem; border-radius: 50%; border: 1px solid #f4ebd6; }
-.box-dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; border: 1px solid rgba(0,0,0,.45); margin-left: -0.25rem; box-shadow: 2px 0 0 -0.0rem rgba(0,0,0,.25); }
-.box-shield { display: inline-block; width: 1.1rem; height: 1.3rem; border: 1px solid rgba(0,0,0,.45); clip-path: polygon(0 0,100% 0,100% 60%,50% 100%,0 60%); }
+
+/* „Do pudełka”: duże kafelki szkół */
+.box-tiles { list-style: none; margin: 0 0 0.8rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.7rem; }
+.box-tile { display: grid; gap: 0.5rem; padding: 0.6rem 0.8rem 0.8rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,0.62); }
+.box-tile--spare { grid-column: 1 / -1; }
+.box-tile__head { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display), serif; }
+.box-tile__arrow { margin-left: auto; font-size: 1.1rem; opacity: 0.85; }
+.box-logo { width: 3.4rem; height: 3.4rem; object-fit: contain; }
+.box-logo--sm { width: 2rem; height: 2rem; }
+.box-tile__pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.6rem 0.5rem; align-items: end; }
+.box-piece { display: grid; justify-items: center; gap: 0.2rem; }
+.box-piece__art { display: flex; align-items: center; justify-content: center; height: 4.2rem; }
+.box-piece__n { font-size: 0.9rem; }
+.box-pc { max-height: 4rem; max-width: 100%; object-fit: contain; border-radius: 3px; }
+.box-pc--board { max-height: 3.6rem; box-shadow: 0 2px 5px rgba(26,24,20,.4); }
+.box-pc--rep { max-height: 3.4rem; }
+.box-figure { position: relative; width: 3rem; height: 4rem; }
+.box-figure img { position: absolute; left: 50%; bottom: 0.45rem; height: 3.6rem; transform: translateX(-50%); z-index: 1; }
+.box-figure i { position: absolute; left: 0; right: 0; bottom: 0; height: 1rem; border-radius: 50%; border: 1px solid #f4ebd6; box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+.box-stack { position: relative; width: 2.7rem; height: 4rem; }
+.box-stack img { position: absolute; left: calc(var(--i) * 0.1rem); bottom: calc(var(--i) * 0.14rem); height: 3.5rem; width: auto; border-radius: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.box-fan { position: relative; display: inline-block; width: 3.8rem; height: 4rem; }
+.box-fan img { position: absolute; left: calc(var(--i) * 0.55rem); bottom: 0; height: 3.4rem; width: auto; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.box-cubes { display: inline-flex; flex-wrap: wrap; width: 3.4rem; gap: 0.2rem; justify-content: center; }
+.box-cube { display: block; width: 1rem; height: 1rem; border-radius: 2px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000)); box-shadow: 1px 2px 2px rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.25); }
+.box-hex { display: block; width: 2.6rem; height: 2.3rem; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000)); filter: drop-shadow(1px 2px 1px rgba(0,0,0,.4)); }
+.box-spare { display: inline-flex; align-items: center; gap: 0.3rem; }
+.box-spare .box-fan { width: 3rem; height: 3.2rem; } .box-spare .box-fan img { height: 2.7rem; left: calc(var(--i) * 0.4rem); }
 @media (orientation: landscape) and (max-height: 520px) {
-  .box-school { padding: 0.2rem 0.4rem; gap: 0.4rem; }
-  .box-school__logo { width: 3rem; } .box-school__logo img { width: 2rem; height: 2rem; }
-  .box-piece__art, .box-figure { height: 1.8rem; } .box-pc { height: 1.8rem; } .box-pc--trophy { height: 1.5rem; } .box-pc--board { height: 1.6rem; }
-  .box-figure img { height: 1.6rem; } .box-school__arrow { display: none; }
-/* Bardzo duże ekrany (np. 2560x1440): cały stół powiększony, żeby napisy i przyciski były czytelne. */
-@media (min-width: 1800px) and (min-height: 1000px) {
-  .pk-overlay { zoom: 1.5; }
-  .pk { --pk-die: clamp(3.4rem, 12vh, 7rem); }
+  .box-tiles { grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+  .box-tile { padding: 0.3rem 0.4rem 0.4rem; gap: 0.25rem; }
+  .box-logo { width: 2rem; height: 2rem; } .box-tile__head strong { font-size: 0.85rem; }
+  .box-tile__pieces { grid-template-columns: repeat(4, 1fr); gap: 0.25rem; }
+  .box-piece__art { height: 2.4rem; } .box-piece__n { font-size: 0.7rem; }
+  .box-pc { max-height: 2.2rem; } .box-pc--board { max-height: 2rem; }
+  .box-figure { width: 1.8rem; height: 2.4rem; } .box-figure img { height: 2.1rem; bottom: 0.3rem; } .box-figure i { height: 0.6rem; }
+  .box-stack { width: 1.6rem; height: 2.4rem; } .box-stack img { height: 2.1rem; }
+  .box-fan { width: 2.2rem; height: 2.4rem; } .box-fan img { height: 2rem; left: calc(var(--i) * 0.32rem); }
+  .box-cubes { width: 2.1rem; } .box-cube { width: 0.6rem; height: 0.6rem; }
+  .box-hex { width: 1.6rem; height: 1.4rem; }
+  .box-tile__arrow { display: none; }
 }
+.box-tiles { padding-bottom: 1.2rem !important; } @media (min-height: 521px) { .box-tile__pieces { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); } }
+@media (max-height: 520px) and (orientation: landscape) { .box-tile__pieces { grid-template-columns: repeat(7, 1fr) !important; } .box-tile { grid-column: 1 / -1; } .box-tiles { grid-template-columns: 1fr !important; } }
