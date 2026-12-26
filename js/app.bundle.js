@@ -5078,6 +5078,37 @@
   function schoolBoardScanHtml(s) {
     return `<details class="school-board-scan"><summary>Poka\u017C planszetk\u0119${s.hero ? ` (${s.hero})` : ""}</summary><img src="${schoolBoardScanSrc(s.id)}" alt="Planszetka szko\u0142y \u2014 ${s.name}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></details>`;
   }
+  var ATTRIBUTE_TROPHIES = [
+    { id: "atak", name: "Atak V", effect: "W ka\u017Cdej swojej turze walki: je\u015Bli nie masz kart w swojej talii wytrzyma\u0142o\u015Bci, zadaj 1 obra\u017Cenie." },
+    { id: "obrona", name: "Obrona V", effect: "Raz na walk\u0119: gdy odrzucasz 1 albo wi\u0119cej kart w wyniku ataku przeciwnika, podnie\u015B sw\xF3j poziom tarczy o 2." },
+    { id: "alchemia", name: "Alchemia V", effect: "Raz na walk\u0119: w swojej pierwszej turze walki dobierz 2 karty eliksir\xF3w." },
+    { id: "zdolnosc", name: "Zdolno\u015B\u0107 specjalna V", effect: "Po skorzystaniu ze swojej zdolno\u015Bci specjalnej wybierz: zadaj 1 obra\u017Cenie swojemu przeciwnikowi albo dobierz 2 karty ze swojej talii wytrzyma\u0142o\u015Bci." }
+  ];
+  var SCHOOL_TROPHIES = [
+    { id: "niedzwiedz", name: "Szko\u0142a Nied\u017Awiedzia", effect: "Raz na walk\u0119: je\u015Bli w Twojej turze walki Tw\xF3j poziom tarczy wynosi 0, podnie\u015B go o 1." },
+    { id: "wilk", name: "Szko\u0142a Wilka", effect: "Raz na walk\u0119: je\u015Bli zagrasz kombinacj\u0119 3 albo wi\u0119cej kart, zadaj 1 dodatkowe obra\u017Cenie." },
+    { id: "zmija", name: "Szko\u0142a \u017Bmii", effect: "Raz na walk\u0119: gdy Tw\xF3j przeciwnik odrzuca 1 albo wi\u0119cej kart w wyniku Twojego ataku, zadaj 1 obra\u017Cenie. Je\u015Bli to zrobisz, dobierz o 1 kart\u0119 mniej na koniec tej tury walki." },
+    { id: "kot", name: "Szko\u0142a Kota", effect: "Raz na walk\u0119: w swojej pierwszej turze walki dobierz 1 kart\u0119 ze swojej talii wytrzyma\u0142o\u015Bci." },
+    { id: "gryf", name: "Szko\u0142a Gryfa", effect: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu swojego stosu kart odrzuconych. Nast\u0119pnie odrzu\u0107 1 kart\u0119 ze swojej r\u0119ki." }
+  ];
+  function trophyCardHtml(t) {
+    return `<li><strong>${t.name}</strong><div>${t.effect}</div><details class="school-board-scan"><summary>Poka\u017C kart\u0119</summary><img src="./img/trophy-cards/${t.id}.jpg" alt="Karta trofeum: ${t.name}" loading="lazy" decoding="async" style="max-width:260px;width:100%;height:auto" /></details></li>`;
+  }
+  var TROPHIES_LEXICON = `
+  <h3>Karty trofe\xF3w \u2014 sk\u0105d si\u0119 bior\u0105 i co robi\u0105</h3>
+  <p>Trofeum to karta, za kt\xF3r\u0105 ro\u015Bnie reputacja (4. reputacji = wygrana). S\u0105 trzy sposoby, \u017Ceby je zdoby\u0107:</p>
+  <ul class="checklist">
+    <li><strong>Pokonany potw\xF3r</strong> \u2014 podstawowy spos\xF3b; dostajesz kart\u0119 trofeum potwora.</li>
+    <li><strong>Wygrana walka z wied\u017Aminem</strong>, kt\xF3r\u0105 Ty zacz\u0105\u0142e\u015B (jeste\u015B aktywnym graczem): bierzesz od niego trofeum jego <em>szko\u0142y</em>. Z ka\u017Cdej szko\u0142y mo\u017Cesz mie\u0107 tylko 1 takie trofeum \u2014 je\u015Bli ju\u017C je masz, nie bierzesz drugiego (i nie dostajesz reputacji ani zm\u0119czenia). Je\u015Bli wygra obro\u0144ca, nic nie zabiera.</li>
+    <li><strong>Medytacja</strong> w fazie II, gdy kt\xF3ry\u015B atrybut jest na <strong>V</strong> poziomie: bierzesz trofeum <em>tego atrybutu</em> (Atak, Obrona, Alchemia albo Zdolno\u015B\u0107 specjalna), o ile jeszcze go nie masz. Medytacja nigdy nie ko\u0144czy gry.</li>
+  </ul>
+  <p>Po zdobyciu karty: przeczytaj g\u0142o\u015Bno tekst u g\xF3ry, +1 reputacji, zm\u0119czenie (usuwasz z gry tyle kart akcji, ile wskazuje tor reputacji), na ko\u0144cu wsu\u0144 kart\u0119 pod planszetk\u0119 tak, by zdolno\u015B\u0107 by\u0142a widoczna \u2014 trofea szk\xF3\u0142 pod g\xF3rn\u0105 kraw\u0119d\u017A, trofea atrybut\xF3w pod doln\u0105. 4. i kolejne trofea nie kosztuj\u0105 ju\u017C \u017Cadnych kart akcji (FAQ). Opis na g\xF3rze karty to tylko fabu\u0142a, liczy si\u0119 ramka na dole.</p>
+  <h3>Trofea atrybut\xF3w (poziom V)</h3>
+  <ul class="checklist">${ATTRIBUTE_TROPHIES.map(trophyCardHtml).join("")}</ul>
+  <h3>Trofea szk\xF3\u0142 (za wygran\u0105 walk\u0119 z wied\u017Aminem)</h3>
+  <ul class="checklist">${SCHOOL_TROPHIES.map(trophyCardHtml).join("")}</ul>
+  <p class="note">Efekty \u201Eraz na walk\u0119\u201D s\u0105 zawsze opcjonalne (FAQ). Teksty przepisano z kart; zdj\u0119cia kart s\u0105 obci\u0119te przy kraw\u0119dzi skanu, a na karcie Alchemii ostatnia linijka jest uci\u0119ta \u2014 \u201Edobierz 2 karty eliksir\xF3w\u201D przeczytano z widocznego fragmentu i nie ma tego w instrukcji.</p>
+`;
   var COMBAT_STEPS = `
   <h3>Tura walki wied\u017Amina (4 kroki)</h3>
   <ol class="checklist">
@@ -5148,6 +5179,7 @@
     <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
     <ul class="checklist">${schools}</ul>
     <p class="note">Liczby przy zdolno\u015Bciach szk\xF3\u0142 spisano ze skan\xF3w planszetek; przy ikonach na planszetce zawsze mo\u017Cesz je sprawdzi\u0107 (rozwi\u0144 podgl\u0105d planszetki).</p>
+    ${TROPHIES_LEXICON}
     ${TRAIL_LEXICON}
     ${COMBAT_STEPS}
     ${FAQ_BASICS}
