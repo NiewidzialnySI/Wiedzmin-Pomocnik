@@ -8986,7 +8986,9 @@ summary.monster-terrain-head {
 @media (max-width: 560px) { .p3-pool__c img { height: 3.2rem; } .p3-scene:has(.p3-pool) .p3-deck { height: 3.6rem; } }
 
 /* ===== Kościany poker (js/views/poker.js) — stół jak w grze, poziomo najpierw ===== */
-.pk-overlay { position: fixed; inset: 0; z-index: 200; overflow: auto; padding: clamp(.4rem, 1.5vh, 1rem) clamp(.5rem, 2vw, 1.2rem); color: #f3ead4;
+body.pk-open { overflow: hidden; }
+#pk-root { position: relative; z-index: 2147483000; }
+.pk-overlay { position: fixed; inset: 0; z-index: 2147483000; overflow: auto; background-color: #0d1711; padding: clamp(.4rem, 1.5vh, 1rem) clamp(.5rem, 2vw, 1.2rem); color: #f3ead4;
   background: radial-gradient(120% 140% at 50% 0%, #2f523c 0%, #1a2e22 60%, #0d1711 100%); }
 .pk-close { position: absolute; top: .4rem; right: .5rem; z-index: 2; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--brass); background: rgba(0,0,0,.45); color: var(--brass-bright); font-size: 1.1rem; cursor: pointer; }
 .pk-title { padding: 0 2.8rem; margin: 0; text-align: center; font-family: var(--font-display); color: var(--brass-bright); font-size: clamp(1.2rem, 4vh, 1.8rem); }
@@ -9018,7 +9020,7 @@ summary.monster-terrain-head {
 .pk-hand--full, .pk-hand--four, .pk-hand--poker, .pk-hand--bigStraight, .pk-hand--smallStraight { background: #5a4414; color: #ffe9a6; }
 .pk-crown { font-size: 1.5rem; color: #ffd86b; text-shadow: 0 0 8px rgba(255,216,107,.8); }
 .pk-dice { display: flex; justify-content: center; padding-top: .7rem; gap: clamp(.3rem, 1.6vw, .8rem); min-height: var(--pk-die); }
-.pk-dice--empty::before { content: "rzut"; align-self: center; color: #8f8a78; font-size: .9rem; }
+.pk-die-ghost { width: var(--pk-die); height: var(--pk-die); border-radius: 16%; border: 2px dashed rgba(212,176,90,.35); background: rgba(0,0,0,.25); }
 .pk-die { position: relative; width: var(--pk-die); height: var(--pk-die); padding: 0; border: 0; background: none; cursor: default; filter: drop-shadow(0 4px 5px rgba(0,0,0,.6)); transition: translate .15s; font-size: inherit; }
 .pk-die:not([disabled]) { cursor: pointer; }
 .pk-die .die-face-svg { width: 100%; height: 100%; }
@@ -9035,6 +9037,7 @@ summary.monster-terrain-head {
 .pk-pick-art svg { width: 3.2rem; height: 3.2rem; }
 .pk-pick-art svg:nth-child(2) { rotate: 12deg; }
 .pk .btn-secondary { background: rgba(0,0,0,.4); color: #f3ead4; border: 1px solid var(--brass); }
+.pk-actions .btn { font-size: 1.1rem; }
 .pk .btn[disabled] { opacity: .55; cursor: default; }
 @media (orientation: portrait) { .pk-overlay { padding-top: 3rem; } .pk-title { position: absolute; top: .5rem; left: 0; right: 0; } }
 /* Telefon poziomo: stół zajmuje cały ekran — pula i podpowiedź po lewej, kości po prawej, przyciski pod spodem. */
@@ -9058,7 +9061,12 @@ summary.monster-terrain-head {
   .pk-go { min-width: 8rem; font-size: 1rem; }
   .pk-coins img { width: 1.5rem; height: 1.5rem; }
 }
-@media (min-width: 900px) and (min-height: 700px) { .pk { --pk-die: clamp(4rem, 8vw, 6rem); } }
+@media (min-width: 900px) and (min-height: 560px) {
+  .pk { --pk-die: clamp(3.4rem, 18vh, 10rem); max-width: 100rem; margin: 0 auto; padding-right: 3.2rem; }
+  .pk-banner { font-size: 1.5rem; }
+  .pk-who { font-size: 1.3rem; }
+  .pk-go { font-size: 1.35rem; padding: .8rem 2rem; }
+}
 /* Stosy żetonów rosną w górę: dolny leży na stole, każdy następny wyżej, wierzch (pełna twarz) na samej górze */
 .map-monster-token-layer { fill: #2c2823; stroke: rgba(10, 8, 4, 0.9); stroke-width: 0.14; stroke-linejoin: round; }
 .map-monster-token[data-token-level="2"] .map-monster-token-layer { fill: #34291d; }
@@ -9139,4 +9147,9 @@ summary.monster-terrain-head {
   .setup-screen--map-pawns .setup-head h1 { display: none; }
   .pawn-chip__where { font-size: 0.7rem; }
   .pawn-chip__figure { display: none; }
+}
+/* Bardzo duże ekrany (np. 2560x1440): cały stół powiększony, żeby napisy i przyciski były czytelne. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .pk-overlay { zoom: 1.5; }
+  .pk { --pk-die: clamp(3.4rem, 12vh, 7rem); }
 }

@@ -5109,6 +5109,7 @@
       document.body.appendChild(root);
     }
     root.innerHTML = `<div class="pk-overlay" role="dialog" aria-label="Ko\u015Bciany poker"><button type="button" class="pk-close" id="pk-close" aria-label="Wr\xF3\u0107 do tury">\u2715</button>${inner}</div>`;
+    document.body.classList.add("pk-open");
     root.querySelector("#pk-close").addEventListener("click", () => leave());
     return root;
   }
@@ -5116,6 +5117,7 @@
     clearTimeout(timer);
     root?.remove();
     root = null;
+    document.body.classList.remove("pk-open");
   }
   function pokerOptions() {
     const { state: state5, activePlayer: activePlayer4, isSolo: isSolo5 } = ctx;
@@ -5242,7 +5244,7 @@
     <div class="pk-who"><strong>${esc3(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
       ${dice && hand !== false ? `<span class="pk-hand pk-hand--${h.id}">${h.name}</span>` : ""}
       ${win ? '<span class="pk-crown" aria-label="Zwyci\u0119zca">\u265B</span>' : ""}</div>
-    ${dice ? diceRow(dice, { who, pick, show }) : '<div class="pk-dice pk-dice--empty"></div>'}
+    ${dice ? diceRow(dice, { who, pick, show }) : `<div class="pk-dice pk-dice--empty">${'<span class="pk-die-ghost"></span>'.repeat(5)}</div>`}
   </div>`;
   }
   function potHtml() {
