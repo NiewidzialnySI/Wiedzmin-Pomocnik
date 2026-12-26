@@ -314,6 +314,7 @@ html[data-vt-dir="back"] .panel.is-entering {
 }
 
 .brand-row {
+  --brand-fs: clamp(1.55rem, 1.25rem + 0.85vw, 2rem);
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -323,7 +324,7 @@ html[data-vt-dir="back"] .panel.is-entering {
 .brand {
   font-family: var(--font-display);
   letter-spacing: 0.05em;
-  font-size: clamp(1.55rem, 1.25rem + 0.85vw, 2rem);
+  font-size: var(--brand-fs);
   line-height: 1;
   display: flex;
   align-items: center;
@@ -7865,9 +7866,13 @@ h3 {
     justify-content: space-between;
   }
 
+  .brand-row {
+    --brand-fs: 1.15rem;
+  }
+
   .brand {
     min-height: 0;
-    font-size: 1.15rem;
+    font-size: var(--brand-fs);
     letter-spacing: 0.04em;
     min-width: 0;
     line-height: 1.1;
@@ -8018,8 +8023,9 @@ h3 {
 .wp-door {
   position: relative;
   display: block;
-  width: 2.2rem;
-  height: 2.75rem;
+  /* Wysokość drzwi ~ wysokość napisu „Wiedźmin: Stary Świat” (proporcja 4:5). */
+  height: calc(var(--brand-fs, 1.5rem) * 1.25);
+  width: calc(var(--brand-fs, 1.5rem) * 1);
 }
 
 .wp-door-opening {
