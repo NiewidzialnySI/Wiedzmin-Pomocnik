@@ -77,3 +77,70 @@ export function initScanZoom() {
     open(src, img.alt);
   });
 }
+
+/** Zaślepka grafiki karty: gdy skan nie istnieje, podmień na plik z data-art-fallback (raz). */
+export function initCardArtFallback() {
+  document.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement)) return;
+      const fb = img.getAttribute("data-art-fallback");
+      if (!fb || img.dataset.artFallbackUsed === "1") return;
+      img.dataset.artFallbackUsed = "1";
+      img.src = fb;
+    },
+    true
+  );
+}
+
+/** Podpowiedzi kart: myszka = po najechaniu, telefon = po dotknięciu (znika po chwili lub po dotknięciu gdzie indziej). */
+const CARD_HINT_SEL = "[data-card-hint], .action-card-img, .action-cards";
+const ACTION_HINT = "Karta akcji — z nich składa się talia Twojej szkoły. Co robi konkretna karta, sprawdź na jej skanie (dotknij, by powiększyć).";
+
+export function initCardHints() {
+  let tip = null;
+  let timer = 0;
+  const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
+  const hide = () => {
+    clearTimeout(timer);
+    if (tip) tip.remove();
+    tip = null;
+  };
+  const show = (el) => {
+    const text = textFor(el);
+    if (!text) return;
+    hide();
+    tip = document.createElement("div");
+    tip.className = "wp-card-hint";
+    tip.setAttribute("role", "tooltip");
+    tip.textContent = text;
+    document.body.appendChild(tip);
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth;
+    const th = tip.offsetHeight;
+    let left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 8);
+    let top = r.top - th - 8;
+    if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  };
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest?.(CARD_HINT_SEL);
+    if (el) show(el);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse") return;
+    if (e.target.closest?.(CARD_HINT_SEL)) hide();
+  });
+  // dotyk: nie blokujemy zdarzeń — podpowiedź dochodzi obok obracania/powiększania karty
+  document.addEventListener("pointerup", (e) => {
+    if (e.pointerType === "mouse") return;
+    const el = e.target.closest?.(CARD_HINT_SEL);
+    if (!el) return hide();
+    show(el);
+    timer = setTimeout(hide, 3500);
+  });
+  window.addEventListener("scroll", hide, { passive: true });
+}
