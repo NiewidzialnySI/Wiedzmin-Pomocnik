@@ -7,7 +7,7 @@ Czytaj tę mapę zamiast całych plików. Potem otwieraj tylko zakres linii (Rea
 
 | Plik | Linie | Opis (pierwszy komentarz) |
 |---|--:|---|
-| `js/app.js` | 4877 |  |
+| `js/app.js` | 4586 |  |
 | `js/board.js` | 1044 |  |
 | `js/content.js` | 687 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
 | `js/guide.js` | 489 |  |
@@ -44,12 +44,13 @@ Czytaj tę mapę zamiast całych plików. Potem otwieraj tylko zakres linii (Rea
 | `js/sources.js` | 176 | Skróty i „transkrypcje” źródeł — tylko podstawka (bez dodatków). |
 | `js/start-resources-screen.js` | 56 |  |
 | `js/views/reference.js` | 85 | Ekrany pomocnicze (ściąga, ikony, leksykon, źródła). Zależności z app.js przez `c` (patrz registerViewContext). |
+| `js/views/splash-home.js` | 309 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
 | `src/main.js` | 6 |  |
 
 ## Indeks funkcji (nazwa:linia) — pliki >300 linii
 
 ### js/app.js
-loadUiScale:129, applyUiScale:139, defaultState:193, isSolo:217, normalizeState:221, locByIdSafe:328, loadState:332, saveState:346, hasContinueSave:361, formatSavedAt:365, continueSummaryParts:377, splashSchoolMedallionsHtml:393, leaveSplashThen:420, startNewAdventure:451, continueAdventure:470, goToTitle:481, ensureRoster:496, applySchoolStarts:530, schoolById:540, activePlayer:544, playerLabel:549, setPlayers:554, leavePanelThen:564, go:568, goBack:584, transitionRender:588, viewCtx:597, render:601, schoolIcon:622, playersLabel:627, shell:632, renderSplash:697, renderHome:756, schoolArtSrc:808, renderRoster:812, playerBoardStepIndex:997, finishPlayerBoardPrep:1002, renderPlayerBoard:1014, paintOrderItem:1193, applyOrderRoster:1221, renderOrder:1302, renderDeal:1427, escapeAttr:1463, leaveCoachThen:1497, settleCoachDealRoot:1527, coachDealBuilders:1546, startingMonsterLevels:1581, demoMonsterSetupRows:1588, ensureCoachSvgExtras:1604, syncCoachScreenMods:1630, applyCoachPhaseDom:1649, softSetCoachPhase:1728, dealSettledClass:1735, dealRootClass:1739, setupDeckCoachCopy:1743, setupDeckCoachTitle:1823, setupDiePipsHtml:1836, setupAreaTokensOnCardsHtml:1841, setupMonsterSpawnHtml:1858, setupGoldDiceHtml:1884, setupLocFightHtml:1909, setupMonsterStacksHtml:1938, setupElixirDeckHtml:1962, setupTrophyDeckHtml:1982, setupExploreDecksHtml:2003, applyMainDeckLandedState:2025, settleMainDeckRoot:2040, resetMainDeckCycle:2047, setupMainDeckStackHtml:2080, setupDealCardsHtml:2098, renderSetup:2131, bindSetupDeckCoach:2445, escapeHtml:3448, turnShell:3455, setTurn:3500, nextPlayer:3534, soloTurnBadgeHtml:3547, bindSoloTurnCounter:3561, setupMonstersStepActive:3572, refreshSetupMonstersDom:3580, afterMonsterBoardChange:3603, bindSetupMonsterMapClicks:3609, bindMonsterPanelControls:3621, bindChoices:3676, fightOptionsFor:3700, bindMovePick:3708, bindMoveCostTurn:3717, finishMoveTo:3739, proceedAfterFieldConfirm:3744, bindResourceAdjust:3750, bindAttrAdjust:3765, bindTrailForms:3791, bindFieldChangeModal:3814, bindQuestForms:3836, addTurnButtons:3871, renderTurn:3886, renderBoard:4602, resourcesTable:4862
+loadUiScale:130, applyUiScale:140, defaultState:194, isSolo:218, normalizeState:222, locByIdSafe:329, loadState:333, saveState:347, hasContinueSave:362, formatSavedAt:366, continueSummaryParts:378, splashSchoolMedallionsHtml:394, leaveSplashThen:421, startNewAdventure:452, continueAdventure:471, goToTitle:482, ensureRoster:497, applySchoolStarts:531, schoolById:541, activePlayer:545, playerLabel:550, setPlayers:555, leavePanelThen:565, go:569, goBack:585, transitionRender:589, viewCtx:598, render:602, schoolIcon:623, playersLabel:628, shell:633, schoolArtSrc:700, playerBoardStepIndex:705, finishPlayerBoardPrep:710, renderPlayerBoard:722, paintOrderItem:901, applyOrderRoster:929, renderOrder:1010, renderDeal:1135, escapeAttr:1171, leaveCoachThen:1205, settleCoachDealRoot:1235, coachDealBuilders:1254, startingMonsterLevels:1289, demoMonsterSetupRows:1296, ensureCoachSvgExtras:1312, syncCoachScreenMods:1338, applyCoachPhaseDom:1357, softSetCoachPhase:1436, dealSettledClass:1443, dealRootClass:1447, setupDeckCoachCopy:1451, setupDeckCoachTitle:1531, setupDiePipsHtml:1544, setupAreaTokensOnCardsHtml:1549, setupMonsterSpawnHtml:1566, setupGoldDiceHtml:1592, setupLocFightHtml:1617, setupMonsterStacksHtml:1646, setupElixirDeckHtml:1670, setupTrophyDeckHtml:1690, setupExploreDecksHtml:1711, applyMainDeckLandedState:1733, settleMainDeckRoot:1748, resetMainDeckCycle:1755, setupMainDeckStackHtml:1788, setupDealCardsHtml:1806, renderSetup:1839, bindSetupDeckCoach:2153, escapeHtml:3156, turnShell:3163, setTurn:3208, nextPlayer:3242, soloTurnBadgeHtml:3255, bindSoloTurnCounter:3269, setupMonstersStepActive:3280, refreshSetupMonstersDom:3288, afterMonsterBoardChange:3311, bindSetupMonsterMapClicks:3317, bindMonsterPanelControls:3329, bindChoices:3384, fightOptionsFor:3408, bindMovePick:3416, bindMoveCostTurn:3425, finishMoveTo:3447, proceedAfterFieldConfirm:3452, bindResourceAdjust:3458, bindAttrAdjust:3473, bindTrailForms:3499, bindFieldChangeModal:3522, bindQuestForms:3544, addTurnButtons:3579, renderTurn:3594, renderBoard:4310, resourcesTable:4570
 
 ### js/board.js
 defaultBoard:42, noteReputationClaim:66, ensureReputationClaims:80, monsterAt:105, monstersList:111, locationsForTerrain:126, monsterOccupyingTerrain:137, setMonsterForTerrain:150, cycleMonsterTerrain:185, setMonsterTerrainByNumber:197, setMonsterTerrainLevel:216, sanitizeMonstersUniqueTerrain:231, monsterEncounterHtml:260, normalizeMonsterLevel:276, nextMonsterLevelAfterDefeat:285, monsterFightOutcomePlan:295, monsterSpawnSlotHtml:381, monstersPanelHtml:410, ensurePlayerTrack:470, handAfterFatigue:490, phase3DrawHint:498, escapeXml:517, mapSvgHtml:525, schoolRepFill:697, reputationTrackSvg:705, bindMapLocPopup:773, mapToolbarHtml:811, escapeHtml:815, terrainIcon:822, selectedLocPanel:829, movePromptHtml:897, playerTrackerHtml:910
@@ -68,6 +69,9 @@ locById:311, schoolStartId:315, isSchoolLocationId:319, placeAtSchool:325, neigh
 
 ### js/player-state.js
 ensureCombatTrack:17, applyStartResources:59, startResourcesFor:72, meditationStatus:76, phase2FightOptions:103, trailsHtml:140, attrsAdjustHtml:203, hasTrailForMonster:239, monstersForTrails:248, levelUpStatus:266, fieldChangePrompt:294, applyFieldChange:396, fieldChangeModalHtml:440, escapeHtmlLite:478
+
+### js/views/splash-home.js
+registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 
 ## css/styles.css (7189 linii) — sekcje
 

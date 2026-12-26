@@ -837,17 +837,17 @@
     <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+g\xF3ry) = 1 karta na dowolny s\u0105siad \u2014 to nie \u017Ceton z pude\u0142ka.</li>
   </ul>
 `;
-  function phase1AfterMove(isSolo2) {
+  function phase1AfterMove(isSolo3) {
     return `
   <h3>Po ruchu mo\u017Cesz (w dowolnej kolejno\u015Bci)</h3>
   <ul class="checklist">
     <li><strong>Akcja obszaru</strong> \u2014 ka\u017Cd\u0105 konkretn\u0105 akcj\u0119 obszaru najwy\u017Cej raz na tur\u0119 (nawet po wyj\u015Bciu i powrocie). Tropienie = zobacz \u015Bci\u0105g\u0119 \u201E\u017Beton tropu\u201D.</li>
-    <li><strong>Poker</strong> \u2014 ${isSolo2 ? "z miejscowymi (solo: vs tabela na karcie pomocy)" : "z wied\u017Aminem na tym samym obszarze (raz z ka\u017Cdym; oboje \u22651 z\u0142oto)"}.</li>
+    <li><strong>Poker</strong> \u2014 ${isSolo3 ? "z miejscowymi (solo: vs tabela na karcie pomocy)" : "z wied\u017Aminem na tym samym obszarze (raz z ka\u017Cdym; oboje \u22651 z\u0142oto)"}.</li>
     <li><strong>Zadanie tropienia:</strong> je\u015Bli wesz\u0142e\u015B na obszar z nazwy na \u017Cetonie \u2192 zbierz z\u0142oto i odwr\xF3\u0107 \u017Ceton (masz trop). Zapisz doj\u015Bcie jako <em>zadanie u g\xF3ry</em>.</li>
     <li><strong>Zadanie z eksploracji</strong> (Event #): opcjonalnie w fazie I \u2014 przeczytaj kart\u0119 zdarzenia o danym numerze.</li>
     <li><strong>Potw\xF3r na polu:</strong> wej\u015Bcie <em>nie</em> wymusza walki. W fazie II wybierasz 1 z: walka (opcjonalna) / medytacja / eksploracja.</li>
   </ul>
-  ${isSolo2 ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo \u2014 jak gra\u0107</strong></summary>
+  ${isSolo3 ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo \u2014 jak gra\u0107</strong></summary>
         <ol class="checklist">
           <li>Wp\u0142a\u0107 <strong>1 z\u0142oto</strong> do puli.</li>
           <li>Rzu\u0107 5 ko\u015B\u0107mi, raz przerzu\u0107 wybrane (opcjonalnie).</li>
@@ -857,7 +857,7 @@
       </details>` : `<p class="warn">Poker z kim\u015B = <strong>nie walczysz</strong> z nim w fazie II tej tury.</p>`}
 `;
   }
-  function phase2Choices(isSolo2, {
+  function phase2Choices(isSolo3, {
     meditateEnabled = true,
     meditateHint = "",
     fightEnabled = true,
@@ -866,8 +866,8 @@
     const medClass = meditateEnabled ? "choice choice-meditate-ready" : "choice choice-disabled";
     const medSpan = meditateEnabled ? meditateHint || "Atrybut na V \u2014 mo\u017Cesz wzi\u0105\u0107 trofeum" : meditateHint || "Zablokowane \u2014 \u017Caden atrybut nie jest na V";
     const fightClass = fightEnabled ? "choice" : "choice choice-disabled";
-    const fightSpan = fightEnabled ? fightHint || (isSolo2 ? "Je\u015Bli \u017Ceton na stole" : "Potw\xF3r (st\xF3\u0142) lub wied\u017Amin") : fightHint || "Brak lokacji";
-    if (isSolo2) {
+    const fightSpan = fightEnabled ? fightHint || (isSolo3 ? "Je\u015Bli \u017Ceton na stole" : "Potw\xF3r (st\xF3\u0142) lub wied\u017Amin") : fightHint || "Brak lokacji";
+    if (isSolo3) {
       return `
       <p class="lead">Wybierz <strong>dok\u0142adnie 1</strong> opcj\u0119. Potem nie wracasz do ruchu.</p>
       <div class="choice-grid" data-choices="phase2">
@@ -901,7 +901,7 @@
 `;
   }
   var FIGHT_BRANCH = fightBranchHtml();
-  function fightMonster(isSolo2) {
+  function fightMonster(isSolo3) {
     return `
   <div class="tip">
     <strong>Bardzo prosto (jak dla dziecka):</strong>
@@ -943,7 +943,7 @@
 
   <h3>2. Tura potwora</h3>
   <ol class="checklist">
-    <li>${isSolo2 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `Kontroluj\u0105cy potwora wybiera: <strong>szar\u017Ca</strong> albo <strong>ugryzienie</strong>.`}</li>
+    <li>${isSolo3 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `Kontroluj\u0105cy potwora wybiera: <strong>szar\u017Ca</strong> albo <strong>ugryzienie</strong>.`}</li>
     <li>Odkryj <strong>1 kart\u0119</strong> z wierzchu talii wytrzyma\u0142o\u015Bci potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
     <li><strong>Obra\u017Cenia na Ciebie</strong> (typowo): najpierw obni\u017C <strong>tarcz\u0119</strong>; jak zabraknie \u2014 zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzyma\u0142o\u015Bci (czasem te\u017C r\u0119ka \u2014 czytaj kart\u0119).</li>
   </ol>
@@ -955,7 +955,7 @@
   <h3>4. Wynik \u2014 gdy jeste\u015B powalony / potw\xF3r pada</h3>
   <ul class="checklist">
     <li><strong>Pokonanie</strong> (Ty stoisz, talia potwora = 0): <strong>2 z\u0142ota</strong>, odwr\xF3\u0107 kart\u0119 potwora, +reputacja, zm\u0119czenie, trofeum.
-      ${isSolo2 ? ` <strong>Solo: NIE dobieraj nowego potwora</strong>.` : ` Potem zwykle nowy potw\xF3r (poziom +1; III\u2192III).`}
+      ${isSolo3 ? ` <strong>Solo: NIE dobieraj nowego potwora</strong>.` : ` Potem zwykle nowy potw\xF3r (poziom +1; III\u2192III).`}
     </li>
     <li><strong>Odp\u0119dzenie</strong> (Ty powalony, a u potwora zosta\u0142o <strong>&lt; 2</strong> kart): +2 z\u0142ota; odrzu\u0107 kart\u0119 potwora / \u017Ceton na stos odp\u0119dzonych; we\u017A 1 kart\u0119 kosztu 0 z puli na swoje odrzucone; nowy potw\xF3r <strong>tego samego poziomu</strong>.</li>
     <li><strong>Kl\u0119ska</strong> (Ty powalony, a u potwora zosta\u0142o <strong>\u2265 2</strong> kart): we\u017A \u017Ceton tropu terenu potwora (je\u015Bli go nie masz); we\u017A 1 kart\u0119 kosztu 0 z puli na odrzucone; w tej turze w fazie III dobierasz o 1 mniej. Potw\xF3r zostaje (przy nast\u0119pnej walce z nim b\u0119dzie mocniejszy wg instrukcji).</li>
@@ -974,12 +974,12 @@
     <li>\u017Beton <strong>zamkni\u0119tej karczmy</strong> na obszarze.</li>
   </ol>
 `;
-  function meditate(isSolo2) {
+  function meditate(isSolo3) {
     return `
   <p>Medytacja tylko gdy:</p>
   <ul class="checklist">
     <li>Atrybut na poziomie <strong>V</strong>,</li>
-    <li>dost\u0119pne trofeum tego atrybutu${isSolo2 ? " (to odkryte obok planszy)" : ""},</li>
+    <li>dost\u0119pne trofeum tego atrybutu${isSolo3 ? " (to odkryte obok planszy)" : ""},</li>
     <li>nie masz ju\u017C takiego samego.</li>
   </ul>
   <ol class="checklist">
@@ -987,19 +987,19 @@
     <li>Je\u015Bli reputacja &lt; 3: +1 reputacja i <strong>zm\u0119czenie</strong>.</li>
     <li>Id\u017A do fazy III.</li>
   </ol>
-  <p class="warn">${isSolo2 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli to by\u0142oby 4. trofeum z medytacji \u2014 bierzesz kart\u0119, ale bez +reputacji / zm\u0119czenia i gra si\u0119 <strong>nie ko\u0144czy</strong>."}</p>
+  <p class="warn">${isSolo3 ? "W solo musisz wzi\u0105\u0107 trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum." : "Je\u015Bli to by\u0142oby 4. trofeum z medytacji \u2014 bierzesz kart\u0119, ale bez +reputacji / zm\u0119czenia i gra si\u0119 <strong>nie ko\u0144czy</strong>."}</p>
 `;
   }
-  function phase3(isSolo2) {
+  function phase3(isSolo3) {
     return `
   <ol class="checklist">
     <li><strong>Opcjonalnie</strong> odrzu\u0107 dowoln\u0105 liczb\u0119 kart z r\u0119ki (instrukcja).</li>
     <li>Dobierz tyle, by mie\u0107 <strong>dok\u0142adnie 3</strong> karty na r\u0119ce (nie myli\u0107 z limitem 7). Pusta talia \u2192 tasuj odrzucone.</li>
     <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole \u22121/+1 \u2014 <em>nie p\u0142acisz z\u0142otem</em>. We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
-    ${isSolo2 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
+    ${isSolo3 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
   </ol>
   <p class="tip">Limit r\u0119ki: <strong>7</strong>. Kupno jest standardowo obowi\u0105zkowe \u2014 <em>FAQ Rebel:</em> je\u015Bli obiektywnie nie mo\u017Cesz kupi\u0107, pomijasz.</p>
-  ${isSolo2 ? `<p class="lead">Koniec tury \u2014 zaznacz +1 tur\u0119, potem zn\xF3w Faza I.</p>
+  ${isSolo3 ? `<p class="lead">Koniec tury \u2014 zaznacz +1 tur\u0119, potem zn\xF3w Faza I.</p>
          <p class="tip">Wygrana: 3 pokonane potwory + trofeum atrybutu \u2192 tabela wyniku (\u0179r\xF3d\u0142a / \u015Aci\u0105ga).</p>` : `<p class="lead">Koniec tury \u2014 nast\u0119pny gracz zgodnie z zegarem.</p>`}
 `;
   }
@@ -1049,13 +1049,13 @@
   </ul>
   ${TRAIL_HELP}
 `;
-  function quickRef(isSolo2) {
+  function quickRef(isSolo3) {
     return `
   <h3>Z\u0142ota zasada</h3>
   <p>Tekst na kartach ma pierwsze\u0144stwo przed instrukcj\u0105.</p>
   <h3>Struktura tury</h3>
   <p><strong>I</strong> ruch i akcje \u2192 <strong>II</strong> walka / medytacja / eksploracja \u2192 <strong>III</strong> dob\xF3r i obowi\u0105zkowy zakup.</p>
-  ${isSolo2 ? `<h3>Solo \u2014 skr\xF3t r\xF3\u017Cnic</h3>
+  ${isSolo3 ? `<h3>Solo \u2014 skr\xF3t r\xF3\u017Cnic</h3>
          <ul class="checklist">
            <li>Start: 3 z\u0142ota, 5 kart; potwory I+II+III; 1 odkryte trofeum atrybutu.</li>
            <li>Poker: vs tabela nagr\xF3d.</li>
@@ -1072,713 +1072,6 @@
          <h3>Powi\u0105zania</h3>
          <p>+1 obrona \u2192 +1 tarcza. +1 alchemia \u2192 +1 eliksir. Atrybutu na V nie obni\u017Casz.</p>`}
 `;
-  }
-
-  // js/lexicon.js
-  var ATTRIBUTES = [
-    {
-      id: "atak",
-      name: "Atak",
-      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart."
-    },
-    {
-      id: "obrona",
-      name: "Obrona",
-      body: "Limit tarczy. +1 obrona \u2192 natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
-    },
-    {
-      id: "alchemia",
-      name: "Alchemia",
-      body: "+1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry."
-    },
-    {
-      id: "zdolnosc",
-      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
-      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
-    }
-  ];
-  var SCHOOL_SPECIALTIES = [
-    {
-      id: "wilk",
-      name: "Szko\u0142a Wilka \u2014 szermierka",
-      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty (wg ikon na torze)."
-    },
-    {
-      id: "gryf",
-      name: "Szko\u0142a Gryfa \u2014 magia",
-      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119."
-    },
-    {
-      id: "niedzwiedz",
-      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
-      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119 (wg ikon)."
-    },
-    {
-      id: "kot",
-      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
-      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce."
-    },
-    {
-      id: "zmija",
-      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
-      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107."
-    }
-  ];
-  var COMBAT_STEPS = `
-  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
-  <ol class="checklist">
-    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
-    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
-    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
-    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop.</li>
-  </ol>
-  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
-  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
-  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
-`;
-  var LEVEL_UP = `
-  <h3>Awans poziomu wied\u017Amina</h3>
-  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
-  <ul class="checklist">
-    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
-    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
-    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
-    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
-  </ul>
-`;
-  var TRAIL_LEXICON = `
-  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
-  <ul class="checklist">
-    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
-    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
-    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
-    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
-  </ul>
-`;
-  var WHAT_WE_DONT_HAVE = `
-  <h3>Czego helper NIE zast\u0105pi</h3>
-  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
-  <ul class="checklist">
-    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (helper prowadzi procedur\u0119 walki).</li>
-    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
-    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
-    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (helper m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
-  </ul>
-  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
-`;
-  function lexiconHtml() {
-    const attrs = ATTRIBUTES.map(
-      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
-    ).join("");
-    const schools = SCHOOL_SPECIALTIES.map(
-      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
-    ).join("");
-    return `
-    ${WHAT_WE_DONT_HAVE}
-    <h3>Atrybuty (wszyscy)</h3>
-    <ul class="checklist">${attrs}</ul>
-    ${LEVEL_UP}
-    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
-    <ul class="checklist">${schools}</ul>
-    <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
-    ${TRAIL_LEXICON}
-    ${COMBAT_STEPS}
-  `;
-  }
-
-  // js/views/reference.js
-  function renderRef(c) {
-    const { shell: shell2, isSolo: isSolo2, go: go2, startNewAdventure: startNewAdventure2, appEl: appEl2 } = c;
-    shell2(`
-    <section class="panel">
-      <p class="step-kicker">Na szybko</p>
-      <h1>\u015Aci\u0105ga${isSolo2() ? " \xB7 solo" : ""}</h1>
-      ${quickRef(isSolo2())}
-      ${LOCATION_ACTIONS}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Wr\xF3\u0107 do tury</button>
-        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a i FAQ</button>
-        <button class="btn btn-secondary" id="reset">Wyczy\u015B\u0107 zapis</button>
-      </div>
-    </section>
-  `);
-    appEl2.querySelector("#to-turn").addEventListener("click", () => go2("turn"));
-    appEl2.querySelector("#to-sources").addEventListener("click", () => go2("sources"));
-    appEl2.querySelector("#reset").addEventListener("click", () => {
-      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis helpera (gracze, mapa, reputacja)?")) return;
-      startNewAdventure2();
-    });
-  }
-  function renderIcons(c) {
-    const { shell: shell2, go: go2, appEl: appEl2 } = c;
-    shell2(`
-    <section class="panel">
-      <p class="step-kicker">\u015Aci\u0105ga symboli</p>
-      <h1>Ikony</h1>
-      ${iconsLegendHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-lexicon">Leksykon szk\xF3\u0142</button>
-      </div>
-    </section>
-  `);
-    appEl2.querySelector("#to-turn").addEventListener("click", () => go2("turn"));
-    appEl2.querySelector("#to-lexicon").addEventListener("click", () => go2("lexicon"));
-  }
-  function renderLexicon(c) {
-    const { shell: shell2, go: go2, appEl: appEl2, activePlayer: activePlayer2, escapeHtml: escapeHtml5 } = c;
-    const schoolId = activePlayer2()?.schoolId;
-    const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
-    shell2(`
-    <section class="panel">
-      <p class="step-kicker">Podstawka \xB7 przy stole</p>
-      <h1>Leksykon</h1>
-      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml5(activePlayer2().name)}):</strong> ${mine.name}<br>${mine.body}</p>` : ""}
-      ${lexiconHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Do tury</button>
-        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a / FAQ</button>
-      </div>
-    </section>
-  `);
-    appEl2.querySelector("#to-turn").addEventListener("click", () => go2("turn"));
-    appEl2.querySelector("#to-sources").addEventListener("click", () => go2("sources"));
-  }
-  function renderSources(c) {
-    const { shell: shell2, go: go2, appEl: appEl2 } = c;
-    shell2(`
-    <section class="panel">
-      <p class="step-kicker">Weryfikacja zasad</p>
-      <h1>\u0179r\xF3d\u0142a, filmy, FAQ</h1>
-      ${sourcesHtml()}
-      <div class="actions">
-        <button class="btn btn-primary" id="to-home">Wr\xF3\u0107</button>
-      </div>
-    </section>
-  `);
-    appEl2.querySelector("#to-home").addEventListener("click", () => go2("home"));
-  }
-
-  // js/school-action-deck-prep.js
-  var ACTION_CARD_ASPECT_W = 769;
-  var ACTION_CARD_ASPECT_H = 1175;
-  var ACTION_DECK_ASSET_V = "10";
-  var COMMON_ACTION_DECK_BACK_SRC = "./img/cards/action/common-back.png";
-  var COMMON_ACTION_DECK_CARD_COUNT = 90;
-  var COMMON_ACTION_DECK_STACK_SIZE = 7;
-  var COMMON_ACTION_DECK_ASSET_V = "3";
-  var ACTION_DECK_SLOT = {
-    leftFrac: 0,
-    topFrac: 0.19,
-    widthFrac: 0.135,
-    heightFrac: 0.6
-  };
-  var ACTION_DECK_BOARD_WIDTH_FRAC = 0.62;
-  var ACTION_DECK_CARDS_SHIFT_LEFT_FRAC = 0.11;
-  var ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC = 0.5;
-  var ACTION_DECK_CARDS_SHIFT_DOWN_FRAC = 0.022;
-  var ACTION_DECK_CARD_BOARD_HEIGHT_FRAC = 0.8;
-  var ACTION_DECK_HINT_GAP_PX = 6;
-  var ACTION_DECK_HINT_EXTRA_GAP_CARD_W_FRAC = 0.48;
-  var GUIDE_ACTION_DECK_CARDS = [1, 2, 3, 4, 5, 6, 7].map(
-    (n) => `./img/cards/action/niedzwiedz/card-0${n}.png`
-  );
-  var GUIDE_ACTION_DECK_LOGO = "./img/cards/action/niedzwiedz/logo.png";
-  var ACTION_DECK_POOL_SIZE = 10;
-  function guideActionDeckShuffleSrcs(poolSize = ACTION_DECK_POOL_SIZE) {
-    const back = schoolActionDeckBackSrc("niedzwiedz");
-    return Array.from({ length: poolSize }, () => back);
-  }
-  function guideActionDeckFallbackSrc() {
-    return schoolActionDeckBackSrc("niedzwiedz");
-  }
-  function guideActionDeckLogoHintSrc() {
-    return GUIDE_ACTION_DECK_LOGO;
-  }
-  function guideActionDeckHintCardSrc() {
-    return GUIDE_ACTION_DECK_CARDS[0];
-  }
-  function schoolActionDeckBackSrc(schoolId) {
-    const id = canonicalSchoolId(schoolId);
-    return `./img/cards/action/${id}-back.png`;
-  }
-  function schoolActionDeckPrepScenario() {
-    return {
-      poolSize: ACTION_DECK_POOL_SIZE,
-      title: "Talia startowa",
-      instruction: "Potasuj 10 kart akcji ze znakiem szko\u0142y (prawy g\xF3rny r\xF3g). U\u0142\xF3\u017C zakryt\u0105 tali\u0119 w wyci\u0119ciu z lewej strony planszetki."
-    };
-  }
-
-  // js/player-board-action-deck.js
-  var CARD_ASPECT2 = ACTION_CARD_ASPECT_W / ACTION_CARD_ASPECT_H;
-  function deckCardImg(src, fallbackSrc) {
-    const v = ACTION_DECK_ASSET_V;
-    return `<img class="pb-prep-card__img" src="${src}?v=${v}" data-fallback="${fallbackSrc}?v=${v}" alt="" decoding="async" />`;
-  }
-  function playerBoardActionDeckMainHtml({ boardSrc, boardV }) {
-    const sc = schoolActionDeckPrepScenario();
-    const cardSrcs = guideActionDeckShuffleSrcs(sc.poolSize);
-    const cardFallback = guideActionDeckFallbackSrc();
-    const logoHint = guideActionDeckLogoHintSrc();
-    const hintCard = guideActionDeckHintCardSrc();
-    const logoHintBesideDeck = logoHint && hintCard ? `<aside class="pb-action-school-mark pb-action-school-mark--deck-corner" aria-hidden="true">
-        <div class="pb-action-school-mark__sample">
-          <img class="pb-action-school-mark__face" src="${hintCard}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
-          <img class="pb-action-school-mark__logo pb-action-school-mark__logo--pulse" src="${logoHint}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
-        </div>
-      </aside>` : "";
-    const shuffleCards = cardSrcs.map(
-      (src, i) => `
-    <div class="pb-prep-shuffle-card pb-action-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
-      ${deckCardImg(src, cardFallback)}
-    </div>`
-    ).join("");
-    return `
-    <div class="player-board-prep-layout player-board-action-layout" id="pb-action-layout">
-      <div class="player-board-prep-stage player-board-action-stage">
-        <header class="player-board-prep-panel player-board-prep-panel--action-caption">
-          <h2 class="player-board-prep-panel__title">${sc.title}</h2>
-          <p class="player-board-prep-panel__body">${sc.instruction}</p>
-        </header>
-        <div class="player-board-action-compose" style="--pb-board-width: ${ACTION_DECK_BOARD_WIDTH_FRAC}">
-          <figure class="player-board-scan" id="player-board-scan">
-            <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--action-deck">
-              <img
-                class="player-board-scan__img"
-                src="${boardSrc}?v=${boardV}"
-                alt=""
-                width="1024"
-                height="425"
-                loading="eager"
-                decoding="async"
-              />
-              <div class="player-board-action-deck-zone">
-                <div class="player-board-action-shuffle-wrap">
-                  ${logoHintBesideDeck}
-                  <div class="pb-prep-shuffle pb-action-shuffle" id="pb-action-shuffle" aria-hidden="true">
-                    ${shuffleCards}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </figure>
-        </div>
-      </div>
-    </div>`;
-  }
-  function sleep(ms) {
-    return new Promise((r) => window.setTimeout(r, ms));
-  }
-  function remixActionShuffleFaces(root) {
-    const pool = [...guideActionDeckShuffleSrcs()];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const v = ACTION_DECK_ASSET_V;
-    const fb = guideActionDeckFallbackSrc();
-    root.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
-      const src = pool[i % pool.length];
-      img.src = `${src}?v=${v}`;
-      img.setAttribute("data-fallback", `${fb}?v=${v}`);
-    });
-  }
-  function bindPrepCardImages(root) {
-    root.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
-      img.addEventListener(
-        "error",
-        () => {
-          const fb = img.getAttribute("data-fallback");
-          if (fb && img.src !== fb) img.src = fb;
-        },
-        { once: true }
-      );
-    });
-  }
-  function bindActionDeckLayoutSync(root) {
-    const stack = root.querySelector(".player-board-scan__stack--action-deck");
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    const wrap = root.querySelector(".player-board-action-shuffle-wrap");
-    const zone = root.querySelector(".player-board-action-deck-zone");
-    if (!stack || !shuffle || !wrap) return () => {
-    };
-    const img = stack.querySelector(".player-board-scan__img");
-    const sync = () => {
-      const boardRect = (img || stack).getBoundingClientRect();
-      const boardW = boardRect.width;
-      const boardH = boardRect.height;
-      if (boardH < 40 || boardW < 40) return;
-      let cardH = boardH * ACTION_DECK_CARD_BOARD_HEIGHT_FRAC;
-      let cardW = cardH * CARD_ASPECT2;
-      shuffle.style.setProperty("--pb-shuffle-w", `${cardW}px`);
-      shuffle.style.setProperty("--pb-shuffle-h", `${cardH}px`);
-      shuffle.style.width = `${cardW}px`;
-      shuffle.style.height = `${cardH}px`;
-      wrap.style.setProperty("--pb-shuffle-w", `${cardW}px`);
-      wrap.style.setProperty("--pb-shuffle-h", `${cardH}px`);
-      const hintGap = ACTION_DECK_HINT_GAP_PX + cardW * ACTION_DECK_HINT_EXTRA_GAP_CARD_W_FRAC;
-      wrap.style.setProperty("--pb-hint-gap", `${hintGap}px`);
-      if (zone) {
-        zone.style.left = `${ACTION_DECK_SLOT.leftFrac * 100}%`;
-        zone.style.top = "50%";
-        zone.style.width = "auto";
-        zone.style.height = "auto";
-        zone.style.bottom = "auto";
-        const shiftLeftPx = boardW * ACTION_DECK_CARDS_SHIFT_LEFT_FRAC + cardW * ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC;
-        const shiftDownPx = boardH * ACTION_DECK_CARDS_SHIFT_DOWN_FRAC;
-        zone.style.transform = `translate(${-shiftLeftPx}px, calc(-50% + ${shiftDownPx}px))`;
-        const hintAside = root.querySelector(".pb-action-school-mark--deck-corner");
-        if (hintAside) hintAside.style.transform = "";
-        requestAnimationFrame(() => {
-          const caption = root.querySelector(".player-board-prep-panel--action-caption");
-          const hint = root.querySelector(".pb-action-school-mark__sample");
-          if (!caption || !hint || !hintAside) return;
-          const delta = Math.round(hint.getBoundingClientRect().left - caption.getBoundingClientRect().left);
-          if (Math.abs(delta) > 1) {
-            hintAside.style.transform = `translateX(${-delta}px)`;
-          }
-        });
-      }
-    };
-    const ro = new ResizeObserver(() => sync());
-    ro.observe(stack);
-    if (img) {
-      ro.observe(img);
-      if (!img.complete) img.addEventListener("load", sync, { once: true });
-    }
-    sync();
-    requestAnimationFrame(sync);
-    return () => ro.disconnect();
-  }
-  function bindSchoolActionDeckStep(root) {
-    const shuffle = root.querySelector("#pb-action-shuffle");
-    bindPrepCardImages(root);
-    remixActionShuffleFaces(root);
-    const disconnectLayout = bindActionDeckLayoutSync(root);
-    if (!shuffle) {
-      disconnectLayout();
-      return disconnectLayout;
-    }
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let stop = false;
-    if (reduce) {
-      shuffle.classList.add("is-idle");
-      return disconnectLayout;
-    }
-    async function runShufflePasses() {
-      for (let pass = 0; pass < 3 && !stop; pass++) {
-        remixActionShuffleFaces(root);
-        shuffle.classList.remove("is-shuffling");
-        void shuffle.offsetWidth;
-        shuffle.classList.add("is-shuffling");
-        await sleep(850);
-        shuffle.classList.remove("is-shuffling");
-        await sleep(180);
-      }
-    }
-    async function loop() {
-      shuffle.classList.add("is-idle");
-      while (!stop) {
-        await runShufflePasses();
-        if (stop) break;
-        await sleep(700);
-      }
-    }
-    loop();
-    return () => {
-      stop = true;
-      disconnectLayout();
-    };
-  }
-
-  // js/player-board-trophies.js
-  function trophyCardImg(back) {
-    return `<img class="pb-trophy-card__img" src="${back}?v=1" data-fallback="${TROPHY_BACK_FALLBACK}?v=1" alt="" decoding="async" />`;
-  }
-  function playerBoardTrophyMainHtml({
-    boardSrc,
-    boardV,
-    schoolId,
-    playerCount
-  }) {
-    const sc = schoolTrophyPrepScenario(playerCount);
-    const back = schoolTrophyBackSrc(schoolId);
-    const shuffleCards = Array.from({ length: sc.poolSize }, (_, i) => `
-    <div class="pb-trophy-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
-      ${trophyCardImg(back)}
-    </div>`).join("");
-    return `
-    <div class="player-board-trophy-layout" id="pb-trophy-layout" data-pick="${sc.pickCount}">
-      <div class="player-board-trophy-layout__mat">
-        <figure class="player-board-scan" id="player-board-scan">
-          <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--trophy">
-            <div class="pb-trophy-under" id="pb-trophy-under" aria-hidden="true"></div>
-            <div class="pb-trophy-fly-layer" id="pb-trophy-fly" aria-hidden="true"></div>
-            <img
-              class="player-board-scan__img"
-              src="${boardSrc}?v=${boardV}"
-              alt=""
-              width="1024"
-              height="425"
-              loading="eager"
-              decoding="async"
-            />
-            <div class="pb-trophy-insert-slot" id="pb-trophy-insert-slot" aria-hidden="true"></div>
-            <div class="pb-trophy-edge" id="pb-trophy-edge" aria-hidden="true"></div>
-          </div>
-        </figure>
-      </div>
-      <div class="player-board-trophy-aside">
-        <aside class="player-board-trophy-panel">
-          <h2 class="player-board-trophy-panel__title">${sc.title}</h2>
-          <p class="player-board-trophy-panel__body">${sc.instruction}</p>
-        </aside>
-        <div class="player-board-trophy-shuffle-col">
-          <div class="pb-trophy-shuffle" id="pb-trophy-shuffle" aria-hidden="true">
-            ${shuffleCards}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function sleep2(ms) {
-    return new Promise((r) => window.setTimeout(r, ms));
-  }
-  function waitTransition(el, prop = "transform") {
-    return new Promise((resolve) => {
-      let done = false;
-      const finish = (ev) => {
-        if (ev && ev.propertyName && ev.propertyName !== prop) return;
-        if (done) return;
-        done = true;
-        el.removeEventListener("transitionend", finish);
-        resolve();
-      };
-      el.addEventListener("transitionend", finish);
-      window.setTimeout(finish, 820);
-    });
-  }
-  function layoutFlyCard(card, from, to, w, h, { fly = false } = {}) {
-    card.style.setProperty("--w", `${w}px`);
-    card.style.setProperty("--h", `${h}px`);
-    card.style.setProperty("--x0", `${from.x}px`);
-    card.style.setProperty("--y0", `${from.y}px`);
-    card.style.setProperty("--x1", `${to.x}px`);
-    card.style.setProperty("--y1", `${to.y}px`);
-    card.classList.toggle("is-flying", Boolean(fly));
-  }
-  function measureTargets(stack, shuffle, slot) {
-    const sr = stack.getBoundingClientRect();
-    const dr = shuffle.getBoundingClientRect();
-    const sl = slot.getBoundingClientRect();
-    const deckX = dr.left - sr.left + dr.width / 2;
-    const deckY = dr.top - sr.top + dr.height / 2;
-    const edgeY = sl.bottom - sr.top;
-    const slotLeft = sl.left - sr.left;
-    const slotW = sl.width;
-    return { sr, deckX, deckY, edgeY, slotLeft, slotW };
-  }
-  function bindTrophyCardImages(root) {
-    root.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
-      img.addEventListener(
-        "error",
-        () => {
-          const fb = img.getAttribute("data-fallback");
-          if (fb && img.src !== fb) img.src = fb;
-        },
-        { once: true }
-      );
-    });
-  }
-  function bindSchoolTrophyStep(root, opts) {
-    const layout = root.querySelector("#pb-trophy-layout");
-    const shuffle = root.querySelector("#pb-trophy-shuffle");
-    const stack = root.querySelector(".player-board-scan__stack--trophy");
-    const slot = root.querySelector("#pb-trophy-insert-slot");
-    const fly = root.querySelector("#pb-trophy-fly");
-    const under = root.querySelector("#pb-trophy-under");
-    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src") || `${TROPHY_BACK_FALLBACK}?v=1`;
-    bindTrophyCardImages(root);
-    if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
-      return;
-    }
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let stop = false;
-    const pickCount = opts.pickCount;
-    async function runShufflePasses() {
-      for (let pass = 0; pass < 3 && !stop; pass++) {
-        shuffle.classList.remove("is-shuffling");
-        void shuffle.offsetWidth;
-        shuffle.classList.add("is-shuffling");
-        await sleep2(850);
-        shuffle.classList.remove("is-shuffling");
-        await sleep2(180);
-      }
-    }
-    async function flyCardsIn() {
-      fly.replaceChildren();
-      under.replaceChildren();
-      const { sr, deckX, deckY, edgeY, slotLeft, slotW } = measureTargets(
-        stack,
-        shuffle,
-        slot
-      );
-      const targetW = Math.min(sr.width * 0.2, slotW * 0.92);
-      const targetH = targetW * (819 / 532);
-      const startW = targetW * 0.42;
-      const startH = startW * (819 / 532);
-      const tx = slotLeft + (slotW - targetW) / 2;
-      const stackStep = pickCount > 1 ? Math.min(targetH * 0.17, 32) : 0;
-      for (let i = 0; i < pickCount && !stop; i++) {
-        const el = document.createElement("div");
-        el.className = "pb-trophy-fly-card";
-        el.style.setProperty("--stack-i", String(i));
-        el.innerHTML = trophyCardImg(back);
-        fly.appendChild(el);
-        bindTrophyCardImages(el);
-        const ty = edgeY - targetH / 2 + i * stackStep;
-        const from = { x: deckX - startW / 2, y: deckY - startH / 2 };
-        const midDeck = { x: deckX - targetW / 2, y: deckY - targetH / 2 };
-        const to = { x: tx, y: ty };
-        layoutFlyCard(el, from, from, startW, startH);
-        el.style.opacity = "1";
-        await sleep2(40);
-        void el.offsetWidth;
-        layoutFlyCard(el, midDeck, to, targetW, targetH, { fly: true });
-        await waitTransition(el);
-        if (stop) break;
-        el.classList.remove("is-flying");
-        el.classList.add("is-inserted");
-        under.appendChild(el);
-      }
-      await sleep2(2200);
-      fly.replaceChildren();
-      under.replaceChildren();
-    }
-    async function loop() {
-      shuffle.classList.add("is-idle");
-      if (reduce) {
-        slot.classList.add("is-static-demo");
-        return;
-      }
-      while (!stop) {
-        await runShufflePasses();
-        if (stop) break;
-        await flyCardsIn();
-        await sleep2(600);
-      }
-    }
-    loop();
-    return () => {
-      stop = true;
-    };
-  }
-
-  // js/map-prep-pawns.js
-  var MAP_PREP_PAWN_ASSET_V = "3";
-  var REP_TOKEN_FALLBACK = "./img/tokens/reputation/wilk.png";
-  var WITCHER_FIGURE_SRC = "./img/pawns/witcher-figure.png";
-  var PAWN_BASE_RING_SRC = "./img/pawns/base-ring-gray.png";
-  function schoolRepTokenSrc(schoolId) {
-    const id = canonicalSchoolId(schoolId);
-    return `./img/tokens/reputation/${id}.png`;
-  }
-  function schoolRepTokenFallbackSrc() {
-    return REP_TOKEN_FALLBACK;
-  }
-
-  // js/player-board-figure-prep.js
-  var PYRAMID_TOP_IDX = [0, 1];
-  var PYRAMID_BOT_IDX = [2, 3, 4];
-  function playerBoardFigurePrepScenario() {
-    return {
-      title: "Figurka, podstawka i \u017Ceton szko\u0142y",
-      instruction: "Wybierz figurk\u0119 wied\u017Amina z pude\u0142ka. Za\u0142\xF3\u017C na figurk\u0119 podstawk\u0119 w kolorze szko\u0142y oraz wyci\u0105gnij \u017Ceton szko\u0142y wied\u017Ami\u0144skiej."
-    };
-  }
-  function prepImg(src, fallback, className) {
-    const v = MAP_PREP_PAWN_ASSET_V;
-    return `<img class="pb-figure-prep-img ${className}" src="${src}?v=${v}" data-fallback="${fallback}?v=${v}" alt="" decoding="async" />`;
-  }
-  function pyramidHtml(cellFn) {
-    const row = (indices) => `<ul class="pb-figure-pyramid__row" role="list">${indices.map((i) => cellFn(SCHOOLS[i])).join("")}</ul>`;
-    return `
-    <div class="pb-figure-pyramid">
-      ${row(PYRAMID_TOP_IDX)}
-      ${row(PYRAMID_BOT_IDX)}
-    </div>`;
-  }
-  function basePlateHtml(school) {
-    const v = MAP_PREP_PAWN_ASSET_V;
-    return `
-    <li class="pb-figure-plate pb-figure-plate--base" data-school="${school.id}">
-      <img
-        class="pb-figure-prep-img pb-figure-base-plate-img pb-figure-base-plate-img--${school.id}"
-        src="${PAWN_BASE_RING_SRC}?v=${v}"
-        data-fallback="${PAWN_BASE_RING_SRC}?v=${v}"
-        alt=""
-        decoding="async"
-      />
-    </li>`;
-  }
-  function tokenPlateHtml(school, tokFb) {
-    return `
-    <li class="pb-figure-plate pb-figure-plate--token" data-school="${school.id}">
-      ${prepImg(schoolRepTokenSrc(school.id), tokFb, "pb-figure-plate__token")}
-    </li>`;
-  }
-  function basesPyramidHtml() {
-    return pyramidHtml((s) => basePlateHtml(s));
-  }
-  function tokensPyramidHtml(tokFb) {
-    return pyramidHtml((s) => tokenPlateHtml(s, tokFb));
-  }
-  function playerBoardFigureMainHtml({
-    schoolId,
-    schoolName,
-    playerName,
-    playerSlot,
-    solo
-  }) {
-    const sc = playerBoardFigurePrepScenario();
-    const tokFb = schoolRepTokenFallbackSrc();
-    return `
-    <div class="player-board-figure-layout" id="pb-figure-layout" data-school="${schoolId}">
-      <header class="player-board-prep-panel player-board-figure-caption">
-        <h2 class="player-board-prep-panel__title">${sc.title}</h2>
-        <p class="player-board-prep-panel__body">${sc.instruction}</p>
-      </header>
-      <div class="pb-figure-stage" aria-hidden="true">
-        <div class="pb-figure-col pb-figure-col--pick">
-          <p class="pb-figure-col__label">Figurka</p>
-          <div class="pb-figure-pick-frame">
-            ${prepImg(WITCHER_FIGURE_SRC, WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
-          </div>
-        </div>
-        <div class="pb-figure-col pb-figure-col--stand">
-          <p class="pb-figure-col__label">Podstawki</p>
-          <div class="pb-figure-stand">${basesPyramidHtml()}</div>
-        </div>
-        <div class="pb-figure-col pb-figure-col--tokens">
-          <p class="pb-figure-col__label">\u017Betony szk\xF3\u0142</p>
-          <div class="pb-figure-token-mount">${tokensPyramidHtml(tokFb)}</div>
-        </div>
-      </div>
-    </div>`;
-  }
-  function bindPlayerBoardFigureStep(root) {
-    root.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
-      img.addEventListener(
-        "error",
-        () => {
-          const fb = img.getAttribute("data-fallback");
-          if (!fb) return;
-          if (img.src !== fb) img.src = fb;
-        },
-        { once: true }
-      );
-    });
   }
 
   // js/map-data.js
@@ -2100,565 +1393,17 @@
     return FATIGUE_ON_REP[rep] ?? 0;
   }
 
-  // js/player-state.js
-  var ATTR_KEYS = [
-    { id: "attack", label: "Atak" },
-    { id: "defense", label: "Obrona" },
-    { id: "alchemy", label: "Alchemia" },
-    { id: "specialty", label: "Specjalno\u015B\u0107" }
-  ];
-  var TRAIL_TERRAINS = ["forest", "mountain", "water"];
-  function ensureCombatTrack(p) {
-    if (!p.attrs || typeof p.attrs !== "object") {
-      p.attrs = { attack: 1, defense: 1, alchemy: 1, specialty: 1, level: 1 };
-    }
-    for (const k of ["attack", "defense", "alchemy", "specialty", "level"]) {
-      if (typeof p.attrs[k] !== "number") p.attrs[k] = 1;
-      p.attrs[k] = Math.max(1, Math.min(5, p.attrs[k]));
-    }
-    if (typeof p.shield !== "number") p.shield = p.attrs.defense;
-    if (!Array.isArray(p.attrTrophies)) p.attrTrophies = [];
-    if (!Array.isArray(p.quests)) p.quests = [];
-    if (!p.trails || typeof p.trails !== "object") {
-      p.trails = { forest: null, mountain: null, water: null };
-    }
-    for (const t of TRAIL_TERRAINS) {
-      if (p.trails[t] === void 0) p.trails[t] = null;
-      const slot = p.trails[t];
-      if (slot && slot.kind === "quest") {
-        const loc = slot.locId ? locById(slot.locId) : null;
-        const label = TERRAIN[t]?.label || t;
-        const already = p.quests.some(
-          (q) => q.locationId === slot.locId && String(q.title || "").includes("tropienia")
-        );
-        if (slot.locId && !already) {
-          p.quests.push({
-            id: `q-trail-${t}-${slot.locId}`,
-            title: `Zadanie tropienia (${label})`,
-            locationId: slot.locId,
-            eventCard: "",
-            note: loc ? `Wejd\u017A na ${loc.name}: zbierz z\u0142oto z \u017Cetonu i odwr\xF3\u0107 \u2192 \u017Ceton tropu.` : "Wejd\u017A na nazw\u0119 z \u017Cetonu: zbierz z\u0142oto i odwr\xF3\u0107 \u2192 \u017Ceton tropu."
-          });
-        }
-        p.trails[t] = null;
-      }
-    }
-    if (typeof p.resourcesApplied !== "boolean") p.resourcesApplied = false;
-    return p;
+  // js/map-prep-pawns.js
+  var MAP_PREP_PAWN_ASSET_V = "3";
+  var REP_TOKEN_FALLBACK = "./img/tokens/reputation/wilk.png";
+  var WITCHER_FIGURE_SRC = "./img/pawns/witcher-figure.png";
+  var PAWN_BASE_RING_SRC = "./img/pawns/base-ring-gray.png";
+  function schoolRepTokenSrc(schoolId) {
+    const id = canonicalSchoolId(schoolId);
+    return `./img/tokens/reputation/${id}.png`;
   }
-  function applyStartResources(roster, players, { force = false } = {}) {
-    const n = players;
-    (roster || []).forEach((p, i) => {
-      ensureCombatTrack(p);
-      const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
-      if (force || !p.resourcesApplied) {
-        p.cards = start.cards;
-        p.gold = start.gold;
-        p.resourcesApplied = true;
-      }
-    });
-  }
-  function startResourcesFor(players, index) {
-    return START_RESOURCES[players]?.[index] || { cards: 5, gold: 3 };
-  }
-  function meditationStatus(player, { isSolo: isSolo2 = false } = {}) {
-    ensureCombatTrack(player);
-    const readyAttrs = ATTR_KEYS.filter((a) => (player.attrs[a.id] || 1) >= 5).map((a) => a.id);
-    const owned = new Set(player.attrTrophies || []);
-    const available = readyAttrs.filter((id) => !owned.has(id));
-    const can = available.length > 0;
-    return {
-      can,
-      readyAttrs,
-      available,
-      owned: [...owned],
-      reason: can ? `Mo\u017Cesz medytowa\u0107: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V.` : readyAttrs.length ? "Masz atrybut na V, ale to trofeum ju\u017C masz \u2014 medytacja zablokowana." : "Medytacja zablokowana: \u017Caden atrybut nie jest na poziomie V.",
-      soloNote: isSolo2 ? "Solo: we\u017A odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora." : "Multi: trofeum ze stosu atrybut\xF3w. 4. reputacja z medytacji nie ko\u0144czy gry."
-    };
-  }
-  function phase2FightOptions(player, { board, roster = [], isSolo: isSolo2 = false } = {}) {
-    const locId = player?.locationId || null;
-    const m = locId ? board?.monsters?.[locId] : null;
-    const canMonster = Boolean(locId && m && m.count > 0);
-    const others = (roster || []).filter(
-      (r) => r && r !== player && r.locationId && locId && r.locationId === locId
-    );
-    const canWitcher = !isSolo2 && others.length > 0;
-    const can = canMonster || canWitcher;
-    let reason;
-    if (!locId) {
-      reason = "Walka zablokowana: brak lokacji (wybierz szko\u0142\u0119 w Graczach).";
-    } else if (canMonster && canWitcher) {
-      reason = `Mo\u017Cesz walczy\u0107 z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
-    } else if (canMonster) {
-      reason = "Na Twoim polu stoi potw\xF3r \u2014 walka opcjonalna (mo\u017Cesz te\u017C medytowa\u0107 / eksplorowa\u0107).";
-    } else if (canWitcher) {
-      reason = `Brak potwora na polu. Mo\u017Cesz walczy\u0107 z: ${others.map((o) => o.name).join(", ")}.`;
-    } else {
-      reason = "Walka zablokowana: na tym polu nie ma potwora (oznacz go na mapie, je\u015Bli stoi na stole).";
-    }
-    return {
-      can,
-      canMonster,
-      canWitcher,
-      others,
-      monster: canMonster ? m : null,
-      reason
-    };
-  }
-  var TRAIL_ICON = {
-    forest: () => ICO.forest(),
-    mountain: () => ICO.mountain(),
-    water: () => ICO.water()
-  };
-  function trailsHtml(player, { editable = false, board = null } = {}) {
-    ensureCombatTrack(player);
-    const monsters = monstersForTrails(board);
-    if (!editable) {
-      const rows = TRAIL_TERRAINS.map((t) => {
-        const slot = player.trails[t];
-        const label = TERRAIN[t]?.label || t;
-        const loc = slot?.locId ? locById(slot.locId) : null;
-        const status = slot?.kind === "trail" ? `trop${loc ? ` \xB7 ${loc.name}` : ""}` : "brak";
-        return `<li>${TRAIL_ICON[t]?.() || ""} <strong>${label}:</strong> ${status}</li>`;
-      }).join("");
-      return `
-      <div class="guide-box">
-        <p class="step-kicker" style="margin:0">${ICO.monster()} \u017Betony tropu</p>
-        <ul class="checklist">${rows}</ul>
-      </div>`;
-    }
-    const buttons = TRAIL_TERRAINS.map((t) => {
-      const label = TERRAIN[t]?.label || t;
-      const opts = monsters[t] || [];
-      const slot = player.trails[t];
-      const primary = opts[0] || null;
-      if (!primary?.loc) {
-        return `
-        <button type="button" class="trail-token-btn is-empty" disabled data-trail-terrain="${t}" title="Brak potwora na tym terenie">
-          <span class="trail-token-ico">${TRAIL_ICON[t]?.() || ""}</span>
-          <strong>${escapeHtmlLite(label)}</strong>
-          <span class="trail-token-meta">niedost\u0119pne</span>
-          <span class="trail-token-status">ustaw potwora w panelu</span>
-        </button>`;
-      }
-      const loc = primary.loc;
-      const hasTrop = slot?.kind === "trail";
-      const nextKind = hasTrop ? "clear" : "trail";
-      const statusTxt = hasTrop ? "trop \xB7 klik \u2192 wyczy\u015B\u0107" : "klik \u2192 we\u017A trop";
-      const meta = primary.level != null && primary.level !== "" ? `poz. ${escapeHtmlLite(String(primary.level))}` : escapeHtmlLite(label);
-      return `
-      <button type="button" class="trail-token-btn ${hasTrop ? "active is-trail" : ""}" data-trail-monster="${t}" data-loc="${escapeHtmlLite(
-        loc.id
-      )}" data-kind="${nextKind}" title="${escapeHtmlLite(label)}">
-        <span class="trail-token-ico">${TRAIL_ICON[t]?.() || ""}</span>
-        <strong>${escapeHtmlLite(loc.name || label)}</strong>
-        <span class="trail-token-meta">${meta}</span>
-        <span class="trail-token-status">${statusTxt}</span>
-      </button>`;
-    }).join("");
-    return `
-    <div class="guide-box trail-tokens-box">
-      <p class="step-kicker" style="margin:0">${ICO.monster()} \u017Betony tropu</p>
-      <p class="lead" style="margin:0.3rem 0 0">Przy <strong>akcji tropienia</strong> wybierasz <strong>1</strong> teren potwora ze sto\u0142u. Klik = masz trop (zaczynasz walk\u0119). Doj\u015Bcie z \u017Cetonu zapisuj jako zadanie u g\xF3ry.</p>
-      <div class="trail-token-grid" role="group" aria-label="\u017Betony tropu">${buttons}</div>
-    </div>`;
-  }
-  function attrsAdjustHtml(player) {
-    ensureCombatTrack(player);
-    const a = player.attrs;
-    return `
-    <div class="guide-box resource-adjust">
-      <p class="step-kicker" style="margin:0">Planszetka \u2014 atrybuty</p>
-      <p class="lead" style="margin:0.3rem 0 0">Poziom <strong>${a.level}</strong> \xB7 tarcza <strong>${player.shield ?? a.defense}</strong> (max = obrona)</p>
-      <div class="tracker-grid" style="margin-top:0.65rem">
-        ${ATTR_KEYS.map(
-      (k) => `
-          <label>${k.label}
-            <div class="num-row">
-              <button type="button" class="btn btn-secondary" data-attr="${k.id}" data-delta="-1">\u2212</button>
-              <strong class="num-val">${a[k.id]}</strong>
-              <button type="button" class="btn btn-secondary" data-attr="${k.id}" data-delta="1">+</button>
-            </div>
-          </label>`
-    ).join("")}
-        <label>Poziom
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-attr="level" data-delta="-1">\u2212</button>
-            <strong class="num-val">${a.level}</strong>
-            <button type="button" class="btn btn-secondary" data-attr="level" data-delta="1">+</button>
-          </div>
-        </label>
-        <label>Tarcza
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-shield-delta="-1">\u2212</button>
-            <strong class="num-val">${player.shield ?? a.defense}</strong>
-            <button type="button" class="btn btn-secondary" data-shield-delta="1">+</button>
-          </div>
-        </label>
-      </div>
-    </div>`;
-  }
-  function hasTrailForMonster(player, monsterLoc) {
-    ensureCombatTrack(player);
-    if (!monsterLoc) return false;
-    const terrain = monsterLoc.terrain;
-    const slot = player.trails?.[terrain];
-    return Boolean(slot && slot.kind === "trail");
-  }
-  function monstersForTrails(board) {
-    const byTerrain = { forest: [], mountain: [], water: [] };
-    for (const [locId, m] of Object.entries(board?.monsters || {})) {
-      if (!m || !(m.count > 0)) continue;
-      const loc = locById(locId);
-      if (!loc || !byTerrain[loc.terrain]) continue;
-      byTerrain[loc.terrain].push({
-        locId,
-        loc,
-        count: m.count,
-        level: m.level || null,
-        label: m.label || null
-      });
-    }
-    return byTerrain;
-  }
-  function levelUpStatus(player) {
-    ensureCombatTrack(player);
-    const level = player.attrs.level || 1;
-    const attrs = ATTR_KEYS.map((a) => ({
-      id: a.id,
-      label: a.label,
-      value: player.attrs[a.id] || 1
-    }));
-    const allAbove = attrs.every((a) => a.value > level);
-    const can = allAbove && level < 5;
-    return {
-      level,
-      attrs,
-      can,
-      reason: can ? `Wszystkie atrybuty > poziom ${level} \u2192 podnie\u015B poziom wied\u017Amina do ${level + 1}.` : level >= 5 ? "Poziom ju\u017C na maksimum (5)." : `Awans zablokowany: potrzebujesz wszystkich atrybut\xF3w > ${level} (teraz: ${attrs.map((a) => `${a.label} ${a.value}`).join(", ")}).`
-    };
-  }
-  function fieldChangePrompt(player, loc) {
-    ensureCombatTrack(player);
-    const level = player.attrs.level || 1;
-    const actions = [];
-    const key = loc?.actionKey;
-    const freeAttr = (attrId, label) => {
-      const cur = player.attrs[attrId] || 1;
-      const ok = cur <= level && cur < 5;
-      actions.push({
-        id: `attr:${attrId}`,
-        kind: "attr",
-        attrId,
-        label: `+1 ${label}`,
-        detail: ok ? `${label} ${cur} \u2264 poziom ${level} \u2192 mo\u017Cesz podnie\u015B\u0107 do ${cur + 1}.` : cur >= 5 ? `${label} ju\u017C na V.` : `${label} ${cur} > poziom ${level} \u2014 ten darmowy trening nie dzia\u0142a.`,
-        enabled: ok,
-        defaultOn: ok
-      });
-    };
-    if (key === "schoolTrain") {
-      for (const a of ATTR_KEYS) {
-        const cur = player.attrs[a.id] || 1;
-        const target = cur + 1;
-        const cost = target;
-        const ok = cur < 5 && (player.gold || 0) >= cost;
-        actions.push({
-          id: `school:${a.id}`,
-          kind: "school",
-          attrId: a.id,
-          goldCost: cost,
-          label: `Szko\u0142a: +1 ${a.label} (\u2212${cost} z\u0142)`,
-          detail: ok ? `Zap\u0142a\u0107 ${cost} z\u0142 (poziom docelowy) \u2192 ${a.label} ${cur}\u2192${target}.` : cur >= 5 ? `${a.label} ju\u017C na V.` : `Za ma\u0142o z\u0142ota (${player.gold || 0}/${cost}) albo atrybut max.`,
-          enabled: ok,
-          defaultOn: false
-        });
-      }
-    } else if (key === "defenseLevel") freeAttr("defense", "Obrona");
-    else if (key === "attackLevel") freeAttr("attack", "Atak");
-    else if (key === "specialtyLevel") freeAttr("specialty", "Specjalno\u015B\u0107");
-    else if (key === "alchemyLevel") {
-      const ok = (player.elixirs || 0) < 4;
-      actions.push({
-        id: "elixir:1",
-        kind: "elixir",
-        label: "+1 eliksir",
-        detail: ok ? `Alchemia \u2264 poziom? Sprawd\u017A na planszy. Eliksiry: ${player.elixirs || 0}/4.` : "Masz ju\u017C 4 eliksiry (limit).",
-        enabled: ok && (player.attrs.alchemy || 1) <= level,
-        defaultOn: ok && (player.attrs.alchemy || 1) <= level
-      });
-    } else if (key === "gainElixir" || key === "cintraElixir") {
-      const ok = (player.elixirs || 0) < 4;
-      actions.push({
-        id: "elixir:1",
-        kind: "elixir",
-        label: "+1 eliksir",
-        detail: ok ? `Eliksiry: ${player.elixirs || 0}/4.` : "Limit 4 eliksiry.",
-        enabled: ok,
-        defaultOn: ok
-      });
-    } else if (key === "trailGold") {
-      actions.push({
-        id: "gold:1",
-        kind: "gold",
-        label: "+1 z\u0142oto (znak pola)",
-        detail: "We\u017A 1 z\u0142oto z banku. Opcja tropienia \u2014 osobno w \u017Cetonach tropu.",
-        enabled: true,
-        defaultOn: true
-      });
-    }
-    const lvl = levelUpStatus(player);
-    actions.push({
-      id: "level:up",
-      kind: "level",
-      label: lvl.can ? `+1 poziom wied\u017Amina (${lvl.level}\u2192${lvl.level + 1})` : "Awans poziomu",
-      detail: lvl.reason,
-      enabled: lvl.can,
-      defaultOn: lvl.can
-    });
-    return {
-      loc,
-      level,
-      attrs: { ...player.attrs },
-      gold: player.gold || 0,
-      elixirs: player.elixirs || 0,
-      actions,
-      hint: actionHintFor(loc) || ""
-    };
-  }
-  function applyFieldChange(player, actionId) {
-    ensureCombatTrack(player);
-    if (!actionId) return { ok: false, reason: "Brak akcji." };
-    if (actionId === "level:up") {
-      const st = levelUpStatus(player);
-      if (!st.can) return { ok: false, reason: st.reason };
-      player.attrs.level += 1;
-      return { ok: true };
-    }
-    if (actionId === "gold:1") {
-      player.gold = (player.gold || 0) + 1;
-      return { ok: true };
-    }
-    if (actionId === "elixir:1") {
-      if ((player.elixirs || 0) >= 4) return { ok: false, reason: "Limit 4 eliksiry." };
-      player.elixirs = (player.elixirs || 0) + 1;
-      return { ok: true };
-    }
-    if (actionId.startsWith("attr:")) {
-      const attrId = actionId.slice(5);
-      const cur = player.attrs[attrId] || 1;
-      if (cur >= 5) return { ok: false, reason: "Atrybut max." };
-      if (cur > (player.attrs.level || 1)) return { ok: false, reason: "Atrybut > poziom \u2014 darmowy trening nie dzia\u0142a." };
-      player.attrs[attrId] = cur + 1;
-      if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
-      return { ok: true };
-    }
-    if (actionId.startsWith("school:")) {
-      const attrId = actionId.slice(7);
-      const cur = player.attrs[attrId] || 1;
-      if (cur >= 5) return { ok: false, reason: "Atrybut max." };
-      const cost = cur + 1;
-      if ((player.gold || 0) < cost) return { ok: false, reason: `Brak z\u0142ota (${player.gold || 0}/${cost}).` };
-      player.gold -= cost;
-      player.attrs[attrId] = cur + 1;
-      if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
-      if (attrId === "alchemy" && (player.elixirs || 0) < 4) {
-        player.elixirs = (player.elixirs || 0) + 1;
-      }
-      return { ok: true };
-    }
-    return { ok: false, reason: "Nieznana akcja." };
-  }
-  function fieldChangeModalHtml(player, loc) {
-    const prompt = fieldChangePrompt(player, loc);
-    const a = prompt.attrs;
-    return `
-    <div class="field-modal" id="field-change-modal" role="dialog" aria-modal="true" aria-labelledby="field-modal-title">
-      <div class="field-modal-card">
-        <p class="step-kicker" style="margin:0">Po wej\u015Bciu na pole</p>
-        <h2 id="field-modal-title" style="margin:0.25rem 0 0.4rem">${escapeHtmlLite(loc?.name || "?")}${typeof loc?.number === "number" ? ` (#${loc.number})` : ""}</h2>
-        <p class="lead" style="margin:0">Teraz: poziom <strong>${prompt.level}</strong> \xB7 atak ${a.attack} \xB7 obrona ${a.defense} \xB7 alchemia ${a.alchemy} \xB7 specjalno\u015B\u0107 ${a.specialty} \xB7 z\u0142oto ${prompt.gold} \xB7 eliksiry ${prompt.elixirs}</p>
-        ${prompt.hint ? `<p class="note" style="margin:0.45rem 0 0"><strong>Znak:</strong> ${escapeHtmlLite(prompt.hint)}</p>` : ""}
-        <p class="tip" style="margin:0.65rem 0 0.35rem"><strong>Zaznacz, co zmieniasz na planszetce</strong>, potem Potwierd\u017A.</p>
-        <div class="field-modal-actions">
-          ${prompt.actions.map(
-      (act) => `
-            <label class="field-modal-row ${act.enabled ? "" : "is-disabled"}">
-              <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${act.enabled && act.defaultOn ? "checked" : ""} ${act.enabled ? "" : "disabled"} />
-              <span>
-                <strong>${escapeHtmlLite(act.label)}</strong>
-                <span class="note" style="display:block;margin:0.15rem 0 0">${escapeHtmlLite(act.detail)}</span>
-              </span>
-            </label>`
-    ).join("")}
-        </div>
-        <p class="note" style="margin:0.65rem 0 0"><strong>Poziom:</strong> awansujesz, gdy <em>wszystkie</em> atrybuty s\u0105 wy\u017Csze ni\u017C aktualny poziom wied\u017Amina (potem +1 poziom).</p>
-        <div class="actions" style="margin-top:0.85rem">
-          <button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierd\u017A i dalej</button>
-        </div>
-      </div>
-    </div>
-  `;
-  }
-  function escapeHtmlLite(s) {
-    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  // js/start-resources-screen.js
-  var RES_OPTS = { cardHeight: 140, coinSize: 56 };
-  function schoolById(id) {
-    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
-  }
-  function schoolArtSrc(id) {
-    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
-  }
-  function dealItemHtml(player, index, playerCount) {
-    const res = startResourcesFor(playerCount, index);
-    const sid = player.schoolId || SCHOOLS[0].id;
-    const school = schoolById(sid);
-    return `
-    <li class="deal-item order-item" data-idx="${index}">
-      <span class="order-pos">${index + 1}</span>
-      <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" aria-hidden="true">
-        <img class="school-art school-art--${sid}" src="${schoolArtSrc(sid)}" alt="" width="72" height="72" decoding="async" />
-      </span>
-      <strong class="order-name">${escapeHtmlLite(player.name)}</strong>
-      <span class="order-school">${escapeHtmlLite(school.short)}</span>
-      ${orderStartResourcesHtml(res.cards, res.gold, RES_OPTS)}
-    </li>`;
-  }
-  function startResourcesDealIntro(solo) {
-    if (solo) {
-      return {
-        title: "Dobierz karty i z\u0142oto",
-        lead: "We\u017A podane poni\u017Cej karty z talii akcji oraz z\u0142oto z banku i u\u0142\xF3\u017C je na planszecie."
-      };
-    }
-    return {
-      title: "Dobierz karty i z\u0142oto",
-      lead: ""
-    };
-  }
-  function startResourcesDealListHtml({ roster, playerCount }) {
-    const list = roster || [];
-    return `
-    <ul class="deal-list order-list" data-count="${list.length}" style="--order-cols:${list.length}">
-      ${list.map((p, i) => dealItemHtml(p, i, playerCount)).join("")}
-    </ul>`;
-  }
-
-  // js/screen-transition.js
-  var FLOW_DURATION_MS = 380;
-  function motionEnabled() {
-    return typeof window.matchMedia !== "function" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-  function viewTransitionsSupported() {
-    return typeof document.startViewTransition === "function";
-  }
-  function legacyPanelLeaveThen(next) {
-    const appEl2 = document.getElementById("app");
-    const panel = appEl2?.querySelector(".panel");
-    if (!panel || !motionEnabled()) {
-      next();
-      return Promise.resolve();
-    }
-    if (panel.classList.contains("is-leaving")) {
-      return new Promise((resolve) => {
-        window.setTimeout(() => {
-          next();
-          resolve();
-        }, FLOW_DURATION_MS + 30);
-      });
-    }
-    panel.classList.add("is-leaving");
-    return new Promise((resolve) => {
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        panel.removeEventListener("animationend", onEnd);
-        next();
-        resolve();
-      };
-      const onEnd = (event) => {
-        if (event.target === panel) finish();
-      };
-      panel.addEventListener("animationend", onEnd);
-      window.setTimeout(finish, FLOW_DURATION_MS + 40);
-    });
-  }
-  function markPanelEntering() {
-    if (viewTransitionsSupported() || !motionEnabled()) return;
-    const appEl2 = document.getElementById("app");
-    const panel = appEl2?.querySelector(".panel");
-    if (!panel) return;
-    panel.classList.remove("is-leaving");
-    panel.classList.add("is-entering");
-    const done = () => {
-      panel.classList.remove("is-entering");
-      panel.removeEventListener("animationend", onEnd);
-    };
-    const onEnd = (event) => {
-      if (event.target === panel) done();
-    };
-    panel.addEventListener("animationend", onEnd);
-    window.setTimeout(done, FLOW_DURATION_MS + 50);
-  }
-  function runScreenTransition(update, { direction = "forward" } = {}) {
-    const root = document.documentElement;
-    if (!motionEnabled()) {
-      update();
-      return Promise.resolve();
-    }
-    root.dataset.vtDir = direction;
-    if (viewTransitionsSupported()) {
-      try {
-        const vt = document.startViewTransition(() => {
-          update();
-        });
-        return vt.finished.catch(() => {
-        }).finally(() => {
-          delete root.dataset.vtDir;
-        });
-      } catch {
-        delete root.dataset.vtDir;
-      }
-    }
-    return legacyPanelLeaveThen(() => {
-      update();
-      markPanelEntering();
-      delete root.dataset.vtDir;
-    });
-  }
-
-  // js/map-setup-pawns.js
-  function schoolById2(id) {
-    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
-  }
-  function mapPawnsPrepCopy() {
-    return {
-      title: "\u017Betony i figurki na mapie",
-      lead: "Po\u0142\xF3\u017C \u017Ceton szko\u0142y na polu <strong>0</strong> toru reputacji (lewy dolny r\xF3g mapy). Figurki wied\u017Amin\xF3w ustaw na obszarach startowych szk\xF3\u0142 \u2014 jak na podgl\u0105dzie."
-    };
-  }
-  function mapPawnsRosterHintHtml(roster) {
-    return (roster || []).map((p, i) => {
-      const sid = p.schoolId || SCHOOLS[0].id;
-      const school = schoolById2(sid);
-      const start = locById(schoolStartId(sid));
-      const where = start?.name || "\u2014";
-      return `<li><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong> \xB7 ${escapeHtmlLite(school.short)} \u2192 ${escapeHtmlLite(where)}</li>`;
-    }).join("");
-  }
-  function mapPawnsPrepPanelHtml({ roster }) {
-    const sc = mapPawnsPrepCopy();
-    const list = mapPawnsRosterHintHtml(roster);
-    return `
-    <div class="map-pawns-prep-caption player-board-prep-panel">
-      <h2 class="player-board-prep-panel__title">${sc.title}</h2>
-      <p class="player-board-prep-panel__body">${sc.lead}</p>
-      ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
-    </div>`;
+  function schoolRepTokenFallbackSrc() {
+    return REP_TOKEN_FALLBACK;
   }
 
   // js/guide.js
@@ -2984,11 +1729,11 @@
     </div>
   `;
   }
-  function exploreGuideHtml(loc, isSolo2) {
+  function exploreGuideHtml(loc, isSolo3) {
     const locBlock = loc ? locationActionGuideHtml(loc, {
       heading: "Znaki na Twoim polu (przypomnienie \u2014 to by\u0142a faza I)"
     }) : `<p class="note">Nie masz ustawionej lokacji \u2014 ustaw j\u0105 na Stole, \u017Ceby zobaczy\u0107 znaki pola.</p>`;
-    const phase2 = isSolo2 ? `
+    const phase2 = isSolo3 ? `
       <ol class="checklist">
         <li>Wybierz tali\u0119: <strong>miasto</strong> albo <strong>dzikie ost\u0119py</strong>.</li>
         <li>Dobierz kart\u0119 sam.</li>
@@ -3013,7 +1758,7 @@
     ${locBlock}
   `;
   }
-  function nowDoingGuideHtml(player, { isSolo: isSolo2 = false } = {}) {
+  function nowDoingGuideHtml(player, { isSolo: isSolo3 = false } = {}) {
     const loc = player?.locationId ? locById(player.locationId) : null;
     const now = player?.nowDoing || "czekam";
     if (now === "faza1") {
@@ -3035,7 +1780,7 @@
       </div>`;
     }
     if (now === "eksploracja") {
-      return `<div class="guide-inline">${exploreGuideHtml(loc, isSolo2)}</div>`;
+      return `<div class="guide-inline">${exploreGuideHtml(loc, isSolo3)}</div>`;
     }
     if (now === "walka") {
       return `<div class="guide-inline"><p class="tip">Id\u017A do zak\u0142adki <strong>Tura \u2192 Faza II \u2192 Walka</strong> \u2014 tam jest rozpisane krok po kroku (tarcza \u2260 \u015Bmier\u0107).</p></div>`;
@@ -3281,6 +2026,57 @@
   function queryMapSlot(root, mapSlot) {
     if (!root || !mapSlot) return null;
     return root.querySelector(`[data-map-slot="${mapSlot}"]`);
+  }
+
+  // js/school-action-deck-prep.js
+  var ACTION_CARD_ASPECT_W = 769;
+  var ACTION_CARD_ASPECT_H = 1175;
+  var ACTION_DECK_ASSET_V = "10";
+  var COMMON_ACTION_DECK_BACK_SRC = "./img/cards/action/common-back.png";
+  var COMMON_ACTION_DECK_CARD_COUNT = 90;
+  var COMMON_ACTION_DECK_STACK_SIZE = 7;
+  var COMMON_ACTION_DECK_ASSET_V = "3";
+  var ACTION_DECK_SLOT = {
+    leftFrac: 0,
+    topFrac: 0.19,
+    widthFrac: 0.135,
+    heightFrac: 0.6
+  };
+  var ACTION_DECK_BOARD_WIDTH_FRAC = 0.62;
+  var ACTION_DECK_CARDS_SHIFT_LEFT_FRAC = 0.11;
+  var ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC = 0.5;
+  var ACTION_DECK_CARDS_SHIFT_DOWN_FRAC = 0.022;
+  var ACTION_DECK_CARD_BOARD_HEIGHT_FRAC = 0.8;
+  var ACTION_DECK_HINT_GAP_PX = 6;
+  var ACTION_DECK_HINT_EXTRA_GAP_CARD_W_FRAC = 0.48;
+  var GUIDE_ACTION_DECK_CARDS = [1, 2, 3, 4, 5, 6, 7].map(
+    (n) => `./img/cards/action/niedzwiedz/card-0${n}.png`
+  );
+  var GUIDE_ACTION_DECK_LOGO = "./img/cards/action/niedzwiedz/logo.png";
+  var ACTION_DECK_POOL_SIZE = 10;
+  function guideActionDeckShuffleSrcs(poolSize = ACTION_DECK_POOL_SIZE) {
+    const back = schoolActionDeckBackSrc("niedzwiedz");
+    return Array.from({ length: poolSize }, () => back);
+  }
+  function guideActionDeckFallbackSrc() {
+    return schoolActionDeckBackSrc("niedzwiedz");
+  }
+  function guideActionDeckLogoHintSrc() {
+    return GUIDE_ACTION_DECK_LOGO;
+  }
+  function guideActionDeckHintCardSrc() {
+    return GUIDE_ACTION_DECK_CARDS[0];
+  }
+  function schoolActionDeckBackSrc(schoolId) {
+    const id = canonicalSchoolId(schoolId);
+    return `./img/cards/action/${id}-back.png`;
+  }
+  function schoolActionDeckPrepScenario() {
+    return {
+      poolSize: ACTION_DECK_POOL_SIZE,
+      title: "Talia startowa",
+      instruction: "Potasuj 10 kart akcji ze znakiem szko\u0142y (prawy g\xF3rny r\xF3g). U\u0142\xF3\u017C zakryt\u0105 tali\u0119 w wyci\u0119ciu z lewej strony planszetki."
+    };
   }
 
   // js/map/card-field-spec.js
@@ -3847,7 +2643,7 @@
     if (lv === "I") return "II";
     return "III";
   }
-  function monsterFightOutcomePlan({ kind, isSolo: isSolo2, loc, monster }) {
+  function monsterFightOutcomePlan({ kind, isSolo: isSolo3, loc, monster }) {
     const level = normalizeMonsterLevel(monster?.level);
     const terrain = loc?.terrain || null;
     const terrainLabel = terrain ? TERRAIN[terrain]?.label || terrain : "?";
@@ -3888,7 +2684,7 @@
         )}</strong> \u2014 dobierz \u017Ceton obszaru tego terenu i wpisz jego numer poni\u017Cej.`
       };
     }
-    if (isSolo2) {
+    if (isSolo3) {
       return {
         kind,
         removeMonster: true,
@@ -4294,7 +3090,7 @@
       selectedCostId: mp.costId || null
     });
   }
-  function playerTrackerHtml(roster, { schoolById: schoolById4, activeIndex, START_RESOURCES: START_RESOURCES2, players, isSolo: isSolo2 }) {
+  function playerTrackerHtml(roster, { schoolById: schoolById4, activeIndex, START_RESOURCES: START_RESOURCES2, players, isSolo: isSolo3 }) {
     return roster.map((p, i) => {
       const school = schoolById4(p.schoolId);
       const iconFn = SCHOOL_ICON[p.schoolId] || ICO.specialty;
@@ -4304,7 +3100,7 @@
       const afterFat = handAfterFatigue(p.cards || 0, nextRep);
       const draw = phase3DrawHint(p.cards || 0);
       const start = START_RESOURCES2[players]?.[i] || { cards: 5, gold: 3 };
-      const guide = nowDoingGuideHtml(p, { isSolo: !!isSolo2 });
+      const guide = nowDoingGuideHtml(p, { isSolo: !!isSolo3 });
       return `
         <article class="tracker-card ${i === activeIndex ? "tracker-active" : ""}" data-track="${i}">
           <header>
@@ -4402,6 +3198,1503 @@
         </article>
       `;
     }).join("");
+  }
+
+  // js/player-state.js
+  var ATTR_KEYS = [
+    { id: "attack", label: "Atak" },
+    { id: "defense", label: "Obrona" },
+    { id: "alchemy", label: "Alchemia" },
+    { id: "specialty", label: "Specjalno\u015B\u0107" }
+  ];
+  var TRAIL_TERRAINS = ["forest", "mountain", "water"];
+  function ensureCombatTrack(p) {
+    if (!p.attrs || typeof p.attrs !== "object") {
+      p.attrs = { attack: 1, defense: 1, alchemy: 1, specialty: 1, level: 1 };
+    }
+    for (const k of ["attack", "defense", "alchemy", "specialty", "level"]) {
+      if (typeof p.attrs[k] !== "number") p.attrs[k] = 1;
+      p.attrs[k] = Math.max(1, Math.min(5, p.attrs[k]));
+    }
+    if (typeof p.shield !== "number") p.shield = p.attrs.defense;
+    if (!Array.isArray(p.attrTrophies)) p.attrTrophies = [];
+    if (!Array.isArray(p.quests)) p.quests = [];
+    if (!p.trails || typeof p.trails !== "object") {
+      p.trails = { forest: null, mountain: null, water: null };
+    }
+    for (const t of TRAIL_TERRAINS) {
+      if (p.trails[t] === void 0) p.trails[t] = null;
+      const slot = p.trails[t];
+      if (slot && slot.kind === "quest") {
+        const loc = slot.locId ? locById(slot.locId) : null;
+        const label = TERRAIN[t]?.label || t;
+        const already = p.quests.some(
+          (q) => q.locationId === slot.locId && String(q.title || "").includes("tropienia")
+        );
+        if (slot.locId && !already) {
+          p.quests.push({
+            id: `q-trail-${t}-${slot.locId}`,
+            title: `Zadanie tropienia (${label})`,
+            locationId: slot.locId,
+            eventCard: "",
+            note: loc ? `Wejd\u017A na ${loc.name}: zbierz z\u0142oto z \u017Cetonu i odwr\xF3\u0107 \u2192 \u017Ceton tropu.` : "Wejd\u017A na nazw\u0119 z \u017Cetonu: zbierz z\u0142oto i odwr\xF3\u0107 \u2192 \u017Ceton tropu."
+          });
+        }
+        p.trails[t] = null;
+      }
+    }
+    if (typeof p.resourcesApplied !== "boolean") p.resourcesApplied = false;
+    return p;
+  }
+  function applyStartResources(roster, players, { force = false } = {}) {
+    const n = players;
+    (roster || []).forEach((p, i) => {
+      ensureCombatTrack(p);
+      const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
+      if (force || !p.resourcesApplied) {
+        p.cards = start.cards;
+        p.gold = start.gold;
+        p.resourcesApplied = true;
+      }
+    });
+  }
+  function startResourcesFor(players, index) {
+    return START_RESOURCES[players]?.[index] || { cards: 5, gold: 3 };
+  }
+  function meditationStatus(player, { isSolo: isSolo3 = false } = {}) {
+    ensureCombatTrack(player);
+    const readyAttrs = ATTR_KEYS.filter((a) => (player.attrs[a.id] || 1) >= 5).map((a) => a.id);
+    const owned = new Set(player.attrTrophies || []);
+    const available = readyAttrs.filter((id) => !owned.has(id));
+    const can = available.length > 0;
+    return {
+      can,
+      readyAttrs,
+      available,
+      owned: [...owned],
+      reason: can ? `Mo\u017Cesz medytowa\u0107: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V.` : readyAttrs.length ? "Masz atrybut na V, ale to trofeum ju\u017C masz \u2014 medytacja zablokowana." : "Medytacja zablokowana: \u017Caden atrybut nie jest na poziomie V.",
+      soloNote: isSolo3 ? "Solo: we\u017A odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora." : "Multi: trofeum ze stosu atrybut\xF3w. 4. reputacja z medytacji nie ko\u0144czy gry."
+    };
+  }
+  function phase2FightOptions(player, { board, roster = [], isSolo: isSolo3 = false } = {}) {
+    const locId = player?.locationId || null;
+    const m = locId ? board?.monsters?.[locId] : null;
+    const canMonster = Boolean(locId && m && m.count > 0);
+    const others = (roster || []).filter(
+      (r) => r && r !== player && r.locationId && locId && r.locationId === locId
+    );
+    const canWitcher = !isSolo3 && others.length > 0;
+    const can = canMonster || canWitcher;
+    let reason;
+    if (!locId) {
+      reason = "Walka zablokowana: brak lokacji (wybierz szko\u0142\u0119 w Graczach).";
+    } else if (canMonster && canWitcher) {
+      reason = `Mo\u017Cesz walczy\u0107 z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
+    } else if (canMonster) {
+      reason = "Na Twoim polu stoi potw\xF3r \u2014 walka opcjonalna (mo\u017Cesz te\u017C medytowa\u0107 / eksplorowa\u0107).";
+    } else if (canWitcher) {
+      reason = `Brak potwora na polu. Mo\u017Cesz walczy\u0107 z: ${others.map((o) => o.name).join(", ")}.`;
+    } else {
+      reason = "Walka zablokowana: na tym polu nie ma potwora (oznacz go na mapie, je\u015Bli stoi na stole).";
+    }
+    return {
+      can,
+      canMonster,
+      canWitcher,
+      others,
+      monster: canMonster ? m : null,
+      reason
+    };
+  }
+  var TRAIL_ICON = {
+    forest: () => ICO.forest(),
+    mountain: () => ICO.mountain(),
+    water: () => ICO.water()
+  };
+  function trailsHtml(player, { editable = false, board = null } = {}) {
+    ensureCombatTrack(player);
+    const monsters = monstersForTrails(board);
+    if (!editable) {
+      const rows = TRAIL_TERRAINS.map((t) => {
+        const slot = player.trails[t];
+        const label = TERRAIN[t]?.label || t;
+        const loc = slot?.locId ? locById(slot.locId) : null;
+        const status = slot?.kind === "trail" ? `trop${loc ? ` \xB7 ${loc.name}` : ""}` : "brak";
+        return `<li>${TRAIL_ICON[t]?.() || ""} <strong>${label}:</strong> ${status}</li>`;
+      }).join("");
+      return `
+      <div class="guide-box">
+        <p class="step-kicker" style="margin:0">${ICO.monster()} \u017Betony tropu</p>
+        <ul class="checklist">${rows}</ul>
+      </div>`;
+    }
+    const buttons = TRAIL_TERRAINS.map((t) => {
+      const label = TERRAIN[t]?.label || t;
+      const opts = monsters[t] || [];
+      const slot = player.trails[t];
+      const primary = opts[0] || null;
+      if (!primary?.loc) {
+        return `
+        <button type="button" class="trail-token-btn is-empty" disabled data-trail-terrain="${t}" title="Brak potwora na tym terenie">
+          <span class="trail-token-ico">${TRAIL_ICON[t]?.() || ""}</span>
+          <strong>${escapeHtmlLite(label)}</strong>
+          <span class="trail-token-meta">niedost\u0119pne</span>
+          <span class="trail-token-status">ustaw potwora w panelu</span>
+        </button>`;
+      }
+      const loc = primary.loc;
+      const hasTrop = slot?.kind === "trail";
+      const nextKind = hasTrop ? "clear" : "trail";
+      const statusTxt = hasTrop ? "trop \xB7 klik \u2192 wyczy\u015B\u0107" : "klik \u2192 we\u017A trop";
+      const meta = primary.level != null && primary.level !== "" ? `poz. ${escapeHtmlLite(String(primary.level))}` : escapeHtmlLite(label);
+      return `
+      <button type="button" class="trail-token-btn ${hasTrop ? "active is-trail" : ""}" data-trail-monster="${t}" data-loc="${escapeHtmlLite(
+        loc.id
+      )}" data-kind="${nextKind}" title="${escapeHtmlLite(label)}">
+        <span class="trail-token-ico">${TRAIL_ICON[t]?.() || ""}</span>
+        <strong>${escapeHtmlLite(loc.name || label)}</strong>
+        <span class="trail-token-meta">${meta}</span>
+        <span class="trail-token-status">${statusTxt}</span>
+      </button>`;
+    }).join("");
+    return `
+    <div class="guide-box trail-tokens-box">
+      <p class="step-kicker" style="margin:0">${ICO.monster()} \u017Betony tropu</p>
+      <p class="lead" style="margin:0.3rem 0 0">Przy <strong>akcji tropienia</strong> wybierasz <strong>1</strong> teren potwora ze sto\u0142u. Klik = masz trop (zaczynasz walk\u0119). Doj\u015Bcie z \u017Cetonu zapisuj jako zadanie u g\xF3ry.</p>
+      <div class="trail-token-grid" role="group" aria-label="\u017Betony tropu">${buttons}</div>
+    </div>`;
+  }
+  function attrsAdjustHtml(player) {
+    ensureCombatTrack(player);
+    const a = player.attrs;
+    return `
+    <div class="guide-box resource-adjust">
+      <p class="step-kicker" style="margin:0">Planszetka \u2014 atrybuty</p>
+      <p class="lead" style="margin:0.3rem 0 0">Poziom <strong>${a.level}</strong> \xB7 tarcza <strong>${player.shield ?? a.defense}</strong> (max = obrona)</p>
+      <div class="tracker-grid" style="margin-top:0.65rem">
+        ${ATTR_KEYS.map(
+      (k) => `
+          <label>${k.label}
+            <div class="num-row">
+              <button type="button" class="btn btn-secondary" data-attr="${k.id}" data-delta="-1">\u2212</button>
+              <strong class="num-val">${a[k.id]}</strong>
+              <button type="button" class="btn btn-secondary" data-attr="${k.id}" data-delta="1">+</button>
+            </div>
+          </label>`
+    ).join("")}
+        <label>Poziom
+          <div class="num-row">
+            <button type="button" class="btn btn-secondary" data-attr="level" data-delta="-1">\u2212</button>
+            <strong class="num-val">${a.level}</strong>
+            <button type="button" class="btn btn-secondary" data-attr="level" data-delta="1">+</button>
+          </div>
+        </label>
+        <label>Tarcza
+          <div class="num-row">
+            <button type="button" class="btn btn-secondary" data-shield-delta="-1">\u2212</button>
+            <strong class="num-val">${player.shield ?? a.defense}</strong>
+            <button type="button" class="btn btn-secondary" data-shield-delta="1">+</button>
+          </div>
+        </label>
+      </div>
+    </div>`;
+  }
+  function hasTrailForMonster(player, monsterLoc) {
+    ensureCombatTrack(player);
+    if (!monsterLoc) return false;
+    const terrain = monsterLoc.terrain;
+    const slot = player.trails?.[terrain];
+    return Boolean(slot && slot.kind === "trail");
+  }
+  function monstersForTrails(board) {
+    const byTerrain = { forest: [], mountain: [], water: [] };
+    for (const [locId, m] of Object.entries(board?.monsters || {})) {
+      if (!m || !(m.count > 0)) continue;
+      const loc = locById(locId);
+      if (!loc || !byTerrain[loc.terrain]) continue;
+      byTerrain[loc.terrain].push({
+        locId,
+        loc,
+        count: m.count,
+        level: m.level || null,
+        label: m.label || null
+      });
+    }
+    return byTerrain;
+  }
+  function levelUpStatus(player) {
+    ensureCombatTrack(player);
+    const level = player.attrs.level || 1;
+    const attrs = ATTR_KEYS.map((a) => ({
+      id: a.id,
+      label: a.label,
+      value: player.attrs[a.id] || 1
+    }));
+    const allAbove = attrs.every((a) => a.value > level);
+    const can = allAbove && level < 5;
+    return {
+      level,
+      attrs,
+      can,
+      reason: can ? `Wszystkie atrybuty > poziom ${level} \u2192 podnie\u015B poziom wied\u017Amina do ${level + 1}.` : level >= 5 ? "Poziom ju\u017C na maksimum (5)." : `Awans zablokowany: potrzebujesz wszystkich atrybut\xF3w > ${level} (teraz: ${attrs.map((a) => `${a.label} ${a.value}`).join(", ")}).`
+    };
+  }
+  function fieldChangePrompt(player, loc) {
+    ensureCombatTrack(player);
+    const level = player.attrs.level || 1;
+    const actions = [];
+    const key = loc?.actionKey;
+    const freeAttr = (attrId, label) => {
+      const cur = player.attrs[attrId] || 1;
+      const ok = cur <= level && cur < 5;
+      actions.push({
+        id: `attr:${attrId}`,
+        kind: "attr",
+        attrId,
+        label: `+1 ${label}`,
+        detail: ok ? `${label} ${cur} \u2264 poziom ${level} \u2192 mo\u017Cesz podnie\u015B\u0107 do ${cur + 1}.` : cur >= 5 ? `${label} ju\u017C na V.` : `${label} ${cur} > poziom ${level} \u2014 ten darmowy trening nie dzia\u0142a.`,
+        enabled: ok,
+        defaultOn: ok
+      });
+    };
+    if (key === "schoolTrain") {
+      for (const a of ATTR_KEYS) {
+        const cur = player.attrs[a.id] || 1;
+        const target = cur + 1;
+        const cost = target;
+        const ok = cur < 5 && (player.gold || 0) >= cost;
+        actions.push({
+          id: `school:${a.id}`,
+          kind: "school",
+          attrId: a.id,
+          goldCost: cost,
+          label: `Szko\u0142a: +1 ${a.label} (\u2212${cost} z\u0142)`,
+          detail: ok ? `Zap\u0142a\u0107 ${cost} z\u0142 (poziom docelowy) \u2192 ${a.label} ${cur}\u2192${target}.` : cur >= 5 ? `${a.label} ju\u017C na V.` : `Za ma\u0142o z\u0142ota (${player.gold || 0}/${cost}) albo atrybut max.`,
+          enabled: ok,
+          defaultOn: false
+        });
+      }
+    } else if (key === "defenseLevel") freeAttr("defense", "Obrona");
+    else if (key === "attackLevel") freeAttr("attack", "Atak");
+    else if (key === "specialtyLevel") freeAttr("specialty", "Specjalno\u015B\u0107");
+    else if (key === "alchemyLevel") {
+      const ok = (player.elixirs || 0) < 4;
+      actions.push({
+        id: "elixir:1",
+        kind: "elixir",
+        label: "+1 eliksir",
+        detail: ok ? `Alchemia \u2264 poziom? Sprawd\u017A na planszy. Eliksiry: ${player.elixirs || 0}/4.` : "Masz ju\u017C 4 eliksiry (limit).",
+        enabled: ok && (player.attrs.alchemy || 1) <= level,
+        defaultOn: ok && (player.attrs.alchemy || 1) <= level
+      });
+    } else if (key === "gainElixir" || key === "cintraElixir") {
+      const ok = (player.elixirs || 0) < 4;
+      actions.push({
+        id: "elixir:1",
+        kind: "elixir",
+        label: "+1 eliksir",
+        detail: ok ? `Eliksiry: ${player.elixirs || 0}/4.` : "Limit 4 eliksiry.",
+        enabled: ok,
+        defaultOn: ok
+      });
+    } else if (key === "trailGold") {
+      actions.push({
+        id: "gold:1",
+        kind: "gold",
+        label: "+1 z\u0142oto (znak pola)",
+        detail: "We\u017A 1 z\u0142oto z banku. Opcja tropienia \u2014 osobno w \u017Cetonach tropu.",
+        enabled: true,
+        defaultOn: true
+      });
+    }
+    const lvl = levelUpStatus(player);
+    actions.push({
+      id: "level:up",
+      kind: "level",
+      label: lvl.can ? `+1 poziom wied\u017Amina (${lvl.level}\u2192${lvl.level + 1})` : "Awans poziomu",
+      detail: lvl.reason,
+      enabled: lvl.can,
+      defaultOn: lvl.can
+    });
+    return {
+      loc,
+      level,
+      attrs: { ...player.attrs },
+      gold: player.gold || 0,
+      elixirs: player.elixirs || 0,
+      actions,
+      hint: actionHintFor(loc) || ""
+    };
+  }
+  function applyFieldChange(player, actionId) {
+    ensureCombatTrack(player);
+    if (!actionId) return { ok: false, reason: "Brak akcji." };
+    if (actionId === "level:up") {
+      const st = levelUpStatus(player);
+      if (!st.can) return { ok: false, reason: st.reason };
+      player.attrs.level += 1;
+      return { ok: true };
+    }
+    if (actionId === "gold:1") {
+      player.gold = (player.gold || 0) + 1;
+      return { ok: true };
+    }
+    if (actionId === "elixir:1") {
+      if ((player.elixirs || 0) >= 4) return { ok: false, reason: "Limit 4 eliksiry." };
+      player.elixirs = (player.elixirs || 0) + 1;
+      return { ok: true };
+    }
+    if (actionId.startsWith("attr:")) {
+      const attrId = actionId.slice(5);
+      const cur = player.attrs[attrId] || 1;
+      if (cur >= 5) return { ok: false, reason: "Atrybut max." };
+      if (cur > (player.attrs.level || 1)) return { ok: false, reason: "Atrybut > poziom \u2014 darmowy trening nie dzia\u0142a." };
+      player.attrs[attrId] = cur + 1;
+      if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
+      return { ok: true };
+    }
+    if (actionId.startsWith("school:")) {
+      const attrId = actionId.slice(7);
+      const cur = player.attrs[attrId] || 1;
+      if (cur >= 5) return { ok: false, reason: "Atrybut max." };
+      const cost = cur + 1;
+      if ((player.gold || 0) < cost) return { ok: false, reason: `Brak z\u0142ota (${player.gold || 0}/${cost}).` };
+      player.gold -= cost;
+      player.attrs[attrId] = cur + 1;
+      if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
+      if (attrId === "alchemy" && (player.elixirs || 0) < 4) {
+        player.elixirs = (player.elixirs || 0) + 1;
+      }
+      return { ok: true };
+    }
+    return { ok: false, reason: "Nieznana akcja." };
+  }
+  function fieldChangeModalHtml(player, loc) {
+    const prompt = fieldChangePrompt(player, loc);
+    const a = prompt.attrs;
+    return `
+    <div class="field-modal" id="field-change-modal" role="dialog" aria-modal="true" aria-labelledby="field-modal-title">
+      <div class="field-modal-card">
+        <p class="step-kicker" style="margin:0">Po wej\u015Bciu na pole</p>
+        <h2 id="field-modal-title" style="margin:0.25rem 0 0.4rem">${escapeHtmlLite(loc?.name || "?")}${typeof loc?.number === "number" ? ` (#${loc.number})` : ""}</h2>
+        <p class="lead" style="margin:0">Teraz: poziom <strong>${prompt.level}</strong> \xB7 atak ${a.attack} \xB7 obrona ${a.defense} \xB7 alchemia ${a.alchemy} \xB7 specjalno\u015B\u0107 ${a.specialty} \xB7 z\u0142oto ${prompt.gold} \xB7 eliksiry ${prompt.elixirs}</p>
+        ${prompt.hint ? `<p class="note" style="margin:0.45rem 0 0"><strong>Znak:</strong> ${escapeHtmlLite(prompt.hint)}</p>` : ""}
+        <p class="tip" style="margin:0.65rem 0 0.35rem"><strong>Zaznacz, co zmieniasz na planszetce</strong>, potem Potwierd\u017A.</p>
+        <div class="field-modal-actions">
+          ${prompt.actions.map(
+      (act) => `
+            <label class="field-modal-row ${act.enabled ? "" : "is-disabled"}">
+              <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${act.enabled && act.defaultOn ? "checked" : ""} ${act.enabled ? "" : "disabled"} />
+              <span>
+                <strong>${escapeHtmlLite(act.label)}</strong>
+                <span class="note" style="display:block;margin:0.15rem 0 0">${escapeHtmlLite(act.detail)}</span>
+              </span>
+            </label>`
+    ).join("")}
+        </div>
+        <p class="note" style="margin:0.65rem 0 0"><strong>Poziom:</strong> awansujesz, gdy <em>wszystkie</em> atrybuty s\u0105 wy\u017Csze ni\u017C aktualny poziom wied\u017Amina (potem +1 poziom).</p>
+        <div class="actions" style="margin-top:0.85rem">
+          <button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierd\u017A i dalej</button>
+        </div>
+      </div>
+    </div>
+  `;
+  }
+  function escapeHtmlLite(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // js/views/splash-home.js
+  var appEl;
+  var applySchoolStarts;
+  var applyUiScale;
+  var continueAdventure;
+  var continueSummaryParts;
+  var ensureRoster;
+  var escapeAttr;
+  var escapeHtml3;
+  var go;
+  var goBack;
+  var hasContinueSave;
+  var isSolo;
+  var loadUiScale;
+  var render;
+  var saveState;
+  var schoolArtSrc;
+  var setPlayers;
+  var shell;
+  var splashSchoolMedallionsHtml;
+  var startNewAdventure;
+  var state;
+  function registerViewContext(ctx) {
+    ({ appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml: escapeHtml3, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state } = ctx);
+  }
+  function renderSplash() {
+    const canContinue = hasContinueSave();
+    const summary = continueSummaryParts();
+    const scale = loadUiScale();
+    appEl.innerHTML = `
+    <div class="splash-screen">
+      <header class="splash-chrome">
+        <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
+          ${[
+      ["sm", "A\u2212", "Mniejszy"],
+      ["md", "A", "Domy\u015Blny"],
+      ["lg", "A+", "Wi\u0119kszy"]
+    ].map(
+      ([id, label, title]) => `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
+    ).join("")}
+        </div>
+      </header>
+
+      <section class="splash-stage" aria-label="Ekran tytu\u0142owy">
+        <p class="splash-kicker">Pomocnik przy stole</p>
+        <h1 class="splash-brand">Wied\u017Amin<span>Stary \u015Awiat</span></h1>
+        <div class="splash-rule" aria-hidden="true"></div>
+        ${splashSchoolMedallionsHtml()}
+
+        <div class="splash-paths">
+          <button type="button" class="splash-path splash-path-new" id="new-adventure">
+            <span class="splash-path-kicker">Nowa \u015Bcie\u017Cka</span>
+            <strong>Rozpocznij now\u0105 przygod\u0119</strong>
+          </button>
+
+          <button type="button" class="splash-path splash-path-continue" id="continue-adventure" ${canContinue ? "" : "disabled"}>
+            <span class="splash-path-kicker">Zapisana historia</span>
+            <strong>Kontynuuj histori\u0119</strong>
+            ${summary ? `<span class="splash-path-meta"><b>${escapeHtml3(summary.who)}</b>${escapeHtml3(summary.bits)}</span>` : ""}
+          </button>
+        </div>
+      </section>
+
+      <p class="footer-note">Fanowski przewodnik</p>
+    </div>
+  `;
+    appEl.querySelectorAll("[data-ui-scale]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyUiScale(btn.getAttribute("data-ui-scale"));
+        render();
+      });
+    });
+    appEl.querySelector("#new-adventure").addEventListener("click", () => startNewAdventure());
+    appEl.querySelector("#continue-adventure")?.addEventListener("click", () => continueAdventure());
+  }
+  function renderHome() {
+    const options = [
+      { n: 1, title: "Solo" },
+      { n: 2, title: "Duet" },
+      { n: 3, title: "Tr\xF3jka" },
+      { n: 4, title: "Czw\xF3rka" },
+      { n: 5, title: "Pi\u0105tka" }
+    ];
+    shell(`
+    <section class="panel home-hero">
+      <div class="home-hero-stack">
+        <header class="home-hero-head">
+          <h1>Prowadz\u0119 Ci\u0119 przez gr\u0119</h1>
+        </header>
+        <div class="home-hero-rule" aria-hidden="true"></div>
+        <h3 class="home-section-title" id="player-count-label">Ile os\xF3b gra?</h3>
+        <div class="player-count" role="radiogroup" aria-labelledby="player-count-label">
+          ${options.map(
+      (o) => `
+            <button type="button" role="radio" class="player-count-opt ${state.players === o.n ? "is-selected" : ""}" data-players="${o.n}" aria-checked="${state.players === o.n ? "true" : "false"}">
+              <span class="player-count-num">${o.n}</span>
+              <span class="player-count-title">${o.title}</span>
+            </button>`
+    ).join("")}
+        </div>
+        <div class="actions flow-actions home-hero-actions">
+          <button type="button" class="btn btn-primary" id="to-roster">Dalej</button>
+        </div>
+      </div>
+    </section>
+  `);
+    const opts = [...appEl.querySelectorAll("[data-players]")];
+    const selectPlayers = (n) => {
+      setPlayers(n, { rerender: false });
+      opts.forEach((el) => {
+        const on = Number(el.dataset.players) === n;
+        el.classList.toggle("is-selected", on);
+        el.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    };
+    opts.forEach((btn) => {
+      btn.addEventListener("click", () => selectPlayers(Number(btn.dataset.players)));
+    });
+    appEl.querySelector("#to-roster").addEventListener("click", () => {
+      go("roster");
+    });
+  }
+  function renderRoster() {
+    ensureRoster();
+    shell(`
+    <section class="panel roster-screen">
+      <div class="roster-stack">
+        <header class="roster-head">
+          <div class="roster-title-row">
+            <h1>Imiona i szko\u0142y</h1>
+            <button type="button" class="btn btn-ghost btn-roster-dice" id="roll-schools" title="Wylosuj szko\u0142y dla wszystkich" aria-label="Wylosuj szko\u0142y">
+              ${ICO.dice()}
+            </button>
+          </div>
+          <div class="home-hero-rule" aria-hidden="true"></div>
+        </header>
+        <div class="roster-grid" id="roster-forms" data-count="${state.players}" style="--roster-cols:${state.players}">
+          ${state.roster.map((p, i) => {
+      const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
+      const label = (p.name || "").trim() || fallback;
+      const sid = p.schoolId || SCHOOLS[0].id;
+      return `
+              <div class="roster-card" data-idx="${i}">
+                <div class="roster-card-top">
+                  <span class="splash-medal-disc splash-medal-disc--${sid} roster-medal" data-medal>
+                    <img class="school-art school-art--${sid}" src="${schoolArtSrc(sid)}" alt="" width="64" height="64" decoding="async" />
+                  </span>
+                  <strong class="roster-card-label">${escapeHtml3(label)}</strong>
+                </div>
+                <label>Imi\u0119
+                  <input type="text" data-field="name" value="${escapeAttr(p.name)}" maxlength="24" />
+                </label>
+                <label>Szko\u0142a
+                  <select data-field="schoolId">
+                    ${SCHOOLS.map(
+        (s) => `<option value="${s.id}" ${sid === s.id ? "selected" : ""}>${s.name}</option>`
+      ).join("")}
+                  </select>
+                </label>
+                <p class="roster-start school-start-hint">Start: <strong>${escapeHtml3(
+        locById(schoolStartId(sid))?.name || "\u2014"
+      )}</strong></p>
+              </div>`;
+    }).join("")}
+        </div>
+        <div class="actions flow-actions">
+          <button type="button" class="btn btn-secondary" id="back-home">Wstecz</button>
+          <button type="button" class="btn btn-primary" id="to-order">Dalej</button>
+        </div>
+      </div>
+    </section>
+  `);
+    function paintRosterCard(card, p, i) {
+      const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
+      const name = (p.name || "").trim() || fallback;
+      const schoolId = p.schoolId || SCHOOLS[0].id;
+      const label = card.querySelector(".roster-card-label");
+      if (label) label.textContent = name;
+      const nameInput = card.querySelector('[data-field="name"]');
+      if (nameInput && document.activeElement !== nameInput) nameInput.value = p.name || "";
+      const select = card.querySelector('[data-field="schoolId"]');
+      if (select) select.value = schoolId;
+      const hintStrong = card.querySelector(".school-start-hint strong");
+      if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "\u2014";
+      const medal = card.querySelector("[data-medal]");
+      const img = medal?.querySelector("img");
+      if (medal) {
+        medal.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
+        medal.setAttribute("data-medal", "");
+      }
+      if (img) {
+        img.className = `school-art school-art--${schoolId}`;
+        img.src = schoolArtSrc(schoolId);
+      }
+    }
+    function assignSchool(player, schoolId) {
+      const prevId = player.schoolId;
+      player.schoolId = schoolId;
+      if (!player.locationId || prevId !== schoolId) {
+        placeAtSchool(player, { force: true });
+      }
+      player._prevSchoolId = schoolId;
+    }
+    function rollSchoolsForAll() {
+      const ids = SCHOOLS.map((s) => s.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = ids[i];
+        ids[i] = ids[j];
+        ids[j] = tmp;
+      }
+      state.roster.forEach((p, i) => assignSchool(p, ids[i % ids.length]));
+      applySchoolStarts();
+      appEl.querySelectorAll(".roster-card").forEach((card) => {
+        const idx = Number(card.dataset.idx);
+        paintRosterCard(card, state.roster[idx], idx);
+      });
+      const btn = appEl.querySelector("#roll-schools");
+      if (btn) {
+        btn.classList.remove("is-rolling");
+        void btn.offsetWidth;
+        btn.classList.add("is-rolling");
+      }
+      saveState();
+    }
+    function syncNamesFromDom() {
+      appEl.querySelectorAll(".roster-card").forEach((card) => {
+        const i = Number(card.dataset.idx);
+        const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
+        const typed = card.querySelector('[data-field="name"]').value.replace(/[<>]/g, "").trim();
+        const prev = state.roster[i] || {};
+        const start = START_RESOURCES[state.players]?.[i] || { cards: 5, gold: 3 };
+        const next = ensurePlayerTrack(
+          { ...prev, name: typed || fallback },
+          start.cards,
+          start.gold
+        );
+        ensureCombatTrack(next);
+        state.roster[i] = next;
+        const label = card.querySelector(".roster-card-label");
+        if (label) label.textContent = next.name;
+      });
+      saveState();
+    }
+    function onSchoolPick(i, schoolId) {
+      const player = state.roster[i];
+      if (!player || player.schoolId === schoolId) return;
+      if (!isSolo()) {
+        const other = state.roster.findIndex((p, j) => j !== i && p.schoolId === schoolId);
+        if (other >= 0) {
+          const previous = player.schoolId;
+          assignSchool(player, schoolId);
+          assignSchool(state.roster[other], previous);
+        } else {
+          assignSchool(player, schoolId);
+        }
+      } else {
+        assignSchool(player, schoolId);
+      }
+      applySchoolStarts();
+      appEl.querySelectorAll(".roster-card").forEach((card) => {
+        const idx = Number(card.dataset.idx);
+        paintRosterCard(card, state.roster[idx], idx);
+      });
+      saveState();
+    }
+    appEl.querySelectorAll('.roster-card [data-field="name"]').forEach((el) => {
+      el.addEventListener("input", syncNamesFromDom);
+      el.addEventListener("change", syncNamesFromDom);
+    });
+    appEl.querySelectorAll('.roster-card [data-field="schoolId"]').forEach((el) => {
+      el.addEventListener("change", () => {
+        const card = el.closest(".roster-card");
+        onSchoolPick(Number(card.dataset.idx), el.value);
+      });
+    });
+    appEl.querySelector("#roll-schools")?.addEventListener("click", () => rollSchoolsForAll());
+    appEl.querySelector("#back-home").addEventListener("click", () => {
+      goBack("home");
+    });
+    appEl.querySelector("#to-order").addEventListener("click", () => {
+      syncNamesFromDom();
+      applySchoolStarts();
+      state.playerBoardIndex = 0;
+      if (isSolo()) {
+        go("playerboard");
+      } else {
+        state.orderDice = [];
+        go("order");
+      }
+    });
+  }
+
+  // js/lexicon.js
+  var ATTRIBUTES = [
+    {
+      id: "atak",
+      name: "Atak",
+      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart."
+    },
+    {
+      id: "obrona",
+      name: "Obrona",
+      body: "Limit tarczy. +1 obrona \u2192 natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
+    },
+    {
+      id: "alchemia",
+      name: "Alchemia",
+      body: "+1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry."
+    },
+    {
+      id: "zdolnosc",
+      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
+      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
+    }
+  ];
+  var SCHOOL_SPECIALTIES = [
+    {
+      id: "wilk",
+      name: "Szko\u0142a Wilka \u2014 szermierka",
+      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty (wg ikon na torze)."
+    },
+    {
+      id: "gryf",
+      name: "Szko\u0142a Gryfa \u2014 magia",
+      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119."
+    },
+    {
+      id: "niedzwiedz",
+      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
+      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119 (wg ikon)."
+    },
+    {
+      id: "kot",
+      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
+      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce."
+    },
+    {
+      id: "zmija",
+      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
+      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107."
+    }
+  ];
+  var COMBAT_STEPS = `
+  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
+  <ol class="checklist">
+    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
+    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
+    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
+    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop.</li>
+  </ol>
+  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
+  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
+  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
+`;
+  var LEVEL_UP = `
+  <h3>Awans poziomu wied\u017Amina</h3>
+  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
+  <ul class="checklist">
+    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
+    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
+    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
+    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
+  </ul>
+`;
+  var TRAIL_LEXICON = `
+  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
+  <ul class="checklist">
+    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
+    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
+    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
+    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
+  </ul>
+`;
+  var WHAT_WE_DONT_HAVE = `
+  <h3>Czego helper NIE zast\u0105pi</h3>
+  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
+  <ul class="checklist">
+    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (helper prowadzi procedur\u0119 walki).</li>
+    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
+    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
+    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (helper m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
+  </ul>
+  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
+`;
+  function lexiconHtml() {
+    const attrs = ATTRIBUTES.map(
+      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
+    ).join("");
+    const schools = SCHOOL_SPECIALTIES.map(
+      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
+    ).join("");
+    return `
+    ${WHAT_WE_DONT_HAVE}
+    <h3>Atrybuty (wszyscy)</h3>
+    <ul class="checklist">${attrs}</ul>
+    ${LEVEL_UP}
+    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
+    <ul class="checklist">${schools}</ul>
+    <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
+    ${TRAIL_LEXICON}
+    ${COMBAT_STEPS}
+  `;
+  }
+
+  // js/views/reference.js
+  function renderRef(c) {
+    const { shell: shell3, isSolo: isSolo3, go: go3, startNewAdventure: startNewAdventure3, appEl: appEl3 } = c;
+    shell3(`
+    <section class="panel">
+      <p class="step-kicker">Na szybko</p>
+      <h1>\u015Aci\u0105ga${isSolo3() ? " \xB7 solo" : ""}</h1>
+      ${quickRef(isSolo3())}
+      ${LOCATION_ACTIONS}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Wr\xF3\u0107 do tury</button>
+        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a i FAQ</button>
+        <button class="btn btn-secondary" id="reset">Wyczy\u015B\u0107 zapis</button>
+      </div>
+    </section>
+  `);
+    appEl3.querySelector("#to-turn").addEventListener("click", () => go3("turn"));
+    appEl3.querySelector("#to-sources").addEventListener("click", () => go3("sources"));
+    appEl3.querySelector("#reset").addEventListener("click", () => {
+      if (!window.confirm("Wyczy\u015Bci\u0107 ca\u0142y zapis helpera (gracze, mapa, reputacja)?")) return;
+      startNewAdventure3();
+    });
+  }
+  function renderIcons(c) {
+    const { shell: shell3, go: go3, appEl: appEl3 } = c;
+    shell3(`
+    <section class="panel">
+      <p class="step-kicker">\u015Aci\u0105ga symboli</p>
+      <h1>Ikony</h1>
+      ${iconsLegendHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Do tury</button>
+        <button class="btn btn-secondary" id="to-lexicon">Leksykon szk\xF3\u0142</button>
+      </div>
+    </section>
+  `);
+    appEl3.querySelector("#to-turn").addEventListener("click", () => go3("turn"));
+    appEl3.querySelector("#to-lexicon").addEventListener("click", () => go3("lexicon"));
+  }
+  function renderLexicon(c) {
+    const { shell: shell3, go: go3, appEl: appEl3, activePlayer: activePlayer2, escapeHtml: escapeHtml6 } = c;
+    const schoolId = activePlayer2()?.schoolId;
+    const mine = SCHOOL_SPECIALTIES.find((s) => s.id === schoolId);
+    shell3(`
+    <section class="panel">
+      <p class="step-kicker">Podstawka \xB7 przy stole</p>
+      <h1>Leksykon</h1>
+      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml6(activePlayer2().name)}):</strong> ${mine.name}<br>${mine.body}</p>` : ""}
+      ${lexiconHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-turn">Do tury</button>
+        <button class="btn btn-secondary" id="to-sources">\u0179r\xF3d\u0142a / FAQ</button>
+      </div>
+    </section>
+  `);
+    appEl3.querySelector("#to-turn").addEventListener("click", () => go3("turn"));
+    appEl3.querySelector("#to-sources").addEventListener("click", () => go3("sources"));
+  }
+  function renderSources(c) {
+    const { shell: shell3, go: go3, appEl: appEl3 } = c;
+    shell3(`
+    <section class="panel">
+      <p class="step-kicker">Weryfikacja zasad</p>
+      <h1>\u0179r\xF3d\u0142a, filmy, FAQ</h1>
+      ${sourcesHtml()}
+      <div class="actions">
+        <button class="btn btn-primary" id="to-home">Wr\xF3\u0107</button>
+      </div>
+    </section>
+  `);
+    appEl3.querySelector("#to-home").addEventListener("click", () => go3("home"));
+  }
+
+  // js/player-board-action-deck.js
+  var CARD_ASPECT2 = ACTION_CARD_ASPECT_W / ACTION_CARD_ASPECT_H;
+  function deckCardImg(src, fallbackSrc) {
+    const v = ACTION_DECK_ASSET_V;
+    return `<img class="pb-prep-card__img" src="${src}?v=${v}" data-fallback="${fallbackSrc}?v=${v}" alt="" decoding="async" />`;
+  }
+  function playerBoardActionDeckMainHtml({ boardSrc, boardV }) {
+    const sc = schoolActionDeckPrepScenario();
+    const cardSrcs = guideActionDeckShuffleSrcs(sc.poolSize);
+    const cardFallback = guideActionDeckFallbackSrc();
+    const logoHint = guideActionDeckLogoHintSrc();
+    const hintCard = guideActionDeckHintCardSrc();
+    const logoHintBesideDeck = logoHint && hintCard ? `<aside class="pb-action-school-mark pb-action-school-mark--deck-corner" aria-hidden="true">
+        <div class="pb-action-school-mark__sample">
+          <img class="pb-action-school-mark__face" src="${hintCard}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
+          <img class="pb-action-school-mark__logo pb-action-school-mark__logo--pulse" src="${logoHint}?v=${ACTION_DECK_ASSET_V}" alt="" decoding="async" />
+        </div>
+      </aside>` : "";
+    const shuffleCards = cardSrcs.map(
+      (src, i) => `
+    <div class="pb-prep-shuffle-card pb-action-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
+      ${deckCardImg(src, cardFallback)}
+    </div>`
+    ).join("");
+    return `
+    <div class="player-board-prep-layout player-board-action-layout" id="pb-action-layout">
+      <div class="player-board-prep-stage player-board-action-stage">
+        <header class="player-board-prep-panel player-board-prep-panel--action-caption">
+          <h2 class="player-board-prep-panel__title">${sc.title}</h2>
+          <p class="player-board-prep-panel__body">${sc.instruction}</p>
+        </header>
+        <div class="player-board-action-compose" style="--pb-board-width: ${ACTION_DECK_BOARD_WIDTH_FRAC}">
+          <figure class="player-board-scan" id="player-board-scan">
+            <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--action-deck">
+              <img
+                class="player-board-scan__img"
+                src="${boardSrc}?v=${boardV}"
+                alt=""
+                width="1024"
+                height="425"
+                loading="eager"
+                decoding="async"
+              />
+              <div class="player-board-action-deck-zone">
+                <div class="player-board-action-shuffle-wrap">
+                  ${logoHintBesideDeck}
+                  <div class="pb-prep-shuffle pb-action-shuffle" id="pb-action-shuffle" aria-hidden="true">
+                    ${shuffleCards}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </div>`;
+  }
+  function sleep(ms) {
+    return new Promise((r) => window.setTimeout(r, ms));
+  }
+  function remixActionShuffleFaces(root) {
+    const pool = [...guideActionDeckShuffleSrcs()];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const v = ACTION_DECK_ASSET_V;
+    const fb = guideActionDeckFallbackSrc();
+    root.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
+      const src = pool[i % pool.length];
+      img.src = `${src}?v=${v}`;
+      img.setAttribute("data-fallback", `${fb}?v=${v}`);
+    });
+  }
+  function bindPrepCardImages(root) {
+    root.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const fb = img.getAttribute("data-fallback");
+          if (fb && img.src !== fb) img.src = fb;
+        },
+        { once: true }
+      );
+    });
+  }
+  function bindActionDeckLayoutSync(root) {
+    const stack = root.querySelector(".player-board-scan__stack--action-deck");
+    const shuffle = root.querySelector("#pb-action-shuffle");
+    const wrap = root.querySelector(".player-board-action-shuffle-wrap");
+    const zone = root.querySelector(".player-board-action-deck-zone");
+    if (!stack || !shuffle || !wrap) return () => {
+    };
+    const img = stack.querySelector(".player-board-scan__img");
+    const sync = () => {
+      const boardRect = (img || stack).getBoundingClientRect();
+      const boardW = boardRect.width;
+      const boardH = boardRect.height;
+      if (boardH < 40 || boardW < 40) return;
+      let cardH = boardH * ACTION_DECK_CARD_BOARD_HEIGHT_FRAC;
+      let cardW = cardH * CARD_ASPECT2;
+      shuffle.style.setProperty("--pb-shuffle-w", `${cardW}px`);
+      shuffle.style.setProperty("--pb-shuffle-h", `${cardH}px`);
+      shuffle.style.width = `${cardW}px`;
+      shuffle.style.height = `${cardH}px`;
+      wrap.style.setProperty("--pb-shuffle-w", `${cardW}px`);
+      wrap.style.setProperty("--pb-shuffle-h", `${cardH}px`);
+      const hintGap = ACTION_DECK_HINT_GAP_PX + cardW * ACTION_DECK_HINT_EXTRA_GAP_CARD_W_FRAC;
+      wrap.style.setProperty("--pb-hint-gap", `${hintGap}px`);
+      if (zone) {
+        zone.style.left = `${ACTION_DECK_SLOT.leftFrac * 100}%`;
+        zone.style.top = "50%";
+        zone.style.width = "auto";
+        zone.style.height = "auto";
+        zone.style.bottom = "auto";
+        const shiftLeftPx = boardW * ACTION_DECK_CARDS_SHIFT_LEFT_FRAC + cardW * ACTION_DECK_CARDS_SHIFT_EXTRA_CARD_W_FRAC;
+        const shiftDownPx = boardH * ACTION_DECK_CARDS_SHIFT_DOWN_FRAC;
+        zone.style.transform = `translate(${-shiftLeftPx}px, calc(-50% + ${shiftDownPx}px))`;
+        const hintAside = root.querySelector(".pb-action-school-mark--deck-corner");
+        if (hintAside) hintAside.style.transform = "";
+        requestAnimationFrame(() => {
+          const caption = root.querySelector(".player-board-prep-panel--action-caption");
+          const hint = root.querySelector(".pb-action-school-mark__sample");
+          if (!caption || !hint || !hintAside) return;
+          const delta = Math.round(hint.getBoundingClientRect().left - caption.getBoundingClientRect().left);
+          if (Math.abs(delta) > 1) {
+            hintAside.style.transform = `translateX(${-delta}px)`;
+          }
+        });
+      }
+    };
+    const ro = new ResizeObserver(() => sync());
+    ro.observe(stack);
+    if (img) {
+      ro.observe(img);
+      if (!img.complete) img.addEventListener("load", sync, { once: true });
+    }
+    sync();
+    requestAnimationFrame(sync);
+    return () => ro.disconnect();
+  }
+  function bindSchoolActionDeckStep(root) {
+    const shuffle = root.querySelector("#pb-action-shuffle");
+    bindPrepCardImages(root);
+    remixActionShuffleFaces(root);
+    const disconnectLayout = bindActionDeckLayoutSync(root);
+    if (!shuffle) {
+      disconnectLayout();
+      return disconnectLayout;
+    }
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let stop = false;
+    if (reduce) {
+      shuffle.classList.add("is-idle");
+      return disconnectLayout;
+    }
+    async function runShufflePasses() {
+      for (let pass = 0; pass < 3 && !stop; pass++) {
+        remixActionShuffleFaces(root);
+        shuffle.classList.remove("is-shuffling");
+        void shuffle.offsetWidth;
+        shuffle.classList.add("is-shuffling");
+        await sleep(850);
+        shuffle.classList.remove("is-shuffling");
+        await sleep(180);
+      }
+    }
+    async function loop() {
+      shuffle.classList.add("is-idle");
+      while (!stop) {
+        await runShufflePasses();
+        if (stop) break;
+        await sleep(700);
+      }
+    }
+    loop();
+    return () => {
+      stop = true;
+      disconnectLayout();
+    };
+  }
+
+  // js/player-board-trophies.js
+  function trophyCardImg(back) {
+    return `<img class="pb-trophy-card__img" src="${back}?v=1" data-fallback="${TROPHY_BACK_FALLBACK}?v=1" alt="" decoding="async" />`;
+  }
+  function playerBoardTrophyMainHtml({
+    boardSrc,
+    boardV,
+    schoolId,
+    playerCount
+  }) {
+    const sc = schoolTrophyPrepScenario(playerCount);
+    const back = schoolTrophyBackSrc(schoolId);
+    const shuffleCards = Array.from({ length: sc.poolSize }, (_, i) => `
+    <div class="pb-trophy-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
+      ${trophyCardImg(back)}
+    </div>`).join("");
+    return `
+    <div class="player-board-trophy-layout" id="pb-trophy-layout" data-pick="${sc.pickCount}">
+      <div class="player-board-trophy-layout__mat">
+        <figure class="player-board-scan" id="player-board-scan">
+          <div class="player-board-scan__stack player-board-scan__stack--compact player-board-scan__stack--trophy">
+            <div class="pb-trophy-under" id="pb-trophy-under" aria-hidden="true"></div>
+            <div class="pb-trophy-fly-layer" id="pb-trophy-fly" aria-hidden="true"></div>
+            <img
+              class="player-board-scan__img"
+              src="${boardSrc}?v=${boardV}"
+              alt=""
+              width="1024"
+              height="425"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="pb-trophy-insert-slot" id="pb-trophy-insert-slot" aria-hidden="true"></div>
+            <div class="pb-trophy-edge" id="pb-trophy-edge" aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+      <div class="player-board-trophy-aside">
+        <aside class="player-board-trophy-panel">
+          <h2 class="player-board-trophy-panel__title">${sc.title}</h2>
+          <p class="player-board-trophy-panel__body">${sc.instruction}</p>
+        </aside>
+        <div class="player-board-trophy-shuffle-col">
+          <div class="pb-trophy-shuffle" id="pb-trophy-shuffle" aria-hidden="true">
+            ${shuffleCards}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function sleep2(ms) {
+    return new Promise((r) => window.setTimeout(r, ms));
+  }
+  function waitTransition(el, prop = "transform") {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ev) => {
+        if (ev && ev.propertyName && ev.propertyName !== prop) return;
+        if (done) return;
+        done = true;
+        el.removeEventListener("transitionend", finish);
+        resolve();
+      };
+      el.addEventListener("transitionend", finish);
+      window.setTimeout(finish, 820);
+    });
+  }
+  function layoutFlyCard(card, from, to, w, h, { fly = false } = {}) {
+    card.style.setProperty("--w", `${w}px`);
+    card.style.setProperty("--h", `${h}px`);
+    card.style.setProperty("--x0", `${from.x}px`);
+    card.style.setProperty("--y0", `${from.y}px`);
+    card.style.setProperty("--x1", `${to.x}px`);
+    card.style.setProperty("--y1", `${to.y}px`);
+    card.classList.toggle("is-flying", Boolean(fly));
+  }
+  function measureTargets(stack, shuffle, slot) {
+    const sr = stack.getBoundingClientRect();
+    const dr = shuffle.getBoundingClientRect();
+    const sl = slot.getBoundingClientRect();
+    const deckX = dr.left - sr.left + dr.width / 2;
+    const deckY = dr.top - sr.top + dr.height / 2;
+    const edgeY = sl.bottom - sr.top;
+    const slotLeft = sl.left - sr.left;
+    const slotW = sl.width;
+    return { sr, deckX, deckY, edgeY, slotLeft, slotW };
+  }
+  function bindTrophyCardImages(root) {
+    root.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const fb = img.getAttribute("data-fallback");
+          if (fb && img.src !== fb) img.src = fb;
+        },
+        { once: true }
+      );
+    });
+  }
+  function bindSchoolTrophyStep(root, opts) {
+    const layout = root.querySelector("#pb-trophy-layout");
+    const shuffle = root.querySelector("#pb-trophy-shuffle");
+    const stack = root.querySelector(".player-board-scan__stack--trophy");
+    const slot = root.querySelector("#pb-trophy-insert-slot");
+    const fly = root.querySelector("#pb-trophy-fly");
+    const under = root.querySelector("#pb-trophy-under");
+    const back = root.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src") || `${TROPHY_BACK_FALLBACK}?v=1`;
+    bindTrophyCardImages(root);
+    if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
+      return;
+    }
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let stop = false;
+    const pickCount = opts.pickCount;
+    async function runShufflePasses() {
+      for (let pass = 0; pass < 3 && !stop; pass++) {
+        shuffle.classList.remove("is-shuffling");
+        void shuffle.offsetWidth;
+        shuffle.classList.add("is-shuffling");
+        await sleep2(850);
+        shuffle.classList.remove("is-shuffling");
+        await sleep2(180);
+      }
+    }
+    async function flyCardsIn() {
+      fly.replaceChildren();
+      under.replaceChildren();
+      const { sr, deckX, deckY, edgeY, slotLeft, slotW } = measureTargets(
+        stack,
+        shuffle,
+        slot
+      );
+      const targetW = Math.min(sr.width * 0.2, slotW * 0.92);
+      const targetH = targetW * (819 / 532);
+      const startW = targetW * 0.42;
+      const startH = startW * (819 / 532);
+      const tx = slotLeft + (slotW - targetW) / 2;
+      const stackStep = pickCount > 1 ? Math.min(targetH * 0.17, 32) : 0;
+      for (let i = 0; i < pickCount && !stop; i++) {
+        const el = document.createElement("div");
+        el.className = "pb-trophy-fly-card";
+        el.style.setProperty("--stack-i", String(i));
+        el.innerHTML = trophyCardImg(back);
+        fly.appendChild(el);
+        bindTrophyCardImages(el);
+        const ty = edgeY - targetH / 2 + i * stackStep;
+        const from = { x: deckX - startW / 2, y: deckY - startH / 2 };
+        const midDeck = { x: deckX - targetW / 2, y: deckY - targetH / 2 };
+        const to = { x: tx, y: ty };
+        layoutFlyCard(el, from, from, startW, startH);
+        el.style.opacity = "1";
+        await sleep2(40);
+        void el.offsetWidth;
+        layoutFlyCard(el, midDeck, to, targetW, targetH, { fly: true });
+        await waitTransition(el);
+        if (stop) break;
+        el.classList.remove("is-flying");
+        el.classList.add("is-inserted");
+        under.appendChild(el);
+      }
+      await sleep2(2200);
+      fly.replaceChildren();
+      under.replaceChildren();
+    }
+    async function loop() {
+      shuffle.classList.add("is-idle");
+      if (reduce) {
+        slot.classList.add("is-static-demo");
+        return;
+      }
+      while (!stop) {
+        await runShufflePasses();
+        if (stop) break;
+        await flyCardsIn();
+        await sleep2(600);
+      }
+    }
+    loop();
+    return () => {
+      stop = true;
+    };
+  }
+
+  // js/player-board-figure-prep.js
+  var PYRAMID_TOP_IDX = [0, 1];
+  var PYRAMID_BOT_IDX = [2, 3, 4];
+  function playerBoardFigurePrepScenario() {
+    return {
+      title: "Figurka, podstawka i \u017Ceton szko\u0142y",
+      instruction: "Wybierz figurk\u0119 wied\u017Amina z pude\u0142ka. Za\u0142\xF3\u017C na figurk\u0119 podstawk\u0119 w kolorze szko\u0142y oraz wyci\u0105gnij \u017Ceton szko\u0142y wied\u017Ami\u0144skiej."
+    };
+  }
+  function prepImg(src, fallback, className) {
+    const v = MAP_PREP_PAWN_ASSET_V;
+    return `<img class="pb-figure-prep-img ${className}" src="${src}?v=${v}" data-fallback="${fallback}?v=${v}" alt="" decoding="async" />`;
+  }
+  function pyramidHtml(cellFn) {
+    const row = (indices) => `<ul class="pb-figure-pyramid__row" role="list">${indices.map((i) => cellFn(SCHOOLS[i])).join("")}</ul>`;
+    return `
+    <div class="pb-figure-pyramid">
+      ${row(PYRAMID_TOP_IDX)}
+      ${row(PYRAMID_BOT_IDX)}
+    </div>`;
+  }
+  function basePlateHtml(school) {
+    const v = MAP_PREP_PAWN_ASSET_V;
+    return `
+    <li class="pb-figure-plate pb-figure-plate--base" data-school="${school.id}">
+      <img
+        class="pb-figure-prep-img pb-figure-base-plate-img pb-figure-base-plate-img--${school.id}"
+        src="${PAWN_BASE_RING_SRC}?v=${v}"
+        data-fallback="${PAWN_BASE_RING_SRC}?v=${v}"
+        alt=""
+        decoding="async"
+      />
+    </li>`;
+  }
+  function tokenPlateHtml(school, tokFb) {
+    return `
+    <li class="pb-figure-plate pb-figure-plate--token" data-school="${school.id}">
+      ${prepImg(schoolRepTokenSrc(school.id), tokFb, "pb-figure-plate__token")}
+    </li>`;
+  }
+  function basesPyramidHtml() {
+    return pyramidHtml((s) => basePlateHtml(s));
+  }
+  function tokensPyramidHtml(tokFb) {
+    return pyramidHtml((s) => tokenPlateHtml(s, tokFb));
+  }
+  function playerBoardFigureMainHtml({
+    schoolId,
+    schoolName,
+    playerName,
+    playerSlot,
+    solo
+  }) {
+    const sc = playerBoardFigurePrepScenario();
+    const tokFb = schoolRepTokenFallbackSrc();
+    return `
+    <div class="player-board-figure-layout" id="pb-figure-layout" data-school="${schoolId}">
+      <header class="player-board-prep-panel player-board-figure-caption">
+        <h2 class="player-board-prep-panel__title">${sc.title}</h2>
+        <p class="player-board-prep-panel__body">${sc.instruction}</p>
+      </header>
+      <div class="pb-figure-stage" aria-hidden="true">
+        <div class="pb-figure-col pb-figure-col--pick">
+          <p class="pb-figure-col__label">Figurka</p>
+          <div class="pb-figure-pick-frame">
+            ${prepImg(WITCHER_FIGURE_SRC, WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
+          </div>
+        </div>
+        <div class="pb-figure-col pb-figure-col--stand">
+          <p class="pb-figure-col__label">Podstawki</p>
+          <div class="pb-figure-stand">${basesPyramidHtml()}</div>
+        </div>
+        <div class="pb-figure-col pb-figure-col--tokens">
+          <p class="pb-figure-col__label">\u017Betony szk\xF3\u0142</p>
+          <div class="pb-figure-token-mount">${tokensPyramidHtml(tokFb)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function bindPlayerBoardFigureStep(root) {
+    root.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const fb = img.getAttribute("data-fallback");
+          if (!fb) return;
+          if (img.src !== fb) img.src = fb;
+        },
+        { once: true }
+      );
+    });
+  }
+
+  // js/start-resources-screen.js
+  var RES_OPTS = { cardHeight: 140, coinSize: 56 };
+  function schoolById(id) {
+    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
+  }
+  function schoolArtSrc2(id) {
+    return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
+  }
+  function dealItemHtml(player, index, playerCount) {
+    const res = startResourcesFor(playerCount, index);
+    const sid = player.schoolId || SCHOOLS[0].id;
+    const school = schoolById(sid);
+    return `
+    <li class="deal-item order-item" data-idx="${index}">
+      <span class="order-pos">${index + 1}</span>
+      <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" aria-hidden="true">
+        <img class="school-art school-art--${sid}" src="${schoolArtSrc2(sid)}" alt="" width="72" height="72" decoding="async" />
+      </span>
+      <strong class="order-name">${escapeHtmlLite(player.name)}</strong>
+      <span class="order-school">${escapeHtmlLite(school.short)}</span>
+      ${orderStartResourcesHtml(res.cards, res.gold, RES_OPTS)}
+    </li>`;
+  }
+  function startResourcesDealIntro(solo) {
+    if (solo) {
+      return {
+        title: "Dobierz karty i z\u0142oto",
+        lead: "We\u017A podane poni\u017Cej karty z talii akcji oraz z\u0142oto z banku i u\u0142\xF3\u017C je na planszecie."
+      };
+    }
+    return {
+      title: "Dobierz karty i z\u0142oto",
+      lead: ""
+    };
+  }
+  function startResourcesDealListHtml({ roster, playerCount }) {
+    const list = roster || [];
+    return `
+    <ul class="deal-list order-list" data-count="${list.length}" style="--order-cols:${list.length}">
+      ${list.map((p, i) => dealItemHtml(p, i, playerCount)).join("")}
+    </ul>`;
+  }
+
+  // js/screen-transition.js
+  var FLOW_DURATION_MS = 380;
+  function motionEnabled() {
+    return typeof window.matchMedia !== "function" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  function viewTransitionsSupported() {
+    return typeof document.startViewTransition === "function";
+  }
+  function legacyPanelLeaveThen(next) {
+    const appEl3 = document.getElementById("app");
+    const panel = appEl3?.querySelector(".panel");
+    if (!panel || !motionEnabled()) {
+      next();
+      return Promise.resolve();
+    }
+    if (panel.classList.contains("is-leaving")) {
+      return new Promise((resolve) => {
+        window.setTimeout(() => {
+          next();
+          resolve();
+        }, FLOW_DURATION_MS + 30);
+      });
+    }
+    panel.classList.add("is-leaving");
+    return new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        panel.removeEventListener("animationend", onEnd);
+        next();
+        resolve();
+      };
+      const onEnd = (event) => {
+        if (event.target === panel) finish();
+      };
+      panel.addEventListener("animationend", onEnd);
+      window.setTimeout(finish, FLOW_DURATION_MS + 40);
+    });
+  }
+  function markPanelEntering() {
+    if (viewTransitionsSupported() || !motionEnabled()) return;
+    const appEl3 = document.getElementById("app");
+    const panel = appEl3?.querySelector(".panel");
+    if (!panel) return;
+    panel.classList.remove("is-leaving");
+    panel.classList.add("is-entering");
+    const done = () => {
+      panel.classList.remove("is-entering");
+      panel.removeEventListener("animationend", onEnd);
+    };
+    const onEnd = (event) => {
+      if (event.target === panel) done();
+    };
+    panel.addEventListener("animationend", onEnd);
+    window.setTimeout(done, FLOW_DURATION_MS + 50);
+  }
+  function runScreenTransition(update, { direction = "forward" } = {}) {
+    const root = document.documentElement;
+    if (!motionEnabled()) {
+      update();
+      return Promise.resolve();
+    }
+    root.dataset.vtDir = direction;
+    if (viewTransitionsSupported()) {
+      try {
+        const vt = document.startViewTransition(() => {
+          update();
+        });
+        return vt.finished.catch(() => {
+        }).finally(() => {
+          delete root.dataset.vtDir;
+        });
+      } catch {
+        delete root.dataset.vtDir;
+      }
+    }
+    return legacyPanelLeaveThen(() => {
+      update();
+      markPanelEntering();
+      delete root.dataset.vtDir;
+    });
+  }
+
+  // js/map-setup-pawns.js
+  function schoolById2(id) {
+    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
+  }
+  function mapPawnsPrepCopy() {
+    return {
+      title: "\u017Betony i figurki na mapie",
+      lead: "Po\u0142\xF3\u017C \u017Ceton szko\u0142y na polu <strong>0</strong> toru reputacji (lewy dolny r\xF3g mapy). Figurki wied\u017Amin\xF3w ustaw na obszarach startowych szk\xF3\u0142 \u2014 jak na podgl\u0105dzie."
+    };
+  }
+  function mapPawnsRosterHintHtml(roster) {
+    return (roster || []).map((p, i) => {
+      const sid = p.schoolId || SCHOOLS[0].id;
+      const school = schoolById2(sid);
+      const start = locById(schoolStartId(sid));
+      const where = start?.name || "\u2014";
+      return `<li><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong> \xB7 ${escapeHtmlLite(school.short)} \u2192 ${escapeHtmlLite(where)}</li>`;
+    }).join("");
+  }
+  function mapPawnsPrepPanelHtml({ roster }) {
+    const sc = mapPawnsPrepCopy();
+    const list = mapPawnsRosterHintHtml(roster);
+    return `
+    <div class="map-pawns-prep-caption player-board-prep-panel">
+      <h2 class="player-board-prep-panel__title">${sc.title}</h2>
+      <p class="player-board-prep-panel__body">${sc.lead}</p>
+      ${list ? `<ul class="checklist map-pawns-prep-list">${list}</ul>` : ""}
+    </div>`;
   }
 
   // js/map/svg-projection.js
@@ -4606,7 +4899,7 @@
   }
 
   // js/quests.js
-  function escapeHtml3(s) {
+  function escapeHtml4(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function ensureQuests(player) {
@@ -4639,18 +4932,18 @@
     </div>
   `;
   }
-  function exploreResolveHtml({ deck, isSolo: isSolo2, player }) {
+  function exploreResolveHtml({ deck, isSolo: isSolo3, player }) {
     const deckLabel = deck === "wilds" ? "dzikie ost\u0119py" : "miasto";
-    const steps = isSolo2 ? `
+    const steps = isSolo3 ? `
       <ol class="checklist">
-        <li>Dobierz kart\u0119 z talii <strong>${escapeHtml3(deckLabel)}</strong> (sam).</li>
+        <li>Dobierz kart\u0119 z talii <strong>${escapeHtml4(deckLabel)}</strong> (sam).</li>
         <li>Zakryj rezultaty \u2014 czytaj tylko wst\u0119p i 2 opcje.</li>
         <li>Wybierz opcj\u0119 A albo B; odczytaj <strong>tylko jej</strong> rezultat.</li>
         <li>Efekt natychmiastowy \u2192 zastosuj poni\u017Cej (z\u0142oto / karty). Potem karta do pude\u0142ka.</li>
         <li>Je\u015Bli wynik ma s\u0142owo <strong>Zadanie / Quest</strong> \u2192 dodaj zadanie poni\u017Cej (lokacja + nr karty zdarzenia).</li>
       </ol>` : `
       <ol class="checklist">
-        <li>Gracz po prawej dobiera z talii <strong>${escapeHtml3(deckLabel)}</strong>.</li>
+        <li>Gracz po prawej dobiera z talii <strong>${escapeHtml4(deckLabel)}</strong>.</li>
         <li>Czyta wst\u0119p + opcje <strong>bez</strong> rezultat\xF3w.</li>
         <li>Ty wybierasz; s\u0142yszysz tylko wybrany rezultat.</li>
         <li>Efekt natychmiastowy \u2192 dostosuj z\u0142oto/karty poni\u017Cej. Albo zapisz <strong>zadanie</strong>.</li>
@@ -4659,7 +4952,7 @@
     ${questAddFormHtml()}
     ${questsListHtml(player)}
     <div class="guide-box">
-      <p class="step-kicker" style="margin:0">Karta przeczytana \xB7 ${escapeHtml3(deckLabel)}</p>
+      <p class="step-kicker" style="margin:0">Karta przeczytana \xB7 ${escapeHtml4(deckLabel)}</p>
       <h3 style="margin:0.25rem 0 0.4rem">Zastosuj efekt</h3>
       ${steps}
       <p class="note">Brak z\u0142ota na opcj\u0119 = nie mo\u017Cesz jej wybra\u0107. Robisz tyle efektu, ile da si\u0119.</p>
@@ -4672,7 +4965,7 @@
     if (!player) return "";
     return `
     <div class="guide-box resource-adjust">
-      <p class="step-kicker" style="margin:0">${escapeHtml3(title)}</p>
+      <p class="step-kicker" style="margin:0">${escapeHtml4(title)}</p>
       <p class="lead" style="margin:0.3rem 0 0">Teraz: <strong>${player.cards ?? 0}</strong> kart \xB7 <strong>${player.gold ?? 0}</strong> z\u0142ota \xB7 <strong>${player.elixirs ?? 0}</strong> eliksir\xF3w</p>
       <div class="tracker-grid" style="margin-top:0.65rem">
         <label>Karty
@@ -4702,7 +4995,7 @@
   }
   function questAddFormHtml() {
     const opts = LOCATIONS.map(
-      (l) => `<option value="${escapeHtml3(l.id)}">${escapeHtml3(l.name)} (#${l.number})</option>`
+      (l) => `<option value="${escapeHtml4(l.id)}">${escapeHtml4(l.name)} (#${l.number})</option>`
     ).join("");
     return `
     <div class="guide-box quest-add">
@@ -4737,12 +5030,12 @@
       <ul class="checklist">
         ${list.map((q) => {
       const loc = locById(q.locationId);
-      return `<li data-quest-id="${escapeHtml3(q.id)}">
-              <strong>${escapeHtml3(q.title || "Zadanie")}</strong>
-              \u2192 ${loc ? escapeHtml3(loc.name) : "?"}
-              ${q.eventCard ? ` \xB7 Event <strong>#${escapeHtml3(String(q.eventCard))}</strong>` : ""}
-              ${q.note ? `<div class="note">${escapeHtml3(q.note)}</div>` : ""}
-              <button type="button" class="btn btn-secondary" data-quest-done="${escapeHtml3(q.id)}">Rozwi\u0105zane / usu\u0144</button>
+      return `<li data-quest-id="${escapeHtml4(q.id)}">
+              <strong>${escapeHtml4(q.title || "Zadanie")}</strong>
+              \u2192 ${loc ? escapeHtml4(loc.name) : "?"}
+              ${q.eventCard ? ` \xB7 Event <strong>#${escapeHtml4(String(q.eventCard))}</strong>` : ""}
+              ${q.note ? `<div class="note">${escapeHtml4(q.note)}</div>` : ""}
+              <button type="button" class="btn btn-secondary" data-quest-done="${escapeHtml4(q.id)}">Rozwi\u0105zane / usu\u0144</button>
             </li>`;
     }).join("")}
       </ul>
@@ -4756,24 +5049,24 @@
     return `
     <div class="guide-box guide-quest-hit" role="alert">
       <p class="step-kicker" style="margin:0">${ICO.quest()} Zadanie na tym polu</p>
-      <h3 style="margin:0.25rem 0 0.4rem">Jeste\u015B na <strong>${escapeHtml3(loc?.name || "?")}</strong></h3>
+      <h3 style="margin:0.25rem 0 0.4rem">Jeste\u015B na <strong>${escapeHtml4(loc?.name || "?")}</strong></h3>
       <p class="lead" style="margin:0"><strong>Faza I</strong> \u2014 mo\u017Cesz <em>opcjonalnie</em> rozwi\u0105za\u0107 zadanie teraz (Event z nr poni\u017Cej). To <strong>nie</strong> jest faza II.</p>
       <p class="note" style="margin:0.35rem 0 0">Je\u015Bli na polu jest te\u017C potw\xF3r: zadanie rozwi\u0105zujesz w fazie I (opcjonalnie). W fazie II wybierasz <strong>tylko 1</strong> \u2014 walka jest <em>opcjonalna</em> (mo\u017Cesz zamiast niej medytowa\u0107 albo eksplorowa\u0107).</p>
       <ul class="checklist">
         ${list.map(
       (q) => `
           <li>
-            <strong>${escapeHtml3(q.title || "Zadanie")}</strong>
-            ${q.eventCard ? ` \u2014 gracz po prawej bierze kart\u0119 zdarzenia <strong>#${escapeHtml3(String(q.eventCard))}</strong> i czyta.` : " \u2014 sprawd\u017A kart\u0119 zadania (nr zdarzenia)."}
-            ${q.note ? `<div class="note">${escapeHtml3(q.note)}</div>` : ""}
-            <button type="button" class="btn btn-primary" data-quest-done="${escapeHtml3(q.id)}">Rozwi\u0105zane \u2014 usu\u0144 zadanie</button>
+            <strong>${escapeHtml4(q.title || "Zadanie")}</strong>
+            ${q.eventCard ? ` \u2014 gracz po prawej bierze kart\u0119 zdarzenia <strong>#${escapeHtml4(String(q.eventCard))}</strong> i czyta.` : " \u2014 sprawd\u017A kart\u0119 zadania (nr zdarzenia)."}
+            ${q.note ? `<div class="note">${escapeHtml4(q.note)}</div>` : ""}
+            <button type="button" class="btn btn-primary" data-quest-done="${escapeHtml4(q.id)}">Rozwi\u0105zane \u2014 usu\u0144 zadanie</button>
           </li>`
     ).join("")}
       </ul>
     </div>
   `;
   }
-  function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, isSolo: isSolo2 } = {}) {
+  function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, isSolo: isSolo3 } = {}) {
     if (!player) return "";
     const loc = player.locationId ? locById(player.locationId) : null;
     const quests = ensureQuests(player);
@@ -4781,24 +5074,24 @@
     const gold = player.gold ?? 0;
     const elixirs = player.elixirs ?? 0;
     const hint = phase3Hint || {};
-    const turnLine = turnNumber != null ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo2 ? ' <span class="note">(helper liczy automatycznie)</span>' : ""}</li>` : "";
+    const turnLine = turnNumber != null ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo3 ? ' <span class="note">(helper liczy automatycznie)</span>' : ""}</li>` : "";
     return `
     <div class="guide-box turn-summary">
       <p class="step-kicker" style="margin:0">Koniec tury \u2014 podsumowanie</p>
-      <h3 style="margin:0.25rem 0 0.45rem">${escapeHtml3(player.name)}${schoolName ? ` \xB7 ${escapeHtml3(schoolName)}` : ""}</h3>
+      <h3 style="margin:0.25rem 0 0.45rem">${escapeHtml4(player.name)}${schoolName ? ` \xB7 ${escapeHtml4(schoolName)}` : ""}</h3>
       <ul class="checklist">
         ${turnLine}
-        <li><strong>Lokalizacja:</strong> ${loc ? `${escapeHtml3(loc.name)} (#${loc.number})` : "\u2014"}</li>
+        <li><strong>Lokalizacja:</strong> ${loc ? `${escapeHtml4(loc.name)} (#${loc.number})` : "\u2014"}</li>
         <li><strong>Karty na r\u0119ce:</strong> ${cards} <span class="note">(po fazie III zwykle 3 przed/po kupnie \u2014 limit 7)</span></li>
         <li><strong>Z\u0142oto:</strong> ${gold}</li>
         <li><strong>Eliksiry:</strong> ${elixirs} / 4</li>
         <li><strong>Reputacja:</strong> ${player.reputation ?? 0}</li>
         <li><strong>Zadania otwarte:</strong> ${quests.length}${quests.length ? ` \u2014 ${quests.map((q) => {
       const L = locById(q.locationId);
-      return `${escapeHtml3(q.title || "zadanie")}@${L ? escapeHtml3(L.name) : "?"}`;
+      return `${escapeHtml4(q.title || "zadanie")}@${L ? escapeHtml4(L.name) : "?"}`;
     }).join("; ")}` : ""}</li>
       </ul>
-      ${hint.note ? `<p class="tip"><strong>Faza III (przypomnienie):</strong> ${escapeHtml3(hint.note)}</p>` : ""}
+      ${hint.note ? `<p class="tip"><strong>Faza III (przypomnienie):</strong> ${escapeHtml4(hint.note)}</p>` : ""}
       <p class="note">Je\u015Bli co\u015B nie gra po efekcie karty \u2014 wr\xF3\u0107 do Sto\u0142u / tracker\xF3w i popraw \u2212/+.</p>
       ${questsListHtml(player)}
     </div>
@@ -4809,8 +5102,8 @@
   var STORAGE_KEY = "wiedzmin-stary-swiat-helper-v4";
   var UI_SCALE_KEY = "wiedzmin-stary-swiat-ui-scale";
   var UI_SCALES = ["sm", "md", "lg"];
-  var appEl = document.getElementById("app");
-  function loadUiScale() {
+  var appEl2 = document.getElementById("app");
+  function loadUiScale2() {
     try {
       let raw = localStorage.getItem(UI_SCALE_KEY) || "md";
       if (raw === "xl") raw = "lg";
@@ -4819,7 +5112,7 @@
       return "md";
     }
   }
-  function applyUiScale(scale) {
+  function applyUiScale2(scale) {
     let next = scale === "xl" ? "lg" : scale;
     next = UI_SCALES.includes(next) ? next : "md";
     document.documentElement.setAttribute("data-ui-scale", next);
@@ -4829,7 +5122,7 @@
     }
     return next;
   }
-  applyUiScale(loadUiScale());
+  applyUiScale2(loadUiScale2());
   if (!window.__wiedzminKeysBound) {
     window.__wiedzminKeysBound = true;
     document.addEventListener("keydown", (e) => {
@@ -4837,7 +5130,7 @@
       const tag = e.target;
       const typing = tag && (tag.closest && tag.closest("textarea") || tag.matches && tag.matches("input, textarea, select, [contenteditable=true]"));
       if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !typing) {
-        const group = appEl?.querySelector(".player-count");
+        const group = appEl2?.querySelector(".player-count");
         if (group) {
           e.preventDefault();
           const opts = [...group.querySelectorAll("[data-players]")];
@@ -4855,7 +5148,7 @@
       if (e.key !== "Enter") return;
       if (typing) return;
       if (tag && tag.matches && tag.matches("button, [contenteditable=true]")) return;
-      const primary = appEl?.querySelector(".flow-actions .btn-primary:not([disabled])") || appEl?.querySelector(".btn-primary:not([disabled])") || appEl?.querySelector("#next:not([disabled]), #pb-next:not([disabled]), #to-roster, #to-setup, #to-turn, #confirm-order, #deal-next");
+      const primary = appEl2?.querySelector(".flow-actions .btn-primary:not([disabled])") || appEl2?.querySelector(".btn-primary:not([disabled])") || appEl2?.querySelector("#next:not([disabled]), #pb-next:not([disabled]), #to-roster, #to-setup, #to-turn, #confirm-order, #deal-next");
       if (!primary) return;
       e.preventDefault();
       primary.click();
@@ -4884,8 +5177,8 @@
       orderDice: []
     };
   }
-  function isSolo() {
-    return state.players === 1;
+  function isSolo2() {
+    return state2.players === 1;
   }
   function normalizeState(raw) {
     const base = defaultState();
@@ -4989,23 +5282,23 @@
     }
   }
   var saveTimer = null;
-  var state = loadState();
-  var bootGate = !state.adventureStarted;
-  function saveState({ immediate = false } = {}) {
+  var state2 = loadState();
+  var bootGate = !state2.adventureStarted;
+  function saveState2({ immediate = false } = {}) {
     if (bootGate) return;
     clearTimeout(saveTimer);
     const write = () => {
       try {
-        if (state.adventureStarted) state.savedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (state2.adventureStarted) state2.savedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state2));
       } catch {
       }
     };
     if (immediate) write();
     else saveTimer = setTimeout(write, 200);
   }
-  function hasContinueSave() {
-    return Boolean(state.adventureStarted);
+  function hasContinueSave2() {
+    return Boolean(state2.adventureStarted);
   }
   function formatSavedAt(ts) {
     if (!ts) return "";
@@ -5018,19 +5311,19 @@
       return "";
     }
   }
-  function continueSummaryParts() {
-    if (!hasContinueSave()) return null;
-    const names = (state.roster || []).slice(0, state.players).map((p) => p?.name).filter(Boolean);
-    const who = names.length ? names.join(" \xB7 ") : playersLabel(state.players);
-    const when = formatSavedAt(state.savedAt);
+  function continueSummaryParts2() {
+    if (!hasContinueSave2()) return null;
+    const names = (state2.roster || []).slice(0, state2.players).map((p) => p?.name).filter(Boolean);
+    const who = names.length ? names.join(" \xB7 ") : playersLabel(state2.players);
+    const when = formatSavedAt(state2.savedAt);
     const bits = [
-      playersLabel(state.players),
-      state.turnNumber > 1 ? `tura ${state.turnNumber}` : null,
+      playersLabel(state2.players),
+      state2.turnNumber > 1 ? `tura ${state2.turnNumber}` : null,
       when ? `zapis ${when}` : null
     ].filter(Boolean);
     return { who, bits: bits.join(" \xB7 ") };
   }
-  function splashSchoolMedallionsHtml() {
+  function splashSchoolMedallionsHtml2() {
     const schools = [
       ["wilk", "Wilk"],
       ["gryf", "Gryf"],
@@ -5055,7 +5348,7 @@
   var splashLeaving = false;
   function leaveSplashThen(next) {
     if (splashLeaving) return;
-    const root = appEl.querySelector(".splash-screen");
+    const root = appEl2.querySelector(".splash-screen");
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!root || reduce) {
       next();
@@ -5081,30 +5374,30 @@
     root.addEventListener("animationend", onEnd);
     window.setTimeout(finish, 420);
   }
-  function startNewAdventure() {
+  function startNewAdventure2() {
     leaveSplashThen(() => {
       clearTimeout(saveTimer);
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch {
       }
-      Object.assign(state, defaultState());
-      state.adventureStarted = true;
-      state.view = "home";
-      state.savedAt = Date.now();
+      Object.assign(state2, defaultState());
+      state2.adventureStarted = true;
+      state2.view = "home";
+      state2.savedAt = Date.now();
       bootGate = false;
-      saveState({ immediate: true });
-      render();
+      saveState2({ immediate: true });
+      render2();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
-  function continueAdventure() {
-    if (!hasContinueSave() || splashLeaving) return;
+  function continueAdventure2() {
+    if (!hasContinueSave2() || splashLeaving) return;
     leaveSplashThen(() => {
-      if (!state.view || state.view === "splash") state.view = "home";
+      if (!state2.view || state2.view === "splash") state2.view = "home";
       bootGate = false;
-      saveState({ immediate: true });
-      render();
+      saveState2({ immediate: true });
+      render2();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
@@ -5112,21 +5405,21 @@
     bootGate = true;
     clearTimeout(saveTimer);
     try {
-      if (state.adventureStarted) {
-        state.savedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (state2.adventureStarted) {
+        state2.savedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state2));
       }
     } catch {
     }
-    render();
+    render2();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function ensureRoster() {
-    const n = state.players;
-    if (!Array.isArray(state.roster)) state.roster = [];
-    if (!state.board) state.board = defaultBoard();
-    while (state.roster.length < n) {
-      const i = state.roster.length;
+  function ensureRoster2() {
+    const n = state2.players;
+    if (!Array.isArray(state2.roster)) state2.roster = [];
+    if (!state2.board) state2.board = defaultBoard();
+    while (state2.roster.length < n) {
+      const i = state2.roster.length;
       const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
       const p = ensurePlayerTrack(
         {
@@ -5138,10 +5431,10 @@
       );
       placeAtSchool(p, { force: true });
       p._prevSchoolId = p.schoolId;
-      state.roster.push(p);
+      state2.roster.push(p);
     }
-    if (state.roster.length > n) state.roster = state.roster.slice(0, n);
-    state.roster.forEach((p, i) => {
+    if (state2.roster.length > n) state2.roster = state2.roster.slice(0, n);
+    state2.roster.forEach((p, i) => {
       const start = START_RESOURCES[n]?.[i] || { cards: 5, gold: 3 };
       ensurePlayerTrack(p, start.cards, start.gold);
       ensureCombatTrack(p);
@@ -5150,11 +5443,11 @@
         p._prevSchoolId = p.schoolId;
       }
     });
-    if (state.activeIndex >= n) state.activeIndex = 0;
-    if (state.board.placePlayer >= n) state.board.placePlayer = 0;
+    if (state2.activeIndex >= n) state2.activeIndex = 0;
+    if (state2.board.placePlayer >= n) state2.board.placePlayer = 0;
   }
-  function applySchoolStarts() {
-    state.roster.forEach((p) => {
+  function applySchoolStarts2() {
+    state2.roster.forEach((p) => {
       const schoolChanged = p._prevSchoolId && p._prevSchoolId !== p.schoolId;
       if (!p.locationId || schoolChanged) {
         placeAtSchool(p, { force: true });
@@ -5166,25 +5459,25 @@
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
   function activePlayer() {
-    ensureRoster();
-    return state.roster[state.activeIndex] || state.roster[0];
+    ensureRoster2();
+    return state2.roster[state2.activeIndex] || state2.roster[0];
   }
-  function setPlayers(n, { rerender = true } = {}) {
-    if (state.players === n && !rerender) return;
-    state.players = n;
-    state.setupIndex = 0;
-    state.activeIndex = 0;
-    ensureRoster();
-    saveState();
-    if (rerender) render();
+  function setPlayers2(n, { rerender = true } = {}) {
+    if (state2.players === n && !rerender) return;
+    state2.players = n;
+    state2.setupIndex = 0;
+    state2.activeIndex = 0;
+    ensureRoster2();
+    saveState2();
+    if (rerender) render2();
   }
-  function go(view, extras = {}, { direction = "forward", animate = true } = {}) {
+  function go2(view, extras = {}, { direction = "forward", animate = true } = {}) {
     const apply = () => {
-      state.view = view;
-      Object.assign(state, extras);
-      if (view !== "splash") state.adventureStarted = true;
-      saveState({ immediate: true });
-      render();
+      state2.view = view;
+      Object.assign(state2, extras);
+      if (view !== "splash") state2.adventureStarted = true;
+      saveState2({ immediate: true });
+      render2();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     if (!animate) {
@@ -5193,38 +5486,38 @@
     }
     runScreenTransition(apply, { direction });
   }
-  function goBack(view, extras = {}) {
-    go(view, extras, { direction: "back" });
+  function goBack2(view, extras = {}) {
+    go2(view, extras, { direction: "back" });
   }
   function transitionRender(mutate, { direction = "forward" } = {}) {
     runScreenTransition(() => {
       mutate();
-      saveState();
-      render();
+      saveState2();
+      render2();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }, { direction });
   }
   function viewCtx() {
-    return { appEl, shell, go, isSolo, activePlayer, escapeHtml: escapeHtml4, startNewAdventure };
+    return { appEl: appEl2, shell: shell2, go: go2, isSolo: isSolo2, activePlayer, escapeHtml: escapeHtml5, startNewAdventure: startNewAdventure2 };
   }
-  function render() {
+  function render2() {
     if (bootGate) {
       renderSplash();
       return;
     }
-    ensureRoster();
-    if (state.view === "home") renderHome();
-    else if (state.view === "roster") renderRoster();
-    else if (state.view === "playerboard") renderPlayerBoard();
-    else if (state.view === "order") renderOrder();
-    else if (state.view === "deal") renderDeal();
-    else if (state.view === "setup") renderSetup();
-    else if (state.view === "board") renderBoard();
-    else if (state.view === "turn") renderTurn();
-    else if (state.view === "ref") renderRef(viewCtx());
-    else if (state.view === "icons") renderIcons(viewCtx());
-    else if (state.view === "lexicon") renderLexicon(viewCtx());
-    else if (state.view === "sources") renderSources(viewCtx());
+    ensureRoster2();
+    if (state2.view === "home") renderHome();
+    else if (state2.view === "roster") renderRoster();
+    else if (state2.view === "playerboard") renderPlayerBoard();
+    else if (state2.view === "order") renderOrder();
+    else if (state2.view === "deal") renderDeal();
+    else if (state2.view === "setup") renderSetup();
+    else if (state2.view === "board") renderBoard();
+    else if (state2.view === "turn") renderTurn();
+    else if (state2.view === "ref") renderRef(viewCtx());
+    else if (state2.view === "icons") renderIcons(viewCtx());
+    else if (state2.view === "lexicon") renderLexicon(viewCtx());
+    else if (state2.view === "sources") renderSources(viewCtx());
     else renderHome();
   }
   function schoolIcon(schoolId) {
@@ -5235,14 +5528,14 @@
     if (n === 1) return "Solo";
     return `${n} graczy`;
   }
-  function shell(inner) {
-    const scale = loadUiScale();
-    appEl.innerHTML = `
+  function shell2(inner) {
+    const scale = loadUiScale2();
+    appEl2.innerHTML = `
     <header class="topbar">
       <div class="brand-row">
         <div class="brand">
           Wied\u017Amin: Stary \u015Awiat
-          ${isSolo() ? `<small>Solo</small>` : ""}
+          ${isSolo2() ? `<small>Solo</small>` : ""}
         </div>
         <button type="button" class="btn btn-ghost btn-exit" id="to-title" title="Wr\xF3\u0107 do ekranu startowego" aria-label="Wyj\u015Bcie">
           <svg class="btn-exit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -5261,7 +5554,7 @@
       ["roster", "Gracze"],
       ["board", "St\xF3\u0142"]
     ].map(
-      ([id, label]) => `<button class="btn btn-ghost ${state.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
+      ([id, label]) => `<button class="btn btn-ghost ${state2.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
     ).join("")}
         <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
           ${[
@@ -5277,288 +5570,21 @@
     ${inner}
     <p class="footer-note">Fanowski przewodnik</p>
   `;
-    appEl.querySelectorAll("[data-ui-scale]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-ui-scale]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        applyUiScale(btn.getAttribute("data-ui-scale"));
-        render();
+        applyUiScale2(btn.getAttribute("data-ui-scale"));
+        render2();
       });
     });
-    appEl.querySelector("#to-title")?.addEventListener("click", () => goToTitle());
-    appEl.querySelectorAll("[data-nav]").forEach((btn) => {
+    appEl2.querySelector("#to-title")?.addEventListener("click", () => goToTitle());
+    appEl2.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        go(btn.getAttribute("data-nav"));
+        go2(btn.getAttribute("data-nav"));
       });
     });
   }
-  function renderSplash() {
-    const canContinue = hasContinueSave();
-    const summary = continueSummaryParts();
-    const scale = loadUiScale();
-    appEl.innerHTML = `
-    <div class="splash-screen">
-      <header class="splash-chrome">
-        <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
-          ${[
-      ["sm", "A\u2212", "Mniejszy"],
-      ["md", "A", "Domy\u015Blny"],
-      ["lg", "A+", "Wi\u0119kszy"]
-    ].map(
-      ([id, label, title]) => `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
-    ).join("")}
-        </div>
-      </header>
-
-      <section class="splash-stage" aria-label="Ekran tytu\u0142owy">
-        <p class="splash-kicker">Pomocnik przy stole</p>
-        <h1 class="splash-brand">Wied\u017Amin<span>Stary \u015Awiat</span></h1>
-        <div class="splash-rule" aria-hidden="true"></div>
-        ${splashSchoolMedallionsHtml()}
-
-        <div class="splash-paths">
-          <button type="button" class="splash-path splash-path-new" id="new-adventure">
-            <span class="splash-path-kicker">Nowa \u015Bcie\u017Cka</span>
-            <strong>Rozpocznij now\u0105 przygod\u0119</strong>
-          </button>
-
-          <button type="button" class="splash-path splash-path-continue" id="continue-adventure" ${canContinue ? "" : "disabled"}>
-            <span class="splash-path-kicker">Zapisana historia</span>
-            <strong>Kontynuuj histori\u0119</strong>
-            ${summary ? `<span class="splash-path-meta"><b>${escapeHtml4(summary.who)}</b>${escapeHtml4(summary.bits)}</span>` : ""}
-          </button>
-        </div>
-      </section>
-
-      <p class="footer-note">Fanowski przewodnik</p>
-    </div>
-  `;
-    appEl.querySelectorAll("[data-ui-scale]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyUiScale(btn.getAttribute("data-ui-scale"));
-        render();
-      });
-    });
-    appEl.querySelector("#new-adventure").addEventListener("click", () => startNewAdventure());
-    appEl.querySelector("#continue-adventure")?.addEventListener("click", () => continueAdventure());
-  }
-  function renderHome() {
-    const options = [
-      { n: 1, title: "Solo" },
-      { n: 2, title: "Duet" },
-      { n: 3, title: "Tr\xF3jka" },
-      { n: 4, title: "Czw\xF3rka" },
-      { n: 5, title: "Pi\u0105tka" }
-    ];
-    shell(`
-    <section class="panel home-hero">
-      <div class="home-hero-stack">
-        <header class="home-hero-head">
-          <h1>Prowadz\u0119 Ci\u0119 przez gr\u0119</h1>
-        </header>
-        <div class="home-hero-rule" aria-hidden="true"></div>
-        <h3 class="home-section-title" id="player-count-label">Ile os\xF3b gra?</h3>
-        <div class="player-count" role="radiogroup" aria-labelledby="player-count-label">
-          ${options.map(
-      (o) => `
-            <button type="button" role="radio" class="player-count-opt ${state.players === o.n ? "is-selected" : ""}" data-players="${o.n}" aria-checked="${state.players === o.n ? "true" : "false"}">
-              <span class="player-count-num">${o.n}</span>
-              <span class="player-count-title">${o.title}</span>
-            </button>`
-    ).join("")}
-        </div>
-        <div class="actions flow-actions home-hero-actions">
-          <button type="button" class="btn btn-primary" id="to-roster">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-    const opts = [...appEl.querySelectorAll("[data-players]")];
-    const selectPlayers = (n) => {
-      setPlayers(n, { rerender: false });
-      opts.forEach((el) => {
-        const on = Number(el.dataset.players) === n;
-        el.classList.toggle("is-selected", on);
-        el.setAttribute("aria-checked", on ? "true" : "false");
-      });
-    };
-    opts.forEach((btn) => {
-      btn.addEventListener("click", () => selectPlayers(Number(btn.dataset.players)));
-    });
-    appEl.querySelector("#to-roster").addEventListener("click", () => {
-      go("roster");
-    });
-  }
-  function schoolArtSrc2(id) {
+  function schoolArtSrc3(id) {
     return `./img/schools/${id === "kot" ? "kot-v10" : id}.png?v=10`;
-  }
-  function renderRoster() {
-    ensureRoster();
-    shell(`
-    <section class="panel roster-screen">
-      <div class="roster-stack">
-        <header class="roster-head">
-          <div class="roster-title-row">
-            <h1>Imiona i szko\u0142y</h1>
-            <button type="button" class="btn btn-ghost btn-roster-dice" id="roll-schools" title="Wylosuj szko\u0142y dla wszystkich" aria-label="Wylosuj szko\u0142y">
-              ${ICO.dice()}
-            </button>
-          </div>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-        <div class="roster-grid" id="roster-forms" data-count="${state.players}" style="--roster-cols:${state.players}">
-          ${state.roster.map((p, i) => {
-      const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-      const label = (p.name || "").trim() || fallback;
-      const sid = p.schoolId || SCHOOLS[0].id;
-      return `
-              <div class="roster-card" data-idx="${i}">
-                <div class="roster-card-top">
-                  <span class="splash-medal-disc splash-medal-disc--${sid} roster-medal" data-medal>
-                    <img class="school-art school-art--${sid}" src="${schoolArtSrc2(sid)}" alt="" width="64" height="64" decoding="async" />
-                  </span>
-                  <strong class="roster-card-label">${escapeHtml4(label)}</strong>
-                </div>
-                <label>Imi\u0119
-                  <input type="text" data-field="name" value="${escapeAttr(p.name)}" maxlength="24" />
-                </label>
-                <label>Szko\u0142a
-                  <select data-field="schoolId">
-                    ${SCHOOLS.map(
-        (s) => `<option value="${s.id}" ${sid === s.id ? "selected" : ""}>${s.name}</option>`
-      ).join("")}
-                  </select>
-                </label>
-                <p class="roster-start school-start-hint">Start: <strong>${escapeHtml4(
-        locById(schoolStartId(sid))?.name || "\u2014"
-      )}</strong></p>
-              </div>`;
-    }).join("")}
-        </div>
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="back-home">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="to-order">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-    function paintRosterCard(card, p, i) {
-      const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-      const name = (p.name || "").trim() || fallback;
-      const schoolId = p.schoolId || SCHOOLS[0].id;
-      const label = card.querySelector(".roster-card-label");
-      if (label) label.textContent = name;
-      const nameInput = card.querySelector('[data-field="name"]');
-      if (nameInput && document.activeElement !== nameInput) nameInput.value = p.name || "";
-      const select = card.querySelector('[data-field="schoolId"]');
-      if (select) select.value = schoolId;
-      const hintStrong = card.querySelector(".school-start-hint strong");
-      if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "\u2014";
-      const medal = card.querySelector("[data-medal]");
-      const img = medal?.querySelector("img");
-      if (medal) {
-        medal.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
-        medal.setAttribute("data-medal", "");
-      }
-      if (img) {
-        img.className = `school-art school-art--${schoolId}`;
-        img.src = schoolArtSrc2(schoolId);
-      }
-    }
-    function assignSchool(player, schoolId) {
-      const prevId = player.schoolId;
-      player.schoolId = schoolId;
-      if (!player.locationId || prevId !== schoolId) {
-        placeAtSchool(player, { force: true });
-      }
-      player._prevSchoolId = schoolId;
-    }
-    function rollSchoolsForAll() {
-      const ids = SCHOOLS.map((s) => s.id);
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const tmp = ids[i];
-        ids[i] = ids[j];
-        ids[j] = tmp;
-      }
-      state.roster.forEach((p, i) => assignSchool(p, ids[i % ids.length]));
-      applySchoolStarts();
-      appEl.querySelectorAll(".roster-card").forEach((card) => {
-        const idx = Number(card.dataset.idx);
-        paintRosterCard(card, state.roster[idx], idx);
-      });
-      const btn = appEl.querySelector("#roll-schools");
-      if (btn) {
-        btn.classList.remove("is-rolling");
-        void btn.offsetWidth;
-        btn.classList.add("is-rolling");
-      }
-      saveState();
-    }
-    function syncNamesFromDom() {
-      appEl.querySelectorAll(".roster-card").forEach((card) => {
-        const i = Number(card.dataset.idx);
-        const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-        const typed = card.querySelector('[data-field="name"]').value.replace(/[<>]/g, "").trim();
-        const prev = state.roster[i] || {};
-        const start = START_RESOURCES[state.players]?.[i] || { cards: 5, gold: 3 };
-        const next = ensurePlayerTrack(
-          { ...prev, name: typed || fallback },
-          start.cards,
-          start.gold
-        );
-        ensureCombatTrack(next);
-        state.roster[i] = next;
-        const label = card.querySelector(".roster-card-label");
-        if (label) label.textContent = next.name;
-      });
-      saveState();
-    }
-    function onSchoolPick(i, schoolId) {
-      const player = state.roster[i];
-      if (!player || player.schoolId === schoolId) return;
-      if (!isSolo()) {
-        const other = state.roster.findIndex((p, j) => j !== i && p.schoolId === schoolId);
-        if (other >= 0) {
-          const previous = player.schoolId;
-          assignSchool(player, schoolId);
-          assignSchool(state.roster[other], previous);
-        } else {
-          assignSchool(player, schoolId);
-        }
-      } else {
-        assignSchool(player, schoolId);
-      }
-      applySchoolStarts();
-      appEl.querySelectorAll(".roster-card").forEach((card) => {
-        const idx = Number(card.dataset.idx);
-        paintRosterCard(card, state.roster[idx], idx);
-      });
-      saveState();
-    }
-    appEl.querySelectorAll('.roster-card [data-field="name"]').forEach((el) => {
-      el.addEventListener("input", syncNamesFromDom);
-      el.addEventListener("change", syncNamesFromDom);
-    });
-    appEl.querySelectorAll('.roster-card [data-field="schoolId"]').forEach((el) => {
-      el.addEventListener("change", () => {
-        const card = el.closest(".roster-card");
-        onSchoolPick(Number(card.dataset.idx), el.value);
-      });
-    });
-    appEl.querySelector("#roll-schools")?.addEventListener("click", () => rollSchoolsForAll());
-    appEl.querySelector("#back-home").addEventListener("click", () => {
-      goBack("home");
-    });
-    appEl.querySelector("#to-order").addEventListener("click", () => {
-      syncNamesFromDom();
-      applySchoolStarts();
-      state.playerBoardIndex = 0;
-      if (isSolo()) {
-        go("playerboard");
-      } else {
-        state.orderDice = [];
-        go("order");
-      }
-    });
   }
   function playerBoardStepIndex(steps, stepId) {
     const i = steps.findIndex((s) => s.id === stepId);
@@ -5566,19 +5592,19 @@
   }
   function finishPlayerBoardPrep() {
     runScreenTransition(() => {
-      applyStartResources(state.roster, state.players, { force: true });
-      state.setupIndex = 0;
+      applyStartResources(state2.roster, state2.players, { force: true });
+      state2.setupIndex = 0;
       _setupEnterBoard = true;
-      state.view = "setup";
-      saveState({ immediate: true });
-      render();
+      state2.view = "setup";
+      saveState2({ immediate: true });
+      render2();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }, { direction: "forward" });
   }
   function renderPlayerBoard() {
-    ensureRoster();
-    const steps = buildPlayerBoardSteps({ playerCount: state.players, solo: isSolo() });
-    const index = Math.min(state.playerBoardIndex, steps.length - 1);
+    ensureRoster2();
+    const steps = buildPlayerBoardSteps({ playerCount: state2.players, solo: isSolo2() });
+    const index = Math.min(state2.playerBoardIndex, steps.length - 1);
     const step = steps[index];
     const isLast = index >= steps.length - 1;
     const isDeckStep = step.id === "deck";
@@ -5594,9 +5620,9 @@
     const active = activePlayer();
     const schoolId = canonicalSchoolId(active?.schoolId);
     const school = schoolById3(schoolId);
-    const trophySc = trophyStep ? schoolTrophyPrepScenario(state.players) : null;
-    shell(`
-    <section class="panel player-board-screen" data-pb-focus="${escapeAttr(step.focus)}" data-pb-step="${escapeAttr(step.id || "")}">
+    const trophySc = trophyStep ? schoolTrophyPrepScenario(state2.players) : null;
+    shell2(`
+    <section class="panel player-board-screen" data-pb-focus="${escapeAttr2(step.focus)}" data-pb-step="${escapeAttr2(step.id || "")}">
       <div class="player-board-stack${step.minimal ? " player-board-stack--hero-mat" : trophyStep ? " player-board-stack--trophies" : actionDeckStep ? " player-board-stack--action-deck" : figureStep ? " player-board-stack--figure" : " player-board-stack--coach"}">
         <header class="player-board-head">
           <h1>Przygotuj planszetk\u0119</h1>
@@ -5608,7 +5634,7 @@
       boardSrc,
       boardV,
       schoolId,
-      playerCount: state.players
+      playerCount: state2.players
     }) : actionDeckStep ? playerBoardActionDeckMainHtml({
       boardSrc,
       boardV
@@ -5616,10 +5642,10 @@
       schoolId,
       schoolName: school.name,
       playerName: active?.name || "",
-      playerSlot: state.activeIndex + 1,
-      solo: isSolo()
+      playerSlot: state2.activeIndex + 1,
+      solo: isSolo2()
     }) : `
-          <div class="player-board-stage" data-focus="${escapeAttr(step.focus)}" aria-live="polite">
+          <div class="player-board-stage" data-focus="${escapeAttr2(step.focus)}" aria-live="polite">
             ${step.minimal ? "" : `<span class="player-board-focus" aria-hidden="true"></span>`}
             <figure class="player-board-scan" id="player-board-scan">
               <div class="player-board-scan__stack">
@@ -5643,12 +5669,12 @@
                   aria-hidden="true"
                 />` : ""}
               </div>
-              ${step.boardCap ? `<figcaption class="player-board-scan__cap">${escapeHtml4(step.boardCap)}</figcaption>` : ""}
+              ${step.boardCap ? `<figcaption class="player-board-scan__cap">${escapeHtml5(step.boardCap)}</figcaption>` : ""}
             </figure>
           </div>
 
           ${step.minimal ? "" : `<div class="player-board-step">
-            <h2 class="player-board-step__title">${escapeHtml4(step.title)}</h2>
+            <h2 class="player-board-step__title">${escapeHtml5(step.title)}</h2>
             <p class="player-board-step__body">${step.body}</p>
             ${step.hint ? `<p class="tip player-board-step__hint">${step.hint}</p>` : ""}
           </div>`}`}
@@ -5661,8 +5687,8 @@
       </div>
     </section>
   `);
-    const stackEl = appEl.querySelector(".player-board-stack");
-    const nextBtn = appEl.querySelector("#pb-next");
+    const stackEl = appEl2.querySelector(".player-board-stack");
+    const nextBtn = appEl2.querySelector("#pb-next");
     if (trophyStep && stackEl && trophySc) {
       bindSchoolTrophyStep(stackEl, { pickCount: trophySc.pickCount });
     }
@@ -5672,7 +5698,7 @@
     if (figureStep && stackEl) {
       bindPlayerBoardFigureStep(stackEl);
     }
-    const scanFig = appEl.querySelector("#player-board-scan");
+    const scanFig = appEl2.querySelector("#player-board-scan");
     const scanImg = scanFig?.querySelector(".player-board-scan__img");
     if (scanFig && scanImg) {
       scanFig.classList.remove("is-missing");
@@ -5694,22 +5720,22 @@
         );
       }
     }
-    appEl.querySelector("#pb-prev").addEventListener("click", () => {
+    appEl2.querySelector("#pb-prev").addEventListener("click", () => {
       if (isFigureStep) {
-        goBack("deal");
+        goBack2("deal");
         return;
       }
       if (index === 0) {
-        goBack(isSolo() ? "roster" : "order");
+        goBack2(isSolo2() ? "roster" : "order");
         return;
       }
       transitionRender(() => {
-        state.playerBoardIndex = index - 1;
+        state2.playerBoardIndex = index - 1;
       }, { direction: "back" });
     });
-    appEl.querySelector("#pb-next").addEventListener("click", () => {
+    appEl2.querySelector("#pb-next").addEventListener("click", () => {
       if (isDeckStep) {
-        go("deal");
+        go2("deal");
         return;
       }
       if (isLast) {
@@ -5717,7 +5743,7 @@
         return;
       }
       transitionRender(() => {
-        state.playerBoardIndex = index + 1;
+        state2.playerBoardIndex = index + 1;
       });
     });
   }
@@ -5734,7 +5760,7 @@
         img.draggable = false;
         if (img.dataset.schoolId !== sid) {
           img.dataset.schoolId = sid;
-          img.src = schoolArtSrc2(sid);
+          img.src = schoolArtSrc3(sid);
         }
       }
     }
@@ -5745,7 +5771,7 @@
   }
   function applyOrderRoster(list, nextRoster) {
     const items = [...list.querySelectorAll(".order-item")];
-    const prevRoster = state.roster;
+    const prevRoster = state2.roster;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const firsts = /* @__PURE__ */ new Map();
     const movers = [];
@@ -5757,10 +5783,10 @@
       if (fromMedal) firsts.set(player, fromMedal.getBoundingClientRect());
       movers.push({ el: items[i], player, i });
     }
-    state.roster = nextRoster;
-    state.orderDice = [];
+    state2.roster = nextRoster;
+    state2.orderDice = [];
     if (!movers.length) {
-      saveState();
+      saveState2();
       return;
     }
     const painted = movers.map(({ el, player }) => {
@@ -5769,7 +5795,7 @@
       paintOrderItem(el, player);
       return { el, player, medal: el.querySelector(".order-medal") };
     });
-    saveState();
+    saveState2();
     const reveal = (el, medal) => {
       el.classList.remove("is-settling");
       if (medal) {
@@ -5814,12 +5840,12 @@
     });
   }
   function renderOrder() {
-    ensureRoster();
-    if (isSolo()) {
-      go("playerboard");
+    ensureRoster2();
+    if (isSolo2()) {
+      go2("playerboard");
       return;
     }
-    shell(`
+    shell2(`
     <section class="panel order-screen">
       <div class="order-stack">
         <header class="order-head">
@@ -5832,18 +5858,18 @@
           <div class="home-hero-rule" aria-hidden="true"></div>
         </header>
 
-        <ul class="order-list" id="order-list" data-count="${state.roster.length}" style="--order-cols:${state.roster.length}">
-          ${state.roster.map((p, i) => {
-      const res = startResourcesFor(state.players, i);
+        <ul class="order-list" id="order-list" data-count="${state2.roster.length}" style="--order-cols:${state2.roster.length}">
+          ${state2.roster.map((p, i) => {
+      const res = startResourcesFor(state2.players, i);
       const sid = p.schoolId || SCHOOLS[0].id;
       return `
               <li class="order-item" data-idx="${i}">
                 <span class="order-pos">${i + 1}</span>
                 <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" data-school-id="${sid}" draggable="true" title="Przeci\u0105gnij, by zmieni\u0107 kolejno\u015B\u0107">
-                  <img class="school-art school-art--${sid}" data-school-id="${sid}" src="${schoolArtSrc2(sid)}" alt="" width="96" height="96" decoding="async" draggable="false" />
+                  <img class="school-art school-art--${sid}" data-school-id="${sid}" src="${schoolArtSrc3(sid)}" alt="" width="96" height="96" decoding="async" draggable="false" />
                 </span>
-                <strong class="order-name">${escapeHtml4(p.name)}</strong>
-                <span class="order-school">${escapeHtml4(schoolById3(sid).short)}</span>
+                <strong class="order-name">${escapeHtml5(p.name)}</strong>
+                <span class="order-school">${escapeHtml5(schoolById3(sid).short)}</span>
                 ${orderStartResourcesHtml(res.cards, res.gold)}
               </li>`;
     }).join("")}
@@ -5856,7 +5882,7 @@
       </div>
     </section>
   `);
-    const list = appEl.querySelector("#order-list");
+    const list = appEl2.querySelector("#order-list");
     let dragFrom = null;
     list.querySelectorAll(".order-medal").forEach((medal) => {
       medal.addEventListener("dragstart", (e) => {
@@ -5895,54 +5921,54 @@
         item.classList.remove("is-drop-target");
         const to = Number(item.dataset.idx);
         if (dragFrom === null || dragFrom === to) return;
-        const next = [...state.roster];
+        const next = [...state2.roster];
         const [moved] = next.splice(dragFrom, 1);
         next.splice(to, 0, moved);
         applyOrderRoster(list, next);
         dragFrom = null;
       });
     });
-    appEl.querySelector("#order-dice")?.addEventListener("click", () => {
-      const btn = appEl.querySelector("#order-dice");
+    appEl2.querySelector("#order-dice")?.addEventListener("click", () => {
+      const btn = appEl2.querySelector("#order-dice");
       if (btn) {
         btn.classList.remove("is-rolling");
         void btn.offsetWidth;
         btn.classList.add("is-rolling");
       }
-      if (state.roster.length < 2) return;
-      const next = [...state.roster];
+      if (state2.roster.length < 2) return;
+      const next = [...state2.roster];
       for (let i = next.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [next[i], next[j]] = [next[j], next[i]];
       }
       applyOrderRoster(list, next);
     });
-    appEl.querySelector("#back-roster").addEventListener("click", () => {
-      goBack("roster");
+    appEl2.querySelector("#back-roster").addEventListener("click", () => {
+      goBack2("roster");
     });
-    appEl.querySelector("#confirm-order").addEventListener("click", () => {
-      state.activeIndex = 0;
-      state.playerBoardIndex = 0;
-      state.orderDice = [];
-      saveState();
-      go("playerboard");
+    appEl2.querySelector("#confirm-order").addEventListener("click", () => {
+      state2.activeIndex = 0;
+      state2.playerBoardIndex = 0;
+      state2.orderDice = [];
+      saveState2();
+      go2("playerboard");
     });
   }
   function renderDeal() {
-    ensureRoster();
-    const intro = startResourcesDealIntro(isSolo());
-    const steps = buildPlayerBoardSteps({ playerCount: state.players, solo: isSolo() });
+    ensureRoster2();
+    const intro = startResourcesDealIntro(isSolo2());
+    const steps = buildPlayerBoardSteps({ playerCount: state2.players, solo: isSolo2() });
     const deckPbIndex = playerBoardStepIndex(steps, "deck");
     const figurePbIndex = playerBoardStepIndex(steps, "figure-ring");
-    shell(`
+    shell2(`
     <section class="panel deal-screen order-screen">
       <div class="order-stack deal-stack">
         <header class="order-head">
-          <h1>${escapeHtml4(intro.title)}</h1>
-          ${intro.lead ? `<p class="deal-lead">${escapeHtml4(intro.lead)}</p>` : ""}
+          <h1>${escapeHtml5(intro.title)}</h1>
+          ${intro.lead ? `<p class="deal-lead">${escapeHtml5(intro.lead)}</p>` : ""}
           <div class="home-hero-rule" aria-hidden="true"></div>
         </header>
-        ${startResourcesDealListHtml({ roster: state.roster, playerCount: state.players })}
+        ${startResourcesDealListHtml({ roster: state2.roster, playerCount: state2.players })}
         <div class="actions flow-actions">
           <button type="button" class="btn btn-secondary" id="deal-back">Wstecz</button>
           <button type="button" class="btn btn-primary" id="deal-next">Dalej</button>
@@ -5950,18 +5976,18 @@
       </div>
     </section>
   `);
-    appEl.querySelector("#deal-back")?.addEventListener("click", () => {
-      state.playerBoardIndex = deckPbIndex;
-      saveState();
-      goBack("playerboard");
+    appEl2.querySelector("#deal-back")?.addEventListener("click", () => {
+      state2.playerBoardIndex = deckPbIndex;
+      saveState2();
+      goBack2("playerboard");
     });
-    appEl.querySelector("#deal-next")?.addEventListener("click", () => {
-      state.playerBoardIndex = figurePbIndex;
-      saveState();
-      go("playerboard");
+    appEl2.querySelector("#deal-next")?.addEventListener("click", () => {
+      state2.playerBoardIndex = figurePbIndex;
+      saveState2();
+      go2("playerboard");
     });
   }
-  function escapeAttr(s) {
+  function escapeAttr2(s) {
     return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   var _setupEnterBoard = false;
@@ -5982,7 +6008,7 @@
   var SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
   var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck", "map-pawns"]);
   function leaveCoachThen(next, { keepDeals = false } = {}) {
-    const coach = appEl.querySelector(".setup-coach");
+    const coach = appEl2.querySelector(".setup-coach");
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!coach || reduce) {
       next();
@@ -5994,15 +6020,15 @@
     }
     coach.classList.add("is-leaving");
     if (!keepDeals) {
-      appEl.querySelector(".setup-head h1")?.classList.add("is-title-leaving");
+      appEl2.querySelector(".setup-head h1")?.classList.add("is-title-leaving");
     }
-    appEl.querySelectorAll(
+    appEl2.querySelectorAll(
       ".map-card-slot.is-coach-target, .map-token-slot.is-coach-target, .map-monster-token.is-coach-target, .map-loc-token-stack.is-coach-target, .map-gold-bank.is-coach-target, .map-dice-tray.is-coach-target, .map-die-slot.is-coach-target, .map-node.is-coach-target"
     ).forEach((el) => {
       el.classList.add("is-coach-leaving");
     });
     if (!keepDeals) {
-      appEl.querySelectorAll(".setup-deal").forEach((el) => el.classList.add("is-leaving"));
+      appEl2.querySelectorAll(".setup-deal").forEach((el) => el.classList.add("is-leaving"));
     }
     window.setTimeout(next, keepDeals ? 140 : 260);
   }
@@ -6053,7 +6079,7 @@
     10: "#setup-deal-monster-spawn"
   };
   function startingMonsterLevels() {
-    const n = state.players || 1;
+    const n = state2.players || 1;
     if (n === 1) return ["I", "II", "III"];
     if (n === 2) return ["I", "I", "II"];
     return ["I", "I", "I"];
@@ -6098,7 +6124,7 @@
     }
   }
   function syncCoachScreenMods(phase) {
-    const screen = appEl.querySelector(".setup-screen");
+    const screen = appEl2.querySelector(".setup-screen");
     if (!screen) return;
     screen.classList.toggle("setup-screen--deal-zero", phase >= 1);
     screen.classList.toggle("setup-screen--explore-decks", phase >= 3);
@@ -6106,7 +6132,7 @@
     screen.classList.toggle("setup-screen--monster-stacks", phase >= 6);
     screen.classList.toggle("setup-screen--coach-spawn", phase >= 10);
     screen.classList.remove("setup-screen--enter-coach");
-    const preview = appEl.querySelector(".setup-board-preview--coach");
+    const preview = appEl2.querySelector(".setup-board-preview--coach");
     if (!preview) return;
     preview.classList.toggle("setup-board-preview--deal", phase >= 1);
     preview.classList.toggle("setup-board-preview--explore", phase >= 3);
@@ -6116,12 +6142,12 @@
     preview.dataset.coachPhase = String(phase);
   }
   function applyCoachPhaseDom(phase) {
-    const preview = appEl.querySelector(".setup-board-preview--coach");
-    const coach = appEl.querySelector("#setup-coach");
+    const preview = appEl2.querySelector(".setup-board-preview--coach");
+    const coach = appEl2.querySelector("#setup-coach");
     if (!preview || !coach) return false;
     const copy = setupDeckCoachCopy(phase);
     const title = setupDeckCoachTitle(phase, "Wsp\xF3lna talia akcji");
-    const h1 = appEl.querySelector(".setup-head h1");
+    const h1 = appEl2.querySelector(".setup-head h1");
     if (h1) {
       h1.textContent = title;
       h1.classList.remove("is-title-leaving");
@@ -6130,7 +6156,7 @@
     const text = coach.querySelector(".setup-coach-text");
     if (kicker) kicker.textContent = copy.kicker;
     if (text) text.innerHTML = copy.text;
-    const sideTile = appEl.querySelector("#setup-coach-side-tile");
+    const sideTile = appEl2.querySelector("#setup-coach-side-tile");
     if (sideTile) {
       const sideKicker = sideTile.querySelector(".setup-coach-kicker");
       const sideText = sideTile.querySelector(".setup-coach-text");
@@ -6186,7 +6212,7 @@
   }
   function softSetCoachPhase(phase) {
     if (phase < 0 || phase > SETUP_DECK_COACH_LAST) return false;
-    if (!appEl.querySelector(".setup-board-preview--coach")) return false;
+    if (!appEl2.querySelector(".setup-board-preview--coach")) return false;
     _setupDeckCoachPhase = phase;
     return applyCoachPhaseDom(phase);
   }
@@ -6224,7 +6250,7 @@
     if (phase === 5) {
       return {
         kicker: "Trofea",
-        text: isSolo() ? `We\u017A po 1 trofeum atrybutu (4 karty), potasuj, <strong>wylosuj 1</strong> i po\u0142\xF3\u017C odkryt\u0105. Reszt\u0119 do pude\u0142ka.` : `Po\u0142\xF3\u017Ccie <strong>trofea atrybut\xF3w</strong> w zakrytym stosie (2\u20133 graczy: po 1 na atrybut; 4\u20135: wszystkie).`
+        text: isSolo2() ? `We\u017A po 1 trofeum atrybutu (4 karty), potasuj, <strong>wylosuj 1</strong> i po\u0142\xF3\u017C odkryt\u0105. Reszt\u0119 do pude\u0142ka.` : `Po\u0142\xF3\u017Ccie <strong>trofea atrybut\xF3w</strong> w zakrytym stosie (2\u20133 graczy: po 1 na atrybut; 4\u20135: wszystkie).`
       };
     }
     if (phase === 6) {
@@ -6242,7 +6268,7 @@
     if (phase === 8) {
       return {
         kicker: "Bank i ko\u015Bci",
-        text: isSolo() ? `Po lewej u g\xF3ry po\u0142\xF3\u017C <strong>1 zestaw 5 ko\u015Bci</strong>. Pod nimi \u2014 <strong>bank z\u0142ota</strong>.` : `Po lewej u g\xF3ry \u2014 <strong>2 zestawy po 5 ko\u015Bci</strong>. Pod nimi wsp\xF3lny <strong>bank z\u0142ota</strong>.`
+        text: isSolo2() ? `Po lewej u g\xF3ry po\u0142\xF3\u017C <strong>1 zestaw 5 ko\u015Bci</strong>. Pod nimi \u2014 <strong>bank z\u0142ota</strong>.` : `Po lewej u g\xF3ry \u2014 <strong>2 zestawy po 5 ko\u015Bci</strong>. Pod nimi wsp\xF3lny <strong>bank z\u0142ota</strong>.`
       };
     }
     if (phase === 9) {
@@ -6252,7 +6278,7 @@
       };
     }
     if (phase === 10) {
-      const n = state.players || 1;
+      const n = state2.players || 1;
       let draw;
       if (n === 1) {
         draw = `Dobierz <strong>po 1 \u017Cetonie z I, II i III</strong> (zamiast 3\xD7 I).`;
@@ -6455,10 +6481,10 @@
       c.classList.remove("is-landing");
       if (stackOnSlot && i < cards.length - 1) c.classList.add("is-stack-hidden");
     });
-    appEl.querySelector(".setup-screen")?.classList.add("setup-screen--main-deck-settled");
+    appEl2.querySelector(".setup-screen")?.classList.add("setup-screen--main-deck-settled");
     if (!_setupMainDeckPlaced) {
       _setupMainDeckPlaced = true;
-      queryActionDeckSlot2(appEl)?.classList.add("is-coach-deck");
+      queryActionDeckSlot2(appEl2)?.classList.add("is-coach-deck");
     }
   }
   function settleMainDeckRoot(root) {
@@ -6469,11 +6495,11 @@
   }
   function resetMainDeckCycle(dealRoot, cards, { keepSvgSettled = false } = {}) {
     unmountMainDeckToOverlay(
-      appEl.querySelector(".setup-board-preview--coach"),
+      appEl2.querySelector(".setup-board-preview--coach"),
       dealRoot
     );
     if (!keepSvgSettled) {
-      appEl.querySelector(".setup-screen")?.classList.remove("setup-screen--main-deck-settled");
+      appEl2.querySelector(".setup-screen")?.classList.remove("setup-screen--main-deck-settled");
     }
     dealRoot.classList.remove(
       "is-settled-layer",
@@ -6531,40 +6557,40 @@
     ).join("");
   }
   function renderSetup() {
-    const steps = buildSetupSteps(state.players, state.roster);
-    const index = Math.min(state.setupIndex, steps.length - 1);
+    const steps = buildSetupSteps(state2.players, state2.roster);
+    const index = Math.min(state2.setupIndex, steps.length - 1);
     const step = steps[index];
     const pct = Math.round((index + 1) / steps.length * 100);
     if (String(step.id || "").startsWith("player") || step.id === "player-solo") {
-      applyStartResources(state.roster, state.players, { force: false });
+      applyStartResources(state2.roster, state2.players, { force: false });
       const m = String(step.id).match(/player-(\d+)/);
       if (m) {
         const idx = Number(m[1]);
-        const start = startResourcesFor(state.players, idx);
-        if (state.roster[idx]) {
-          state.roster[idx].cards = start.cards;
-          state.roster[idx].gold = start.gold;
-          state.roster[idx].resourcesApplied = true;
+        const start = startResourcesFor(state2.players, idx);
+        if (state2.roster[idx]) {
+          state2.roster[idx].cards = start.cards;
+          state2.roster[idx].gold = start.gold;
+          state2.roster[idx].resourcesApplied = true;
         }
       }
-      if (step.id === "player-solo" && state.roster[0]) {
-        state.roster[0].cards = 5;
-        state.roster[0].gold = 3;
-        state.roster[0].resourcesApplied = true;
+      if (step.id === "player-solo" && state2.roster[0]) {
+        state2.roster[0].cards = 5;
+        state2.roster[0].gold = 3;
+        state2.roster[0].resourcesApplied = true;
       }
     }
     if (step.id === "map-pawns") {
-      (state.roster || []).forEach((p) => {
+      (state2.roster || []).forEach((p) => {
         placeAtSchool(p, { force: true });
         p.reputation = 0;
       });
-      ensureReputationClaims(state.board, state.roster);
+      ensureReputationClaims(state2.board, state2.roster);
     }
     const mapPawnsMain = step.id === "map-pawns" ? `
       <div class="setup-map-pawns-layout">
-        ${mapPawnsPrepPanelHtml({ roster: state.roster })}
+        ${mapPawnsPrepPanelHtml({ roster: state2.roster })}
         <div class="setup-map-embed setup-map-embed--pawns">
-          ${mapSvgHtml(state.board || defaultBoard(), state.roster, {
+          ${mapSvgHtml(state2.board || defaultBoard(), state2.roster, {
       schoolById: schoolById3,
       setupPreview: true,
       setupMapPawns: true
@@ -6576,10 +6602,10 @@
         <div class="setup-map-embed">
           <h3>Oznacz potwory (numery z \u017Ceton\xF3w)</h3>
           <p class="lead">Dla lasu, g\xF3r i wody podaj numer obszaru z odkrytego \u017Cetonu \u2014 strza\u0142kami albo wpisz. Potem ustaw poziom.</p>
-          ${mapSvgHtml(state.board, state.roster, { schoolById: schoolById3 })}
+          ${mapSvgHtml(state2.board, state2.roster, { schoolById: schoolById3 })}
         </div>
         <div class="setup-monsters-panel-wrap">
-          ${monstersPanelHtml(state.board)}
+          ${monstersPanelHtml(state2.board)}
         </div>
       </div>` : "";
     const showBoardMap = step.id === "board" || step.id === "action-deck" || step.id === "map-pawns";
@@ -6604,7 +6630,7 @@
     const topActive = monsterActive || areaCardsActive;
     const boardPreview = showBoardMap ? `
       <div class="setup-board-preview${showDeckCoach ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}" ${showDeckCoach ? "" : 'aria-hidden="true"'}>
-        ${mapSvgHtml(state.board || defaultBoard(), state.roster, {
+        ${mapSvgHtml(state2.board || defaultBoard(), state2.roster, {
       schoolById: schoolById3,
       setupCoachPhase: showDeckCoach ? coachPhase : null,
       setupPreview: showBoardMap
@@ -6667,7 +6693,7 @@
       step.id === "monsters" ? "setup-screen--monsters" : "",
       step.id === "map-pawns" ? "setup-screen--map-pawns" : ""
     ].filter(Boolean).join(" ");
-    shell(`
+    shell2(`
     <section class="panel setup-screen${screenMods ? ` ${screenMods}` : ""}">
       <div class="setup-stack">
         <header class="setup-head${isPrepBeforeMonsters ? " setup-head--prep-hero" : ""}">
@@ -6695,16 +6721,16 @@
       bindMonsterPanelControls();
       bindSetupMonsterMapClicks();
     }
-    const prev = appEl.querySelector("#prev");
-    const next = appEl.querySelector("#next");
-    const toTurn = appEl.querySelector("#to-turn");
+    const prev = appEl2.querySelector("#prev");
+    const next = appEl2.querySelector("#next");
+    const toTurn = appEl2.querySelector("#to-turn");
     if (prev) {
       prev.addEventListener("click", () => {
         if (index === 0) {
-          const pbSteps = buildPlayerBoardSteps({ playerCount: state.players, solo: isSolo() });
-          state.playerBoardIndex = playerBoardStepIndex(pbSteps, "figure-ring");
-          saveState();
-          goBack("playerboard");
+          const pbSteps = buildPlayerBoardSteps({ playerCount: state2.players, solo: isSolo2() });
+          state2.playerBoardIndex = playerBoardStepIndex(pbSteps, "figure-ring");
+          saveState2();
+          goBack2("playerboard");
           return;
         }
         if (step.id === "action-deck" && _setupDeckCoachPhase > 0) {
@@ -6712,7 +6738,7 @@
             () => {
               if (!softSetCoachPhase(_setupDeckCoachPhase - 1)) {
                 _setupDeckCoachPhase -= 1;
-                render();
+                render2();
               }
             },
             { keepDeals: true }
@@ -6722,7 +6748,7 @@
         const fromCoach = step.id === "action-deck" && steps[index - 1]?.id === "board";
         const after = () => {
           _setupDeckCoachPhase = 0;
-          state.setupIndex = index - 1;
+          state2.setupIndex = index - 1;
         };
         const goPrevStep = () => transitionRender(after, { direction: "back" });
         if (fromCoach) leaveCoachThen(goPrevStep);
@@ -6736,7 +6762,7 @@
             () => {
               if (!softSetCoachPhase(_setupDeckCoachPhase + 1)) {
                 _setupDeckCoachPhase += 1;
-                render();
+                render2();
               }
             },
             { keepDeals: true }
@@ -6755,7 +6781,7 @@
             }
             nextIndex = Math.min(steps.length - 1, nextIndex);
           }
-          state.setupIndex = nextIndex;
+          state2.setupIndex = nextIndex;
           if (toBoard) _setupEnterBoard = true;
           if (toCoach) {
             _setupDeckCoachPhase = 0;
@@ -6766,18 +6792,18 @@
         };
         if (toCoach) {
           after();
-          saveState();
-          render();
+          saveState2();
+          render2();
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else transitionRender(after);
       });
     }
     if (toTurn) {
       toTurn.addEventListener("click", () => {
-        applyStartResources(state.roster, state.players, { force: true });
-        state.activeIndex = 0;
-        state.turnNumber = 1;
-        go("turn", { turn: { phase: "hub", screen: "hub" } });
+        applyStartResources(state2.roster, state2.players, { force: true });
+        state2.activeIndex = 0;
+        state2.turnNumber = 1;
+        go2("turn", { turn: { phase: "hub", screen: "hub" } });
       });
     }
     if (showDeckCoach) {
@@ -6785,9 +6811,9 @@
     }
   }
   function bindSetupDeckCoach(phase = 0) {
-    const preview = appEl.querySelector(".setup-board-preview--coach");
-    const bubble = appEl.querySelector("#setup-coach-bubble");
-    const arrow = appEl.querySelector("#setup-coach-arrow");
+    const preview = appEl2.querySelector(".setup-board-preview--coach");
+    const bubble = appEl2.querySelector("#setup-coach-bubble");
+    const arrow = appEl2.querySelector("#setup-coach-arrow");
     if (!preview || !bubble || !arrow) return;
     const bindGen = ++_coachBindGen;
     _coachResizeAbort?.abort();
@@ -6822,7 +6848,7 @@
       restSlots.forEach((t) => t.classList.add("is-coach-filled"));
     }
     const layoutCoachSideTile = () => {
-      const tile = appEl.querySelector("#setup-coach-side-tile");
+      const tile = appEl2.querySelector("#setup-coach-side-tile");
       if (!tile || phase !== 0) return;
       const pr = preview.getBoundingClientRect();
       if (pr.width < 8) return;
@@ -6904,7 +6930,7 @@
     };
     const { mapWrap, positionRoot } = mountCoachOverlays(preview);
     const layoutMainDeck = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-main-deck");
+      const dealRoot = appEl2.querySelector("#setup-deal-main-deck");
       const pxRoot = positionRoot || mapWrap;
       if (!dealRoot || !deck || !pxRoot || !mapWrap) return;
       const origin = pxRoot.getBoundingClientRect();
@@ -6979,7 +7005,7 @@
     };
     const sleep3 = (ms) => new Promise((r) => window.setTimeout(r, ms));
     const runMainDeckEnter = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-main-deck");
+      const dealRoot = appEl2.querySelector("#setup-deal-main-deck");
       if (!dealRoot) return;
       if (dealRoot.classList.contains("is-settled-layer") && _setupDeckCoachPhase !== 0) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7045,7 +7071,7 @@
         }, 760);
       });
       const prepareDeckFromLeft = () => new Promise((resolve) => {
-        const screen = appEl.querySelector(".setup-screen");
+        const screen = appEl2.querySelector(".setup-screen");
         resetMainDeckCycle(dealRoot, cards, { keepSvgSettled: true });
         layoutMainDeck();
         dealRoot.classList.add("is-idle", "is-ready", "is-deck-entering");
@@ -7137,7 +7163,7 @@
       });
     };
     const runZeroPoolDeal = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-zero");
+      const dealRoot = appEl2.querySelector("#setup-deal-zero");
       if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const cards = [...dealRoot.querySelectorAll(".setup-deal-card--pool")].filter(
@@ -7232,7 +7258,7 @@
     };
     const layoutMonsterStacks = () => {
       if (phase < 6 || !deck) return;
-      const dealRoot = appEl.querySelector("#setup-deal-monsters");
+      const dealRoot = appEl2.querySelector("#setup-deal-monsters");
       if (!dealRoot) return;
       const pr = preview.getBoundingClientRect();
       const dr = deck.getBoundingClientRect();
@@ -7278,7 +7304,7 @@
     };
     const layoutLocFight = () => {
       if (phase < 7 || !deck) return;
-      const dealRoot = appEl.querySelector("#setup-deal-loc-fight");
+      const dealRoot = appEl2.querySelector("#setup-deal-loc-fight");
       if (!dealRoot) return;
       const pr = preview.getBoundingClientRect();
       const dr = deck.getBoundingClientRect();
@@ -7311,7 +7337,7 @@
     };
     const layoutGoldDice = () => {
       if (phase < 8 || !deck) return;
-      const dealRoot = appEl.querySelector("#setup-deal-gold-dice");
+      const dealRoot = appEl2.querySelector("#setup-deal-gold-dice");
       if (!dealRoot) return;
       const pr = preview.getBoundingClientRect();
       const dr = deck.getBoundingClientRect();
@@ -7344,7 +7370,7 @@
     };
     const layoutAreaCards = () => {
       if (phase < 9 || !deck) return;
-      const dealRoot = appEl.querySelector("#setup-deal-area-cards");
+      const dealRoot = appEl2.querySelector("#setup-deal-area-cards");
       if (!dealRoot) return;
       const pr = preview.getBoundingClientRect();
       const dr = deck.getBoundingClientRect();
@@ -7364,7 +7390,7 @@
     };
     const layoutMonsterSpawn = () => {
       if (phase < 10 || !deck) return;
-      const dealRoot = appEl.querySelector("#setup-deal-monster-spawn");
+      const dealRoot = appEl2.querySelector("#setup-deal-monster-spawn");
       if (!dealRoot) return;
       const pr = preview.getBoundingClientRect();
       const dr = deck.getBoundingClientRect();
@@ -7404,14 +7430,14 @@
     const layoutAll = () => {
       layoutMainDeck();
       if (phase === 0) layoutCoachSideTile();
-      layoutDealGroup(appEl.querySelector("#setup-deal-zero"), zeroSlots);
-      layoutDealGroup(appEl.querySelector("#setup-deal-rest"), restSlots);
-      layoutDealGroup(appEl.querySelector("#setup-deal-explore"), exploreSlots);
+      layoutDealGroup(appEl2.querySelector("#setup-deal-zero"), zeroSlots);
+      layoutDealGroup(appEl2.querySelector("#setup-deal-rest"), restSlots);
+      layoutDealGroup(appEl2.querySelector("#setup-deal-explore"), exploreSlots);
       if (elixirSlot) {
-        layoutDealGroup(appEl.querySelector("#setup-deal-elixir"), [elixirSlot]);
+        layoutDealGroup(appEl2.querySelector("#setup-deal-elixir"), [elixirSlot]);
       }
       if (trophySlot) {
-        layoutDealGroup(appEl.querySelector("#setup-deal-trophy"), [trophySlot]);
+        layoutDealGroup(appEl2.querySelector("#setup-deal-trophy"), [trophySlot]);
       }
       layoutMonsterStacks();
       layoutLocFight();
@@ -7423,7 +7449,7 @@
       });
     };
     const runLocFight = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-loc-fight");
+      const dealRoot = appEl2.querySelector("#setup-deal-loc-fight");
       if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       layoutLocFight();
@@ -7445,7 +7471,7 @@
       }
     };
     const runGoldDice = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-gold-dice");
+      const dealRoot = appEl2.querySelector("#setup-deal-gold-dice");
       if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       layoutGoldDice();
@@ -7471,7 +7497,7 @@
       window.setTimeout(revealSvg, 920);
     };
     const runMonsterStacks = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-monsters");
+      const dealRoot = appEl2.querySelector("#setup-deal-monsters");
       if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       layoutMonsterStacks();
@@ -7493,7 +7519,7 @@
       });
     };
     const runAreaCards = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-area-cards");
+      const dealRoot = appEl2.querySelector("#setup-deal-area-cards");
       if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       layoutAreaCards();
@@ -7509,14 +7535,14 @@
       });
     };
     const applyDemoMonstersToBoard = () => {
-      if (!state.board) state.board = defaultBoard();
+      if (!state2.board) state2.board = defaultBoard();
       demoMonsterSetupRows().forEach((r) => {
-        setMonsterForTerrain(state.board, r.terrain, r.loc.id, { level: r.level });
+        setMonsterForTerrain(state2.board, r.terrain, r.loc.id, { level: r.level });
       });
-      saveState();
+      saveState2();
     };
     const runMonsterSpawn = () => {
-      const dealRoot = appEl.querySelector("#setup-deal-monster-spawn");
+      const dealRoot = appEl2.querySelector("#setup-deal-monster-spawn");
       if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       layoutMonsterSpawn();
@@ -7553,13 +7579,13 @@
     if (phase === 1) {
       afterLayout(() => runZeroPoolDeal());
     } else if (phase === 2) {
-      afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-rest")));
+      afterLayout(() => runDealGroup(appEl2.querySelector("#setup-deal-rest")));
     } else if (phase === 3) {
-      afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-explore")));
+      afterLayout(() => runDealGroup(appEl2.querySelector("#setup-deal-explore")));
     } else if (phase === 4) {
-      afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-elixir")));
+      afterLayout(() => runDealGroup(appEl2.querySelector("#setup-deal-elixir")));
     } else if (phase === 5) {
-      afterLayout(() => runDealGroup(appEl.querySelector("#setup-deal-trophy")));
+      afterLayout(() => runDealGroup(appEl2.querySelector("#setup-deal-trophy")));
     } else if (phase === 6) {
       afterLayout(() => runMonsterStacks());
     } else if (phase === 7) {
@@ -7592,7 +7618,7 @@
       { passive: true, signal: _coachResizeAbort.signal }
     );
   }
-  function escapeHtml4(s) {
+  function escapeHtml5(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   function turnShell(title, body) {
@@ -7602,14 +7628,14 @@
       ["II", `${ICO.phase2()}${ICO.monster()} Faza II`],
       ["III", `${ICO.phase3()}${ICO.cardBlue()} Faza III`]
     ];
-    const active = state.turn.phase;
+    const active = state2.turn.phase;
     const p = activePlayer();
     const school = schoolById3(p.schoolId);
-    shell(`
+    shell2(`
     <section class="panel">
       <div class="badge-row">
-        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml4(p.name)} <span>${school.name}</span></span>
-        ${isSolo() ? `<span class="badge">Tura ${state.turnNumber || 1}</span>` : ""}
+        <span class="player-chip">${schoolIcon(p.schoolId)}${escapeHtml5(p.name)} <span>${school.name}</span></span>
+        ${isSolo2() ? `<span class="badge">Tura ${state2.turnNumber || 1}</span>` : ""}
       </div>
       ${soloTurnBadgeHtml()}
       <div class="phase-tabs">
@@ -7617,14 +7643,14 @@
       ([id, label]) => `<button class="phase-tab ${active === id ? "active" : ""}" data-phase="${id}">${label}</button>`
     ).join("")}
       </div>
-      <p class="step-kicker">Przewodnik tury${isSolo() ? " \xB7 solo" : ""}</p>
+      <p class="step-kicker">Przewodnik tury${isSolo2() ? " \xB7 solo" : ""}</p>
       <h1>${title}</h1>
       <div class="step-body">${body}</div>
       <div class="actions" id="turn-actions"></div>
     </section>
   `);
     bindSoloTurnCounter();
-    appEl.querySelectorAll("[data-phase]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-phase]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-phase");
         if (id === "hub") setTurn("hub", "hub");
@@ -7635,17 +7661,17 @@
     });
   }
   function setTurn(phase, screen, extra = {}) {
-    let moveTo = extra.moveTo !== void 0 ? extra.moveTo : state.turn?.moveTo || null;
-    let moveCost = extra.moveCost !== void 0 ? extra.moveCost : state.turn?.moveCost || null;
-    let exploreDeck = extra.exploreDeck !== void 0 ? extra.exploreDeck : state.turn?.exploreDeck || null;
-    let fightResult = extra.fightResult !== void 0 ? extra.fightResult : state.turn?.fightResult || null;
+    let moveTo = extra.moveTo !== void 0 ? extra.moveTo : state2.turn?.moveTo || null;
+    let moveCost = extra.moveCost !== void 0 ? extra.moveCost : state2.turn?.moveCost || null;
+    let exploreDeck = extra.exploreDeck !== void 0 ? extra.exploreDeck : state2.turn?.exploreDeck || null;
+    let fightResult = extra.fightResult !== void 0 ? extra.fightResult : state2.turn?.fightResult || null;
     if (extra.clearMove) {
       moveTo = null;
       moveCost = null;
     }
     if (extra.clearExplore) exploreDeck = null;
     if (extra.clearFightResult) fightResult = null;
-    state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult };
+    state2.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult };
     const p = activePlayer();
     if (p) {
       if (phase === "I") p.nowDoing = "faza1";
@@ -7656,24 +7682,24 @@
       else if (phase === "III") p.nowDoing = "faza3";
       else if (phase === "hub") p.nowDoing = "czekam";
     }
-    saveState();
-    render();
+    saveState2();
+    render2();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function nextPlayer() {
-    if (isSolo()) {
-      state.activeIndex = 0;
-      state.turnNumber = Math.min(999, (state.turnNumber || 1) + 1);
+    if (isSolo2()) {
+      state2.activeIndex = 0;
+      state2.turnNumber = Math.min(999, (state2.turnNumber || 1) + 1);
     } else {
-      const next = (state.activeIndex + 1) % state.players;
-      if (next === 0) state.turnNumber = Math.min(999, (state.turnNumber || 1) + 1);
-      state.activeIndex = next;
+      const next = (state2.activeIndex + 1) % state2.players;
+      if (next === 0) state2.turnNumber = Math.min(999, (state2.turnNumber || 1) + 1);
+      state2.activeIndex = next;
     }
     setTurn("hub", "hub");
   }
   function soloTurnBadgeHtml() {
-    if (!isSolo()) return "";
-    const n = state.turnNumber || 1;
+    if (!isSolo2()) return "";
+    const n = state2.turnNumber || 1;
     return `
     <div class="solo-turn-counter" role="status" aria-live="polite">
       <span class="solo-turn-label">Tura</span>
@@ -7685,84 +7711,84 @@
     </div>`;
   }
   function bindSoloTurnCounter() {
-    appEl.querySelectorAll("[data-turn-delta]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-turn-delta]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const delta = Number(btn.getAttribute("data-turn-delta"));
-        state.turnNumber = Math.max(1, Math.min(999, (state.turnNumber || 1) + delta));
-        saveState();
-        render();
+        state2.turnNumber = Math.max(1, Math.min(999, (state2.turnNumber || 1) + delta));
+        saveState2();
+        render2();
       });
     });
   }
   function setupMonstersStepActive() {
-    if (state.view !== "setup") return false;
-    const steps = buildSetupSteps(state.players, state.roster);
-    const index = Math.min(state.setupIndex, steps.length - 1);
+    if (state2.view !== "setup") return false;
+    const steps = buildSetupSteps(state2.players, state2.roster);
+    const index = Math.min(state2.setupIndex, steps.length - 1);
     return steps[index]?.id === "monsters";
   }
   function refreshSetupMonstersDom() {
     if (!setupMonstersStepActive()) {
-      render();
+      render2();
       return;
     }
-    const embed = appEl.querySelector(".setup-map-embed");
-    const panelWrap = appEl.querySelector(".setup-monsters-panel-wrap");
+    const embed = appEl2.querySelector(".setup-map-embed");
+    const panelWrap = appEl2.querySelector(".setup-monsters-panel-wrap");
     if (!embed || !panelWrap) {
-      render();
+      render2();
       return;
     }
     const stage = embed.querySelector(".map-stage");
     if (stage) {
-      stage.outerHTML = mapSvgHtml(state.board, state.roster, { schoolById: schoolById3 });
+      stage.outerHTML = mapSvgHtml(state2.board, state2.roster, { schoolById: schoolById3 });
     } else {
-      render();
+      render2();
       return;
     }
-    panelWrap.innerHTML = monstersPanelHtml(state.board);
+    panelWrap.innerHTML = monstersPanelHtml(state2.board);
     bindSetupMonsterMapClicks();
     bindMonsterPanelControls();
   }
   function afterMonsterBoardChange() {
-    saveState();
+    saveState2();
     if (setupMonstersStepActive()) refreshSetupMonstersDom();
-    else render();
+    else render2();
   }
   function bindSetupMonsterMapClicks() {
-    const root = appEl.querySelector(".setup-monsters-grid");
+    const root = appEl2.querySelector(".setup-monsters-grid");
     if (!root) return;
     root.querySelectorAll(".map-node").forEach((g) => {
       g.addEventListener("click", () => {
-        state.board.selectedLoc = g.getAttribute("data-loc");
-        state.board.placeError = null;
+        state2.board.selectedLoc = g.getAttribute("data-loc");
+        state2.board.placeError = null;
         afterMonsterBoardChange();
       });
     });
   }
   function bindMonsterPanelControls() {
-    appEl.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const terrain = btn.getAttribute("data-monster-cycle");
         const delta = Number(btn.getAttribute("data-delta") || 1);
-        const result = cycleMonsterTerrain(state.board, terrain, delta);
-        if (!result.ok) state.board.placeError = result.reason;
-        else state.board.placeError = null;
+        const result = cycleMonsterTerrain(state2.board, terrain, delta);
+        if (!result.ok) state2.board.placeError = result.reason;
+        else state2.board.placeError = null;
         afterMonsterBoardChange();
       });
     });
-    appEl.querySelectorAll("[data-monster-num]").forEach((input) => {
+    appEl2.querySelectorAll("[data-monster-num]").forEach((input) => {
       const apply = () => {
         const terrain = input.getAttribute("data-monster-num");
         const raw = String(input.value || "").trim();
         if (raw === "") {
-          const result2 = setMonsterForTerrain(state.board, terrain, null);
-          if (!result2.ok) state.board.placeError = result2.reason;
-          else state.board.placeError = null;
+          const result2 = setMonsterForTerrain(state2.board, terrain, null);
+          if (!result2.ok) state2.board.placeError = result2.reason;
+          else state2.board.placeError = null;
           afterMonsterBoardChange();
           return;
         }
-        const result = setMonsterTerrainByNumber(state.board, terrain, raw);
-        if (!result.ok) state.board.placeError = result.reason;
-        else state.board.placeError = null;
+        const result = setMonsterTerrainByNumber(state2.board, terrain, raw);
+        if (!result.ok) state2.board.placeError = result.reason;
+        else state2.board.placeError = null;
         afterMonsterBoardChange();
       };
       input.addEventListener("change", apply);
@@ -7773,37 +7799,37 @@
         }
       });
     });
-    appEl.querySelectorAll("[data-monster-terrain-level]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-monster-terrain-level]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const terrain = btn.getAttribute("data-monster-terrain-level");
         const level = btn.getAttribute("data-level") || "I";
-        const result = setMonsterTerrainLevel(state.board, terrain, level);
-        if (!result.ok) state.board.placeError = result.reason;
-        else state.board.placeError = null;
+        const result = setMonsterTerrainLevel(state2.board, terrain, level);
+        if (!result.ok) state2.board.placeError = result.reason;
+        else state2.board.placeError = null;
         afterMonsterBoardChange();
       });
     });
-    appEl.querySelectorAll("[data-monster-terrain-clear]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-monster-terrain-clear]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const terrain = btn.getAttribute("data-monster-terrain-clear");
-        setMonsterForTerrain(state.board, terrain, null);
-        state.board.placeError = null;
+        setMonsterForTerrain(state2.board, terrain, null);
+        state2.board.placeError = null;
         afterMonsterBoardChange();
       });
     });
   }
   function bindChoices() {
-    appEl.querySelectorAll(".choice[data-goto]").forEach((btn) => {
+    appEl2.querySelectorAll(".choice[data-goto]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.disabled || btn.classList.contains("choice-disabled")) return;
         const goto = btn.getAttribute("data-goto");
         if (goto === "phase2") {
-          state.board.highlightFrom = null;
+          state2.board.highlightFrom = null;
           setTurn("II", "phase2", { clearMove: true });
         } else if (goto === "move") {
           const ap = activePlayer();
           if (ap && !ap.locationId) placeAtSchool(ap, { force: true });
-          state.board.highlightFrom = ap?.locationId || null;
+          state2.board.highlightFrom = ap?.locationId || null;
           setTurn("I", "move-pick", { clearMove: true });
         } else if (goto === "fight") setTurn("II", "fight");
         else if (goto === "meditate") setTurn("II", "meditate");
@@ -7816,17 +7842,17 @@
   }
   function fightOptionsFor(player) {
     return phase2FightOptions(player, {
-      board: state.board,
-      roster: state.roster,
-      isSolo: isSolo()
+      board: state2.board,
+      roster: state2.roster,
+      isSolo: isSolo2()
     });
   }
   function bindMoveCostTurn() {
-    appEl.querySelectorAll("[data-move-cost]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-move-cost]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const costId = btn.getAttribute("data-move-cost");
         const p = activePlayer();
-        const toId = state.turn.moveTo;
+        const toId = state2.turn.moveTo;
         if (!p || !toId) return;
         const result = applyMoveCost(p, costId);
         if (!result.ok) {
@@ -7834,9 +7860,9 @@
           return;
         }
         p.locationId = toId;
-        state.board.selectedLoc = toId;
-        state.board.movePrompt = null;
-        state.board.highlightFrom = null;
+        state2.board.selectedLoc = toId;
+        state2.board.movePrompt = null;
+        state2.board.highlightFrom = null;
         finishMoveTo(p, toId, costId);
       });
     });
@@ -7847,10 +7873,10 @@
   }
   function proceedAfterFieldConfirm(p) {
     p.nowDoing = "faza1";
-    setTurn("I", "after-move", { moveTo: p.locationId, moveCost: state.turn?.moveCost || null });
+    setTurn("I", "after-move", { moveTo: p.locationId, moveCost: state2.turn?.moveCost || null });
   }
   function bindResourceAdjust(player) {
-    appEl.querySelectorAll("[data-adj]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-adj]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const field = btn.getAttribute("data-adj");
         const delta = Number(btn.getAttribute("data-delta"));
@@ -7858,14 +7884,14 @@
         if (field === "cards") player.cards = Math.max(0, Math.min(20, (player.cards || 0) + delta));
         if (field === "gold") player.gold = Math.max(0, Math.min(99, (player.gold || 0) + delta));
         if (field === "elixirs") player.elixirs = Math.max(0, Math.min(4, (player.elixirs || 0) + delta));
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
   }
   function bindAttrAdjust(player) {
     ensureCombatTrack(player);
-    appEl.querySelectorAll("[data-attr]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-attr]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-attr");
         const delta = Number(btn.getAttribute("data-delta"));
@@ -7874,23 +7900,23 @@
         if (key === "defense" && (player.shield || 0) > player.attrs.defense) {
           player.shield = player.attrs.defense;
         }
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-shield-delta]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-shield-delta]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const delta = Number(btn.getAttribute("data-shield-delta"));
         const max = player.attrs?.defense || 1;
         player.shield = Math.max(0, Math.min(max, (player.shield || 0) + delta));
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
   }
   function bindTrailForms(player) {
     ensureCombatTrack(player);
-    appEl.querySelectorAll("[data-trail-monster]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-trail-monster]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const terrain = btn.getAttribute("data-trail-monster");
         const locId = btn.getAttribute("data-loc");
@@ -7898,22 +7924,22 @@
         if (!terrain) return;
         if (kind === "clear") {
           player.trails[terrain] = null;
-          saveState();
-          render();
+          saveState2();
+          render2();
           return;
         }
         if (!locId || !locById(locId)) return;
         player.trails[terrain] = { kind: "trail", locId, goldOnToken: 0 };
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
   }
   function bindFieldChangeModal(player) {
-    const btn = appEl.querySelector("#field-modal-confirm");
+    const btn = appEl2.querySelector("#field-modal-confirm");
     if (!btn) return;
     btn.addEventListener("click", () => {
-      const checks = [...appEl.querySelectorAll("[data-field-action]:checked")];
+      const checks = [...appEl2.querySelectorAll("[data-field-action]:checked")];
       const ordered = checks.map((el) => el.getAttribute("data-field-action")).filter(Boolean).sort((a, b) => (a === "level:up") - (b === "level:up"));
       for (const id of ordered) {
         const res = applyFieldChange(player, id);
@@ -7922,19 +7948,19 @@
           return;
         }
       }
-      saveState();
+      saveState2();
       proceedAfterFieldConfirm(player);
     });
   }
   function bindQuestForms(player) {
-    const addBtn = appEl.querySelector("#quest-add-btn");
+    const addBtn = appEl2.querySelector("#quest-add-btn");
     if (addBtn) {
       addBtn.addEventListener("click", () => {
         ensureQuests(player);
-        const title = (appEl.querySelector("#quest-title")?.value || "").trim() || "Zadanie";
-        const locationId = appEl.querySelector("#quest-loc")?.value;
-        const eventCard = (appEl.querySelector("#quest-event")?.value || "").trim();
-        const note = (appEl.querySelector("#quest-note")?.value || "").trim();
+        const title = (appEl2.querySelector("#quest-title")?.value || "").trim() || "Zadanie";
+        const locationId = appEl2.querySelector("#quest-loc")?.value;
+        const eventCard = (appEl2.querySelector("#quest-event")?.value || "").trim();
+        const note = (appEl2.querySelector("#quest-note")?.value || "").trim();
         if (!locationId || !locById(locationId)) {
           window.alert("Wybierz lokacj\u0119 zadania.");
           return;
@@ -7946,22 +7972,22 @@
           eventCard: eventCard.replace(/[<>]/g, ""),
           note: note.replace(/[<>]/g, "")
         });
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     }
-    appEl.querySelectorAll("[data-quest-done]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-quest-done]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-quest-done");
         ensureQuests(player);
         player.quests = player.quests.filter((q) => q.id !== id);
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
   }
   function addTurnButtons(buttons) {
-    const wrap = appEl.querySelector("#turn-actions");
+    const wrap = appEl2.querySelector("#turn-actions");
     if (!wrap) return;
     wrap.innerHTML = buttons.map(
       (b) => `<button class="btn ${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.id}">${b.label}</button>`
@@ -7972,52 +7998,52 @@
     });
   }
   function renderTurn() {
-    const { screen } = state.turn;
-    const solo = isSolo();
+    const { screen } = state2.turn;
+    const solo = isSolo2();
     const p = activePlayer();
     if (screen === "hub") {
       const picker = solo ? "" : `<h3>Aktywny gracz</h3>
          <div class="choice-grid">
-           ${state.roster.map(
+           ${state2.roster.map(
         (r, i) => `
-             <button class="choice ${i === state.activeIndex ? "active" : ""}" data-active="${i}">
-               <strong>${escapeHtml4(r.name)}</strong>
+             <button class="choice ${i === state2.activeIndex ? "active" : ""}" data-active="${i}">
+               <strong>${escapeHtml5(r.name)}</strong>
                <span>${schoolById3(r.schoolId).name}${i === 0 ? " \xB7 pierwszy" : ""}</span>
              </button>`
       ).join("")}
          </div>`;
       turnShell(
-        solo ? `Twoja tura \xB7 nr ${state.turnNumber || 1}` : `Tura: ${escapeHtml4(p.name)}`,
+        solo ? `Twoja tura \xB7 nr ${state2.turnNumber || 1}` : `Tura: ${escapeHtml5(p.name)}`,
         `
         ${picker}
         <p class="lead">${solo ? "Fazy I \u2192 II \u2192 III. Licznik tur liczy si\u0119 automatycznie (po \u201EKoniec tury\u201D). Start: 5 kart, 3 z\u0142ota." : "Aktywny rozgrywa I \u2192 II \u2192 III. Kolejno\u015B\u0107 zgodnie z zegarem (pierwszy = index 0 w sk\u0142adzie)."}</p>
-        ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
+        ${solo ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state2.players)}`}
       `
       );
       if (!solo) {
-        appEl.querySelectorAll("[data-active]").forEach((btn) => {
+        appEl2.querySelectorAll("[data-active]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.activeIndex = Number(btn.dataset.active);
-            saveState();
-            render();
+            state2.activeIndex = Number(btn.dataset.active);
+            saveState2();
+            render2();
           });
         });
       }
       addTurnButtons([
         {
           id: "go-i",
-          label: `Zaczynam faz\u0119 I (${escapeHtml4(p.name)})`,
+          label: `Zaczynam faz\u0119 I (${escapeHtml5(p.name)})`,
           primary: true,
           onClick: () => {
             p.nowDoing = "faza1";
-            saveState();
+            saveState2();
             setTurn("I", "phase1-start");
           }
         },
         {
           id: "to-board",
           label: "St\xF3\u0142 \u2014 mapa / reputacja / karty",
-          onClick: () => go("board")
+          onClick: () => go2("board")
         }
       ]);
       return;
@@ -8026,7 +8052,7 @@
       turnShell(
         "Faza I \u2014 start",
         `
-        <p class="lead"><strong>${escapeHtml4(p.name)}</strong>: <em>obowi\u0105zkowy ruch</em> albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz.</p>
+        <p class="lead"><strong>${escapeHtml5(p.name)}</strong>: <em>obowi\u0105zkowy ruch</em> albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz.</p>
         <div class="choice-grid">
           <button class="choice" data-goto="move"><strong>Ruszam si\u0119</strong><span>Mapa \u2014 kliknij s\u0105siada</span></button>
           <button class="choice" data-goto="phase2"><strong>Id\u0119 do fazy II</strong><span>Bez ruchu</span></button>
@@ -8042,49 +8068,49 @@
         p._prevSchoolId = p.schoolId;
       }
       const fromId = p.locationId;
-      state.board.highlightFrom = fromId;
-      if (!state.turn.moveTo) state.board.selectedLoc = fromId;
-      const destOk = state.turn.moveTo && neighborsOf(fromId).includes(state.turn.moveTo);
-      if (destOk) state.board.selectedLoc = state.turn.moveTo;
-      const popupInner = destOk ? mapLocPopupHtml(state.turn.moveTo, {
+      state2.board.highlightFrom = fromId;
+      if (!state2.turn.moveTo) state2.board.selectedLoc = fromId;
+      const destOk = state2.turn.moveTo && neighborsOf(fromId).includes(state2.turn.moveTo);
+      if (destOk) state2.board.selectedLoc = state2.turn.moveTo;
+      const popupInner = destOk ? mapLocPopupHtml(state2.turn.moveTo, {
         player: p,
-        roster: state.roster,
-        monsters: state.board.monsters
+        roster: state2.roster,
+        monsters: state2.board.monsters
       }) : null;
       turnShell(
         "Faza I \u2014 ruch na mapie",
         `
-        <p class="lead"><strong>${escapeHtml4(p.name)}</strong> \xB7 kliknij s\u0105siada (z\u0142ota obw\xF3dka). Opis wyskoczy nad map\u0105 \u2014 bez prze\u0142adowania strony.</p>
-        ${mapSvgHtml(state.board, state.roster, {
+        <p class="lead"><strong>${escapeHtml5(p.name)}</strong> \xB7 kliknij s\u0105siada (z\u0142ota obw\xF3dka). Opis wyskoczy nad map\u0105 \u2014 bez prze\u0142adowania strony.</p>
+        ${mapSvgHtml(state2.board, state2.roster, {
           schoolById: schoolById3,
           highlightFromId: fromId,
           popupHtml: popupInner
         })}
         <div id="move-pick-footer">
-          ${destOk ? `<p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml4(
-          locById(state.turn.moveTo)?.name || "?"
+          ${destOk ? `<p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml5(
+          locById(state2.turn.moveTo)?.name || "?"
         )}</strong></p>
                  <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Id\u0119 tutaj \u2014 wyb\xF3r kosztu</button></div>` : `<p class="tip">Kliknij <strong>pod\u015Bwietlone</strong> pole \u2014 kr\xF3tki opis pojawi si\u0119 nad map\u0105 (3 s / klik poza).</p>`}
         </div>
       `
       );
-      if (destOk) bindMapLocPopup(appEl);
+      if (destOk) bindMapLocPopup(appEl2);
       const updateMovePickSelection = (toId) => {
         if (!neighborsOf(fromId).includes(toId)) return;
-        state.board.selectedLoc = toId;
-        state.turn = {
-          ...state.turn || {},
+        state2.board.selectedLoc = toId;
+        state2.turn = {
+          ...state2.turn || {},
           phase: "I",
           screen: "move-pick",
           moveTo: toId,
           moveCost: null,
-          exploreDeck: state.turn?.exploreDeck || null
+          exploreDeck: state2.turn?.exploreDeck || null
         };
-        saveState();
-        appEl.querySelectorAll(".map-node").forEach((g) => {
+        saveState2();
+        appEl2.querySelectorAll(".map-node").forEach((g) => {
           g.classList.toggle("map-node-selected", g.getAttribute("data-loc") === toId);
         });
-        const stage = appEl.querySelector(".map-stage");
+        const stage = appEl2.querySelector(".map-stage");
         if (stage) {
           stage.classList.add("map-stage--has-popup");
           let popup = stage.querySelector("#map-loc-popup");
@@ -8099,24 +8125,24 @@
           popup.classList.remove("map-loc-popup--gone");
           popup.innerHTML = mapLocPopupHtml(toId, {
             player: p,
-            roster: state.roster,
-            monsters: state.board.monsters
+            roster: state2.roster,
+            monsters: state2.board.monsters
           });
-          bindMapLocPopup(appEl);
+          bindMapLocPopup(appEl2);
         }
-        const footer = appEl.querySelector("#move-pick-footer");
+        const footer = appEl2.querySelector("#move-pick-footer");
         if (footer) {
           const name = locById(toId)?.name || "?";
           footer.innerHTML = `
-          <p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml4(name)}</strong></p>
+          <p class="tip" style="margin:0.55rem 0 0">Wybrano: <strong>${escapeHtml5(name)}</strong></p>
           <div class="actions"><button type="button" class="btn btn-primary" id="confirm-dest">Id\u0119 tutaj \u2014 wyb\xF3r kosztu</button></div>`;
           footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
-            if (!state.turn.moveTo) return;
-            setTurn("I", "move-cost", { moveTo: state.turn.moveTo, moveCost: null });
+            if (!state2.turn.moveTo) return;
+            setTurn("I", "move-cost", { moveTo: state2.turn.moveTo, moveCost: null });
           });
         }
       };
-      appEl.querySelectorAll(".map-node-reach").forEach((g) => {
+      appEl2.querySelectorAll(".map-node-reach").forEach((g) => {
         g.addEventListener("click", (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -8124,16 +8150,16 @@
           if (toId) updateMovePickSelection(toId);
         });
       });
-      appEl.querySelector("#confirm-dest")?.addEventListener("click", () => {
-        if (!state.turn.moveTo) return;
-        setTurn("I", "move-cost", { moveTo: state.turn.moveTo, moveCost: null });
+      appEl2.querySelector("#confirm-dest")?.addEventListener("click", () => {
+        if (!state2.turn.moveTo) return;
+        setTurn("I", "move-cost", { moveTo: state2.turn.moveTo, moveCost: null });
       });
       addTurnButtons([
         {
           id: "back",
           label: "Wr\xF3\u0107",
           onClick: () => {
-            state.board.highlightFrom = null;
+            state2.board.highlightFrom = null;
             setTurn("I", "phase1-start", { clearMove: true });
           }
         }
@@ -8141,7 +8167,7 @@
       return;
     }
     if (screen === "move-cost") {
-      const to = locById(state.turn.moveTo);
+      const to = locById(state2.turn.moveTo);
       const from = locById(p.locationId);
       if (!to) {
         setTurn("I", "move-pick", { clearMove: true });
@@ -8152,14 +8178,14 @@
         `
         ${destinationPreviewHtml(to.id, {
           player: p,
-          roster: state.roster,
-          monsters: state.board.monsters
+          roster: state2.roster,
+          monsters: state2.board.monsters
         })}
         ${moveCostChooserHtml({
           fromLoc: from,
           toLoc: to,
           playerName: p.name,
-          selectedCostId: state.turn.moveCost
+          selectedCostId: state2.turn.moveCost
         })}
         <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart \xB7 <strong>${p.gold ?? 0}</strong> z\u0142ota \u2014 po wyborze odejmiemy koszt.</p>
       `
@@ -8171,7 +8197,7 @@
       return;
     }
     if (screen === "field-confirm") {
-      const here = locById(p.locationId) || locById(state.turn.moveTo);
+      const here = locById(p.locationId) || locById(state2.turn.moveTo);
       if (!here) {
         setTurn("I", "move-pick", { clearMove: true });
         return;
@@ -8181,7 +8207,7 @@
         "Faza I \u2014 zmiany na planszetce",
         `
         ${questArrivalHtml(p, here.id)}
-        <p class="lead">Wesz\u0142e\u015B na <strong>${escapeHtml4(here.name)}</strong>. Potwierd\u017A, co zmieniasz (atrybuty / z\u0142oto / eliksir / poziom).</p>
+        <p class="lead">Wesz\u0142e\u015B na <strong>${escapeHtml5(here.name)}</strong>. Potwierd\u017A, co zmieniasz (atrybuty / z\u0142oto / eliksir / poziom).</p>
         ${fieldChangeModalHtml(p, here)}
       `
       );
@@ -8191,13 +8217,13 @@
     }
     if (screen === "after-move") {
       const here = locById(p.locationId);
-      const mon = monsterAt(state.board, p.locationId);
+      const mon = monsterAt(state2.board, p.locationId);
       turnShell(
         "Faza I \u2014 po ruchu",
         `
         ${questArrivalHtml(p, p.locationId)}
         ${mon && here ? monsterEncounterHtml(here, mon) : ""}
-        <p class="lead">Jeste\u015B na <strong>${here ? escapeHtml4(here.name) : "\u2014"}</strong>. Mo\u017Cesz zrobi\u0107 akcje obszaru, rozwi\u0105za\u0107 zadanie, ruszy\u0107 si\u0119 znowu albo przej\u015B\u0107 do fazy II.</p>
+        <p class="lead">Jeste\u015B na <strong>${here ? escapeHtml5(here.name) : "\u2014"}</strong>. Mo\u017Cesz zrobi\u0107 akcje obszaru, rozwi\u0105za\u0107 zadanie, ruszy\u0107 si\u0119 znowu albo przej\u015B\u0107 do fazy II.</p>
         ${locationActionGuideHtml(here)}
         ${phase1AfterMove(solo)}
         <div class="choice-grid">
@@ -8217,15 +8243,15 @@
       const fight = fightOptionsFor(p);
       if (!fight.can && !med.can) {
         p.nowDoing = "eksploracja";
-        saveState();
+        saveState2();
         setTurn("II", "explore");
         return;
       }
       turnShell(
         "Faza II \u2014 wyb\xF3r",
         `
-        ${med.can ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dost\u0119pna!</strong> ${escapeHtml4(med.reason)}</p>` : `<p class="note">${escapeHtml4(med.reason)}</p>`}
-        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml4(fight.reason)}</p>` : `<p class="note">${escapeHtml4(fight.reason)}</p>`}
+        ${med.can ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dost\u0119pna!</strong> ${escapeHtml5(med.reason)}</p>` : `<p class="note">${escapeHtml5(med.reason)}</p>`}
+        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : `<p class="note">${escapeHtml5(fight.reason)}</p>`}
         ${phase2Choices(solo, {
           meditateEnabled: med.can,
           meditateHint: med.reason,
@@ -8271,9 +8297,9 @@
     }
     if (screen === "fight-monster") {
       const here = locById(p.locationId);
-      const mon = monsterAt(state.board, p.locationId);
+      const mon = monsterAt(state2.board, p.locationId);
       if (!here || !mon) {
-        if (state.turn?.fightResult) {
+        if (state2.turn?.fightResult) {
           setTurn("II", "fight-monster-result");
           return;
         }
@@ -8289,7 +8315,7 @@
         ${questArrivalHtml(p, p.locationId)}
         <p class="${hasTrail ? "tip" : "warn"}"><strong>\u017Beton tropu:</strong> ${hasTrail ? `Masz trop terenu tego pola (${here?.terrain || "?"}) \u2192 <strong>Ty zaczynasz</strong> walk\u0119.` : `Brak tropu na ten teren \u2192 <strong>najpierw tura potwora</strong>.`}</p>
         ${attrsAdjustHtml(p)}
-        ${trailsHtml(p, { editable: true, board: state.board })}
+        ${trailsHtml(p, { editable: true, board: state2.board })}
         ${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}
         ${fightMonster(solo)}
         <div class="guide-box" style="margin-top:0.85rem">
@@ -8307,7 +8333,7 @@
       bindResourceAdjust(p);
       bindAttrAdjust(p);
       bindTrailForms(p);
-      appEl.querySelectorAll("[data-fight-outcome]").forEach((btn) => {
+      appEl2.querySelectorAll("[data-fight-outcome]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const kind = btn.getAttribute("data-fight-outcome");
           const plan = monsterFightOutcomePlan({
@@ -8317,9 +8343,9 @@
             monster: mon
           });
           if (plan.removeMonster && p.locationId) {
-            delete state.board.monsters[p.locationId];
+            delete state2.board.monsters[p.locationId];
           }
-          state.board.placeError = null;
+          state2.board.placeError = null;
           setTurn("II", "fight-monster-result", { fightResult: plan });
         });
       });
@@ -8329,20 +8355,20 @@
       return;
     }
     if (screen === "fight-monster-result") {
-      const plan = state.turn?.fightResult;
+      const plan = state2.turn?.fightResult;
       if (!plan) {
         setTurn("III", "phase3");
         return;
       }
       if (plan.needsSpawn && plan.terrain && plan.spawnLevel) {
-        const cur = state.board.monsters ? Object.entries(state.board.monsters).find(([id, m]) => {
+        const cur = state2.board.monsters ? Object.entries(state2.board.monsters).find(([id, m]) => {
           if (!m || !(m.count > 0)) return false;
           const loc = locById(id);
           return loc?.terrain === plan.terrain;
         }) : null;
         if (cur) {
           const [id] = cur;
-          state.board.monsters[id] = {
+          state2.board.monsters[id] = {
             count: 1,
             level: normalizeMonsterLevel(plan.spawnLevel),
             label: `Poz. ${normalizeMonsterLevel(plan.spawnLevel)}`
@@ -8350,7 +8376,7 @@
         }
       }
       const spawnReady = !plan.needsSpawn || Boolean(
-        plan.terrain && Object.entries(state.board.monsters || {}).some(([id, m]) => {
+        plan.terrain && Object.entries(state2.board.monsters || {}).some(([id, m]) => {
           if (!m || !(m.count > 0)) return false;
           return locById(id)?.terrain === plan.terrain;
         })
@@ -8363,40 +8389,40 @@
           ${plan.spawnHint ? `<p class="tip" style="margin:0.55rem 0 0">${plan.spawnHint}</p>` : ""}
           <p class="note" style="margin:0.55rem 0 0">Dalej: <strong>faza III</strong> (dob\xF3r / kupno). Eksploracja to osobny wyb\xF3r fazy II \u2014 nie robisz jej po walce w tej turze.</p>
         </div>
-        ${plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state.board, {
+        ${plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state2.board, {
           terrain: plan.terrain,
           level: plan.spawnLevel
         }) : ""}
-        ${plan.needsSpawn && !spawnReady ? `<p class="warn" style="margin-top:0.6rem">Ustaw numer obszaru strza\u0142kami (teren \u201E${escapeHtml4(
+        ${plan.needsSpawn && !spawnReady ? `<p class="warn" style="margin-top:0.6rem">Ustaw numer obszaru strza\u0142kami (teren \u201E${escapeHtml5(
           plan.terrainLabel || ""
         )}\u201D), potem przejd\u017A do fazy III.</p>` : ""}
       `
       );
       if (plan.needsSpawn) {
-        appEl.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
+        appEl2.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const terrain = btn.getAttribute("data-monster-cycle");
             const delta = Number(btn.getAttribute("data-delta") || 1);
-            const result = cycleMonsterTerrain(state.board, terrain, delta);
+            const result = cycleMonsterTerrain(state2.board, terrain, delta);
             if (result.ok && plan.spawnLevel) {
-              setMonsterTerrainLevel(state.board, terrain, normalizeMonsterLevel(plan.spawnLevel));
+              setMonsterTerrainLevel(state2.board, terrain, normalizeMonsterLevel(plan.spawnLevel));
             }
-            if (!result.ok) state.board.placeError = result.reason;
-            saveState();
-            render();
+            if (!result.ok) state2.board.placeError = result.reason;
+            saveState2();
+            render2();
           });
         });
-        appEl.querySelectorAll("[data-monster-num]").forEach((input) => {
+        appEl2.querySelectorAll("[data-monster-num]").forEach((input) => {
           const apply = () => {
             const terrain = input.getAttribute("data-monster-num");
             const raw = String(input.value || "").trim();
             if (raw === "") return;
-            const result = setMonsterTerrainByNumber(state.board, terrain, raw, {
+            const result = setMonsterTerrainByNumber(state2.board, terrain, raw, {
               level: normalizeMonsterLevel(plan.spawnLevel)
             });
-            if (!result.ok) state.board.placeError = result.reason;
-            saveState();
-            render();
+            if (!result.ok) state2.board.placeError = result.reason;
+            saveState2();
+            render2();
           };
           input.addEventListener("change", apply);
           input.addEventListener("keydown", (ev) => {
@@ -8450,10 +8476,10 @@
         turnShell(
           "Medytacja \u2014 niedost\u0119pna",
           `
-          <p class="warn">${escapeHtml4(med.reason)}</p>
+          <p class="warn">${escapeHtml5(med.reason)}</p>
           ${meditate(solo)}
           ${attrsAdjustHtml(p)}
-          <p class="note">${escapeHtml4(med.soloNote)}</p>
+          <p class="note">${escapeHtml5(med.soloNote)}</p>
         `
         );
         bindAttrAdjust(p);
@@ -8463,7 +8489,7 @@
       turnShell(
         "Medytacja",
         `
-        <p class="tip"><strong>OK \u2014 mo\u017Cesz medytowa\u0107.</strong> ${escapeHtml4(med.reason)}</p>
+        <p class="tip"><strong>OK \u2014 mo\u017Cesz medytowa\u0107.</strong> ${escapeHtml5(med.reason)}</p>
         ${meditate(solo)}
         ${attrsAdjustHtml(p)}
         <div class="actions" style="margin:0.6rem 0">
@@ -8471,21 +8497,21 @@
           (id) => `<button type="button" class="btn btn-primary" data-take-trophy="${id}">We\u017A trofeum: ${ATTR_KEYS.find((a) => a.id === id)?.label || id}</button>`
         ).join("")}
         </div>
-        <p class="note">${escapeHtml4(med.soloNote)}</p>
+        <p class="note">${escapeHtml5(med.soloNote)}</p>
       `
       );
       bindAttrAdjust(p);
-      appEl.querySelectorAll("[data-take-trophy]").forEach((btn) => {
+      appEl2.querySelectorAll("[data-take-trophy]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-take-trophy");
           ensureCombatTrack(p);
           if (!p.attrTrophies.includes(id)) p.attrTrophies.push(id);
           if ((p.reputation || 0) < 3) {
             p.reputation = Math.min(4, (p.reputation || 0) + 1);
-            noteReputationClaim(state.board, p.schoolId, p.reputation);
+            noteReputationClaim(state2.board, p.schoolId, p.reputation);
           }
-          saveState();
-          render();
+          saveState2();
+          render2();
         });
       });
       addTurnButtons([
@@ -8495,12 +8521,12 @@
       return;
     }
     if (screen === "explore") {
-      if (state.turn) state.turn.exploreDeck = null;
+      if (state2.turn) state2.turn.exploreDeck = null;
       turnShell(
         "Eksploracja",
         exploreDeckChooserHtml({ selected: null })
       );
-      appEl.querySelectorAll("[data-explore-deck]").forEach((btn) => {
+      appEl2.querySelectorAll("[data-explore-deck]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const deck = btn.getAttribute("data-explore-deck");
           setTurn("II", "explore-resolve", { exploreDeck: deck });
@@ -8512,12 +8538,12 @@
       return;
     }
     if (screen === "explore-resolve") {
-      const deck = state.turn.exploreDeck || "city";
+      const deck = state2.turn.exploreDeck || "city";
       turnShell(
         "Eksploracja \u2014 po karcie",
         `
         ${exploreResolveHtml({ deck, isSolo: solo, player: p })}
-        ${trailsHtml(p, { editable: true, board: state.board })}
+        ${trailsHtml(p, { editable: true, board: state2.board })}
       `
       );
       bindResourceAdjust(p);
@@ -8545,19 +8571,19 @@
         `
         ${phase3(solo)}
         ${resourceAdjustHtml(p, { title: "Po doborze / kupnie \u2014 ustaw tracker" })}
-        <p class="tip">${escapeHtml4(hint.note)}</p>
+        <p class="tip">${escapeHtml5(hint.note)}</p>
         <div class="actions" style="margin:0.5rem 0">
           <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na 3 (po doborze)</button>
         </div>
       `
       );
       bindResourceAdjust(p);
-      const setHand = appEl.querySelector("#phase3-set-hand");
+      const setHand = appEl2.querySelector("#phase3-set-hand");
       if (setHand) {
         setHand.addEventListener("click", () => {
           p.cards = 3;
-          saveState();
-          render();
+          saveState2();
+          render2();
         });
       }
       addTurnButtons([
@@ -8570,20 +8596,20 @@
         {
           id: "to-board",
           label: "St\xF3\u0142 \u2014 mapa / reputacja / karty",
-          onClick: () => go("board")
+          onClick: () => go2("board")
         }
       ]);
       return;
     }
     if (screen === "turn-summary") {
       const hint = phase3DrawHint(p.cards || 0);
-      const next = state.roster[(state.activeIndex + 1) % state.players];
+      const next = state2.roster[(state2.activeIndex + 1) % state2.players];
       turnShell(
-        solo ? `Podsumowanie \xB7 tura ${state.turnNumber || 1}` : "Podsumowanie tury",
+        solo ? `Podsumowanie \xB7 tura ${state2.turnNumber || 1}` : "Podsumowanie tury",
         turnSummaryHtml(p, {
           phase3Hint: hint,
           schoolName: schoolById3(p.schoolId).short,
-          turnNumber: state.turnNumber || 1,
+          turnNumber: state2.turnNumber || 1,
           isSolo: solo
         })
       );
@@ -8591,7 +8617,7 @@
       addTurnButtons([
         {
           id: "next",
-          label: solo ? `Koniec tury ${state.turnNumber || 1} \u2192 start tury ${(state.turnNumber || 1) + 1}` : `Koniec tury \u2192 ${escapeHtml4(next.name)}`,
+          label: solo ? `Koniec tury ${state2.turnNumber || 1} \u2192 start tury ${(state2.turnNumber || 1) + 1}` : `Koniec tury \u2192 ${escapeHtml5(next.name)}`,
           primary: true,
           onClick: () => nextPlayer()
         },
@@ -8604,25 +8630,25 @@
     }
   }
   function renderBoard() {
-    const board = state.board;
-    shell(`
+    const board = state2.board;
+    shell2(`
     <section class="panel board-panel">
       <p class="step-kicker">Przy stole \xB7 mapa i status</p>
       <h1>St\xF3\u0142</h1>
       <p class="lead">Schemat mapy do oznaczania potwor\xF3w i wied\u017Amin\xF3w (mo\u017Cesz obraca\u0107). Jak przesuniesz wied\u017Amina na s\u0105siada \u2014 wyskoczy wyb\xF3r kosztu ruchu (1 karta / 2 karty / 1+z\u0142oto). Przyciski \u201Eco robi teraz\u201D prowadz\u0105 za r\u0119k\u0119 (m.in. eksploracja wg znak\xF3w pola).</p>
 
       <h2>Mapa (schemat)</h2>
-      ${mapToolbarHtml(board, state.roster)}
-      ${mapSvgHtml(board, state.roster, {
+      ${mapToolbarHtml(board, state2.roster)}
+      ${mapSvgHtml(board, state2.roster, {
       schoolById: schoolById3,
       highlightFromId: board.highlightFrom || board.movePrompt?.fromId || (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null)
     })}
-      ${selectedLocPanel(board, state.roster)}
+      ${selectedLocPanel(board, state2.roster)}
       ${(board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
       player: activePlayer(),
       monsters: board.monsters
     }) : ""}
-      ${movePromptHtml(board, state.roster)}
+      ${movePromptHtml(board, state2.roster)}
       ${board.movePrompt ? `<div class="actions" style="margin:0.5rem 0 1rem">
               <button type="button" class="btn btn-secondary" id="dismiss-move-prompt">Anuluj ten ruch (cofnij pionek)</button>
             </div>` : ""}
@@ -8631,12 +8657,12 @@
 
       <h2>Gracze \u2014 reputacja i karty</h2>
       <div class="tracker-list">
-        ${playerTrackerHtml(state.roster, {
+        ${playerTrackerHtml(state2.roster, {
       schoolById: schoolById3,
-      isSolo: isSolo(),
-      activeIndex: state.activeIndex,
+      isSolo: isSolo2(),
+      activeIndex: state2.activeIndex,
       START_RESOURCES,
-      players: state.players
+      players: state2.players
     })}
       </div>
 
@@ -8648,28 +8674,28 @@
     </section>
   `);
     bindMonsterPanelControls();
-    appEl.querySelectorAll(".map-node").forEach((g) => {
+    appEl2.querySelectorAll(".map-node").forEach((g) => {
       g.addEventListener("click", () => {
-        state.board.selectedLoc = g.getAttribute("data-loc");
-        state.board.placeError = null;
-        saveState();
-        render();
+        state2.board.selectedLoc = g.getAttribute("data-loc");
+        state2.board.placeError = null;
+        saveState2();
+        render2();
       });
     });
-    const dismissMove = appEl.querySelector("#dismiss-move-prompt");
+    const dismissMove = appEl2.querySelector("#dismiss-move-prompt");
     if (dismissMove) {
       dismissMove.addEventListener("click", () => {
-        const mp = state.board.movePrompt;
-        if (mp && state.roster[mp.playerIdx]) {
-          state.roster[mp.playerIdx].locationId = mp.fromId;
-          state.board.selectedLoc = mp.fromId;
+        const mp = state2.board.movePrompt;
+        if (mp && state2.roster[mp.playerIdx]) {
+          state2.roster[mp.playerIdx].locationId = mp.fromId;
+          state2.board.selectedLoc = mp.fromId;
         }
-        state.board.movePrompt = null;
-        saveState();
-        render();
+        state2.board.movePrompt = null;
+        saveState2();
+        render2();
       });
     }
-    appEl.querySelectorAll("[data-move-to]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-move-to]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const toId = btn.getAttribute("data-move-to");
         const pl = activePlayer();
@@ -8681,23 +8707,23 @@
         }
         pl.locationId = toId;
         pl.nowDoing = "faza1";
-        state.board.selectedLoc = toId;
-        state.board.highlightFrom = fromId;
-        state.board.movePrompt = {
-          playerIdx: state.activeIndex,
+        state2.board.selectedLoc = toId;
+        state2.board.highlightFrom = fromId;
+        state2.board.movePrompt = {
+          playerIdx: state2.activeIndex,
           fromId,
           toId,
           costId: null
         };
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-move-cost]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-move-cost]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const mp = state.board.movePrompt;
+        const mp = state2.board.movePrompt;
         if (!mp) return;
-        const pl = state.roster[mp.playerIdx];
+        const pl = state2.roster[mp.playerIdx];
         if (!pl) return;
         const costId = btn.getAttribute("data-move-cost");
         const result = applyMoveCost(pl, costId);
@@ -8706,97 +8732,97 @@
           return;
         }
         mp.costId = costId;
-        state.board.movePrompt = null;
-        state.board.highlightFrom = null;
-        state.board.selectedLoc = mp.toId;
+        state2.board.movePrompt = null;
+        state2.board.highlightFrom = null;
+        state2.board.selectedLoc = mp.toId;
         pl.locationId = mp.toId;
-        state.activeIndex = mp.playerIdx;
+        state2.activeIndex = mp.playerIdx;
         pl.nowDoing = "faza1";
-        saveState();
-        go("turn");
+        saveState2();
+        go2("turn");
         finishMoveTo(pl, mp.toId, costId);
       });
     });
-    appEl.querySelectorAll("[data-rep]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-rep]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
         const n = Number(btn.dataset.rep);
-        const p = state.roster[i];
+        const p = state2.roster[i];
         if (p) {
           p.reputation = n;
-          noteReputationClaim(state.board, p.schoolId, n);
+          noteReputationClaim(state2.board, p.schoolId, n);
         }
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-cards-delta]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-cards-delta]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
         const d = Number(btn.dataset.cardsDelta);
-        const p = state.roster[i];
+        const p = state2.roster[i];
         if (!p) return;
         p.cards = Math.max(0, Math.min(20, (p.cards || 0) + d));
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-gold-delta]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-gold-delta]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
         const d = Number(btn.dataset.goldDelta);
-        const p = state.roster[i];
+        const p = state2.roster[i];
         if (!p) return;
         p.gold = Math.max(0, Math.min(99, (p.gold || 0) + d));
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-elixir-delta]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-elixir-delta]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
         const d = Number(btn.dataset.elixirDelta);
-        const p = state.roster[i];
+        const p = state2.roster[i];
         if (!p) return;
         p.elixirs = Math.max(0, Math.min(4, (p.elixirs || 0) + d));
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll(".tracker-card [data-quest-done]").forEach((btn) => {
+    appEl2.querySelectorAll(".tracker-card [data-quest-done]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
         const id = btn.getAttribute("data-quest-done");
-        const p = state.roster[i];
+        const p = state2.roster[i];
         if (!p || !id) return;
         ensureQuests(p);
         p.quests = p.quests.filter((q) => q.id !== id);
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-now]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-now]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
         const now = btn.dataset.now;
-        if (state.roster[i]) {
-          state.roster[i].nowDoing = now;
-          if (now !== "czekam") state.activeIndex = i;
+        if (state2.roster[i]) {
+          state2.roster[i].nowDoing = now;
+          if (now !== "czekam") state2.activeIndex = i;
           if (now === "faza1") {
-            if (!state.roster[i].locationId) placeAtSchool(state.roster[i], { force: true });
-            state.board.highlightFrom = state.roster[i].locationId;
+            if (!state2.roster[i].locationId) placeAtSchool(state2.roster[i], { force: true });
+            state2.board.highlightFrom = state2.roster[i].locationId;
           } else {
-            state.board.highlightFrom = null;
+            state2.board.highlightFrom = null;
           }
         }
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-apply-fatigue]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-apply-fatigue]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
-        const p = state.roster[i];
+        const p = state2.roster[i];
         if (!p || p.reputation >= 4) return;
         const next = p.reputation + 1;
         const lose = fatigueForReputation(next);
@@ -8806,41 +8832,42 @@
           return;
         }
         p.reputation = next;
-        noteReputationClaim(state.board, p.schoolId, next);
+        noteReputationClaim(state2.board, p.schoolId, next);
         p.cards = Math.max(0, (p.cards || 0) - lose);
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelectorAll("[data-apply-draw7]").forEach((btn) => {
+    appEl2.querySelectorAll("[data-apply-draw7]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.idx);
-        const p = state.roster[i];
+        const p = state2.roster[i];
         if (!p) return;
         const hint = phase3DrawHint(p.cards || 0);
         p.cards = hint.afterDraw;
-        saveState();
-        render();
+        saveState2();
+        render2();
       });
     });
-    appEl.querySelector("#to-turn").addEventListener("click", () => go("turn"));
-    appEl.querySelector("#to-icons").addEventListener("click", () => go("icons"));
-    appEl.querySelector("#reset-board").addEventListener("click", () => {
+    appEl2.querySelector("#to-turn").addEventListener("click", () => go2("turn"));
+    appEl2.querySelector("#to-icons").addEventListener("click", () => go2("icons"));
+    appEl2.querySelector("#reset-board").addEventListener("click", () => {
       if (!window.confirm("Wyczy\u015Bci\u0107 tylko map\u0119 (potwory i pozycje wied\u017Amin\xF3w)?")) return;
-      state.board = defaultBoard();
-      state.roster.forEach((p) => {
+      state2.board = defaultBoard();
+      state2.roster.forEach((p) => {
         p.locationId = null;
       });
-      saveState();
-      render();
+      saveState2();
+      render2();
     });
   }
   function resourcesTable(n) {
     const rows = START_RESOURCES[n].map((r, i) => {
-      const who = state.roster[i] ? `${escapeHtml4(state.roster[i].name)} (${schoolById3(state.roster[i].schoolId).short})` : n === 1 ? "Ty (solo)" : PLAYER_LABELS[i];
+      const who = state2.roster[i] ? `${escapeHtml5(state2.roster[i].name)} (${schoolById3(state2.roster[i].schoolId).short})` : n === 1 ? "Ty (solo)" : PLAYER_LABELS[i];
       return `<tr><th>${who}</th><td>${r.cards} kart(y)</td><td>${r.gold} z\u0142ota</td></tr>`;
     }).join("");
     return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Z\u0142oto</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
-  render();
+  registerViewContext({ appEl: appEl2, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml5, go: go2, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo2, loadUiScale: loadUiScale2, render: render2, saveState: saveState2, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell2, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state2 });
+  render2();
 })();
