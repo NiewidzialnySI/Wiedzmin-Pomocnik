@@ -1,7 +1,7 @@
 /** Ekrany pomocnicze (ściąga, ikony, leksykon, źródła). Zależności z app.js przez `c` (patrz registerViewContext). */
 import { quickRef, LOCATION_ACTIONS } from "../content.js";
 import { sourcesHtml } from "../sources.js";
-import { lexiconHtml, SCHOOL_SPECIALTIES } from "../lexicon.js";
+import { lexiconHtml, SCHOOL_SPECIALTIES, schoolBoardScanHtml } from "../lexicon.js";
 import { iconsLegendHtml } from "../icons.js";
 
 export function renderRef(c) {
@@ -54,7 +54,7 @@ export function renderLexicon(c) {
       <h1>Leksykon</h1>
       ${
         mine
-          ? `<p class="tip"><strong>Aktywny (${escapeHtml(activePlayer().name)}):</strong> ${mine.name}<br>${mine.body}</p>`
+          ? `<p class="tip"><strong>Aktywny (${escapeHtml(activePlayer().name)}):</strong> ${mine.name}<br>${mine.body}<br><em>Wg poziomów:</em> ${mine.levels}</p>${schoolBoardScanHtml(mine)}`
           : ""
       }
       ${lexiconHtml()}

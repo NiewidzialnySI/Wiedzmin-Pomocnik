@@ -5017,17 +5017,17 @@
     {
       id: "atak",
       name: "Atak",
-      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart."
+      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart. Tor (poziomy I\u2013V): +1, +2, +3, +4, +4. Limit kart akcji na r\u0119ce: 7."
     },
     {
       id: "obrona",
       name: "Obrona",
-      body: "Limit tarczy. +1 obrona \u2192 natychmiast +1 tarcza (max 5). Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
+      body: "Najwy\u017Cszy poziom tarczy, jaki mo\u017Cesz osi\u0105gn\u0105\u0107. Tor (I\u2013V): 1, 2, 3, 4, 4 \u2014 tarcza ma wi\u0119c max 4 (tor tarczy na planszetce: 0\u20134). +1 obrona \u2192 natychmiast +1 tarcza. Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
     },
     {
       id: "alchemia",
       name: "Alchemia",
-      body: "+1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry."
+      body: "Tor (I\u2013V): 1, 2, 3, 4, 4. +1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry (niezale\u017Cnie od poziomu alchemii \u2014 jest wydrukowany na planszetce)."
     },
     {
       id: "zdolnosc",
@@ -5038,30 +5038,46 @@
   var SCHOOL_SPECIALTIES = [
     {
       id: "wilk",
+      hero: "Erim",
       name: "Szko\u0142a Wilka \u2014 szermierka",
-      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty (wg ikon na torze)."
+      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty.",
+      levels: "Symbole obra\u017Ce\u0144 (kreski na planszetce) / dob\xF3r kart: I: 1/0 \xB7 II: 1/1 \xB7 III: 1/2 \xB7 IV\u2013V: 2/2."
     },
     {
       id: "gryf",
+      hero: "Godryk",
       name: "Szko\u0142a Gryfa \u2014 magia",
-      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119."
+      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119.",
+      levels: "I: we\u017A 1 kart\u0119 ze stosu i odrzu\u0107 2 z r\u0119ki \xB7 II: we\u017A 1 i odrzu\u0107 1 \xB7 III: we\u017A 1, nic nie odrzucasz \xB7 IV\u2013V: przejrzyj stos odrzuconych i we\u017A dowoln\u0105 kart\u0119."
     },
     {
       id: "niedzwiedz",
+      hero: "Ryfar",
       name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
-      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119 (wg ikon)."
+      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119.",
+      levels: "I: dobierasz 1 kart\u0119 \xB7 II: 1 karta i tarcza +1 \xB7 III: 2 karty i tarcza +1 \xB7 IV\u2013V: 2 karty i tarcza +2."
     },
     {
       id: "kot",
+      hero: "Kylar",
       name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
-      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce."
+      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce.",
+      levels: "Podgl\u0105dasz / bierzesz na r\u0119k\u0119: I: 1/1 \xB7 II: 3/1 \xB7 III: 3/2 \xB7 IV\u2013V: 3/3."
     },
     {
       id: "zmija",
+      hero: "Jasper",
       name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
-      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107."
+      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107.",
+      levels: "Podgl\u0105dasz / odrzucasz: I: 3/0 \xB7 II: 2/1 \xB7 III: 4/1 \xB7 IV\u2013V: 4/2."
     }
   ];
+  function schoolBoardScanSrc(id) {
+    return `./img/planszetki/${id}.jpg`;
+  }
+  function schoolBoardScanHtml(s) {
+    return `<details class="school-board-scan"><summary>Poka\u017C planszetk\u0119${s.hero ? ` (${s.hero})` : ""}</summary><img src="${schoolBoardScanSrc(s.id)}" alt="Planszetka szko\u0142y \u2014 ${s.name}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></details>`;
+  }
   var COMBAT_STEPS = `
   <h3>Tura walki wied\u017Amina (4 kroki)</h3>
   <ol class="checklist">
@@ -5122,7 +5138,7 @@
       (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
     ).join("");
     const schools = SCHOOL_SPECIALTIES.map(
-      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div></li>`
+      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div><div><em>Wg poziom\xF3w:</em> ${s.levels}</div>${schoolBoardScanHtml(s)}</li>`
     ).join("");
     return `
     ${WHAT_WE_DONT_HAVE}
@@ -5131,7 +5147,7 @@
     ${LEVEL_UP}
     <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
     <ul class="checklist">${schools}</ul>
-    <p class="note">Dok\u0142adne liczby obra\u017Ce\u0144/doboru na ka\u017Cdym poziomie I\u2013V s\u0105 na <strong>planszetce</strong> (ikony obok toru) \u2014 helper nie zast\u0119puje ikon.</p>
+    <p class="note">Liczby przy zdolno\u015Bciach szk\xF3\u0142 spisano ze skan\xF3w planszetek; przy ikonach na planszetce zawsze mo\u017Cesz je sprawdzi\u0107 (rozwi\u0144 podgl\u0105d planszetki).</p>
     ${TRAIL_LEXICON}
     ${COMBAT_STEPS}
     ${FAQ_BASICS}
@@ -5185,7 +5201,7 @@
     <section class="panel">
       <p class="step-kicker">Podstawka \xB7 przy stole</p>
       <h1>Leksykon</h1>
-      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml7(activePlayer4().name)}):</strong> ${mine.name}<br>${mine.body}</p>` : ""}
+      ${mine ? `<p class="tip"><strong>Aktywny (${escapeHtml7(activePlayer4().name)}):</strong> ${mine.name}<br>${mine.body}<br><em>Wg poziom\xF3w:</em> ${mine.levels}</p>${schoolBoardScanHtml(mine)}` : ""}
       ${lexiconHtml()}
       <div class="actions">
         <button class="btn btn-primary" id="to-turn">Do tury</button>
