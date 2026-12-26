@@ -6938,9 +6938,11 @@
   function initCardHints() {
     let tip = null;
     let timer = 0;
+    let watch = 0;
     const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
     const hide = () => {
       clearTimeout(timer);
+      clearInterval(watch);
       if (tip) tip.remove();
       tip = null;
     };
@@ -6961,6 +6963,9 @@
       if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
       tip.style.left = `${left}px`;
       tip.style.top = `${top}px`;
+      watch = setInterval(() => {
+        if (!el.isConnected) hide();
+      }, 150);
     };
     document.addEventListener("pointerover", (e) => {
       if (e.pointerType !== "mouse") return;
