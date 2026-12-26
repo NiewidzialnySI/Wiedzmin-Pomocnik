@@ -497,127 +497,155 @@
   var SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
   var SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
   var FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.png`);
-  var BOARD_W = 1800;
-  var BOARD_H = 764;
-  var CUBES = [
-    { x: 750, y: 585, k: "attack" },
-    { x: 918, y: 585, k: "defense" },
-    { x: 1085, y: 585, k: "alchemy" },
-    { x: 1250, y: 585, k: "specialty" },
-    { x: 655, y: 598, k: "level" }
-  ];
-  var SHIELD = { x: 82, y: 590 };
-  var SCHOOL_COLOR = { wilk: "#9aa3ad", gryf: "#d2a530", kot: "#3b3b46", niedzwiedz: "#9a5d2e", zmija: "#4c9a58" };
-  var pct = (v, total) => `${(v / total * 100).toFixed(2)}%`;
+  var COMMON_BACK = "./img/cards/action/common-back.png";
+  var SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
+  var BOARD = {
+    wilk: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 594], shield: [84, 592] },
+    gryf: { h: 755, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 603], shield: [84, 583] },
+    kot: { h: 747, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 590], shield: [84, 580] },
+    niedzwiedz: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 598], shield: [84, 592] },
+    zmija: { h: 758, slots: [[758, 584], [926, 584], [1093, 584], [1259, 584]], level: [655, 596], shield: [84, 586] }
+  };
+  var ATTR = ["atak", "obrona", "alchemia", "specjalno\u015B\u0107"];
+  var SCHOOL_AREA = { gryf: [18.1, 12.2], wilk: [84.3, 8.3], niedzwiedz: [44.7, 48.6], zmija: [91.1, 59.5], kot: [69, 73.5], mantikora: [36, 40] };
+  var MAP_IMG = "./img/map/mapa-komputer.webp";
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-  function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
+  var logo = (sid) => `./img/schools/${sid}.webp`;
+  function mapCrop(vb, inner) {
+    return `<svg class="pc-mapsvg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${MAP_IMG}" x="0" y="0" width="100" height="85"/>${inner}</svg>`;
+  }
+  function repCropHtml(sid) {
+    const cx = 4.4;
+    const spots = [0, 1, 2, 3, 4].map((n) => {
+      const cy = 80.6 - n * 5.05;
+      return `<circle cx="${cx}" cy="${cy}" r="2.1" class="pc-spot${n === 0 ? " is-zero" : ""}"/><text x="${cx + 3.4}" y="${cy + 0.9}" class="pc-spot-n">${n}</text>`;
+    }).join("");
+    return mapCrop([0, 56, 18, 29], `${spots}<g class="pc-piece pc-piece--rep"><image href="./img/tokens/reputation/${sid}.png" x="${cx - 2}" y="${80.6 - 2}" width="4" height="4"/></g>`);
+  }
+  function areaCropHtml(sid) {
+    const [x, y] = SCHOOL_AREA[sid] || SCHOOL_AREA.wilk;
+    const w = 26, h = 20;
+    const vx = Math.min(100 - w, Math.max(0, x - w / 2));
+    const vy = Math.min(85 - h, Math.max(0, y - h / 2));
     const col = SCHOOL_COLOR[sid] || "#b8923e";
+    return mapCrop(
+      [vx, vy, w, h],
+      `<circle cx="${x}" cy="${y}" r="4.6" class="pc-area"/>
+     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 3.2}" rx="2.6" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.55)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + 2.9}" rx="2.6" ry="1.05" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 2.2}" y="${y - 5}" width="4.4" height="7.9" preserveAspectRatio="xMidYMid meet"/></g>`
+    );
+  }
+  function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
+    const g = BOARD[sid] || BOARD.niedzwiedz;
+    const col = SCHOOL_COLOR[sid] || "#b8923e";
+    const pct = (v, t) => `${(v / t * 100).toFixed(2)}%`;
+    const at = ([x, y]) => `left:${pct(x, 1800)};top:${pct(y, g.h)}`;
     const steps = [
-      { id: "board", ico: `<img src="./img/schools/${sid}.webp" alt="" />`, label: "Planszetka" },
-      { id: "cubes", ico: `<i class="pc-mini-cube"></i>`, label: "5 znacznik\xF3w" },
-      { id: "shield", ico: `<i class="pc-mini-shield">1</i>`, label: "Tarcza na 1" },
-      ...schoolTrophies > 0 ? [{ id: "trophies", ico: `<img src="./img/cards/trophy-back.webp" alt="" />`, label: `${schoolTrophies} trofea` }] : [],
-      { id: "deck", ico: `<img src="${SCHOOL_BACKS[sid] || "./img/cards/action/common-back.png"}" alt="" />`, label: "Talia 10 kart" },
-      { id: "hand", ico: `<img src="./img/gold/coin-gold.png" alt="" />`, label: "Z\u0142oto i r\u0119ka" },
-      { id: "map", ico: `<img src="./img/pawns/witcher-figure.png" alt="" />`, label: "Na map\u0119" }
+      { id: "board", label: "Planszetka", hint: "Po\u0142\xF3\u017C planszetk\u0119 swojej szko\u0142y poziomo przed sob\u0105." },
+      { id: "rep", label: "Reputacja", hint: "Na planszy g\u0142\xF3wnej: \u017Ceton reputacji szko\u0142y na najni\u017Csze pole toru (0), na dole po lewej." },
+      { id: "fig", label: "Figurka", hint: "Figurk\u0119 z podstawk\u0105 w kolorze szko\u0142y postaw na obszarze swojej szko\u0142y." },
+      { id: "cubes", label: "Znaczniki", hint: "5 sze\u015Bcianik\xF3w w kolorze szko\u0142y: po 1 na najni\u017Cszym polu (I) ka\u017Cdego atrybutu i poziomu wied\u017Amina." },
+      ...schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szko\u0142y: ${schoolTrophies} (tylu masz przeciwnik\xF3w), zakryte, wsuni\u0119te pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` }] : [],
+      { id: "shield", label: "Tarcza", hint: "Sze\u015Bciok\u0105tny znacznik tarczy po\u0142\xF3\u017C na \u201E1\u201D przy portrecie (jedno pole nad 0)." },
+      { id: "deck", label: "Talia", hint: `Potasuj 10 kart szko\u0142y, ${cards} we\u017A na r\u0119k\u0119, reszt\u0119 (${10 - cards}) po\u0142\xF3\u017C zakryt\u0105 po lewej planszetki.` },
+      { id: "cards", label: "Z\u0142oto i r\u0119ka", hint: `We\u017A ${gold} z\u0142ota (nad prawym rogiem planszetki) i ${cards} kart na r\u0119k\u0119 (wachlarz po prawej).` }
     ];
-    const cubes = CUBES.map(
-      (c) => `<i class="pc-cube" data-pc-piece="cubes" style="left:${pct(c.x, BOARD_W)};top:${pct(c.y, BOARD_H)}"></i>`
-    ).join("");
-    const trophyCards = Array.from({ length: schoolTrophies }, (_, i) => `<img class="pc-trophy" data-pc-piece="trophies" style="--i:${i}" src="./img/cards/trophy-back.webp" alt="" />`).join("");
-    const back = SCHOOL_BACKS[sid] || "./img/cards/action/common-back.png";
+    const deckN = 10 - cards;
+    const back = SCHOOL_BACKS[sid] || COMMON_BACK;
     const faces = SCHOOL_FACES[sid] || FALLBACK_FACES;
-    const deckLayers = Array.from({ length: 6 }, (_, i) => `<img src="${back}" style="--i:${i}" alt="" />`).join("");
-    const handCards = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
-    const chips = steps.map(
-      (s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}"><span class="pc-chip__n">${i + 1}</span><span class="pc-chip__ico">${s.ico}</span><span class="pc-chip__t">${s.label}</span></button>`
-    ).join("");
+    const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
+    const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
+    const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/cards/trophy-back.webp" alt="" /><img class="pc-trophy__sign" src="${logo(sid)}" alt="" /></span>`).join("");
+    const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
+    const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
+    const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
     return `
-  <div class="pc" style="--pc-col:${col}" data-pc-steps="${steps.map((s) => s.id).join(",")}">
+  <div class="pc" style="--pc-col:${col};--ratio:${(1800 / g.h).toFixed(4)}" data-pc-steps="${steps.map((s) => s.id).join(",")}" data-view="table">
     <header class="pc-head">
-      <img class="pc-head__medal" src="./img/schools/${sid}.webp" alt="" />
+      <img class="pc-head__medal" src="${logo(sid)}" alt="" />
       <div class="pc-head__who"><strong>Uk\u0142ada: ${who}</strong><span>${esc(schoolName)}${solo ? " \xB7 solo" : ` \xB7 ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
-      <span class="pc-head__count"><b data-pc-done>0</b>/${steps.length}</span>
-      <button type="button" class="pc-help-btn" data-pc-help aria-label="Zasady">?</button>
+      <nav class="pc-chips" aria-label="Kolejno\u015B\u0107 uk\u0142adania">${chips}</nav>
+      <button type="button" class="pc-viewbtn" data-pc-view aria-label="Prze\u0142\u0105cz st\xF3\u0142 / plansza g\u0142\xF3wna">\u{1F5FA}</button>
     </header>
-    <nav class="pc-chips" aria-label="Kolejno\u015B\u0107 uk\u0142adania">${chips}</nav>
-    <div class="pc-help" hidden>
-      <p>Przygotowanie zaczyna osoba po prawej od pierwszego gracza i idzie przeciwnie do ruchu wskaz\xF3wek zegara \u2014 pierwszy gracz uk\u0142ada ostatni.</p>
-      <p>Planszetki: pozosta\u0142e tasujecie zakryte, losujecie 2, zatrzymujecie 1. Z\u0142oto i karty na r\u0119ce zale\u017C\u0105 od miejsca w kolejno\u015Bci (instrukcja, s. 8).</p>
-    </div>
     <div class="pc-stage">
-      <aside class="pc-rail pc-rail--l">
-        <button type="button" class="pc-slot" data-pc-step="deck" data-pc-slot="deck"><span class="pc-slot__art"><span class="pc-deck">${deckLayers}</span></span><span class="pc-slot__cap">Talia <b>10</b> kart</span></button>
-        <button type="button" class="pc-slot" data-pc-step="hand" data-pc-slot="hand"><span class="pc-slot__art"><span class="pc-gold">${goldCoinsHtml(gold, { size: 20 })}</span><span class="pc-hand">${handCards}</span></span><span class="pc-slot__cap">Z\u0142oto <b>${gold}</b> \xB7 r\u0119ka <b>${cards}</b></span></button>
-      </aside>
-      <div class="pc-center">
-        <div class="pc-cwrap"><div class="pc-wrap">
-          ${trophyCards}
-          <div class="pc-board" data-pc-slot="board">
+      <div class="pc-table">
+        <div class="pc-left">
+          <div class="pc-pile pc-pile--discard"><span class="pc-pile__cap">Odrzucone<br><b>0</b></span></div>
+          <div class="pc-pile pc-pile--deck" data-pc-piece="deck"><span class="pc-deck">${[0, 1, 2, 3].map((i) => `<img src="${back}" style="--i:${i}" alt="" />`).join("")}</span><span class="pc-pile__cap"><b>${deckN}</b> kart${solo ? "" : ""}</span></div>
+        </div>
+        <div class="pc-mid">
+          <div class="pc-top">
+            <div class="pc-trophies" data-pc-piece="trophies">${trophies}</div>
+            <div class="pc-gold" data-pc-piece="cards">${coins}<b>${gold}</b></div>
+          </div>
+          <div class="pc-board" data-pc-piece="board">
             <img class="pc-board__img" src="./img/planszetki/${sid}.jpg" alt="Planszetka szko\u0142y" decoding="async" />
-            <button type="button" class="pc-board__ghost" data-pc-step="board"><span>Po\u0142\xF3\u017C planszetk\u0119 szko\u0142y</span></button>
-            ${cubes}
-            <i class="pc-shield" data-pc-piece="shield" style="left:${pct(SHIELD.x, BOARD_W)};top:${pct(SHIELD.y, BOARD_H)}"><b>1</b></i>
-            <span class="pc-hotspot pc-hotspot--cubes" data-pc-step="cubes"></span>
-            <span class="pc-hotspot pc-hotspot--shield" data-pc-step="shield"></span>
+            <div class="pc-board__pieces">
+              <div class="pc-cubes" data-pc-piece="cubes">${cubes}</div>
+              <i class="pc-shield" data-pc-piece="shield" style="${at(g.shield)}"></i>
+            </div>
           </div>
         </div>
+        <div class="pc-right">
+          <div class="pc-help" data-pc-piece="cards"><span>Karty<br>pomocy</span><span>Karty<br>pomocy</span></div>
+          <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
         </div>
-        <p class="pc-hint" aria-live="polite"></p>
       </div>
-      <aside class="pc-rail pc-rail--r">
-        <button type="button" class="pc-slot pc-slot--map" data-pc-step="map" data-pc-slot="map"><span class="pc-slot__art pc-mapcue"><img class="pc-mapcue__bg" src="./img/map/mapa-telefon.webp" alt="" /><img class="pc-mapcue__fig" src="./img/pawns/witcher-figure.png" alt="" /><img class="pc-mapcue__rep" src="./img/tokens/reputation/${sid}.png" alt="" /></span><span class="pc-slot__cap">Na <b>mapie</b></span></button>
-      </aside>
+      <div class="pc-mapview">
+        <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--rep">${repCropHtml(sid)}</div><figcaption>Tor reputacji: \u017Ceton na <b>0</b></figcaption></figure>
+        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szko\u0142y: figurka na podstawce</figcaption></figure>
+      </div>
     </div>
+    <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Po\u0142o\u017Cone \u2713</button></footer>
   </div>`;
   }
-  var HINTS = {
-    board: "We\u017A planszetk\u0119 swojej szko\u0142y i po\u0142\xF3\u017C przed sob\u0105.",
-    cubes: "5 znacznik\xF3w: po 1 na najni\u017Cszym polu ka\u017Cdego atrybutu i na poziomie wied\u017Amina.",
-    shield: "Tarcz\u0119 po\u0142\xF3\u017C na polu \u201E1\u201D po lewej stronie planszetki.",
-    trophies: "Trofea szko\u0142y \u2014 zakryte, wsuni\u0119te pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.",
-    deck: "Potasuj 10 startowych kart szko\u0142y i po\u0142\xF3\u017C zakryt\u0105 tali\u0119 po lewej.",
-    hand: "We\u017A z\u0142oto z banku obok planszetki i karty na r\u0119k\u0119.",
-    map: "Figurk\u0119 postaw na obszarze swojej szko\u0142y, \u017Ceton reputacji po\u0142\xF3\u017C na 0 \u2014 to robisz na g\u0142\xF3wnej planszy."
-  };
   function bindPlayerConsole(root) {
     const pc = root.querySelector(".pc");
     if (!pc) return;
     const ids = pc.dataset.pcSteps.split(",");
+    const hints = {};
+    pc.querySelectorAll(".pc-chip").forEach((c) => hints[c.dataset.pcStep] = c.dataset.hint);
     const done = /* @__PURE__ */ new Set();
-    const chips = [...pc.querySelectorAll(".pc-chip")];
     const hint = pc.querySelector(".pc-hint");
+    let manual = null;
     const next = () => ids.find((id) => !done.has(id));
     const paint = () => {
       const n = next();
-      pc.dataset.pcNext = n || "";
       pc.classList.toggle("pc--ready", !n);
-      pc.querySelector("[data-pc-done]").textContent = String(done.size);
-      chips.forEach((c) => {
+      pc.querySelectorAll(".pc-chip").forEach((c) => {
         const id = c.dataset.pcStep;
         c.classList.toggle("is-done", done.has(id));
         c.classList.toggle("is-next", id === n);
       });
       ids.forEach((id) => pc.classList.toggle(`pc--has-${id}`, done.has(id)));
-      pc.querySelectorAll("[data-pc-step]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcStep === n));
-      hint.textContent = n ? HINTS[n] : "Wszystko le\u017Cy na swoim miejscu \u2014 mo\u017Cesz i\u015B\u0107 dalej.";
-      const nextBtn = root.querySelector("#next, #to-turn");
-      nextBtn?.classList.toggle("pc-go", !n);
+      pc.dataset.pcNext = n || "";
+      pc.querySelectorAll("[data-pc-piece]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcPiece === n));
+      pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
+      hint.textContent = n ? hints[n] : "Wszystko le\u017Cy na swoim miejscu \u2014 mo\u017Cesz i\u015B\u0107 dalej.";
+      pc.querySelector("[data-pc-ok]").hidden = !n;
+      root.querySelector("#next, #to-turn")?.classList.toggle("pc-go", !n);
     };
     pc.addEventListener("click", (e) => {
-      if (e.target.closest("[data-pc-help]")) {
-        const h = pc.querySelector(".pc-help");
-        h.hidden = !h.hidden;
+      if (e.target.closest("[data-pc-view]")) {
+        manual = (manual || pc.dataset.view) === "map" ? "table" : "map";
+        paint();
+        return;
+      }
+      manual = null;
+      if (e.target.closest("[data-pc-ok]")) {
+        const n = next();
+        if (n) done.add(n);
+        paint();
         return;
       }
       const el = e.target.closest("[data-pc-step]");
-      if (!el) return;
-      const id = el.dataset.pcStep;
-      if (done.has(id)) done.delete(id);
-      else done.add(id);
-      paint();
+      if (el) {
+        const id = el.dataset.pcStep;
+        if (done.has(id)) done.delete(id);
+        else done.add(id);
+        paint();
+      }
     });
     paint();
   }
@@ -8977,7 +9005,7 @@
     const steps = buildSetupSteps(state4.players, state4.roster);
     const index = Math.min(state4.setupIndex, steps.length - 1);
     const step = steps[index];
-    const pct2 = Math.round((index + 1) / steps.length * 100);
+    const pct = Math.round((index + 1) / steps.length * 100);
     if (String(step.id || "").startsWith("player") || step.id === "player-solo") {
       applyStartResources(state4.roster, state4.players, { force: false });
       const m = String(step.id).match(/player-(\d+)/);
@@ -9125,7 +9153,7 @@
       <div class="setup-stack">
         <header class="setup-head${isPrepBeforeMonsters ? " setup-head--prep-hero" : ""}">
           ${isPrepBeforeMonsters ? "" : `<div class="progress setup-progress">
-            <div class="progress-bar"><span style="width:${pct2}%"></span></div>
+            <div class="progress-bar"><span style="width:${pct}%"></span></div>
           </div>`}
           <h1>${coachTitle}</h1>
           <div class="home-hero-rule" aria-hidden="true"></div>
