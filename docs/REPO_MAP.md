@@ -40,7 +40,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/player-board-action-deck.js` | 241 |  |
 | `js/player-board-figure-prep.js` | 121 |  |
 | `js/player-board-trophies.js` | 226 |  |
-| `js/player-console.js` | 174 | Ekran „Układa: Gracz N” — stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33): |
+| `js/player-console.js` | 182 | Ekran „Układa: Gracz N” — stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33): |
 | `js/player-state.js` | 490 |  |
 | `js/quests.js` | 250 |  |
 | `js/school-action-deck-prep.js` | 103 |  |

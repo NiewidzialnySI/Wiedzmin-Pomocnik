@@ -493,6 +493,347 @@
     return `<details class="tile-more"><summary>${summary}</summary><div class="tile-more-body">${inner}</div></details>`;
   }
 
+  // js/map-data.js
+  var TERRAIN = {
+    /* Kolory zbliżone do żetonów na fizycznej planszy (las / góry / woda). */
+    forest: { id: "forest", label: "Las", color: "#3f6f3a", ink: "#f3efe4" },
+    mountain: { id: "mountain", label: "G\xF3ry", color: "#6e737c", ink: "#f3efe4" },
+    water: { id: "water", label: "Woda", color: "#3a6ea0", ink: "#f3efe4" },
+    wild: { id: "wild", label: "Uniwersalny", color: "#7a6b4a", ink: "#f3efe4" },
+    school: { id: "school", label: "Szko\u0142a", color: "#c4a14a", ink: "#1a1814" }
+  };
+  var LOCATION_ACTION_HINTS = {
+    schoolTrain: "Szko\u0142a: zap\u0142a\u0107 z\u0142oto = poziom docelowy (aktualny+1, zwykle 2\u20135) \u2192 +1 atak / obrona / alchemia. Specjalno\u015B\u0107 tylko we w\u0142asnej szkole.",
+    trailGold: "+1 z\u0142oto z banku. Opcja: zap\u0142a\u0107 1 z\u0142oto \u2192 zadanie tropienia (\u017Ceton terenu wybranego potwora + 1 z\u0142oto na \u017Cetonie).",
+    dicePoker: "Ko\u015Bciany poker z miejscowymi: 1 z\u0142oto do puli (+2 z banku); gracz po prawej rzuca za miejscowych.",
+    cleanPool: "Je\u015Bli masz 0 z\u0142ota \u2192 we\u017A +1 z\u0142oto. Mo\u017Cesz te\u017C spali\u0107 (usun\u0105\u0107 z gry) 1\u20132 karty z puli na polach z p\u0142omieniem.",
+    trashDraw: "Usu\u0144 1 kart\u0119 z r\u0119ki z gry \u2192 kup 1 kart\u0119 z odkrytej puli (koszt nowej: \u2264, = albo o 1 wy\u017Cszy od usuni\u0119tej).",
+    defenseLevel: "Darmowy trening: obrona \u2264 poziom wied\u017Amina \u2192 +1 obrona (i +1 tarcza).",
+    alchemyLevel: "Darmowy trening: alchemia \u2264 poziom wied\u017Amina \u2192 +1 alchemia (przy podniesieniu alchemii zawsze dobierasz 1 eliksir).",
+    specialtyLevel: "Darmowy trening: zdolno\u015B\u0107 specjalna \u2264 poziom wied\u017Amina \u2192 +1 specjalno\u015B\u0107.",
+    attackLevel: "Darmowy trening: atak \u2264 poziom wied\u017Amina \u2192 +1 atak.",
+    gainElixir: "Dobierz 1 kart\u0119 eliksiru (limit 4 przy sobie).",
+    cintraElixir: "Dobierz 1 kart\u0119 eliksiru (limit 4 przy sobie)."
+  };
+  var LOCATIONS = [
+    {
+      id: "kaer-seren",
+      name: "Kaer Seren",
+      number: 1,
+      terrain: "water",
+      school: "gryf",
+      x: 18.1,
+      y: 12.2,
+      actionKey: "schoolTrain"
+    },
+    {
+      id: "hengfors",
+      name: "Hengfors",
+      number: 2,
+      terrain: "mountain",
+      x: 46.8,
+      y: 12.9,
+      actionKey: "trailGold"
+    },
+    {
+      id: "kaer-morhen",
+      name: "Kaer Morhen",
+      number: 3,
+      terrain: "mountain",
+      school: "wilk",
+      x: 84.3,
+      y: 8.3,
+      actionKey: "schoolTrain"
+    },
+    {
+      id: "ban-ard",
+      name: "Ban Ard",
+      number: 4,
+      terrain: "water",
+      x: 84.3,
+      y: 23,
+      actionKey: "alchemyLevel"
+    },
+    {
+      id: "cidaris",
+      name: "Cidaris",
+      number: 5,
+      terrain: "water",
+      x: 14,
+      y: 29,
+      actionKey: "defenseLevel"
+    },
+    {
+      id: "novigrad",
+      name: "Novigrad",
+      number: 6,
+      terrain: "forest",
+      x: 28.3,
+      y: 24.8,
+      actionKey: "dicePoker"
+    },
+    {
+      id: "wyzima",
+      name: "Wyzima",
+      number: 7,
+      terrain: "forest",
+      x: 44.7,
+      y: 27.4,
+      actionKey: "cleanPool"
+    },
+    {
+      id: "vengerberg",
+      name: "Vengerberg",
+      number: 8,
+      terrain: "forest",
+      x: 74,
+      y: 34,
+      actionKey: "trashDraw"
+    },
+    {
+      id: "cintra",
+      name: "Cintra",
+      number: 9,
+      terrain: "mountain",
+      x: 18.1,
+      y: 43,
+      actionKey: "cintraElixir"
+    },
+    {
+      id: "haern-caduch",
+      name: "Haern Caduch",
+      number: 10,
+      terrain: "forest",
+      school: "niedzwiedz",
+      x: 44.7,
+      y: 48.6,
+      actionKey: "schoolTrain"
+    },
+    {
+      id: "beauclair",
+      name: "Beauclair",
+      number: 11,
+      terrain: "mountain",
+      x: 76.1,
+      y: 49.4,
+      actionKey: "gainElixir"
+    },
+    {
+      id: "glenmore",
+      name: "Glenmore",
+      number: 12,
+      terrain: "water",
+      x: 24.2,
+      y: 57.3,
+      actionKey: "specialtyLevel"
+    },
+    {
+      id: "doldeth",
+      name: "Doldeth",
+      number: 13,
+      terrain: "mountain",
+      x: 25.6,
+      y: 71.5,
+      actionKey: "trailGold"
+    },
+    {
+      id: "loc-ichaer",
+      name: "Loc Ichaer",
+      number: 14,
+      terrain: "water",
+      x: 53.6,
+      y: 66.7,
+      actionKey: "dicePoker"
+    },
+    {
+      id: "gorthur-gvaed",
+      name: "Gorthur Gvaed",
+      number: 15,
+      terrain: "water",
+      school: "zmija",
+      x: 91.1,
+      y: 59.5,
+      actionKey: "schoolTrain"
+    },
+    {
+      id: "dhuwod",
+      name: "Dhuwod",
+      number: 16,
+      terrain: "forest",
+      x: 38,
+      y: 74.5,
+      actionKey: "gainElixir"
+    },
+    {
+      id: "stygga",
+      name: "Stygga",
+      number: 17,
+      terrain: "forest",
+      school: "kot",
+      x: 69,
+      y: 73.5,
+      actionKey: "schoolTrain"
+    },
+    {
+      id: "ard-modron",
+      name: "Ard Modron",
+      number: 18,
+      terrain: "mountain",
+      x: 87.7,
+      y: 74.5,
+      actionKey: "attackLevel"
+    },
+    {
+      id: "behelt-nar",
+      name: "Behelt Nar",
+      number: 0,
+      terrain: "wild",
+      school: "mantikora",
+      x: 91.5,
+      y: 43.8,
+      actionKey: "schoolTrain"
+    }
+  ];
+  var ROADS = (() => {
+    const pairs = [
+      // 0 Behelt Nar
+      ["behelt-nar", "vengerberg"],
+      ["behelt-nar", "ban-ard"],
+      ["behelt-nar", "beauclair"],
+      ["behelt-nar", "gorthur-gvaed"],
+      // 1 Kaer Seren
+      ["kaer-seren", "cintra"],
+      ["kaer-seren", "cidaris"],
+      ["kaer-seren", "novigrad"],
+      ["kaer-seren", "hengfors"],
+      // 2 Hengfors
+      ["hengfors", "novigrad"],
+      ["hengfors", "wyzima"],
+      ["hengfors", "kaer-morhen"],
+      // 3 Kaer Morhen
+      ["kaer-morhen", "wyzima"],
+      ["kaer-morhen", "ban-ard"],
+      // 4 Ban Ard
+      ["ban-ard", "vengerberg"],
+      ["ban-ard", "wyzima"],
+      // 5 Cidaris
+      ["cidaris", "cintra"],
+      ["cidaris", "novigrad"],
+      // 6 Novigrad
+      ["novigrad", "cintra"],
+      ["novigrad", "wyzima"],
+      // 7 Wyzima
+      ["wyzima", "cintra"],
+      ["wyzima", "vengerberg"],
+      ["wyzima", "beauclair"],
+      ["wyzima", "haern-caduch"],
+      // 8 Vengerberg
+      ["vengerberg", "beauclair"],
+      // 9 Cintra
+      ["cintra", "glenmore"],
+      ["cintra", "haern-caduch"],
+      // 10 Haern Caduch
+      ["haern-caduch", "glenmore"],
+      ["haern-caduch", "loc-ichaer"],
+      ["haern-caduch", "beauclair"],
+      // 11 Beauclair
+      ["beauclair", "loc-ichaer"],
+      ["beauclair", "ard-modron"],
+      ["beauclair", "gorthur-gvaed"],
+      // 12 Glenmore
+      ["glenmore", "doldeth"],
+      ["glenmore", "loc-ichaer"],
+      // 13 Doldeth
+      ["doldeth", "loc-ichaer"],
+      ["doldeth", "dhuwod"],
+      // 14 Loc Ichaer
+      ["loc-ichaer", "dhuwod"],
+      ["loc-ichaer", "stygga"],
+      ["loc-ichaer", "ard-modron"],
+      ["loc-ichaer", "gorthur-gvaed"],
+      // 15 Gorthur Gvaed
+      ["gorthur-gvaed", "ard-modron"],
+      // 16 Dhuwod
+      ["dhuwod", "stygga"],
+      // 17 Stygga
+      ["stygga", "ard-modron"]
+    ];
+    const seen = /* @__PURE__ */ new Set();
+    const out = [];
+    for (const [a, b] of pairs) {
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push([a, b]);
+    }
+    return out;
+  })();
+  var ROAD_FORKS = [
+    { id: "f-jezioro", members: ["kaer-seren", "hengfors", "novigrad"], w: [0.34, 0.4, 0.26] },
+    { id: "f-novigrad", members: ["novigrad", "wyzima", "cintra"], w: [0.42, 0.33, 0.25] },
+    { id: "f-morhen", members: ["wyzima", "kaer-morhen", "ban-ard"], w: [0.2, 0.38, 0.42] },
+    { id: "f-vengerberg-e", members: ["vengerberg", "ban-ard", "behelt-nar"], w: [0.3, 0.35, 0.35] },
+    { id: "f-vengerberg-s", members: ["vengerberg", "beauclair", "behelt-nar"], w: [0.3, 0.3, 0.4] },
+    { id: "f-glenmore", members: ["cintra", "glenmore", "haern-caduch"], w: [0.35, 0.25, 0.4] },
+    { id: "f-stygga", members: ["dhuwod", "loc-ichaer", "stygga"], w: [0.18, 0.42, 0.4] },
+    { id: "f-skrzyzowanie", members: ["beauclair", "loc-ichaer", "gorthur-gvaed"], w: [0.42, 0.28, 0.3] }
+  ];
+  var ARD_FORK = { id: "f-ard", from: "f-skrzyzowanie", to: "ard-modron", t: 0.78 };
+  var SEA_ROUTES = [
+    ["kaer-seren", "novigrad"],
+    ["kaer-seren", "cidaris"],
+    ["kaer-seren", "cintra"],
+    ["cidaris", "cintra"]
+  ];
+  var SEA_ONLY = [
+    ["kaer-seren", "cidaris"],
+    ["kaer-seren", "cintra"]
+  ];
+  var SCHOOL_START = {
+    wilk: "kaer-morhen",
+    gryf: "kaer-seren",
+    niedzwiedz: "haern-caduch",
+    kot: "stygga",
+    zmija: "gorthur-gvaed",
+    mantikora: "behelt-nar"
+  };
+  function locById(id) {
+    return LOCATIONS.find((l) => l.id === id);
+  }
+  function schoolStartId(schoolId) {
+    return SCHOOL_START[schoolId] || null;
+  }
+  function isSchoolLocationId(locId) {
+    const loc = locById(locId);
+    return Boolean(loc?.school && loc.school !== "mantikora");
+  }
+  function placeAtSchool(player, { force = false } = {}) {
+    if (!player) return null;
+    const start = schoolStartId(player.schoolId);
+    if (!start) return null;
+    if (force || !player.locationId || isSchoolLocationId(player.locationId) || player.locationId === schoolStartId(player._prevSchoolId)) {
+      player.locationId = start;
+    }
+    return start;
+  }
+  function neighborsOf(id) {
+    const out = [];
+    for (const [a, b] of ROADS) {
+      if (a === id) out.push(b);
+      else if (b === id) out.push(a);
+    }
+    return out;
+  }
+  function actionHintFor(loc) {
+    if (!loc?.actionKey) return "";
+    return LOCATION_ACTION_HINTS[loc.actionKey] || "";
+  }
+  var FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 0 };
+  var GOLD_VS_WITCHER_BY_REP = { 0: 1, 1: 2, 2: 3, 3: 3 };
+  function fatigueForReputation(rep) {
+    return FATIGUE_ON_REP[rep] ?? 0;
+  }
+
   // js/player-console.js
   var SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
   var SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
@@ -507,7 +848,7 @@
     zmija: { h: 758, slots: [[758, 584], [926, 584], [1093, 584], [1259, 584]], level: [655, 596], shield: [84, 586] }
   };
   var ATTR = ["atak", "obrona", "alchemia", "specjalno\u015B\u0107"];
-  var SCHOOL_AREA = { gryf: [18.1, 12.2], wilk: [84.3, 8.3], niedzwiedz: [44.7, 48.6], zmija: [91.1, 59.5], kot: [69, 73.5], mantikora: [36, 40] };
+  var schoolLoc = (sid) => LOCATIONS.find((l) => l.school === sid) || LOCATIONS.find((l) => l.school === "wilk");
   var MAP_IMG = "./img/map/mapa-komputer.webp";
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -525,15 +866,19 @@
     return mapCrop([0, 56, 18, 29], `${spots}<g class="pc-piece pc-piece--rep"><image href="./img/tokens/reputation/${sid}.png" x="${cx - 2}" y="${80.6 - 2}" width="4" height="4"/></g>`);
   }
   function areaCropHtml(sid) {
-    const [x, y] = SCHOOL_AREA[sid] || SCHOOL_AREA.wilk;
+    const loc = schoolLoc(sid);
+    const { x, y } = loc;
     const w = 26, h = 20;
     const vx = Math.min(100 - w, Math.max(0, x - w / 2));
     const vy = Math.min(85 - h, Math.max(0, y - h / 2));
     const col = SCHOOL_COLOR[sid] || "#b8923e";
+    const label = `${loc.name} ${loc.number}`;
+    const lw = Math.max(9, label.length * 1.15 + 5);
     return mapCrop(
       [vx, vy, w, h],
-      `<circle cx="${x}" cy="${y}" r="4.6" class="pc-area"/>
-     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 3.2}" rx="2.6" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.55)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + 2.9}" rx="2.6" ry="1.05" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 2.2}" y="${y - 5}" width="4.4" height="7.9" preserveAspectRatio="xMidYMid meet"/></g>`
+      `<circle cx="${x}" cy="${y}" r="3.6" class="pc-area"/>
+     <g transform="translate(${x - lw / 2} ${y + 4.4})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
+     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 1.15}" rx="2.4" ry="1" fill="${col}" stroke="rgba(0,0,0,.6)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + 0.85}" rx="2.4" ry="1" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 1.9}" y="${y - 6}" width="3.8" height="7.2" preserveAspectRatio="xMidYMid meet"/></g>`
     );
   }
   function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
@@ -588,13 +933,13 @@
           </div>
         </div>
         <div class="pc-right">
-          <div class="pc-help" data-pc-piece="cards"><span>Karty<br>pomocy</span><span>Karty<br>pomocy</span></div>
+          <div class="pc-help" data-pc-piece="cards"><span>Pomoc</span><span>Pomoc</span></div>
           <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
         </div>
       </div>
       <div class="pc-mapview">
         <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--rep">${repCropHtml(sid)}</div><figcaption>Tor reputacji: \u017Ceton na <b>0</b></figcaption></figure>
-        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szko\u0142y: figurka na podstawce</figcaption></figure>
+        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szko\u0142y: figurka na podstawce w kolorze szko\u0142y</figcaption></figure>
       </div>
     </div>
     <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Po\u0142o\u017Cone \u2713</button></footer>
@@ -624,7 +969,9 @@
       pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
       hint.textContent = n ? hints[n] : "Wszystko le\u017Cy na swoim miejscu \u2014 mo\u017Cesz i\u015B\u0107 dalej.";
       pc.querySelector("[data-pc-ok]").hidden = !n;
-      root.querySelector("#next, #to-turn")?.classList.toggle("pc-go", !n);
+      const nb = root.querySelector("#next, #to-turn");
+      nb?.classList.toggle("pc-go", !n);
+      nb?.classList.toggle("pc-wait", !!n);
     };
     pc.addEventListener("click", (e) => {
       if (e.target.closest("[data-pc-view]")) {
@@ -1304,347 +1651,6 @@
          <h3>Powi\u0105zania</h3>
          <p>+1 obrona \u2192 +1 tarcza. +1 alchemia \u2192 +1 eliksir. Atrybutu na V nie obni\u017Casz.</p>`}
 `;
-  }
-
-  // js/map-data.js
-  var TERRAIN = {
-    /* Kolory zbliżone do żetonów na fizycznej planszy (las / góry / woda). */
-    forest: { id: "forest", label: "Las", color: "#3f6f3a", ink: "#f3efe4" },
-    mountain: { id: "mountain", label: "G\xF3ry", color: "#6e737c", ink: "#f3efe4" },
-    water: { id: "water", label: "Woda", color: "#3a6ea0", ink: "#f3efe4" },
-    wild: { id: "wild", label: "Uniwersalny", color: "#7a6b4a", ink: "#f3efe4" },
-    school: { id: "school", label: "Szko\u0142a", color: "#c4a14a", ink: "#1a1814" }
-  };
-  var LOCATION_ACTION_HINTS = {
-    schoolTrain: "Szko\u0142a: zap\u0142a\u0107 z\u0142oto = poziom docelowy (aktualny+1, zwykle 2\u20135) \u2192 +1 atak / obrona / alchemia. Specjalno\u015B\u0107 tylko we w\u0142asnej szkole.",
-    trailGold: "+1 z\u0142oto z banku. Opcja: zap\u0142a\u0107 1 z\u0142oto \u2192 zadanie tropienia (\u017Ceton terenu wybranego potwora + 1 z\u0142oto na \u017Cetonie).",
-    dicePoker: "Ko\u015Bciany poker z miejscowymi: 1 z\u0142oto do puli (+2 z banku); gracz po prawej rzuca za miejscowych.",
-    cleanPool: "Je\u015Bli masz 0 z\u0142ota \u2192 we\u017A +1 z\u0142oto. Mo\u017Cesz te\u017C spali\u0107 (usun\u0105\u0107 z gry) 1\u20132 karty z puli na polach z p\u0142omieniem.",
-    trashDraw: "Usu\u0144 1 kart\u0119 z r\u0119ki z gry \u2192 kup 1 kart\u0119 z odkrytej puli (koszt nowej: \u2264, = albo o 1 wy\u017Cszy od usuni\u0119tej).",
-    defenseLevel: "Darmowy trening: obrona \u2264 poziom wied\u017Amina \u2192 +1 obrona (i +1 tarcza).",
-    alchemyLevel: "Darmowy trening: alchemia \u2264 poziom wied\u017Amina \u2192 +1 alchemia (przy podniesieniu alchemii zawsze dobierasz 1 eliksir).",
-    specialtyLevel: "Darmowy trening: zdolno\u015B\u0107 specjalna \u2264 poziom wied\u017Amina \u2192 +1 specjalno\u015B\u0107.",
-    attackLevel: "Darmowy trening: atak \u2264 poziom wied\u017Amina \u2192 +1 atak.",
-    gainElixir: "Dobierz 1 kart\u0119 eliksiru (limit 4 przy sobie).",
-    cintraElixir: "Dobierz 1 kart\u0119 eliksiru (limit 4 przy sobie)."
-  };
-  var LOCATIONS = [
-    {
-      id: "kaer-seren",
-      name: "Kaer Seren",
-      number: 1,
-      terrain: "water",
-      school: "gryf",
-      x: 18.1,
-      y: 12.2,
-      actionKey: "schoolTrain"
-    },
-    {
-      id: "hengfors",
-      name: "Hengfors",
-      number: 2,
-      terrain: "mountain",
-      x: 46.8,
-      y: 12.9,
-      actionKey: "trailGold"
-    },
-    {
-      id: "kaer-morhen",
-      name: "Kaer Morhen",
-      number: 3,
-      terrain: "mountain",
-      school: "wilk",
-      x: 84.3,
-      y: 8.3,
-      actionKey: "schoolTrain"
-    },
-    {
-      id: "ban-ard",
-      name: "Ban Ard",
-      number: 4,
-      terrain: "water",
-      x: 84.3,
-      y: 23,
-      actionKey: "alchemyLevel"
-    },
-    {
-      id: "cidaris",
-      name: "Cidaris",
-      number: 5,
-      terrain: "water",
-      x: 14,
-      y: 29,
-      actionKey: "defenseLevel"
-    },
-    {
-      id: "novigrad",
-      name: "Novigrad",
-      number: 6,
-      terrain: "forest",
-      x: 28.3,
-      y: 24.8,
-      actionKey: "dicePoker"
-    },
-    {
-      id: "wyzima",
-      name: "Wyzima",
-      number: 7,
-      terrain: "forest",
-      x: 44.7,
-      y: 27.4,
-      actionKey: "cleanPool"
-    },
-    {
-      id: "vengerberg",
-      name: "Vengerberg",
-      number: 8,
-      terrain: "forest",
-      x: 74,
-      y: 34,
-      actionKey: "trashDraw"
-    },
-    {
-      id: "cintra",
-      name: "Cintra",
-      number: 9,
-      terrain: "mountain",
-      x: 18.1,
-      y: 43,
-      actionKey: "cintraElixir"
-    },
-    {
-      id: "haern-caduch",
-      name: "Haern Caduch",
-      number: 10,
-      terrain: "forest",
-      school: "niedzwiedz",
-      x: 44.7,
-      y: 48.6,
-      actionKey: "schoolTrain"
-    },
-    {
-      id: "beauclair",
-      name: "Beauclair",
-      number: 11,
-      terrain: "mountain",
-      x: 76.1,
-      y: 49.4,
-      actionKey: "gainElixir"
-    },
-    {
-      id: "glenmore",
-      name: "Glenmore",
-      number: 12,
-      terrain: "water",
-      x: 24.2,
-      y: 57.3,
-      actionKey: "specialtyLevel"
-    },
-    {
-      id: "doldeth",
-      name: "Doldeth",
-      number: 13,
-      terrain: "mountain",
-      x: 25.6,
-      y: 71.5,
-      actionKey: "trailGold"
-    },
-    {
-      id: "loc-ichaer",
-      name: "Loc Ichaer",
-      number: 14,
-      terrain: "water",
-      x: 53.6,
-      y: 66.7,
-      actionKey: "dicePoker"
-    },
-    {
-      id: "gorthur-gvaed",
-      name: "Gorthur Gvaed",
-      number: 15,
-      terrain: "water",
-      school: "zmija",
-      x: 91.1,
-      y: 59.5,
-      actionKey: "schoolTrain"
-    },
-    {
-      id: "dhuwod",
-      name: "Dhuwod",
-      number: 16,
-      terrain: "forest",
-      x: 38,
-      y: 74.5,
-      actionKey: "gainElixir"
-    },
-    {
-      id: "stygga",
-      name: "Stygga",
-      number: 17,
-      terrain: "forest",
-      school: "kot",
-      x: 69,
-      y: 73.5,
-      actionKey: "schoolTrain"
-    },
-    {
-      id: "ard-modron",
-      name: "Ard Modron",
-      number: 18,
-      terrain: "mountain",
-      x: 87.7,
-      y: 74.5,
-      actionKey: "attackLevel"
-    },
-    {
-      id: "behelt-nar",
-      name: "Behelt Nar",
-      number: 0,
-      terrain: "wild",
-      school: "mantikora",
-      x: 91.5,
-      y: 43.8,
-      actionKey: "schoolTrain"
-    }
-  ];
-  var ROADS = (() => {
-    const pairs = [
-      // 0 Behelt Nar
-      ["behelt-nar", "vengerberg"],
-      ["behelt-nar", "ban-ard"],
-      ["behelt-nar", "beauclair"],
-      ["behelt-nar", "gorthur-gvaed"],
-      // 1 Kaer Seren
-      ["kaer-seren", "cintra"],
-      ["kaer-seren", "cidaris"],
-      ["kaer-seren", "novigrad"],
-      ["kaer-seren", "hengfors"],
-      // 2 Hengfors
-      ["hengfors", "novigrad"],
-      ["hengfors", "wyzima"],
-      ["hengfors", "kaer-morhen"],
-      // 3 Kaer Morhen
-      ["kaer-morhen", "wyzima"],
-      ["kaer-morhen", "ban-ard"],
-      // 4 Ban Ard
-      ["ban-ard", "vengerberg"],
-      ["ban-ard", "wyzima"],
-      // 5 Cidaris
-      ["cidaris", "cintra"],
-      ["cidaris", "novigrad"],
-      // 6 Novigrad
-      ["novigrad", "cintra"],
-      ["novigrad", "wyzima"],
-      // 7 Wyzima
-      ["wyzima", "cintra"],
-      ["wyzima", "vengerberg"],
-      ["wyzima", "beauclair"],
-      ["wyzima", "haern-caduch"],
-      // 8 Vengerberg
-      ["vengerberg", "beauclair"],
-      // 9 Cintra
-      ["cintra", "glenmore"],
-      ["cintra", "haern-caduch"],
-      // 10 Haern Caduch
-      ["haern-caduch", "glenmore"],
-      ["haern-caduch", "loc-ichaer"],
-      ["haern-caduch", "beauclair"],
-      // 11 Beauclair
-      ["beauclair", "loc-ichaer"],
-      ["beauclair", "ard-modron"],
-      ["beauclair", "gorthur-gvaed"],
-      // 12 Glenmore
-      ["glenmore", "doldeth"],
-      ["glenmore", "loc-ichaer"],
-      // 13 Doldeth
-      ["doldeth", "loc-ichaer"],
-      ["doldeth", "dhuwod"],
-      // 14 Loc Ichaer
-      ["loc-ichaer", "dhuwod"],
-      ["loc-ichaer", "stygga"],
-      ["loc-ichaer", "ard-modron"],
-      ["loc-ichaer", "gorthur-gvaed"],
-      // 15 Gorthur Gvaed
-      ["gorthur-gvaed", "ard-modron"],
-      // 16 Dhuwod
-      ["dhuwod", "stygga"],
-      // 17 Stygga
-      ["stygga", "ard-modron"]
-    ];
-    const seen = /* @__PURE__ */ new Set();
-    const out = [];
-    for (const [a, b] of pairs) {
-      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push([a, b]);
-    }
-    return out;
-  })();
-  var ROAD_FORKS = [
-    { id: "f-jezioro", members: ["kaer-seren", "hengfors", "novigrad"], w: [0.34, 0.4, 0.26] },
-    { id: "f-novigrad", members: ["novigrad", "wyzima", "cintra"], w: [0.42, 0.33, 0.25] },
-    { id: "f-morhen", members: ["wyzima", "kaer-morhen", "ban-ard"], w: [0.2, 0.38, 0.42] },
-    { id: "f-vengerberg-e", members: ["vengerberg", "ban-ard", "behelt-nar"], w: [0.3, 0.35, 0.35] },
-    { id: "f-vengerberg-s", members: ["vengerberg", "beauclair", "behelt-nar"], w: [0.3, 0.3, 0.4] },
-    { id: "f-glenmore", members: ["cintra", "glenmore", "haern-caduch"], w: [0.35, 0.25, 0.4] },
-    { id: "f-stygga", members: ["dhuwod", "loc-ichaer", "stygga"], w: [0.18, 0.42, 0.4] },
-    { id: "f-skrzyzowanie", members: ["beauclair", "loc-ichaer", "gorthur-gvaed"], w: [0.42, 0.28, 0.3] }
-  ];
-  var ARD_FORK = { id: "f-ard", from: "f-skrzyzowanie", to: "ard-modron", t: 0.78 };
-  var SEA_ROUTES = [
-    ["kaer-seren", "novigrad"],
-    ["kaer-seren", "cidaris"],
-    ["kaer-seren", "cintra"],
-    ["cidaris", "cintra"]
-  ];
-  var SEA_ONLY = [
-    ["kaer-seren", "cidaris"],
-    ["kaer-seren", "cintra"]
-  ];
-  var SCHOOL_START = {
-    wilk: "kaer-morhen",
-    gryf: "kaer-seren",
-    niedzwiedz: "haern-caduch",
-    kot: "stygga",
-    zmija: "gorthur-gvaed",
-    mantikora: "behelt-nar"
-  };
-  function locById(id) {
-    return LOCATIONS.find((l) => l.id === id);
-  }
-  function schoolStartId(schoolId) {
-    return SCHOOL_START[schoolId] || null;
-  }
-  function isSchoolLocationId(locId) {
-    const loc = locById(locId);
-    return Boolean(loc?.school && loc.school !== "mantikora");
-  }
-  function placeAtSchool(player, { force = false } = {}) {
-    if (!player) return null;
-    const start = schoolStartId(player.schoolId);
-    if (!start) return null;
-    if (force || !player.locationId || isSchoolLocationId(player.locationId) || player.locationId === schoolStartId(player._prevSchoolId)) {
-      player.locationId = start;
-    }
-    return start;
-  }
-  function neighborsOf(id) {
-    const out = [];
-    for (const [a, b] of ROADS) {
-      if (a === id) out.push(b);
-      else if (b === id) out.push(a);
-    }
-    return out;
-  }
-  function actionHintFor(loc) {
-    if (!loc?.actionKey) return "";
-    return LOCATION_ACTION_HINTS[loc.actionKey] || "";
-  }
-  var FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 0 };
-  var GOLD_VS_WITCHER_BY_REP = { 0: 1, 1: 2, 2: 3, 3: 3 };
-  function fatigueForReputation(rep) {
-    return FATIGUE_ON_REP[rep] ?? 0;
   }
 
   // js/map-prep-pawns.js

@@ -2,6 +2,8 @@
  *  planszetka poziomo, 5 znaczników, tarcza na „1”, trofea szkoły pod górną krawędzią,
  *  talia po lewej, ręka wachlarzem po prawej, złoto nad prawym górnym rogiem, karty pomocy za ręką.
  *  Pozycje pól zmierzone na skanie każdej szkoły (1800 px szerokości). */
+import { LOCATIONS } from "./map-data.js";
+
 const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
 const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
 const FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.png`);
@@ -21,7 +23,7 @@ const BOARD = {
 const ATTR = ["atak", "obrona", "alchemia", "specjalność"];
 
 /** Obszar szkoły na mapie (jednostki mapy, plansza 100×85) i tor reputacji (x=4,4; y=80,6−5,05·n). */
-const SCHOOL_AREA = { gryf: [18.1, 12.2], wilk: [84.3, 8.3], niedzwiedz: [44.7, 48.6], zmija: [91.1, 59.5], kot: [69, 73.5], mantikora: [36, 40] };
+const schoolLoc = (sid) => LOCATIONS.find((l) => l.school === sid) || LOCATIONS.find((l) => l.school === "wilk");
 const MAP_IMG = "./img/map/mapa-komputer.webp";
 
 function esc(s) {
@@ -45,15 +47,19 @@ function repCropHtml(sid) {
 }
 
 function areaCropHtml(sid) {
-  const [x, y] = SCHOOL_AREA[sid] || SCHOOL_AREA.wilk;
+  const loc = schoolLoc(sid);
+  const { x, y } = loc;
   const w = 26, h = 20;
   const vx = Math.min(100 - w, Math.max(0, x - w / 2));
   const vy = Math.min(85 - h, Math.max(0, y - h / 2));
   const col = SCHOOL_COLOR[sid] || "#b8923e";
+  const label = `${loc.name} ${loc.number}`;
+  const lw = Math.max(9, label.length * 1.15 + 5);
   return mapCrop(
     [vx, vy, w, h],
-    `<circle cx="${x}" cy="${y}" r="4.6" class="pc-area"/>
-     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 3.2}" rx="2.6" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.55)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + 2.9}" rx="2.6" ry="1.05" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 2.2}" y="${y - 5}" width="4.4" height="7.9" preserveAspectRatio="xMidYMid meet"/></g>`
+    `<circle cx="${x}" cy="${y}" r="3.6" class="pc-area"/>
+     <g transform="translate(${x - lw / 2} ${y + 4.4})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
+     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 1.15}" rx="2.4" ry="1" fill="${col}" stroke="rgba(0,0,0,.6)" stroke-width=".25"/><ellipse cx="${x}" cy="${y + .85}" rx="2.4" ry="1" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${x - 1.9}" y="${y - 6}" width="3.8" height="7.2" preserveAspectRatio="xMidYMid meet"/></g>`
   );
 }
 
@@ -109,13 +115,13 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
           </div>
         </div>
         <div class="pc-right">
-          <div class="pc-help" data-pc-piece="cards"><span>Karty<br>pomocy</span><span>Karty<br>pomocy</span></div>
+          <div class="pc-help" data-pc-piece="cards"><span>Pomoc</span><span>Pomoc</span></div>
           <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
         </div>
       </div>
       <div class="pc-mapview">
         <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--rep">${repCropHtml(sid)}</div><figcaption>Tor reputacji: żeton na <b>0</b></figcaption></figure>
-        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szkoły: figurka na podstawce</figcaption></figure>
+        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szkoły: figurka na podstawce w kolorze szkoły</figcaption></figure>
       </div>
     </div>
     <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Położone ✓</button></footer>
@@ -146,7 +152,9 @@ export function bindPlayerConsole(root) {
     pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
     hint.textContent = n ? hints[n] : "Wszystko leży na swoim miejscu — możesz iść dalej.";
     pc.querySelector("[data-pc-ok]").hidden = !n;
-    root.querySelector("#next, #to-turn")?.classList.toggle("pc-go", !n);
+    const nb = root.querySelector("#next, #to-turn");
+    nb?.classList.toggle("pc-go", !n);
+    nb?.classList.toggle("pc-wait", !!n);
   };
   pc.addEventListener("click", (e) => {
     if (e.target.closest("[data-pc-view]")) {

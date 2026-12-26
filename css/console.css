@@ -37,8 +37,8 @@
 
 .pc-stage { flex: 1 1 0; min-height: 0; container-type: size; position: relative; }
 /* wymiary liczone z planszetki: --bw szerokość, --bh wysokość; pas nad planszetką na trofea i złoto */
-.pc-table, .pc-mapview { --bw: min(50cqw, 193cqh); --bh: calc(var(--bw) / var(--ratio, 2.356)); }
-.pc-table { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--bw) * .03); padding-bottom: calc((100cqh - var(--bh) - var(--bw) * .09) / 2); }
+.pc-table, .pc-mapview { --sh: 100cqh; --bw: min(46cqw, calc(var(--sh) * 1.93)); --bh: calc(var(--bw) / var(--ratio, 2.356)); }
+.pc-table { position: absolute; left: 0; right: 0; top: 0; height: var(--sh); display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--bw) * .03); padding-bottom: calc((var(--sh) - var(--bh) - var(--bw) * .09) / 2); }
 .pc[data-view="map"] .pc-table { visibility: hidden; }
 .pc[data-view="table"] .pc-mapview { display: none; }
 
@@ -92,9 +92,9 @@
 .pc-board.is-next, .pc-pile.is-next { box-shadow: 0 0 0 2px var(--brass-bright), 0 0 16px var(--brass-bright); }
 
 /* prawa strona: ręka wachlarzem przed planszetką, karty pomocy za nią */
-.pc-right { position: relative; width: calc(var(--bw) * .42); height: calc(var(--bh) * .95); margin-left: calc(var(--bw) * -.06); flex: none; z-index: 3; align-self: flex-end; }
-.pc-help { position: absolute; right: 2%; bottom: 2%; display: flex; z-index: 0; }
-.pc-help span { width: calc(var(--bh) * .42); aspect-ratio: 5/7; margin-left: calc(var(--bh) * -.2); border: 2px dashed rgba(212,176,90,.55); border-radius: 5px; background: rgba(40,52,44,.85); color: #cdbf9d; font-size: clamp(.5rem, 1.5cqh, .8rem); display: grid; place-items: center; text-align: center; line-height: 1.1; }
+.pc-right { position: relative; width: calc(var(--bw) * .4); height: calc(var(--bh) * .95); margin-left: calc(var(--bw) * .01); flex: none; z-index: 3; align-self: flex-end; }
+.pc-help { position: absolute; right: 0; top: 4%; display: flex; z-index: 0; }
+.pc-help span { width: calc(var(--bh) * .36); aspect-ratio: 5/7; margin-left: calc(var(--bh) * -.2); border: 1.5px solid #e7cf88; border-radius: 5px; background: linear-gradient(160deg, #4a5a48, #263127); color: #f3e6c3; font-family: var(--font-display); font-size: clamp(.5rem, 1.6cqh, .85rem); display: grid; place-items: center; box-shadow: 0 2px 4px #000a; }
 .pc-hand { position: absolute; left: 0; bottom: 0; right: 0; height: 80%; z-index: 1; opacity: 0; transition: opacity .3s; }
 .pc--has-cards .pc-hand { opacity: 1; }
 .pc-hand img { position: absolute; bottom: 0; left: calc(8% + var(--i) * (62% / max(var(--n), 1))); height: 68%; aspect-ratio: 763/1174; object-fit: cover; border-radius: 4px; box-shadow: -1px 2px 4px #000b; transform-origin: 50% 120%; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg)); }
@@ -107,7 +107,7 @@
 /* plansza główna: tor reputacji i obszar szkoły (kadry prawdziwej mapy) */
 .pc-mapview { position: absolute; inset: 0; display: flex; gap: 1.2rem; align-items: center; justify-content: center; }
 .pc-mapfig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; min-width: 0; }
-.pc-mapfig__map { height: calc(100cqh - 1.9rem); max-width: 48cqw; border-radius: 8px; overflow: hidden; border: 2px solid rgba(212,176,90,.6); box-shadow: 0 6px 16px #000c; }
+.pc-mapfig__map { height: var(--mh, calc(100cqh - 1.9rem)); max-width: 48cqw; border-radius: 8px; overflow: hidden; border: 2px solid rgba(212,176,90,.6); box-shadow: 0 6px 16px #000c; }
 .pc-mapfig__map--rep { aspect-ratio: 18/29; }
 .pc-mapfig__map--area { aspect-ratio: 26/20; }
 .pc-mapfig.is-next .pc-mapfig__map { box-shadow: 0 0 0 2px var(--brass-bright), 0 0 18px var(--brass-bright); }
@@ -115,6 +115,7 @@
 .pc-mapsvg { display: block; width: 100%; height: 100%; }
 .pc-spot { fill: rgba(20,14,6,.55); stroke: #e7cf88; stroke-width: .25; }
 .pc-spot-n { fill: #fff6d8; font-size: 2.2px; font-family: var(--font-display); paint-order: stroke; stroke: #000; stroke-width: .25px; }
+.pc-area-t { fill: #f3e6c3; font-size: 1.55px; font-family: var(--font-display); }
 .pc-area { fill: rgba(212,176,90,.18); stroke: #f3d77a; stroke-width: .35; stroke-dasharray: 1 .6; }
 .pc-piece { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .3s; filter: drop-shadow(.25px .4px .25px rgba(0,0,0,.7)); }
 .pc--has-rep .pc-piece--rep, .pc--has-fig .pc-piece--fig { opacity: 1; }
@@ -142,3 +143,14 @@
   .setup-screen--console .flow-actions { flex-direction: row; }
   .setup-screen--console .flow-actions .btn { flex: 1; min-width: 0; margin: 0; }
 }
+
+.setup-screen--console .flow-actions .btn.pc-wait { background: transparent; color: #9d9276; border: 1px solid rgba(212,176,90,.3); box-shadow: none; opacity: .55; }
+/* duży ekran: stół u góry, kadry planszy głównej pod nim (zamiast przełącznika) */
+@media (min-height: 800px) and (min-aspect-ratio: 8/5) {
+  .pc-table { --sh: 60cqh; }
+  .pc[data-view="map"] .pc-table { visibility: visible; }
+  .pc[data-view="table"] .pc-mapview, .pc[data-view="map"] .pc-mapview { display: flex; top: 62cqh; --mh: calc(38cqh - 2.2rem); }
+  .pc-viewbtn { display: none; }
+}
+.pc-help span:first-child { color: transparent; }
+.pc-hand b { top: auto; bottom: -1.1em; }
