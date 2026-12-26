@@ -581,7 +581,7 @@ export function handAfterFatigue(cards, rep) {
   return { lose, after, before: cards };
 }
 
-/** Faza III (instrukcja, s. 18): odrzuć do najwyżej 3 kart, dobierz do 3 na ręce (nie „3 karty”), kup 1.
+/** Faza III (instrukcja, s. 18 i karta pomocy solo s. 33): odrzuć do najwyżej 3 kart (możesz więcej), dobierz do 3 na ręce (nie „3 karty”), kup 1.
  *  Limit 7 to osobny sufit (FAQ #25), nie cel doboru w fazie III. */
 export function phase3DrawHint(cardsInHand, target = 3) {
   const phase3Target = target;
@@ -596,10 +596,10 @@ export function phase3DrawHint(cardsInHand, target = 3) {
     afterDraw: Math.min(afterDiscardAssume, phase3Target) + need,
     note:
       cardsInHand > discardTo
-        ? `Masz ${cardsInHand} → najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit ręki 7).`
+        ? `Masz ${cardsInHand} → najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit ręki 7). Możesz też odrzucić więcej, żeby wymienić karty.`
         : cardsInHand < phase3Target
           ? `Dobierz do ${phase3Target} na ręce: +${need} kart(y), potem kup 1 z puli (limit ręki 7).`
-          : `Masz ${cardsInHand} — nic nie odrzucasz ani nie dobierasz, tylko kupujesz 1.`,
+          : `Masz ${cardsInHand}${cardsInHand === phase3Target ? " — nie musisz nic odrzucać ani dobierać" : ""}. Możesz też odrzucić więcej kart (wymiana), potem dobierz do ${phase3Target} na ręce i kup 1.`,
   };
 }
 

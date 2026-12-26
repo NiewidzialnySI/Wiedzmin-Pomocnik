@@ -663,7 +663,7 @@ export function explore(isSolo) {
 export function phase3(isSolo) {
   return `
   <ol class="checklist">
-    <li>Odrzuć karty z ręki, aż zostanie <strong>najwyżej 3</strong>. Masz 3 lub mniej — nie odrzucasz nic.</li>
+    <li>Odrzuć karty z ręki, aż zostanie <strong>najwyżej 3</strong>. Możesz też odrzucić więcej, żeby wymienić karty (karta pomocy solo, s. 33).</li>
     <li>Dobierz karty, aż będziesz mieć <strong>3 na ręce</strong> łącznie (nie „3 karty”: z 1 kartą dobierasz 2, z 3 — nic; nie mylić z limitem 7). Pusta talia → potasuj odrzucone w nową talię i dobieraj dalej.</li>
     <li>Kup <strong>1 kartę</strong> z puli. <strong>Koszt = odrzucenie tylu kart z ręki</strong>, ile wynosi koszt nadrukowany ± pole puli — <em>nie płacisz złotem</em>. Na planszy są trzy znaczniki: <strong>+1</strong> przy dwóch skrajnych lewych polach (kosztuje o 1 więcej) i <strong>−1</strong> przy skrajnym prawym (o 1 mniej, ale nie poniżej 0). Weź kartę na rękę, przesuń pulę w prawo, odkryj nową na skrajne lewe.</li>
     ${

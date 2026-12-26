@@ -467,7 +467,7 @@
     <h3>Pu\u0142apki i doprecyzowania (zweryfikowane)</h3>
     <ul class="checklist">${fixes}</ul>
     <h3>Faza III \u2014 nie myli\u0107 z limitem 7</h3>
-    <p class="tip">Instrukcja s. 18: odrzu\u0107 do najwy\u017Cej <strong>3</strong> kart, dobierz do <strong>3</strong> na r\u0119ce (\u0142\u0105cznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
+    <p class="tip">Instrukcja s. 18: odrzu\u0107 do najwy\u017Cej <strong>3</strong> kart, mo\u017Cesz odrzuci\u0107 te\u017C wi\u0119cej (s. 33), dobierz do <strong>3</strong> na r\u0119ce (\u0142\u0105cznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
   `;
   }
 
@@ -1083,7 +1083,7 @@
   function phase3(isSolo5) {
     return `
   <ol class="checklist">
-    <li>Odrzu\u0107 karty z r\u0119ki, a\u017C zostanie <strong>najwy\u017Cej 3</strong>. Masz 3 lub mniej \u2014 nie odrzucasz nic.</li>
+    <li>Odrzu\u0107 karty z r\u0119ki, a\u017C zostanie <strong>najwy\u017Cej 3</strong>. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej, \u017Ceby wymieni\u0107 karty (karta pomocy solo, s. 33).</li>
     <li>Dobierz karty, a\u017C b\u0119dziesz mie\u0107 <strong>3 na r\u0119ce</strong> \u0142\u0105cznie (nie \u201E3 karty\u201D: z 1 kart\u0105 dobierasz 2, z 3 \u2014 nic; nie myli\u0107 z limitem 7). Pusta talia \u2192 potasuj odrzucone w now\u0105 tali\u0119 i dobieraj dalej.</li>
     <li>Kup <strong>1 kart\u0119</strong> z puli. <strong>Koszt = odrzucenie tylu kart z r\u0119ki</strong>, ile wynosi koszt nadrukowany \xB1 pole puli \u2014 <em>nie p\u0142acisz z\u0142otem</em>. Na planszy s\u0105 trzy znaczniki: <strong>+1</strong> przy dw\xF3ch skrajnych lewych polach (kosztuje o 1 wi\u0119cej) i <strong>\u22121</strong> przy skrajnym prawym (o 1 mniej, ale nie poni\u017Cej 0). We\u017A kart\u0119 na r\u0119k\u0119, przesu\u0144 pul\u0119 w prawo, odkryj now\u0105 na skrajne lewe.</li>
     ${isSolo5 ? `<li><strong>Solo:</strong> je\u015Bli kupi\u0142e\u015B kart\u0119 <em>nie</em> ze skrajnie prawego pola \u2014 na koniec fazy <strong>odrzu\u0107 kart\u0119 ze skrajnie prawego pola</strong> na wsp\xF3lny stos odrzuconych.</li>` : ""}
@@ -3266,7 +3266,7 @@
       phase3Target,
       drawUpTo: need,
       afterDraw: Math.min(afterDiscardAssume, phase3Target) + need,
-      note: cardsInHand > discardTo ? `Masz ${cardsInHand} \u2192 najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit r\u0119ki 7).` : cardsInHand < phase3Target ? `Dobierz do ${phase3Target} na r\u0119ce: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : `Masz ${cardsInHand} \u2014 nic nie odrzucasz ani nie dobierasz, tylko kupujesz 1.`
+      note: cardsInHand > discardTo ? `Masz ${cardsInHand} \u2192 najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit r\u0119ki 7). Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej, \u017Ceby wymieni\u0107 karty.` : cardsInHand < phase3Target ? `Dobierz do ${phase3Target} na r\u0119ce: +${need} kart(y), potem kup 1 z puli (limit r\u0119ki 7).` : `Masz ${cardsInHand}${cardsInHand === phase3Target ? " \u2014 nie musisz nic odrzuca\u0107 ani dobiera\u0107" : ""}. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej kart (wymiana), potem dobierz do ${phase3Target} na r\u0119ce i kup 1.`
     };
   }
   function escapeXml(s) {
@@ -5631,7 +5631,7 @@
         "Faza III \u2014 dob\xF3r i zakup",
         `
         <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Masz wi\u0119cej ni\u017C 3? Zostaw 3. Inaczej nic.</span></li>
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Wi\u0119cej ni\u017C 3? Zostaw najwy\u017Cej 3. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej.</span></li>
           <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do ${p.phase3Target || 3} na r\u0119ce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Pusta talia: potasuj odrzucone.</span></li>
           <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki, nie z\u0142otem.</span></li>
         </ol>

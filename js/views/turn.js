@@ -886,7 +886,7 @@ export function renderTurn() {
       "Faza III — dobór i zakup",
       `
         <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Masz więcej niż 3? Zostaw 3. Inaczej nic.</span></li>
+          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art tile-art--icon">${ICO.cardBlue()}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Więcej niż 3? Zostaw najwyżej 3. Możesz też odrzucić więcej.</span></li>
           <li class="p3-step"><span class="tile-num">2</span><span class="tile-art"><img src="./img/cards/hand-card.png" alt="" /></span><strong>Dobierz do ${p.phase3Target || 3} na ręce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Pusta talia: potasuj odrzucone.</span></li>
           <li class="p3-step"><span class="tile-num">3</span><span class="tile-art"><img src="./img/cards/elixir-back.webp" alt="" /></span><strong>Kup 1 kartę z puli</strong><span class="tile-cap">Płacisz kartami z ręki, nie złotem.</span></li>
         </ol>

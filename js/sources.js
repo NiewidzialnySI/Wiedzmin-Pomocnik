@@ -170,6 +170,6 @@ export function sourcesHtml() {
     <h3>Pułapki i doprecyzowania (zweryfikowane)</h3>
     <ul class="checklist">${fixes}</ul>
     <h3>Faza III — nie mylić z limitem 7</h3>
-    <p class="tip">Instrukcja s. 18: odrzuć do najwyżej <strong>3</strong> kart, dobierz do <strong>3</strong> na ręce (łącznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
+    <p class="tip">Instrukcja s. 18: odrzuć do najwyżej <strong>3</strong> kart, możesz odrzucić też więcej (s. 33), dobierz do <strong>3</strong> na ręce (łącznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
   `;
 }
