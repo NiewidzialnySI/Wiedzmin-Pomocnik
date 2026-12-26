@@ -364,9 +364,6 @@ export const FATIGUE_ON_REP = { 1: 1, 2: 2, 3: 3, 4: 0 };
  */
 export const GOLD_VS_WITCHER_BY_REP = { 0: 1, 1: 2, 2: 3, 3: 3 };
 
-export function goldForBeatingReputation(rep) {
-  return GOLD_VS_WITCHER_BY_REP[rep] ?? 0;
-}
 
 export function fatigueForReputation(rep) {
   return FATIGUE_ON_REP[rep] ?? 0;

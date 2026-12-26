@@ -915,6 +915,7 @@ export function playerTrackerHtml(roster, { schoolById, activeIndex, START_RESOU
       const loc = p.locationId ? locById(p.locationId) : null;
       const fat = fatigueForReputation(Math.min(4, (p.reputation || 0) + 1));
       const nextRep = Math.min(4, (p.reputation || 0) + 1);
+      const won = (p.reputation || 0) >= 4;
       const afterFat = handAfterFatigue(p.cards || 0, nextRep);
       const draw = phase3DrawHint(p.cards || 0);
       const start = START_RESOURCES[players]?.[i] || { cards: 5, gold: 3 };
@@ -1007,19 +1008,30 @@ export function playerTrackerHtml(roster, { schoolById, activeIndex, START_RESOU
             <summary><strong>Ile kart: traci / zostaje / dobiera</strong></summary>
             <ul class="checklist">
               <li><strong>Teraz na ręce:</strong> ${p.cards ?? 0} (sufit 7; w fazie III cel doboru = <strong>3</strong>)</li>
-              <li><strong>Przy +1 reputacji (→ ${nextRep}):</strong> zmęczenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y)${nextRep >= 4 ? " (4. reputacja = wygrana walką, bez zmęczenia)" : ""}
-                → ręka orientacyjnie <strong>${afterFat.after}</strong> (jeśli usuwasz z ręki)
-                <div>Instrukcja: możesz usuwać z ręki / talii / odrzuconych; potem tasujesz talię. Przykład: 1. trofeum = 1 karta.</div>
-              </li>
+              ${
+                won
+                  ? `<li><strong>Reputacja 4:</strong> ten wiedźmin wygrał grę.</li>`
+                  : `<li><strong>Przy +1 reputacji (→ ${nextRep}):</strong> ${
+                      nextRep >= 4
+                        ? "to wygrana walką, bez zmęczenia"
+                        : `zmęczenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y) → ręka orientacyjnie <strong>${afterFat.after}</strong> (jeśli usuwasz z ręki)`
+                    }
+                <div>Instrukcja: możesz usuwać z ręki / talii / odrzuconych; potem tasujesz talię. Zmęczenie: 1, 2, 3 karty, przy 4. reputacji nie ma zmęczenia.</div>
+              </li>`
+              }
               <li><strong>Faza III (dobór do 3):</strong> ${escapeHtml(draw.note)}
                 <div>Po kroku doboru orientacyjnie: ${draw.afterDraw} na ręce, potem kup 1 z puli.</div>
               </li>
               <li><strong>Start tej pozycji przy stole:</strong> ${actionCardsHtml(start.cards, { height: 20 })} ${goldCoinsHtml(start.gold, { size: 22 })}</li>
             </ul>
             <div class="actions" style="margin-top:0.6rem">
-              <button type="button" class="btn btn-primary" data-apply-fatigue data-idx="${i}">
-                +1 reputacja i odejmij zmęczenie z ręki (${fat} kart)
-              </button>
+              ${
+                won
+                  ? ""
+                  : `<button type="button" class="btn btn-primary" data-apply-fatigue data-idx="${i}">
+                ${nextRep >= 4 ? "+1 reputacja (4. = wygrana)" : `+1 reputacja i odejmij zmęczenie z ręki (${fat} kart)`}
+              </button>`
+              }
               <button type="button" class="btn btn-secondary" data-apply-draw7 data-idx="${i}">
                 Ustaw rękę jak po doborze fazy III (3)
               </button>

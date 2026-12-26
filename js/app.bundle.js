@@ -3105,6 +3105,7 @@
       const loc = p.locationId ? locById(p.locationId) : null;
       const fat = fatigueForReputation(Math.min(4, (p.reputation || 0) + 1));
       const nextRep = Math.min(4, (p.reputation || 0) + 1);
+      const won = (p.reputation || 0) >= 4;
       const afterFat = handAfterFatigue(p.cards || 0, nextRep);
       const draw = phase3DrawHint(p.cards || 0);
       const start = START_RESOURCES2[players]?.[i] || { cards: 5, gold: 3 };
@@ -3185,19 +3186,18 @@
             <summary><strong>Ile kart: traci / zostaje / dobiera</strong></summary>
             <ul class="checklist">
               <li><strong>Teraz na r\u0119ce:</strong> ${p.cards ?? 0} (sufit 7; w fazie III cel doboru = <strong>3</strong>)</li>
-              <li><strong>Przy +1 reputacji (\u2192 ${nextRep}):</strong> zm\u0119czenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y)${nextRep >= 4 ? " (4. reputacja = wygrana walk\u0105, bez zm\u0119czenia)" : ""}
-                \u2192 r\u0119ka orientacyjnie <strong>${afterFat.after}</strong> (je\u015Bli usuwasz z r\u0119ki)
-                <div>Instrukcja: mo\u017Cesz usuwa\u0107 z r\u0119ki / talii / odrzuconych; potem tasujesz tali\u0119. Przyk\u0142ad: 1. trofeum = 1 karta.</div>
-              </li>
+              ${won ? `<li><strong>Reputacja 4:</strong> ten wied\u017Amin wygra\u0142 gr\u0119.</li>` : `<li><strong>Przy +1 reputacji (\u2192 ${nextRep}):</strong> ${nextRep >= 4 ? "to wygrana walk\u0105, bez zm\u0119czenia" : `zm\u0119czenie usuwa z gry <strong>${afterFat.lose}</strong> kart(y) \u2192 r\u0119ka orientacyjnie <strong>${afterFat.after}</strong> (je\u015Bli usuwasz z r\u0119ki)`}
+                <div>Instrukcja: mo\u017Cesz usuwa\u0107 z r\u0119ki / talii / odrzuconych; potem tasujesz tali\u0119. Zm\u0119czenie: 1, 2, 3 karty, przy 4. reputacji nie ma zm\u0119czenia.</div>
+              </li>`}
               <li><strong>Faza III (dob\xF3r do 3):</strong> ${escapeHtml2(draw.note)}
                 <div>Po kroku doboru orientacyjnie: ${draw.afterDraw} na r\u0119ce, potem kup 1 z puli.</div>
               </li>
               <li><strong>Start tej pozycji przy stole:</strong> ${actionCardsHtml(start.cards, { height: 20 })} ${goldCoinsHtml(start.gold, { size: 22 })}</li>
             </ul>
             <div class="actions" style="margin-top:0.6rem">
-              <button type="button" class="btn btn-primary" data-apply-fatigue data-idx="${i}">
-                +1 reputacja i odejmij zm\u0119czenie z r\u0119ki (${fat} kart)
-              </button>
+              ${won ? "" : `<button type="button" class="btn btn-primary" data-apply-fatigue data-idx="${i}">
+                ${nextRep >= 4 ? "+1 reputacja (4. = wygrana)" : `+1 reputacja i odejmij zm\u0119czenie z r\u0119ki (${fat} kart)`}
+              </button>`}
               <button type="button" class="btn btn-secondary" data-apply-draw7 data-idx="${i}">
                 Ustaw r\u0119k\u0119 jak po doborze fazy III (3)
               </button>
