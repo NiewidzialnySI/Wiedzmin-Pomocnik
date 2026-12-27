@@ -489,9 +489,9 @@ export function monsterSpawnSlotHtml(board, { terrain, level }) {
   `;
 }
 
-export function monstersPanelHtml(board, players = 1, firstName = "") {
+export function monstersPanelHtml(board, players = 1, firstName = "", { live = false } = {}) {
   const rule = monsterLevelRule(players, firstName);
-  const levels = rule.kind === "solo" ? ["I", "II", "III"] : rule.kind === "two" ? ["I", "II"] : [];
+  const levels = live ? ["I", "II", "III"] : rule.kind === "solo" ? ["I", "II", "III"] : rule.kind === "two" ? ["I", "II"] : [];
   const slots = MONSTER_TERRAINS.map((terrain) => {
     const t = TERRAIN[terrain];
     const opts = locationsForTerrain(terrain);
@@ -542,15 +542,15 @@ export function monstersPanelHtml(board, players = 1, firstName = "") {
   return `
     <div class="monsters-panel">
       <h3>${ICO.monster()} Potwory na mapie</h3>
-      <p class="lead" style="margin:0"><strong>${escapeHtml(rule.text)}</strong></p>
-      <p class="lead" style="margin:0.35rem 0 0">Trzy żetony obszarów = <strong>3 różne tereny</strong>. Podaj <strong>numer</strong> z żetonu (strzałki albo wpisz) — drugi potwór na ten sam teren jest niemożliwy. Szkoła (np. Kaer Seren) jest OK, jeśli tak wyszło na żetonie; <strong>Behelt Nar (0)</strong> nie ma żetonu.</p>
+      ${live ? `<p class="note" style="margin:0">Podaj numer obszaru z żetonu (strzałki albo wpisz) i prawdziwy poziom potwora.</p>` : `<p class="lead" style="margin:0"><strong>${escapeHtml(rule.text)}</strong></p>
+      <p class="lead" style="margin:0.35rem 0 0">Trzy żetony obszarów = <strong>3 różne tereny</strong>. Podaj <strong>numer</strong> z żetonu (strzałki albo wpisz) — drugi potwór na ten sam teren jest niemożliwy. Szkoła (np. Kaer Seren) jest OK, jeśli tak wyszło na żetonie; <strong>Behelt Nar (0)</strong> nie ma żetonu.</p>`}
       ${
         board.placeError
           ? `<p class="warn" style="margin:0.45rem 0 0" role="alert">${escapeHtml(board.placeError)}</p>`
           : ""
       }
       <div class="monster-terrain-grid">${slots}</div>
-      <p class="note" style="margin:0.45rem 0 0">Walka w fazie II jest <strong>opcjonalna</strong> — tylko gdy żeton stoi na Twoim polu.</p>
+      ${live ? "" : `<p class="note" style="margin:0.45rem 0 0">Walka w fazie II jest <strong>opcjonalna</strong> — tylko gdy żeton stoi na Twoim polu.</p>`}
     </div>
   `;
 }
