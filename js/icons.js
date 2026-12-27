@@ -334,7 +334,7 @@ export function iconsLegendHtml() {
     <h3>Znaki lokacji</h3>
     <p class="note">Akcje fazy I — opcjonalne, raz na turę. Walka z potworem to osobny wybór w fazie II.</p>
     ${row([
-      [ICO.actionSchool, "Szkoła", "Złoto = poziom docelowy → +1 atak/obrona/alchemia; specjalność tylko we własnej szkole."],
+      [ICO.actionSchool, "Szkoła", "Złoto = poziom docelowy → +1 atak / obrona / alchemia; specjalność tylko we własnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak ≤ poziom → +1 atak (Ard Modron)."],
       [ICO.actionDefense, "+ Obrona", "Obrona ≤ poziom → +1 obrona (Cidaris)."],
       [ICO.actionAlchemy, "+ Alchemia", "Alchemia ≤ poziom → +1 alchemia + eliksir (Ban Ard)."],

@@ -9152,6 +9152,7 @@ body.pk-open { overflow: hidden; }
 @media (min-width: 1800px) and (min-height: 1000px) {
   .pk-overlay { zoom: 1.5; }
   .pk { --pk-die: clamp(3.4rem, 12vh, 7rem); }
+}
 
 /* „Potwory na start”: SVG ma się zmieścić w polu (talie pod planszą nie mogą być ucięte) */
 .setup-monsters-grid .setup-board-preview.table-static .map-wrap { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
@@ -9198,10 +9199,6 @@ body.pk-open { overflow: hidden; }
 .box-spare { display: inline-flex; align-items: center; gap: 0.3rem; }
 .box-spare .box-fan { width: 3rem; height: 3.2rem; } .box-spare .box-fan img { height: 2.7rem; left: calc(var(--i) * 0.4rem); }
 @media (orientation: landscape) and (max-height: 520px) {
-  .box-school { padding: 0.2rem 0.4rem; gap: 0.4rem; }
-  .box-school__logo { width: 3rem; } .box-school__logo img { width: 2rem; height: 2rem; }
-  .box-piece__art, .box-figure { height: 1.8rem; } .box-pc { height: 1.8rem; } .box-pc--trophy { height: 1.5rem; } .box-pc--board { height: 1.6rem; }
-  .box-figure img { height: 1.6rem; } .box-school__arrow { display: none; }
   .box-tiles { grid-template-columns: 1fr 1fr; gap: 0.35rem; }
   .box-tile { padding: 0.3rem 0.4rem 0.4rem; gap: 0.25rem; }
   .box-logo { width: 2rem; height: 2rem; } .box-tile__head strong { font-size: 0.85rem; }
@@ -9259,10 +9256,6 @@ html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
   .board-panel > .table-static { grid-column: 1; grid-row: 1 / span 40; position: sticky !important; top: 0.3rem; width: 100%; align-self: start; }
   .board-panel > .lead, .board-panel > h2:first-of-type { display: none; }
   .board-panel .btn, .board-panel button { white-space: normal; text-align: center; }
-  .box-school { padding: 0.2rem 0.4rem; gap: 0.4rem; }
-  .box-school__logo { width: 3rem; } .box-school__logo img { width: 2rem; height: 2rem; }
-  .box-piece__art, .box-figure { height: 1.8rem; } .box-pc { height: 1.8rem; } .box-pc--trophy { height: 1.5rem; } .box-pc--board { height: 1.6rem; }
-  .box-figure img { height: 1.6rem; } .box-school__arrow { display: none; }
 }
 
 /* „Do pudełka”: pełna szerokość, większe elementy, drewniane klocki jak na ekranie gracza */
@@ -9321,3 +9314,14 @@ html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
   .deal-screen .order-medal, .order-screen .order-medal { max-height: 9dvh; }
 }
 .player-board-stack--coach .player-board-step { z-index: 80 !important; }
+
+/* Ikony: kolumny dość szerokie, słowa nie łamią się literami */
+.ico-legend-row { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.ico-legend-row--schools { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+.ico-legend-text, .ico-legend-text strong, .ico-legend-text span { overflow-wrap: break-word; word-break: normal; hyphens: auto; }
+.ico-legend-item { grid-template-columns: auto minmax(7rem, 1fr); }
+.ico-legend-row--terrain .ico-legend-item, .ico-legend-row--schools .ico-legend-item { grid-template-columns: 1fr; }
+/* Stół: długie etykiety przycisków zawijają się w przycisku */
+.board-panel .btn, .board-panel button { white-space: normal; line-height: 1.2; text-align: center; }
+.ico-legend-item:has(.ico-legend-ico > :nth-child(2)), .ico-legend-item:has(.ico-legend-ico .ico:nth-child(2)) { grid-template-columns: 1fr; }
+.ico-legend-ico { flex-wrap: wrap; justify-content: flex-start; }

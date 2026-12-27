@@ -263,7 +263,7 @@
     <h3>Znaki lokacji</h3>
     <p class="note">Akcje fazy I \u2014 opcjonalne, raz na tur\u0119. Walka z potworem to osobny wyb\xF3r w fazie II.</p>
     ${row([
-      [ICO.actionSchool, "Szko\u0142a", "Z\u0142oto = poziom docelowy \u2192 +1 atak/obrona/alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole."],
+      [ICO.actionSchool, "Szko\u0142a", "Z\u0142oto = poziom docelowy \u2192 +1 atak / obrona / alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak \u2264 poziom \u2192 +1 atak (Ard Modron)."],
       [ICO.actionDefense, "+ Obrona", "Obrona \u2264 poziom \u2192 +1 obrona (Cidaris)."],
       [ICO.actionAlchemy, "+ Alchemia", "Alchemia \u2264 poziom \u2192 +1 alchemia + eliksir (Ban Ard)."],
@@ -8137,7 +8137,7 @@
     ensureRoster2();
     if (state4.view === "home") renderHome();
     else if (state4.view === "roster") renderRoster();
-    else if (state4.view === "playerboard") renderPlayerBoard();
+    else if (state4.view === "playerboard") SKIP_PLAYER_BOARD_PREP ? renderDeal() : renderPlayerBoard();
     else if (state4.view === "order") renderOrder();
     else if (state4.view === "deal") renderDeal();
     else if (state4.view === "setup") renderSetup();
@@ -8501,10 +8501,11 @@
       }
     });
   }
+  var SKIP_PLAYER_BOARD_PREP = true;
   function renderOrder() {
     ensureRoster2();
     if (isSolo4()) {
-      go4("playerboard");
+      go4(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
       return;
     }
     shell3(`
@@ -8613,7 +8614,7 @@
       state4.playerBoardIndex = 0;
       state4.orderDice = [];
       saveState4();
-      go4("playerboard");
+      go4(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
     });
   }
   function renderDeal() {
@@ -8639,11 +8640,19 @@
     </section>
   `);
     appEl4.querySelector("#deal-back")?.addEventListener("click", () => {
+      if (SKIP_PLAYER_BOARD_PREP) {
+        goBack2(isSolo4() ? "roster" : "order");
+        return;
+      }
       state4.playerBoardIndex = deckPbIndex;
       saveState4();
       goBack2("playerboard");
     });
     appEl4.querySelector("#deal-next")?.addEventListener("click", () => {
+      if (SKIP_PLAYER_BOARD_PREP) {
+        finishPlayerBoardPrep();
+        return;
+      }
       state4.playerBoardIndex = figurePbIndex;
       saveState4();
       go4("playerboard");
@@ -9684,6 +9693,10 @@
     const toTurn = appEl4.querySelector("#to-turn");
     if (prev) {
       prev.addEventListener("click", () => {
+        if (index === 0 && SKIP_PLAYER_BOARD_PREP) {
+          goBack2("deal");
+          return;
+        }
         if (index === 0) {
           const pbSteps = buildPlayerBoardSteps({ playerCount: state4.players, solo: isSolo4() });
           state4.playerBoardIndex = playerBoardStepIndex(pbSteps, "figure-ring");
