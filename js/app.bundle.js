@@ -471,6 +471,53 @@
   `;
   }
 
+  // js/pawn-base.js
+  function shade(hex, k) {
+    const n = parseInt(String(hex).replace("#", ""), 16);
+    const ch = (s) => {
+      const v = n >> s & 255;
+      const o = k < 0 ? v * (1 + k) : v + (255 - v) * k;
+      return Math.round(Math.max(0, Math.min(255, o)));
+    };
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  }
+  var SCHOOL_FIGURES_READY = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
+  function schoolFigureSrc(schoolId) {
+    return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
+  }
+  var uid = 0;
+  function pawnBaseSvg(color, rx = 3, label = "") {
+    const ry = rx * 0.4;
+    const t = rx * 0.26;
+    const f = (v) => Number(v).toFixed(2);
+    const id = `pbg${uid++}`;
+    const metalTop = "#4a4033";
+    const metalSide = "#1d1812";
+    const sw = (rx * 0.035).toFixed(3);
+    const enamel = shade(color, 0.05);
+    const enamelHi = shade(color, 0.55);
+    const enamelLo = shade(color, -0.4);
+    const badge = label ? `<g transform="translate(0 ${f(ry * 0.98 + t * 0.55)})">
+        <circle r="${f(rx * 0.34)}" fill="${shade(color, -0.25)}" stroke="#f6ecd0" stroke-width="${(rx * 0.06).toFixed(3)}"/>
+        <text y="${f(rx * 0.11)}" text-anchor="middle" style="font:700 ${f(rx * 0.4)}px var(--font-display),serif;fill:#fff;stroke:rgba(0,0,0,.6);stroke-width:${f(rx * 0.05)}px;paint-order:stroke">${label}</text>
+      </g>` : "";
+    return `<g class="pawn-base">
+    <defs><radialGradient id="${id}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="${shade(color, -0.1)}"/><stop offset="1" stop-color="#0d0b08"/></radialGradient></defs>
+    <ellipse cx="0" cy="${f(t + ry * 0.3)}" rx="${f(rx * 1.18)}" ry="${f(ry * 1.25)}" fill="rgba(0,0,0,.45)"/>
+    <path d="M${-rx} 0 V${f(t)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t)} V0 Z" fill="${metalSide}"/>
+    <path d="M${-rx} ${f(t * 0.5)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t * 0.5)}" fill="none" stroke="${enamelLo}" stroke-width="${f(t * 0.28)}"/>
+    <ellipse cx="0" cy="0" rx="${rx}" ry="${f(ry)}" fill="${metalTop}" stroke="#0d0b08" stroke-width="${sw}"/>
+    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamel}" stroke-width="${f(rx * 0.17)}"/>
+    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamelHi}" stroke-opacity=".45" stroke-width="${sw}" transform="translate(0 ${f(-rx * 0.05)})"/>
+    <ellipse cx="0" cy="${f(rx * 0.01)}" rx="${f(rx * 0.7)}" ry="${f(ry * 0.7)}" fill="url(#${id})" stroke="#0d0b08" stroke-width="${sw}"/>
+    <path d="M${f(-rx * 0.8)} ${f(-ry * 0.15)} A${f(rx * 0.82)} ${f(ry * 0.8)} 0 0 1 ${f(rx * 0.1)} ${f(-ry * 0.84)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${f(rx * 0.04)}" stroke-linecap="round"/>
+    ${badge}
+  </g>`;
+  }
+  function pawnBaseStandalone(color, cls = "") {
+    return `<svg class="pawn-base-svg ${cls}" viewBox="-3.4 -1.6 6.8 3.6" aria-hidden="true" focusable="false">${pawnBaseSvg(color, 3)}</svg>`;
+  }
+
   // js/tiles.js
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -838,53 +885,6 @@
     return FATIGUE_ON_REP[rep] ?? 0;
   }
 
-  // js/pawn-base.js
-  function shade(hex, k) {
-    const n = parseInt(String(hex).replace("#", ""), 16);
-    const ch = (s) => {
-      const v = n >> s & 255;
-      const o = k < 0 ? v * (1 + k) : v + (255 - v) * k;
-      return Math.round(Math.max(0, Math.min(255, o)));
-    };
-    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
-  }
-  var SCHOOL_FIGURES_READY = [];
-  function schoolFigureSrc(schoolId) {
-    return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
-  }
-  var uid = 0;
-  function pawnBaseSvg(color, rx = 3, label = "") {
-    const ry = rx * 0.4;
-    const t = rx * 0.26;
-    const f = (v) => Number(v).toFixed(2);
-    const id = `pbg${uid++}`;
-    const metalTop = "#4a4033";
-    const metalSide = "#1d1812";
-    const sw = (rx * 0.035).toFixed(3);
-    const enamel = shade(color, 0.05);
-    const enamelHi = shade(color, 0.55);
-    const enamelLo = shade(color, -0.4);
-    const badge = label ? `<g transform="translate(0 ${f(ry * 0.98 + t * 0.55)})">
-        <circle r="${f(rx * 0.34)}" fill="${shade(color, -0.25)}" stroke="#f6ecd0" stroke-width="${(rx * 0.06).toFixed(3)}"/>
-        <text y="${f(rx * 0.11)}" text-anchor="middle" style="font:700 ${f(rx * 0.4)}px var(--font-display),serif;fill:#fff;stroke:rgba(0,0,0,.6);stroke-width:${f(rx * 0.05)}px;paint-order:stroke">${label}</text>
-      </g>` : "";
-    return `<g class="pawn-base">
-    <defs><radialGradient id="${id}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="${shade(color, -0.1)}"/><stop offset="1" stop-color="#0d0b08"/></radialGradient></defs>
-    <ellipse cx="0" cy="${f(t + ry * 0.3)}" rx="${f(rx * 1.18)}" ry="${f(ry * 1.25)}" fill="rgba(0,0,0,.45)"/>
-    <path d="M${-rx} 0 V${f(t)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t)} V0 Z" fill="${metalSide}"/>
-    <path d="M${-rx} ${f(t * 0.5)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t * 0.5)}" fill="none" stroke="${enamelLo}" stroke-width="${f(t * 0.28)}"/>
-    <ellipse cx="0" cy="0" rx="${rx}" ry="${f(ry)}" fill="${metalTop}" stroke="#0d0b08" stroke-width="${sw}"/>
-    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamel}" stroke-width="${f(rx * 0.17)}"/>
-    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamelHi}" stroke-opacity=".45" stroke-width="${sw}" transform="translate(0 ${f(-rx * 0.05)})"/>
-    <ellipse cx="0" cy="${f(rx * 0.01)}" rx="${f(rx * 0.7)}" ry="${f(ry * 0.7)}" fill="url(#${id})" stroke="#0d0b08" stroke-width="${sw}"/>
-    <path d="M${f(-rx * 0.8)} ${f(-ry * 0.15)} A${f(rx * 0.82)} ${f(ry * 0.8)} 0 0 1 ${f(rx * 0.1)} ${f(-ry * 0.84)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${f(rx * 0.04)}" stroke-linecap="round"/>
-    ${badge}
-  </g>`;
-  }
-  function pawnBaseStandalone(color, cls = "") {
-    return `<svg class="pawn-base-svg ${cls}" viewBox="-3.4 -1.6 6.8 3.6" aria-hidden="true" focusable="false">${pawnBaseSvg(color, 3)}</svg>`;
-  }
-
   // js/board-geometry.js
   var BOARD = {
     wilk: { w: 1797, h: 761, slots: [[759, 587], [925, 588], [1093, 587], [1262, 586]], level: [655, 588], shield: [84, 588] },
@@ -950,7 +950,7 @@
       [vx, vy, w, h],
       `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
      <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc2(label)}</text></g>
-     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
+     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="${schoolFigureSrc(sid)}" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
     );
   }
   function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
@@ -1440,7 +1440,7 @@
       <span class="box-tile__head">${logo2(id)}<strong>${BOX_SCHOOL_NAME[id]}</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span>
       <span class="box-tile__pieces">
         ${piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka")}
-        ${piece(`<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
+        ${piece(`<span class="box-figure"><img src="${schoolFigureSrc(id)}" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
         ${piece(cardStack, 10, "Startowe karty akcji")}
         ${piece(trophyFan(id, 4), 4, "Trofea szko\u0142y")}
         ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "\u017Beton reputacji")}
@@ -3585,9 +3585,9 @@
           const sid = p.schoolId || "wilk";
           const dx = (idx - (here2.length - 1) / 2) * 5.2;
           const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
-          return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.45},${loc.y + 7.2}) scale(1.3)">
+          return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.9},${Math.min(loc.y + 10.2, 79.6)}) scale(1.5)">
             ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
-            <image href="${schoolFigureSrc(sid)}" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
+            <image href="${schoolFigureSrc(sid)}" x="-2.4" y="-5.6" width="4.8" height="5.75" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"/>
           </g>`;
         }).join("");
       })() : "";
@@ -3664,7 +3664,7 @@
     return SCHOOL_REP_COLOR[schoolId] || SCHOOL_REP_COLOR.wilk;
   }
   function reputationTrackSvg(roster = [], board = null, { useTokenArt = false } = {}) {
-    const cy0 = 80.6;
+    const cy0 = 79.6;
     const edgePad = 85 - cy0;
     const cx = edgePad;
     const gap = 5.05;
@@ -7810,7 +7810,7 @@
         <div class="pb-figure-col pb-figure-col--pick">
           <p class="pb-figure-col__label">Figurka</p>
           <div class="pb-figure-pick-frame">
-            ${prepImg(WITCHER_FIGURE_SRC, WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
+            ${prepImg(schoolFigureSrc(schoolId), WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
           </div>
         </div>
         <div class="pb-figure-col pb-figure-col--stand">
@@ -7940,7 +7940,7 @@
           <span class="pawn-chip__head"><img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
           <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span></span>
           <span class="pawn-chip__row"><img class="pawn-chip__rep" src="${schoolRepTokenSrc(sid)}" alt="" decoding="async" /><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">tor reputacji, pole <b>0</b></span></span>
-          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${WITCHER_FIGURE_SRC}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span></span>
+          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${schoolFigureSrc(sid)}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span></span>
         </li>`;
     }).join("");
     return `

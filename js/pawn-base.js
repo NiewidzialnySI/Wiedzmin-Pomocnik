@@ -13,7 +13,7 @@ function shade(hex, k) {
 }
 
 /** Szkoły, dla których jest już osobny obrazek figurki: img/pawns/figure/<id>.png (reszta — wspólna figurka). */
-export const SCHOOL_FIGURES_READY = [];
+export const SCHOOL_FIGURES_READY = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
 export function schoolFigureSrc(schoolId) {
   return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
 }

@@ -10,7 +10,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/app.js` | 4604 |  |
 | `js/board-geometry.js` | 32 | Geometria planszetek szkół: środki pól zmierzone kodem na przyciętych skanach (px na skanie). |
 | `js/board.js` | 1187 |  |
-| `js/content.js` | 754 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
+| `js/content.js` | 755 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
 | `js/dice-poker.js` | 147 | Kościany poker — czysta logika (bez DOM): układy, porównanie, nagrody, bot. Zasady: instrukcja s. 13–15, 33, 35. |
 | `js/die-faces.js` | 28 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–VI). |
 | `js/explore-deck-prep.js` | 109 |  |
@@ -19,7 +19,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/lexicon.js` | 195 | Leksykon podstawki — reguły z instrukcji/FAQ (nie pełne teksty wszystkich kart). |
 | `js/map-data.js` | 405 |  |
 | `js/map-prep-pawns.js` | 51 |  |
-| `js/map-setup-pawns.js` | 61 |  |
+| `js/map-setup-pawns.js` | 62 |  |
 | `js/map/action-deck-mount.js` | 30 |  |
 | `js/map/card-field-spec.js` | 77 |  |
 | `js/map/coach-slot-metrics.js` | 218 |  |
@@ -71,7 +71,7 @@ loadUiScale:141, applyUiScale:151, defaultState:205, isSolo:229, normalizeState:
 mapArtHref:34, defaultBoard:53, noteReputationClaim:77, ensureReputationClaims:91, monsterAt:116, monstersList:122, locationsForTerrain:137, monsterOccupyingTerrain:148, setMonsterForTerrain:161, cycleMonsterTerrain:196, setMonsterTerrainByNumber:208, setMonsterTerrainLevel:227, monsterLevelRule:242, normalizeMonsterLevels:264, chooseMonsterLevel:292, sanitizeMonstersUniqueTerrain:311, monsterEncounterHtml:340, normalizeMonsterLevel:360, nextMonsterLevelAfterDefeat:369, monsterFightOutcomePlan:379, monsterSpawnSlotHtml:465, monstersPanelHtml:494, ensurePlayerTrack:560, handAfterFatigue:580, phase3DrawHint:588, escapeXml:608, mapSvgHtml:626, schoolRepFill:828, reputationTrackSvg:836, bindMapLocPopup:904, mapToolbarHtml:942, escapeHtml:946, terrainIcon:953, selectedLocPanel:960, movePromptHtml:1028, playerTrackerHtml:1041
 
 ### js/content.js
-buildSetupSteps:78, buildSoloSetupSteps:83, escapeLite:186, buildMultiSetupSteps:193, buildMonsterSetupHtml:272, schoolMedalSrc:300, boxSchoolsHtml:309, prepTile:354, buildPlayerSetupStep:358, schoolShortName:383, buildPlayerBoardSteps:389, phase1AfterMove:449, phase2Choices:478, fightBranchHtml:508, fightMonster:527, meditate:611, explore:632, phase3:655, quickRef:726
+buildSetupSteps:79, buildSoloSetupSteps:84, escapeLite:187, buildMultiSetupSteps:194, buildMonsterSetupHtml:273, schoolMedalSrc:301, boxSchoolsHtml:310, prepTile:355, buildPlayerSetupStep:359, schoolShortName:384, buildPlayerBoardSteps:390, phase1AfterMove:450, phase2Choices:479, fightBranchHtml:509, fightMonster:528, meditate:612, explore:633, phase3:656, quickRef:727
 
 ### js/guide.js
 moveCostById:50, applyMoveCost:55, escapeHtml:70, terrainIco:77, tcardHtml:82, terrainChip:87, moveCostChooserHtml:102, affordNote:163, destinationPreviewHtml:175, mapLocPopupHtml:208, neighborPickerHtml:250, locationActionSteps:304, locationActionGuideHtml:435, exploreGuideHtml:456, nowDoingGuideHtml:493

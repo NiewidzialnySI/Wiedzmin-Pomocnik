@@ -5,7 +5,7 @@
  *  najpierw pojawiają się duże na środku i dopiero lecą pod planszetkę.
  *  Pozycje pól zmierzone na skanie każdej szkoły (1800 px szerokości). */
 import { LOCATIONS } from "./map-data.js";
-import { pawnBaseSvg } from "./pawn-base.js";
+import { pawnBaseSvg, schoolFigureSrc } from "./pawn-base.js";
 import { BOARD } from "./board-geometry.js";
 
 const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
@@ -57,7 +57,7 @@ function areaCropHtml(sid) {
     [vx, vy, w, h],
     `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
      <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
-     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
+     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="${schoolFigureSrc(sid)}" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
   );
 }
 

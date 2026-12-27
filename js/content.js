@@ -1,6 +1,7 @@
 /** Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). */
 import { ICO, chip, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
 import { SCHOOLS } from "./sources.js";
+import { schoolFigureSrc } from "./pawn-base.js";
 import { tileGridHtml, moreHtml } from "./tiles.js";
 import { playerConsoleHtml } from "./player-console.js";
 import { schoolTrophyPrepScenario } from "./school-trophy-prep.js";
@@ -323,7 +324,7 @@ function boxSchoolsHtml(playedIds, playerCount, attr = null) {
       <span class="box-tile__head">${logo(id)}<strong>${BOX_SCHOOL_NAME[id]}</strong><span class="box-tile__arrow" aria-hidden="true">→ 📦</span></span>
       <span class="box-tile__pieces">
         ${piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka")}
-        ${piece(`<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
+        ${piece(`<span class="box-figure"><img src="${schoolFigureSrc(id)}" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
         ${piece(cardStack, 10, "Startowe karty akcji")}
         ${piece(trophyFan(id, 4), 4, "Trofea szkoły")}
         ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "Żeton reputacji")}
