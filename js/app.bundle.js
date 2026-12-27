@@ -4204,6 +4204,16 @@
       reason: can ? `Wszystkie atrybuty > poziom ${level} \u2192 podnie\u015B poziom wied\u017Amina do ${level + 1}.` : level >= 5 ? "Poziom ju\u017C na maksimum (5)." : `Awans zablokowany: potrzebujesz wszystkich atrybut\xF3w > ${level} (teraz: ${attrs.map((a) => `${a.label} ${a.value}`).join(", ")}).`
     };
   }
+  function autoLevelUp(player) {
+    const from = player.attrs.level || 1;
+    let draw = 0;
+    while (levelUpStatus(player).can) {
+      player.attrs.level = (player.attrs.level || 1) + 1;
+      draw += player.attrs.level >= 4 ? 2 : 1;
+    }
+    const to = player.attrs.level || 1;
+    return to > from ? { from, to, draw } : null;
+  }
   function fieldChangePrompt(player, loc) {
     ensureCombatTrack(player);
     const level = player.attrs.level || 1;
@@ -4298,7 +4308,7 @@
       const st = levelUpStatus(player);
       if (!st.can) return { ok: false, reason: st.reason };
       player.attrs.level += 1;
-      return { ok: true };
+      return { ok: true, level: { from: player.attrs.level - 1, to: player.attrs.level, draw: player.attrs.level >= 4 ? 2 : 1 } };
     }
     if (actionId === "gold:1") {
       player.gold = (player.gold || 0) + 1;
@@ -4316,7 +4326,7 @@
       if (cur > (player.attrs.level || 1)) return { ok: false, reason: "Atrybut > poziom \u2014 darmowy trening nie dzia\u0142a." };
       player.attrs[attrId] = cur + 1;
       if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
-      return { ok: true };
+      return { ok: true, level: autoLevelUp(player) };
     }
     if (actionId.startsWith("school:")) {
       const attrId = actionId.slice(7);
@@ -4330,7 +4340,7 @@
       if (attrId === "alchemy" && (player.elixirs || 0) < 4) {
         player.elixirs = (player.elixirs || 0) + 1;
       }
-      return { ok: true };
+      return { ok: true, level: autoLevelUp(player) };
     }
     return { ok: false, reason: "Nieznana akcja." };
   }
@@ -6191,15 +6201,16 @@
   var PB_MODES = {
     school: { title: "Trening w szkole", note: (v) => `P\u0142acisz z\u0142oto r\xF3wne poziomowi docelowemu (${v + 1} z\u0142 \u2192 poziom ${v + 1}).` },
     free: { title: "Darmowy trening", note: () => "Podnie\u015B atrybut o 1, je\u015Bli nie jest wy\u017Cszy ni\u017C poziom wied\u017Amina." },
-    reward: { title: "Nagroda: +1 atrybut", note: () => "Podnie\u015B wybrany atrybut o 1 (bez kosztu)." },
+    reward: { title: "Nagroda: +1 atrybut", note: () => "Nagroda = tylko 1 podniesienie o 1, bez kosztu. Ogranicza j\u0105 wy\u0142\u0105cznie poziom V (s. 16 i FAQ 7) \u2014 poziom wied\u017Amina nie." },
     manual: { title: "Twoja planszetka", note: () => "Przesu\u0144 klocek o 1 (bez kosztu)." }
   };
   function pct(v, t) {
     return `${(v / t * 100).toFixed(2)}%`;
   }
-  function canRaise(p, id, mode, ownSchool) {
+  function canRaise(p, id, mode, ownSchool, used = false) {
     const cur = p.attrs[id] || 1;
-    if (cur >= 5) return { ok: false, why: "ju\u017C na V" };
+    if (cur >= 5) return { ok: false, why: mode === "reward" ? "ju\u017C na V \u2014 nagroda przepada (FAQ 7)" : "ju\u017C na V" };
+    if (mode === "reward" && used) return { ok: false, why: "nagroda ju\u017C wykorzystana" };
     const level = p.attrs.level || 1;
     if (mode === "school") {
       if (id === "specialty" && !ownSchool) return { ok: false, why: "specjalno\u015B\u0107 tylko w swojej szkole" };
@@ -6216,7 +6227,7 @@
   function snapshotAttrs(p) {
     return { attrs: { ...p.attrs }, shield: p.shield, gold: p.gold, elixirs: p.elixirs || 0 };
   }
-  function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, reset = false, gain = null } = {}) {
+  function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, reset = false, gain = null, used = false } = {}) {
     ensureCombatTrack(p);
     const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
     const g = BOARD[sid];
@@ -6228,7 +6239,7 @@
     const shield = `<i class="pc-shield${focus && focus !== "defense" ? " is-dim" : ""}" data-cube="shield" style="${at(shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)))}"></i>`;
     const ghosts = ATTR_KEYS.map((a) => {
       const cur = p.attrs[a.id] || 1;
-      const r = canRaise(p, a.id, mode, ownSchool);
+      const r = canRaise(p, a.id, mode, ownSchool, used);
       if (cur >= 5 || focus && focus !== a.id) return "";
       return `<button type="button" class="pb-up${r.ok ? "" : " is-off"}" data-pb-up="${a.id}" style="${at(attrPos(sid, a.id, cur + 1))}" aria-label="+1 ${a.label}">+</button>`;
     }).join("");
@@ -6236,27 +6247,28 @@
     const lvGhost = !focus && (p.attrs.level || 1) < 5 ? `<button type="button" class="pb-up pb-up--lvl${lv.can ? "" : " is-off"}" data-pb-level style="${at(levelPos(sid, (p.attrs.level || 1) + 1))}" aria-label="Awans">+</button>` : "";
     const chips = ATTR_KEYS.map((a) => {
       const cur = p.attrs[a.id] || 1;
-      const r = canRaise(p, a.id, mode, ownSchool);
+      const r = canRaise(p, a.id, mode, ownSchool, used);
       const cap = cur >= 5 ? "V \u2014 maks." : r.ok ? mode === "school" ? `\u2212${r.cost} z\u0142` : "+1" : r.why;
       return `<button type="button" class="pb-chip${r.ok ? "" : " is-off"}" data-pb-up="${a.id}"><b>${a.label} ${ROMAN2[cur]}</b><span>${r.ok ? "\u2192 " + ROMAN2[cur + 1] + " \xB7 " + cap : cap}</span></button>`;
     }).join("");
     const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${ROMAN2[p.attrs.level || 1]}</b><span>${lv.can ? "\u2192 awans" : "awans zablokowany"}</span></button>`;
     const m = PB_MODES[mode] || PB_MODES.manual;
     const undoBtn = `<div class="pb-undo-row"><button type="button" class="pb-undo" data-pb-undo${undo ? "" : " disabled"}>\u21B6 Cofnij</button><button type="button" class="pb-undo" data-pb-reset${reset ? "" : " disabled"}>\u27F2 Przywr\xF3\u0107 stan pocz\u0105tkowy</button></div>`;
-    const gainHtml = gain === "elixir" ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksir\xF3w</span></div></div>` : "";
+    const gx = gain === "elixir" ? { elixir: true } : gain || {};
+    const gainHtml = (gx.level ? `<div class="pb-gain pb-gain--lvl"><div><b>Awans: poziom ${ROMAN2[gx.level.to]}!</b><span>Wszystkie atrybuty s\u0105 wy\u017Cej ni\u017C poziom \u2014 awansujesz od razu (s. 10). Dobierz ${gx.level.draw} ${gx.level.draw === 1 ? "kart\u0119" : "karty"} z talii akcji.</span></div></div>` : "") + (gx.elixir ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksir\xF3w</span></div></div>` : "");
     let panel;
     if (focus) {
       const cur = p.attrs[focus] || 1;
       const level2 = p.attrs.level || 1;
-      const r = canRaise(p, focus, mode, ownSchool);
+      const r = canRaise(p, focus, mode, ownSchool, used);
       const lab = ATTR_LABEL2[focus];
       const cond = mode === "free" ? `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "\u2713" : "\u2715"}</span><span>${lab} <b>${ROMAN2[cur]}</b> ${cur <= level2 ? "\u2264" : ">"} poziom <b>${ROMAN2[level2]}</b><br>${r.ok ? "mo\u017Cesz trenowa\u0107 za darmo" : r.why === "ju\u017C na V" ? "atrybut jest ju\u017C na V" : "najpierw awansuj poziom wied\u017Amina"}</span></p>` : `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "\u2713" : "\u2715"}</span><span>${r.ok ? m.note(cur - 1) : r.why}</span></p>`;
       const extra = focus === "alchemy" ? `<p class="pb-hint">Przy ka\u017Cdym podniesieniu alchemii dobierasz 1 eliksir.</p>` : focus === "defense" ? `<p class="pb-hint">Obrona podnosi te\u017C klocek tarczy.</p>` : "";
       const btn = cur >= 5 ? "" : `<button type="button" class="btn btn-primary pb-go${r.ok ? "" : " is-off"}" data-pb-up="${focus}">Podnie\u015B ${ATTR_VERB[focus]} \u2192 ${ROMAN2[cur + 1]}</button>`;
-      panel = `<div class="pb-panel"><h3>${lab} ${ROMAN2[cur]}</h3>${undoBtn}${cond}${extra}${btn}${gainHtml}</div>`;
+      panel = `<div class="pb-panel"><h3>${lab} ${ROMAN2[cur]}</h3>${undoBtn}${gainHtml}${cond}${extra}${btn}</div>`;
     } else {
       const coins = mode === "school" ? `<p class="pb-hint pb-hint--coins">Koszt: ${[1, 2, 3, 4].map((n) => `<span class="pb-coin">${n}</span>`).join("")} = z\u0142oto r\xF3wne nowemu poziomowi atrybutu. Masz: <b>${p.gold ?? 0} z\u0142</b></p>` : "";
-      panel = `<div class="pb-panel"><h3>${m.title}</h3>${undoBtn}${coins}<div class="pb-chips">${chips}${lvChip}</div>${gainHtml}</div>`;
+      panel = `<div class="pb-panel"><h3>${m.title}</h3>${undoBtn}${gainHtml}${coins}<div class="pb-chips">${chips}${lvChip}</div></div>`;
     }
     return `
   <div class="pb${focus ? " pb--focus" : ""}" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
@@ -6265,26 +6277,28 @@
     ${panel}
   </div>`;
   }
-  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain } = {}) {
+  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain, used = false } = {}) {
     const raise = (id) => {
-      const r = canRaise(p, id, mode, ownSchool);
+      const r = canRaise(p, id, mode, ownSchool, used);
       if (!r.ok) return onMessage?.(r.why);
       const before = snapshotAttrs(p);
       const elBefore = p.elixirs || 0;
       let res;
+      let lvl = null;
       if (mode === "school") res = applyFieldChange(p, `school:${id}`);
       else if (mode === "free") res = applyFieldChange(p, `attr:${id}`);
       else {
         p.attrs[id] = Math.min(5, (p.attrs[id] || 1) + 1);
         if (id === "defense") p.shield = Math.max(p.shield || 0, p.attrs.defense);
         res = { ok: true };
+        if (mode === "reward") res.level = autoLevelUp(p);
       }
       if (!res.ok) return onMessage?.(res.reason);
+      lvl = res.level || null;
       if (id === "alchemy" && mode !== "manual" && mode !== "school" && (p.elixirs || 0) < 4) p.elixirs = (p.elixirs || 0) + 1;
       const gained = id === "alchemy" && mode !== "manual" && (p.elixirs || 0) > elBefore;
       onBefore?.(before);
-      if (gained) onGain?.("elixir");
-      else onGain?.(null);
+      onGain?.(gained || lvl ? { elixir: gained, level: lvl } : null);
       const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
       const g = BOARD[sid];
       const move = (key, [x, y]) => {
@@ -6308,7 +6322,7 @@
         const res = applyFieldChange(p, "level:up");
         if (!res.ok) return onMessage?.(res.reason);
         onBefore?.(before);
-        onGain?.(null);
+        onGain?.({ level: res.level });
         onChange?.();
       })
     );
@@ -7287,7 +7301,7 @@
       const undo = cfg.hist.length ? true : null;
       turnShell(
         `Planszetka \u2014 ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-        `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null })}
+        `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: mode === "reward" && cfg.hist.length > 0 })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw r\u0119cznie (bez kosztu)", attrsAdjustHtml(p))}`
       );
@@ -7295,6 +7309,7 @@
       bindPlayerBoard(appEl3, p, {
         mode,
         ownSchool,
+        used: mode === "reward" && cfg.hist.length > 0,
         onGain: (g) => {
           cfg.gain = g;
           state3.turn.attrs = cfg;
@@ -12276,6 +12291,7 @@
       const checks = [...appEl4.querySelectorAll("[data-field-action]:checked")];
       const ordered = checks.map((el) => el.getAttribute("data-field-action")).filter(Boolean).sort((a, b) => (a === "level:up") - (b === "level:up"));
       for (const id of ordered) {
+        if (id === "level:up" && !levelUpStatus(player).can) continue;
         const res = applyFieldChange(player, id);
         if (!res.ok) {
           window.alert(res.reason || "Nie uda\u0142o si\u0119 zastosowa\u0107 zmiany.");
