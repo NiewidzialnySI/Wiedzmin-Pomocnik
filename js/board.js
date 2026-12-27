@@ -842,7 +842,7 @@ function mapPawnsLayerSvg(roster, activeIdx) {
       out.push(`<g class="map-pawn${me ? " map-pawn--me" : ""}" data-player="${i}" transform="translate(${x},${y}) scale(1.25)" pointer-events="none">
         ${me ? `<ellipse cx="0" cy="0.3" rx="4.6" ry="2" fill="none" stroke="#f3d57a" stroke-width="0.5" class="map-pawn-glow"/>` : ""}
         ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
-        <image href="${schoolFigureSrc(sid)}" x="-2.4" y="-5.6" width="4.8" height="5.75" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"/>
+        ${pawnFigureSvg(sid, 2.7, 'style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"')}
         ${me ? `<g transform="translate(0,-7.2)" class="map-pawn-you"><path d="M-2.6 -1.9 H2.6 L0 0.9 Z" fill="#f3d57a" stroke="#1a1408" stroke-width="0.25"/></g>` : ""}
       </g>`);
     });

@@ -482,14 +482,14 @@
     return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
   }
   var SCHOOL_FIGURES_READY = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
-  function schoolFigureSrc2(schoolId) {
+  function schoolFigureSrc(schoolId) {
     return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
   }
   function pawnFigureSvg(schoolId, rx = 3, extra = "") {
     const h = rx * 2.25;
     const w = h * 1.4;
     const feet = rx * 0.4 * 0.12;
-    return `<image href="${schoolFigureSrc2(schoolId)}" x="${(-w / 2).toFixed(2)}" y="${(feet - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
+    return `<image href="${schoolFigureSrc(schoolId)}" x="${(-w / 2).toFixed(2)}" y="${(feet - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
   }
   var uid = 0;
   function pawnBaseSvg(color, rx = 3, label = "") {
@@ -1441,7 +1441,7 @@
       <span class="box-tile__head">${logo2(id)}<strong>${BOX_SCHOOL_NAME[id]}</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span>
       <span class="box-tile__pieces">
         ${piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka")}
-        ${piece(`<span class="box-figure"><img src="${schoolFigureSrc2(id)}" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
+        ${piece(`<span class="box-figure"><img src="${schoolFigureSrc(id)}" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
         ${piece(cardStack, 10, "Startowe karty akcji")}
         ${piece(trophyFan(id, 4), 4, "Trofea szko\u0142y")}
         ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "\u017Beton reputacji")}
@@ -3681,7 +3681,7 @@
         out.push(`<g class="map-pawn${me ? " map-pawn--me" : ""}" data-player="${i}" transform="translate(${x},${y}) scale(1.25)" pointer-events="none">
         ${me ? `<ellipse cx="0" cy="0.3" rx="4.6" ry="2" fill="none" stroke="#f3d57a" stroke-width="0.5" class="map-pawn-glow"/>` : ""}
         ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
-        <image href="${schoolFigureSrc(sid)}" x="-2.4" y="-5.6" width="4.8" height="5.75" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"/>
+        ${pawnFigureSvg(sid, 2.7, 'style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"')}
         ${me ? `<g transform="translate(0,-7.2)" class="map-pawn-you"><path d="M-2.6 -1.9 H2.6 L0 0.9 Z" fill="#f3d57a" stroke="#1a1408" stroke-width="0.25"/></g>` : ""}
       </g>`);
       });
@@ -6494,7 +6494,7 @@
         "Faza I \u2014 ruch",
         `
         ${tileGridHtml([
-          { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: schoolFigureSrc2(p.schoolId) },
+          { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: schoolFigureSrc(p.schoolId) },
           { goto: "phase2", title: "Zostaj\u0119", cap: "Bez ruchu, id\u0119 do fazy II", icon: stayIcon() }
         ])}
         ${moreHtml("Jak si\u0119 ruszy\u0107 i zasady", `<p>Ruch jest obowi\u0105zkowy albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz. Do fazy II mo\u017Cesz przej\u015B\u0107 w ka\u017Cdej chwili; bez kart na r\u0119ce musisz.</p>${MOVE_HELP}`)}
@@ -6766,7 +6766,7 @@
             <p class="th-where__kicker">Jeste\u015B na polu</p>
             <h3 class="th-where__name">${here ? escapeHtml5(here.name) : "\u2014"}${here ? ` <small>#${here.number}</small>` : ""}</h3>
             <div class="th-where__who">
-              <span class="th-who th-who--me"><img src="${schoolFigureSrc2(p.schoolId)}" alt="" /><b>${escapeHtml5(p.name)}</b></span>
+              <span class="th-who th-who--me"><img src="${schoolFigureSrc(p.schoolId)}" alt="" /><b>${escapeHtml5(p.name)}</b></span>
               ${others.map((o) => `<span class="th-who">${ICO[`school${(o.schoolId || "wilk").charAt(0).toUpperCase()}${(o.schoolId || "wilk").slice(1)}`]?.() || ""}<b>${escapeHtml5(o.name)}</b></span>`).join("")}
               ${mon ? `<span class="th-who th-who--mon"><img src="./img/cards/monster-back.webp" alt="" /><b>Potw\xF3r \xB7 poziom ${escapeHtml5(monLvl)}</b></span>` : ""}
             </div>
@@ -7845,7 +7845,7 @@
         <div class="pb-figure-col pb-figure-col--pick">
           <p class="pb-figure-col__label">Figurka</p>
           <div class="pb-figure-pick-frame">
-            ${prepImg(schoolFigureSrc2(schoolId), WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
+            ${prepImg(schoolFigureSrc(schoolId), WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
           </div>
         </div>
         <div class="pb-figure-col pb-figure-col--stand">
@@ -7975,7 +7975,7 @@
           <span class="pawn-chip__head"><img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
           <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span></span>
           <span class="pawn-chip__row"><img class="pawn-chip__rep" src="${schoolRepTokenSrc(sid)}" alt="" decoding="async" /><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">tor reputacji, pole <b>0</b></span></span>
-          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${schoolFigureSrc2(sid)}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span></span>
+          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${schoolFigureSrc(sid)}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span></span>
         </li>`;
     }).join("");
     return `
