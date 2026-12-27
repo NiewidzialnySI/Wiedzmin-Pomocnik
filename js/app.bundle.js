@@ -1266,11 +1266,6 @@
       `
       },
       {
-        id: "map-pawns",
-        title: "\u017Betony i figurki na mapie",
-        mapPawnsPrep: true
-      },
-      {
         id: "solo-help",
         title: "Karta pomocy solo",
         body: `
@@ -1346,11 +1341,6 @@
         id: "monsters",
         title: "Potwory na start",
         body: buildMonsterSetupHtml(n, roster[0]?.name)
-      },
-      {
-        id: "map-pawns",
-        title: "\u017Betony i figurki na mapie",
-        mapPawnsPrep: true
       }
     ];
     for (let i = 0; i < n; i++) {
@@ -9547,7 +9537,7 @@
     { slot: 5, id: "events", name: "Zdarzenia", art: "./img/explore/events.webp" }
   ];
   var SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
-  var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck", "map-pawns"]);
+  var SETUP_PREP_BEFORE_MONSTERS = /* @__PURE__ */ new Set(["intro", "board", "action-deck"]);
   function leaveCoachThen(next2, { keepDeals = false } = {}) {
     const coach = appEl4.querySelector(".setup-coach");
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -10643,6 +10633,11 @@
     if (toTurn) {
       toTurn.addEventListener("click", () => {
         applyStartResources(state4.roster, state4.players, { force: true });
+        state4.roster.forEach((p) => {
+          placeAtSchool(p, { force: true });
+          p.reputation = 0;
+        });
+        ensureReputationClaims(state4.board, state4.roster);
         state4.activeIndex = 0;
         state4.turnNumber = 1;
         go4("turn", { turn: { phase: "hub", screen: "hub" } });
@@ -10714,7 +10709,7 @@
       const boardRightInPreview = board.right - pr.left;
       const rightSpace = pr.width - pad - (boardRightInPreview + gap);
       const leftSpace = board.left - pr.left - gap - pad;
-      const useLeft = rightSpace < 340 && leftSpace > rightSpace;
+      const useLeft = rightSpace < 220 && leftSpace > rightSpace;
       const room = useLeft ? leftSpace : rightSpace;
       const remPx0 = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
       const tileW = Math.max(148, Math.min(room, 24 * remPx0));

@@ -122,11 +122,6 @@ function buildSoloSetupSteps(player) {
       `,
     },
     {
-      id: "map-pawns",
-      title: "Żetony i figurki na mapie",
-      mapPawnsPrep: true,
-    },
-    {
       id: "solo-help",
       title: "Karta pomocy solo",
       body: `
@@ -207,11 +202,6 @@ function buildMultiSetupSteps(n, roster = []) {
       id: "monsters",
       title: "Potwory na start",
       body: buildMonsterSetupHtml(n, roster[0]?.name),
-    },
-    {
-      id: "map-pawns",
-      title: "Żetony i figurki na mapie",
-      mapPawnsPrep: true,
     },
   ];
 
