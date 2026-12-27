@@ -368,6 +368,9 @@ export function renderTurn() {
         },
       },
     ]);
+    const sideEl = appEl.querySelector(".th-split--map .th-split__side");
+    const actEl = appEl.querySelector("#turn-actions");
+    if (sideEl && actEl) sideEl.appendChild(actEl);
     return;
   }
 
