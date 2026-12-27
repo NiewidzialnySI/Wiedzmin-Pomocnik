@@ -1059,7 +1059,7 @@ export function renderTurn() {
     const undo = cfg.hist.length ? true : null;
     turnShell(
       `Planszetka — ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null })}
+      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: mode === "reward" && cfg.hist.length > 0 })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw ręcznie (bez kosztu)", attrsAdjustHtml(p))}`
     );
@@ -1067,6 +1067,7 @@ export function renderTurn() {
     bindPlayerBoard(appEl, p, {
       mode,
       ownSchool,
+      used: mode === "reward" && cfg.hist.length > 0,
       onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; if (mode === "school" || mode === "free") p.done = { ...(p.done || {}), train: true }; },
       onUndo: () => { const u = cfg.hist.pop(); if (u) restoreSnap(u); },
       onReset: () => { cfg.hist = []; restoreSnap(cfg.initial); },

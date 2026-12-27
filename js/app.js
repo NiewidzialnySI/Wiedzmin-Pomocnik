@@ -129,6 +129,7 @@ import {
   hasTrailForMonster,
   fieldChangeModalHtml,
   applyFieldChange,
+  levelUpStatus,
   ATTR_KEYS,
 } from "./player-state.js";
 
@@ -4500,6 +4501,7 @@ function bindFieldChangeModal(player) {
       .filter(Boolean)
       .sort((a, b) => (a === "level:up") - (b === "level:up"));
     for (const id of ordered) {
+      if (id === "level:up" && !levelUpStatus(player).can) continue; // awans zrobił się już sam (s. 10)
       const res = applyFieldChange(player, id);
       if (!res.ok) {
         window.alert(res.reason || "Nie udało się zastosować zmiany.");

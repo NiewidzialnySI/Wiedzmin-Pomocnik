@@ -306,6 +306,19 @@ export function levelUpStatus(player) {
   };
 }
 
+/** Automatyczny awans (s. 10): gdy wszystkie atrybuty są powyżej poziomu wiedźmina, awansuje on NATYCHMIAST.
+ *  Poziom II/III → 1 karta z talii akcji, IV/V → 2 karty. Zwraca {from,to,draw} albo null. */
+export function autoLevelUp(player) {
+  const from = player.attrs.level || 1;
+  let draw = 0;
+  while (levelUpStatus(player).can) {
+    player.attrs.level = (player.attrs.level || 1) + 1;
+    draw += player.attrs.level >= 4 ? 2 : 1;
+  }
+  const to = player.attrs.level || 1;
+  return to > from ? { from, to, draw } : null;
+}
+
 /**
  * Co gracz powinien zmienić po wejściu na pole (znak obszaru + ewentualny awans).
  * Zwraca listę „działań do potwierdzenia”.
@@ -419,7 +432,7 @@ export function applyFieldChange(player, actionId) {
     const st = levelUpStatus(player);
     if (!st.can) return { ok: false, reason: st.reason };
     player.attrs.level += 1;
-    return { ok: true };
+    return { ok: true, level: { from: player.attrs.level - 1, to: player.attrs.level, draw: player.attrs.level >= 4 ? 2 : 1 } };
   }
   if (actionId === "gold:1") {
     player.gold = (player.gold || 0) + 1;
@@ -437,7 +450,7 @@ export function applyFieldChange(player, actionId) {
     if (cur > (player.attrs.level || 1)) return { ok: false, reason: "Atrybut > poziom — darmowy trening nie działa." };
     player.attrs[attrId] = cur + 1;
     if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
-    return { ok: true };
+    return { ok: true, level: autoLevelUp(player) };
   }
   if (actionId.startsWith("school:")) {
     const attrId = actionId.slice(7);
@@ -451,7 +464,7 @@ export function applyFieldChange(player, actionId) {
     if (attrId === "alchemy" && (player.elixirs || 0) < 4) {
       player.elixirs = (player.elixirs || 0) + 1;
     }
-    return { ok: true };
+    return { ok: true, level: autoLevelUp(player) };
   }
   return { ok: false, reason: "Nieznana akcja." };
 }
