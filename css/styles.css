@@ -9491,7 +9491,7 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
 .stol-box .btn-primary { }
 .stol-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .stol-actions .btn { white-space: normal; }
-@media (min-width: 900px) and (orientation: landscape) and (min-height: 521px) {
+@media (min-width: 600px) and (orientation: landscape) {
   .app:has(.stol-hud) { height: var(--app-vh); min-height: var(--app-vh); max-height: var(--app-vh); overflow: hidden; display: flex; flex-direction: column; padding-block: .25rem; }
   .app:has(.stol-hud) .footer-note { display: none; }
   .app:has(.stol-hud) .topbar { flex: none; margin-bottom: .2rem; }
@@ -9500,7 +9500,7 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
   .stol-hud .stol-table .table-static { height: 100% !important; width: 100% !important; }
   .stol-hud .stol-side { flex: 1 1 0; min-height: 0; overflow: auto; padding-right: .2rem; }
 }
-@media (min-width: 900px) and (orientation: landscape) and (min-height: 521px) {
+@media (min-width: 600px) and (orientation: landscape) {
   .stol-hud .stol-table { max-width: none; }
   .stol-hud .stol-table .map-svg { max-height: none !important; height: 100% !important; width: 100% !important; }
   .stol-hud .stol-side { flex: 1 1 22rem; }
@@ -9543,3 +9543,20 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
 .wp-zoom__ctl { position: absolute; right: .8rem; bottom: .8rem; z-index: 2; display: flex; gap: .4rem; }
 .wp-zoom__ctl button { min-width: 3rem; min-height: 3rem; padding: 0 .8rem; border-radius: 999px; border: 1px solid rgba(212,176,90,.6); background: rgba(10,16,12,.85); color: #f3e6c3; font-size: 1.3rem; cursor: pointer; }
 @media (max-height: 520px) { .wp-zoom--map .wp-zoom__bar .wp-zoom__hint { font-size: .75rem; } .wp-zoom__ctl button { min-width: 2.6rem; min-height: 2.6rem; } }
+
+/* Stół na telefonie poziomo (niskie okno): mapa jak największa, panel obok jest zwarty */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app:has(.stol-hud) { padding-inline: .35rem; padding-block: .15rem; }
+  .app:has(.stol-hud) .topbar { margin-bottom: .1rem; padding-block: 0; }
+  .app:has(.stol-hud) .topbar h1, .app:has(.stol-hud) .topbar .brand { font-size: 1.05rem; }
+  .app:has(.stol-hud) .topbar .btn { min-height: 1.9rem; padding: .1rem .6rem; font-size: .8rem; }
+  .app:has(.stol-hud) > .stol-hud { padding: .25rem; gap: .4rem; border-radius: 12px; }
+  .stol-hud .stol-side { gap: .35rem; font-size: .8rem; flex-basis: 14rem; }
+  .stol-hud .stol-head h1 { font-size: 1.1rem; }
+  .stol-hud .stol-head .btn { min-height: 1.9rem; padding: .1rem .7rem; font-size: .8rem; }
+  .stol-hud .stol-box { padding: .3rem .45rem; gap: .25rem; }
+  .stol-hud .stol-box h2 { font-size: .85rem; }
+  .stol-pl { font-size: .8em; padding: .2rem .35rem; gap: .3rem; }
+  .stol-pl__logo { height: 1.9em; }
+  .stol-pips i { width: .55em; height: .55em; }
+}
