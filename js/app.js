@@ -4554,7 +4554,7 @@ function addTurnButtons(buttons) {
   wrap.innerHTML = buttons
     .map(
       (b) =>
-        `<button class="btn ${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.id}">${b.label}</button>`
+        `<button class="btn ${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.id}"${b.disabled ? " disabled" : ""}>${b.label}</button>`
     )
     .join("");
   wrap.querySelectorAll("[data-act]").forEach((btn) => {

@@ -5324,7 +5324,6 @@
     }
     const fat = fatigueStep(plan.ledger);
     if (fat) steps.push(fat);
-    const head = { defeat: "Pokonanie", drive: "Odp\u0119dzenie", loss: "Kl\u0119ska" }[plan.kind];
     const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
     const gains = ledgerTilesHtml(plan.ledger, roster);
     const spawn = plan.needsSpawn ? sectionHtml(
@@ -5335,11 +5334,10 @@
           <div class="fx-spawn__pick">${spawnPickerHtml}</div>
         </div>
         <p class="fx-line">Dobierz \u017Ceton obszaru tego terenu i wpisz numer z \u017Cetonu.${exception45 ? " Gdy na dodatkowym stosie le\u017Cy \u017Ceton poziomu I, wchodzi on zamiast poziomu II." : ""}</p>
-        ${!spawnReady ? `<p class="fx-warn">Ustaw numer obszaru, potem przejd\u017A dalej.</p>` : ""}`
+        <p class="fx-line">${!spawnReady ? "Wpisz numer, \u017Ceby przej\u015B\u0107 dalej. " : ""}<button type="button" class="fx-skip" data-fx-skip>Pomi\u0144 nowego potwora</button></p>`
     ) : "";
     return `
     <div class="fx-result fx-result--${tone}">
-      <div class="fx-result__head"><span class="fx-badge">${head}</span></div>
       ${gains ? sectionHtml("Zyski", gains) : ""}
       ${sectionHtml("Co zrobi\u0107 na planszy", stepsHtml(steps, done))}
       ${spawn}
@@ -5367,7 +5365,7 @@
     const gains = ledgerTilesHtml(plan.ledger, roster);
     return `
     <div class="fx-result fx-result--${win ? "good" : "mid"}">
-      <div class="fx-result__head"><span class="fx-badge">${win ? `${esc3(plan.winnerName)} wygrywa (atakuj\u0105cy)` : `${esc3(plan.winnerName)} wygrywa (obro\u0144ca)`}</span></div>
+      <p class="fx-line"><strong>${esc3(plan.winnerName)} wygrywa jako ${win ? "atakuj\u0105cy" : "obro\u0144ca"}.</strong></p>
       ${gains ? sectionHtml("Zyski", gains) : ""}
       ${sectionHtml("Co zrobi\u0107", stepsHtml(steps, done))}
     </div>`;
@@ -6328,7 +6326,7 @@
       "Opcjonalnie: wypij eliksir (\u0142\u0105cznie \u2264 alchemia) lub u\u017Cyj zdolno\u015Bci",
       "Zagraj kombinacj\u0119 kart z r\u0119ki (min. 1, je\u015Bli masz karty)",
       "Policz miecze: potw\xF3r zrzuca tyle kart z talii walki",
-      `Dobierz ${atk} kart (Tw\xF3j atak) z talii wytrzyma\u0142o\u015Bci`
+      `Dobierz ${pl(atk, "kart\u0119", "karty", "kart")} (Tw\xF3j atak) z talii wytrzyma\u0142o\u015Bci`
     ] : solo ? ["Rzu\u0107 ko\u015Bci\u0105: 1\u20133 szar\u017Ca, 4\u20136 ugryzienie", "Odkryj 1 kart\u0119 z talii walki potwora", `Obra\u017Cenia: najpierw tarcza (${p.shield ?? p.attrs?.defense ?? 1}), potem karty z Twojej talii`] : [`Wybiera: ${monsterController(p, fr.mt) || "gracz po prawej"} (szar\u017Ca albo ugryzienie)`, "Odkryj 1 kart\u0119 z talii walki potwora i rozpatrz wybrany atak", `Obra\u017Cenia: najpierw tarcza (${p.shield ?? p.attrs?.defense ?? 1}), potem karty z Twojej talii`];
     const choice = !you ? `<div class="fr-choice"><button type="button" class="fr-pick${fr.pick === "charge" ? " on" : ""}" data-fr-pick="charge">Szar\u017Ca</button><button type="button" class="fr-pick${fr.pick === "bite" ? " on" : ""}" data-fr-pick="bite">Ugryzienie</button></div>` : "";
     return `
@@ -6758,7 +6756,6 @@
             ${fightRoundHtml(p, { hasTrail, solo })}
             ${questArrivalHtml(p, p.locationId)}
             ${fightUseHtml(p, { hasTrail, terrainLabel: TERRAIN[here?.terrain]?.label || here?.terrain || "?", trailIco: ICO[here?.terrain] ? ICO[here.terrain]() : "" })}
-            ${fightGuideHtml({ open: !state3.fightsSeen })}
             ${moreHtml("Tracker: atrybuty, tropy, karty i z\u0142oto", `${attrsAdjustHtml(p)}${trailsHtml(p, { editable: true, board: state3.board })}${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}`)}
           </div>
           <aside class="th-split__side" id="fight-result">
@@ -6768,6 +6765,7 @@
           { data: 'data-fight-outcome="drive"', title: "Odp\u0119dzony", cap: "Pad\u0142e\u015B, potworowi &lt; 2 kart", icon: ICO.monster() },
           { data: 'data-fight-outcome="loss"', title: "Kl\u0119ska", cap: "Pad\u0142e\u015B, potworowi \u2265 2 kart", icon: ICO.shield() }
         ])}
+            ${fightGuideHtml({ open: !state3.fightsSeen })}
           </aside>
         </div>
       `
@@ -6915,14 +6913,19 @@
       addTurnButtons([
         {
           id: "to3",
-          label: spawnReady ? "Dalej do fazy III" : "Pomi\u0144 nowego potwora \u2192 faza III",
+          label: "Dalej do fazy III",
           primary: true,
+          disabled: !spawnReady,
           onClick: () => {
             p.nowDoing = "faza3";
             setTurn("III", "phase3", { clearFightResult: true });
           }
         }
       ]);
+      appEl3.querySelector("[data-fx-skip]")?.addEventListener("click", () => {
+        p.nowDoing = "faza3";
+        setTurn("III", "phase3", { clearFightResult: true });
+      });
       return;
     }
     if (screen === "fight-witcher") {
@@ -12083,7 +12086,7 @@
     const wrap = appEl4.querySelector("#turn-actions");
     if (!wrap) return;
     wrap.innerHTML = buttons.map(
-      (b) => `<button class="btn ${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.id}">${b.label}</button>`
+      (b) => `<button class="btn ${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.id}"${b.disabled ? " disabled" : ""}>${b.label}</button>`
     ).join("");
     wrap.querySelectorAll("[data-act]").forEach((btn) => {
       const conf = buttons.find((b) => b.id === btn.getAttribute("data-act"));

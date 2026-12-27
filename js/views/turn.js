@@ -4,7 +4,7 @@ import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locBy
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
 import { ICO, actionIconHtml } from "../icons.js";
-import { fightGuideHtml, fightUseHtml, bindFightUse, monsterResultHtml, witcherResultHtml, bindSteps } from "./fight-ui.js";
+import { pl, fightGuideHtml, fightUseHtml, bindFightUse, monsterResultHtml, witcherResultHtml, bindSteps } from "./fight-ui.js";
 import { renderPhase3, renderTurnSummary } from "./phase3.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
@@ -146,7 +146,7 @@ function fightRoundHtml(p, { hasTrail, solo }) {
         "Opcjonalnie: wypij eliksir (łącznie ≤ alchemia) lub użyj zdolności",
         "Zagraj kombinację kart z ręki (min. 1, jeśli masz karty)",
         "Policz miecze: potwór zrzuca tyle kart z talii walki",
-        `Dobierz ${atk} kart (Twój atak) z talii wytrzymałości`,
+        `Dobierz ${pl(atk, "kartę", "karty", "kart")} (Twój atak) z talii wytrzymałości`,
       ]
     : solo
       ? ["Rzuć kością: 1–3 szarża, 4–6 ugryzienie", "Odkryj 1 kartę z talii walki potwora", `Obrażenia: najpierw tarcza (${p.shield ?? p.attrs?.defense ?? 1}), potem karty z Twojej talii`]
@@ -621,7 +621,6 @@ export function renderTurn() {
             ${fightRoundHtml(p, { hasTrail, solo })}
             ${questArrivalHtml(p, p.locationId)}
             ${fightUseHtml(p, { hasTrail, terrainLabel: TERRAIN[here?.terrain]?.label || here?.terrain || "?", trailIco: ICO[here?.terrain] ? ICO[here.terrain]() : "" })}
-            ${fightGuideHtml({ open: !state.fightsSeen })}
             ${moreHtml("Tracker: atrybuty, tropy, karty i złoto", `${attrsAdjustHtml(p)}${trailsHtml(p, { editable: true, board: state.board })}${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}`)}
           </div>
           <aside class="th-split__side" id="fight-result">
@@ -631,6 +630,7 @@ export function renderTurn() {
               { data: 'data-fight-outcome="drive"', title: "Odpędzony", cap: "Padłeś, potworowi &lt; 2 kart", icon: ICO.monster() },
               { data: 'data-fight-outcome="loss"', title: "Klęska", cap: "Padłeś, potworowi ≥ 2 kart", icon: ICO.shield() },
             ])}
+            ${fightGuideHtml({ open: !state.fightsSeen })}
           </aside>
         </div>
       `
@@ -785,14 +785,19 @@ export function renderTurn() {
     addTurnButtons([
       {
         id: "to3",
-        label: spawnReady ? "Dalej do fazy III" : "Pomiń nowego potwora → faza III",
+        label: "Dalej do fazy III",
         primary: true,
+        disabled: !spawnReady,
         onClick: () => {
           p.nowDoing = "faza3";
           setTurn("III", "phase3", { clearFightResult: true });
         },
       },
     ]);
+    appEl.querySelector("[data-fx-skip]")?.addEventListener("click", () => {
+      p.nowDoing = "faza3";
+      setTurn("III", "phase3", { clearFightResult: true });
+    });
     return;
   }
 

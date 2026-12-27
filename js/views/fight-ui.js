@@ -205,8 +205,7 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
   }
   const fat = fatigueStep(plan.ledger);
   if (fat) steps.push(fat);
-  const head = { defeat: "Pokonanie", drive: "Odpędzenie", loss: "Klęska" }[plan.kind];
-  const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
+    const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
   const gains = ledgerTilesHtml(plan.ledger, roster);
   const spawn = plan.needsSpawn
     ? sectionHtml(
@@ -217,12 +216,11 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
           <div class="fx-spawn__pick">${spawnPickerHtml}</div>
         </div>
         <p class="fx-line">Dobierz żeton obszaru tego terenu i wpisz numer z żetonu.${exception45 ? " Gdy na dodatkowym stosie leży żeton poziomu I, wchodzi on zamiast poziomu II." : ""}</p>
-        ${!spawnReady ? `<p class="fx-warn">Ustaw numer obszaru, potem przejdź dalej.</p>` : ""}`
+        <p class="fx-line">${!spawnReady ? "Wpisz numer, żeby przejść dalej. " : ""}<button type="button" class="fx-skip" data-fx-skip>Pomiń nowego potwora</button></p>`
       )
     : "";
   return `
     <div class="fx-result fx-result--${tone}">
-      <div class="fx-result__head"><span class="fx-badge">${head}</span></div>
       ${gains ? sectionHtml("Zyski", gains) : ""}
       ${sectionHtml("Co zrobić na planszy", stepsHtml(steps, done))}
       ${spawn}
@@ -252,7 +250,7 @@ export function witcherResultHtml(plan, { roster, oppSchoolName }) {
   const gains = ledgerTilesHtml(plan.ledger, roster);
   return `
     <div class="fx-result fx-result--${win ? "good" : "mid"}">
-      <div class="fx-result__head"><span class="fx-badge">${win ? `${esc(plan.winnerName)} wygrywa (atakujący)` : `${esc(plan.winnerName)} wygrywa (obrońca)`}</span></div>
+      <p class="fx-line"><strong>${esc(plan.winnerName)} wygrywa jako ${win ? "atakujący" : "obrońca"}.</strong></p>
       ${gains ? sectionHtml("Zyski", gains) : ""}
       ${sectionHtml("Co zrobić", stepsHtml(steps, done))}
     </div>`;
