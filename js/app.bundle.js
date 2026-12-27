@@ -5775,42 +5775,67 @@
     if (mode === "free" && cur > level) return { ok: false, why: `atrybut ${cur} > poziom ${level}` };
     return { ok: true, cost: 0 };
   }
-  function playerBoardHtml(p, { mode = "manual", ownSchool = true } = {}) {
+  var ROMAN2 = ["", "I", "II", "III", "IV", "V"];
+  var ATTR_LABEL2 = { attack: "Atak", defense: "Obrona", alchemy: "Alchemia", specialty: "Specjalno\u015B\u0107" };
+  var ATTR_VERB = { attack: "atak", defense: "obron\u0119", alchemy: "alchemi\u0119", specialty: "specjalno\u015B\u0107" };
+  function snapshotAttrs(p) {
+    return { attrs: { ...p.attrs }, shield: p.shield, gold: p.gold, elixirs: p.elixirs || 0 };
+  }
+  function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, gain = null } = {}) {
     ensureCombatTrack(p);
     const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
     const g = BOARD[sid];
     const col = SCHOOL_COLOR[sid] || "#b8923e";
     const at = ([x, y]) => `left:${pct(x, g.w)};top:${pct(y, g.h)}`;
-    const cubes = ATTR_ORDER.map((id) => `<i class="pc-cube" style="${at(attrPos(sid, id, p.attrs[id] || 1))}"></i>`).join("");
-    const level = `<i class="pc-cube pc-cube--lvl" style="${at(levelPos(sid, p.attrs.level || 1))}"></i>`;
-    const shield = `<i class="pc-shield" style="${at(shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)))}"></i>`;
+    const cubes = ATTR_ORDER.map((id) => `<i class="pc-cube${focus && focus !== id ? " is-dim" : ""}" data-cube="${id}" style="${at(attrPos(sid, id, p.attrs[id] || 1))}"></i>`).join("");
+    const track = focus ? [1, 2, 3, 4, 5].map((v) => `<i class="pb-slot${v === (p.attrs[focus] || 1) ? " is-cur" : v === (p.attrs[focus] || 1) + 1 ? " is-next" : ""}" style="${at(attrPos(sid, focus, v))}"></i>`).join("") : "";
+    const level = `<i class="pc-cube pc-cube--lvl${focus ? " is-dim" : ""}" data-cube="level" style="${at(levelPos(sid, p.attrs.level || 1))}"></i>`;
+    const shield = `<i class="pc-shield${focus && focus !== "defense" ? " is-dim" : ""}" data-cube="shield" style="${at(shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)))}"></i>`;
     const ghosts = ATTR_KEYS.map((a) => {
       const cur = p.attrs[a.id] || 1;
       const r = canRaise(p, a.id, mode, ownSchool);
-      if (cur >= 5) return "";
+      if (cur >= 5 || focus && focus !== a.id) return "";
       return `<button type="button" class="pb-up${r.ok ? "" : " is-off"}" data-pb-up="${a.id}" style="${at(attrPos(sid, a.id, cur + 1))}" aria-label="+1 ${a.label}">+</button>`;
     }).join("");
     const lv = levelUpStatus(p);
-    const lvGhost = (p.attrs.level || 1) < 5 ? `<button type="button" class="pb-up pb-up--lvl${lv.can ? "" : " is-off"}" data-pb-level style="${at(levelPos(sid, (p.attrs.level || 1) + 1))}" aria-label="Awans">+</button>` : "";
+    const lvGhost = !focus && (p.attrs.level || 1) < 5 ? `<button type="button" class="pb-up pb-up--lvl${lv.can ? "" : " is-off"}" data-pb-level style="${at(levelPos(sid, (p.attrs.level || 1) + 1))}" aria-label="Awans">+</button>` : "";
     const chips = ATTR_KEYS.map((a) => {
       const cur = p.attrs[a.id] || 1;
       const r = canRaise(p, a.id, mode, ownSchool);
       const cap = cur >= 5 ? "V \u2014 maks." : r.ok ? mode === "school" ? `\u2212${r.cost} z\u0142` : "+1" : r.why;
-      return `<button type="button" class="pb-chip${r.ok ? "" : " is-off"}" data-pb-up="${a.id}"><b>${a.label} ${["", "I", "II", "III", "IV", "V"][cur]}</b><span>${r.ok ? "\u2192 " + ["", "I", "II", "III", "IV", "V"][cur + 1] + " \xB7 " + cap : cap}</span></button>`;
+      return `<button type="button" class="pb-chip${r.ok ? "" : " is-off"}" data-pb-up="${a.id}"><b>${a.label} ${ROMAN2[cur]}</b><span>${r.ok ? "\u2192 " + ROMAN2[cur + 1] + " \xB7 " + cap : cap}</span></button>`;
     }).join("");
-    const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${["", "I", "II", "III", "IV", "V"][p.attrs.level || 1]}</b><span>${lv.can ? "\u2192 awans" : "awans zablokowany"}</span></button>`;
+    const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${ROMAN2[p.attrs.level || 1]}</b><span>${lv.can ? "\u2192 awans" : "awans zablokowany"}</span></button>`;
     const m = PB_MODES[mode] || PB_MODES.manual;
+    const undoBtn = undo ? `<button type="button" class="pb-undo" data-pb-undo>\u21B6 Cofnij ostatni krok</button>` : "";
+    const gainHtml = gain === "elixir" ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksir\xF3w</span></div></div>` : "";
+    let panel;
+    if (focus) {
+      const cur = p.attrs[focus] || 1;
+      const level2 = p.attrs.level || 1;
+      const r = canRaise(p, focus, mode, ownSchool);
+      const lab = ATTR_LABEL2[focus];
+      const cond = mode === "free" ? `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "\u2713" : "\u2715"}</span><span>${lab} <b>${ROMAN2[cur]}</b> ${cur <= level2 ? "\u2264" : ">"} poziom <b>${ROMAN2[level2]}</b><br>${r.ok ? "mo\u017Cesz trenowa\u0107 za darmo" : r.why === "ju\u017C na V" ? "atrybut jest ju\u017C na V" : "najpierw awansuj poziom wied\u017Amina"}</span></p>` : `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "\u2713" : "\u2715"}</span><span>${r.ok ? m.note(cur - 1) : r.why}</span></p>`;
+      const extra = focus === "alchemy" ? `<p class="pb-hint">Przy ka\u017Cdym podniesieniu alchemii dobierasz 1 eliksir.</p>` : focus === "defense" ? `<p class="pb-hint">Obrona podnosi te\u017C klocek tarczy.</p>` : "";
+      const btn = cur >= 5 ? "" : `<button type="button" class="btn btn-primary pb-go${r.ok ? "" : " is-off"}" data-pb-up="${focus}">Podnie\u015B ${ATTR_VERB[focus]} \u2192 ${ROMAN2[cur + 1]}</button>`;
+      panel = `<div class="pb-panel"><h3>${lab} ${ROMAN2[cur]}</h3>${cond}${extra}${btn}${gainHtml}${undoBtn}</div>`;
+    } else {
+      const coins = mode === "school" ? `<p class="pb-hint pb-hint--coins">Koszt: ${[1, 2, 3, 4].map((n) => `<span class="pb-coin">${n}</span>`).join("")} = z\u0142oto r\xF3wne nowemu poziomowi atrybutu. Masz: <b>${p.gold ?? 0} z\u0142</b></p>` : "";
+      panel = `<div class="pb-panel"><h3>${m.title}</h3>${coins}<div class="pb-chips">${chips}${lvChip}</div>${gainHtml}${undoBtn}</div>`;
+    }
     return `
-  <div class="pb" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
-    <p class="pb-note">${m.note(Math.min(...ATTR_KEYS.map((a) => p.attrs[a.id] || 1)))} Z\u0142oto: <strong>${p.gold ?? 0}</strong>. Tarcza: <strong>${p.shield ?? p.attrs.defense}</strong> (ro\u015Bnie z obron\u0105).</p>
-    <div class="pb-wrap"><div class="pb-board"><img src="./img/planszetki/${sid}.jpg" alt="Planszetka" />${cubes}${level}${shield}${ghosts}${lvGhost}</div></div>
-    <div class="pb-chips">${chips}${lvChip}</div>
+  <div class="pb${focus ? " pb--focus" : ""}" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
+    <p class="pb-note">${m.note(Math.min(...ATTR_KEYS.map((a) => p.attrs[a.id] || 1)))} Z\u0142oto: <strong>${p.gold ?? 0}</strong>. Tarcza: <strong>${p.shield ?? p.attrs.defense}</strong>.</p>
+    <div class="pb-wrap"><div class="pb-board"><img src="./img/planszetki/${sid}.jpg" alt="Planszetka" />${track}${cubes}${level}${shield}${ghosts}${lvGhost}</div></div>
+    ${panel}
   </div>`;
   }
-  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage } = {}) {
+  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onGain } = {}) {
     const raise = (id) => {
       const r = canRaise(p, id, mode, ownSchool);
       if (!r.ok) return onMessage?.(r.why);
+      const before = snapshotAttrs(p);
+      const elBefore = p.elixirs || 0;
       let res;
       if (mode === "school") res = applyFieldChange(p, `school:${id}`);
       else if (mode === "free") res = applyFieldChange(p, `attr:${id}`);
@@ -5820,13 +5845,34 @@
         res = { ok: true };
       }
       if (!res.ok) return onMessage?.(res.reason);
-      onChange?.();
+      if (id === "alchemy" && mode !== "manual" && mode !== "school" && (p.elixirs || 0) < 4) p.elixirs = (p.elixirs || 0) + 1;
+      const gained = id === "alchemy" && mode !== "manual" && (p.elixirs || 0) > elBefore;
+      onBefore?.(before);
+      if (gained) onGain?.("elixir");
+      else onGain?.(null);
+      const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
+      const g = BOARD[sid];
+      const move = (key, [x, y]) => {
+        const el = root2.querySelector(`[data-cube="${key}"]`);
+        if (el) {
+          el.classList.add("is-sliding");
+          el.style.left = pct(x, g.w);
+          el.style.top = pct(y, g.h);
+        }
+      };
+      move(id, attrPos(sid, id, p.attrs[id]));
+      if (id === "defense") move("shield", shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)));
+      setTimeout(() => onChange?.(), 650);
     };
     root2.querySelectorAll("[data-pb-up]").forEach((b) => b.addEventListener("click", () => raise(b.getAttribute("data-pb-up"))));
+    root2.querySelectorAll("[data-pb-undo]").forEach((b) => b.addEventListener("click", () => onUndo?.()));
     root2.querySelectorAll("[data-pb-level]").forEach(
       (b) => b.addEventListener("click", () => {
+        const before = snapshotAttrs(p);
         const res = applyFieldChange(p, "level:up");
         if (!res.ok) return onMessage?.(res.reason);
+        onBefore?.(before);
+        onGain?.(null);
         onChange?.();
       })
     );
@@ -6806,16 +6852,40 @@
       const back2 = cfg.back || { phase: "I", screen: "after-move" };
       const here = locById(p.locationId);
       ensureCombatTrack(p);
+      const ownSchool = !here?.school || here.school === p.schoolId;
+      const fk = { attackLevel: "attack", defenseLevel: "defense", alchemyLevel: "alchemy", specialtyLevel: "specialty" }[here?.actionKey || ""];
+      const focus = cfg.focus || (mode === "free" ? fk : null) || null;
+      const undo = cfg.undo || null;
       turnShell(
         `Planszetka \u2014 ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-        `${playerBoardHtml(p, { mode, ownSchool: !here?.school || here.school === p.schoolId })}
+        `${playerBoardHtml(p, { mode, ownSchool, focus, undo, gain: cfg.gain || null })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw r\u0119cznie (bez kosztu)", attrsAdjustHtml(p))}`
       );
       bindAttrAdjust(p);
       bindPlayerBoard(appEl3, p, {
         mode,
-        ownSchool: !here?.school || here.school === p.schoolId,
+        ownSchool,
+        onBefore: (snap) => {
+          cfg.undo = snap;
+          state3.turn.attrs = cfg;
+        },
+        onGain: (g) => {
+          cfg.gain = g;
+          state3.turn.attrs = cfg;
+        },
+        onUndo: () => {
+          const u = cfg.undo;
+          if (!u) return;
+          p.attrs = { ...u.attrs };
+          p.shield = u.shield;
+          p.gold = u.gold;
+          p.elixirs = u.elixirs;
+          cfg.undo = null;
+          cfg.gain = null;
+          saveState3();
+          render3();
+        },
         onChange: () => {
           saveState3();
           render3();
@@ -6828,7 +6898,13 @@
           }
         }
       });
-      addTurnButtons([{ id: "back", label: "Gotowe", onClick: () => setTurn(back2.phase, back2.screen) }]);
+      addTurnButtons([{ id: "back", label: "Gotowe", primary: true, onClick: () => {
+        if (state3.turn.attrs) {
+          state3.turn.attrs.gain = null;
+          state3.turn.attrs.undo = null;
+        }
+        setTurn(back2.phase, back2.screen);
+      } }]);
       return;
     }
     if (screen === "skip-confirm") {
@@ -8295,6 +8371,7 @@
       moveTo: raw.turn.moveTo ? String(raw.turn.moveTo) : null,
       moveCost: raw.turn.moveCost ? String(raw.turn.moveCost) : null,
       exploreDeck: raw.turn.exploreDeck ? String(raw.turn.exploreDeck) : null,
+      attrs: raw.turn.attrs && typeof raw.turn.attrs === "object" ? raw.turn.attrs : void 0,
       witcherResult: raw.turn.witcherResult && typeof raw.turn.witcherResult === "object" ? raw.turn.witcherResult : null,
       fightResult: raw.turn.fightResult && typeof raw.turn.fightResult === "object" ? raw.turn.fightResult : null
     } : base.turn;

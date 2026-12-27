@@ -1092,16 +1092,30 @@ export function renderTurn() {
     const back = cfg.back || { phase: "I", screen: "after-move" };
     const here = locById(p.locationId);
     ensureCombatTrack(p);
+    const ownSchool = !here?.school || here.school === p.schoolId;
+    const fk = { attackLevel: "attack", defenseLevel: "defense", alchemyLevel: "alchemy", specialtyLevel: "specialty" }[here?.actionKey || ""];
+    const focus = cfg.focus || (mode === "free" ? fk : null) || null;
+    const undo = cfg.undo || null;
     turnShell(
       `Planszetka — ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-      `${playerBoardHtml(p, { mode, ownSchool: !here?.school || here.school === p.schoolId })}
+      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, gain: cfg.gain || null })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw ręcznie (bez kosztu)", attrsAdjustHtml(p))}`
     );
     bindAttrAdjust(p);
     bindPlayerBoard(appEl, p, {
       mode,
-      ownSchool: !here?.school || here.school === p.schoolId,
+      ownSchool,
+      onBefore: (snap) => { cfg.undo = snap; state.turn.attrs = cfg; },
+      onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; },
+      onUndo: () => {
+        const u = cfg.undo;
+        if (!u) return;
+        p.attrs = { ...u.attrs }; p.shield = u.shield; p.gold = u.gold; p.elixirs = u.elixirs;
+        cfg.undo = null; cfg.gain = null;
+        saveState();
+        render();
+      },
       onChange: () => {
         saveState();
         render();
@@ -1114,7 +1128,7 @@ export function renderTurn() {
         }
       },
     });
-    addTurnButtons([{ id: "back", label: "Gotowe", onClick: () => setTurn(back.phase, back.screen) }]);
+    addTurnButtons([{ id: "back", label: "Gotowe", primary: true, onClick: () => { if (state.turn.attrs) { state.turn.attrs.gain = null; state.turn.attrs.undo = null; } setTurn(back.phase, back.screen); } }]);
     return;
   }
 
