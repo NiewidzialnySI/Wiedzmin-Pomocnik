@@ -1379,7 +1379,7 @@ function poolPreviewCardImg(cost, dealIndex) {
 
 const ZERO_POOL_PREVIEW_HIDE_MS = 420;
 
-function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { renderBody, exchangeSlotId, signal }) {
+function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { renderBody, exchangeSlotId, signal, extraSlots = [] }) {
   const host = ensureZeroPoolSlotPreviewHost(preview);
   const body = host.querySelector(".setup-pool-slot-preview__body");
   const panel = host.querySelector(".setup-pool-slot-preview__panel");
@@ -1399,7 +1399,7 @@ function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { rende
     host.classList.remove("setup-pool-slot-preview--exchange");
     delete host.dataset.previewPinned;
     activeSlotId = null;
-    poolSlots.forEach((s) => s?.classList.remove("is-coach-pool-previewing"));
+    [...poolSlots, ...extraSlots.map((e) => e.slot)].forEach((s) => s?.classList.remove("is-coach-pool-previewing"));
   };
 
   const cancelHide = () => {
@@ -1444,7 +1444,7 @@ function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { rende
     if (!html) return;
     body.innerHTML = html;
     activeSlotId = String(slotId);
-    poolSlots.forEach((s) => s?.classList.remove("is-coach-pool-previewing"));
+    [...poolSlots, ...extraSlots.map((e) => e.slot)].forEach((s) => s?.classList.remove("is-coach-pool-previewing"));
     slotEl.classList.add("is-coach-pool-previewing");
     host.hidden = false;
     host.dataset.previewPinned = "1";
@@ -1452,10 +1452,16 @@ function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { rende
     requestAnimationFrame(() => syncZeroPoolPreviewToBoardFace(host, preview));
   };
 
+  /* extraSlots: pola z innej warstwy kart (np. koszt 0 w kroku „Pula — reszta”) — ten sam dymek. */
+  const extraRootOf = (slotEl) => extraSlots.find((e) => e.slot === slotEl)?.rootSel || null;
+  const cardRootFor = (slotEl) => {
+    const sel = extraRootOf(slotEl);
+    return sel ? preview.querySelector(sel) : dealRoot;
+  };
   const pointerInSlotZone = (target, slotEl, dealIndex) => {
     if (!target) return false;
     if (slotEl.contains(target)) return true;
-    const card = dealRoot?.querySelector(`.setup-deal-card--pool[data-deal="${dealIndex}"]`);
+    const card = cardRootFor(slotEl)?.querySelector(`.setup-deal-card--pool[data-deal="${dealIndex}"]`);
     if (card?.contains(target)) return true;
     if (
       !host.hidden &&
@@ -1512,8 +1518,10 @@ function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { rende
         cancelHide();
         return;
       }
-      const slotEl = poolSlots.find((s) => s?.getAttribute("data-slot") === activeSlotId);
-      const dealIndex = slotOrder.indexOf(Number(activeSlotId));
+      const allSlots = [...poolSlots, ...extraSlots.map((e) => e.slot)];
+      const slotEl = allSlots.find((s) => s?.getAttribute("data-slot") === activeSlotId);
+      const extra = extraSlots.find((e) => e.slot === slotEl);
+      const dealIndex = extra ? extra.dealIndex : slotOrder.indexOf(Number(activeSlotId));
       if (slotEl && dealIndex >= 0 && pointerInSlotZone(e.relatedTarget, slotEl, dealIndex)) {
         cancelHide();
         return;
@@ -1544,55 +1552,59 @@ function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { rende
   };
   window.addEventListener("resize", onLayout, { passive: true, signal });
 
-  poolSlots.forEach((slot, dealIndex) => {
+  const armSlot = (slot, dealIndex, root) => {
     if (!slot) return;
     slot.classList.add("is-coach-pool-hover");
     addZeroPoolSlotHitArea(slot);
     const hit = slot.querySelector(".map-card-slot-hit");
     if (hit) armHover(hit, slot, dealIndex);
-    const card = dealRoot?.querySelector(`.setup-deal-card--pool[data-deal="${dealIndex}"]`);
+    const card = root?.querySelector(`.setup-deal-card--pool[data-deal="${dealIndex}"]`);
     armHover(card, slot, dealIndex);
-  });
+  };
+  poolSlots.forEach((slot, dealIndex) => armSlot(slot, dealIndex, dealRoot));
+  extraSlots.forEach((e) => armSlot(e.slot, e.dealIndex, preview.querySelector(e.rootSel)));
+}
+
+function zeroPoolPreviewBody(slotId) {
+  if (slotId === SETUP_POOL_ZERO_EXCHANGE_SLOT) {
+    return `
+    <div class="setup-pool-slot-preview__exchange">
+      <p class="setup-pool-slot-preview__exchange-title">Wymiana karty</p>
+      <div class="setup-pool-slot-preview__pair">
+        <div class="setup-pool-slot-preview__card-cell setup-pool-slot-preview__card-cell--reject">
+          ${poolPreviewCardImg(2, 2)}
+        </div>
+        <span class="setup-pool-slot-preview__arrow" aria-hidden="true">→</span>
+        <div class="setup-pool-slot-preview__card-cell setup-pool-slot-preview__card-cell--keep">
+          ${poolPreviewCardImg(0, 2)}
+        </div>
+      </div>
+      <div class="setup-pool-slot-preview__tag-row">
+        <span class="setup-pool-slot-preview__tag setup-pool-slot-preview__tag--reject">odrzucona · koszt 2</span>
+        <span class="setup-pool-slot-preview__tag-gap" aria-hidden="true"></span>
+        <span class="setup-pool-slot-preview__tag setup-pool-slot-preview__tag--keep">na polu · koszt 0</span>
+      </div>
+      <p class="setup-pool-slot-preview__note setup-pool-slot-preview__note--exchange">Karta wróciła na stos i została <strong>wymieniona</strong>, bo miała <strong>koszt inny niż 0</strong>. Tu musi leżeć karta <strong>koszt 0</strong>.</p>
+    </div>`;
+  }
+  if (slotId === 12) {
+    return `
+    <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 0)}</div>
+    <p class="setup-pool-slot-preview__note">Pierwsze pole od dołu — karta <strong>koszt 0</strong>.</p>`;
+  }
+  if (slotId === 11) {
+    return `
+    <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 1)}</div>
+    <p class="setup-pool-slot-preview__note">Drugie pole od dołu — karta <strong>koszt 0</strong>.</p>`;
+  }
+  return null;
 }
 
 function bindZeroPoolSlotPreviews(preview, zeroSlots, signal) {
   bindPoolSlotPreviews(preview, zeroSlots, SETUP_POOL_ZERO_SLOTS, "#setup-deal-zero", {
     exchangeSlotId: SETUP_POOL_ZERO_EXCHANGE_SLOT,
     signal,
-    renderBody(slotId) {
-      if (slotId === SETUP_POOL_ZERO_EXCHANGE_SLOT) {
-        return `
-        <div class="setup-pool-slot-preview__exchange">
-          <p class="setup-pool-slot-preview__exchange-title">Wymiana karty</p>
-          <div class="setup-pool-slot-preview__pair">
-            <div class="setup-pool-slot-preview__card-cell setup-pool-slot-preview__card-cell--reject">
-              ${poolPreviewCardImg(2, 2)}
-            </div>
-            <span class="setup-pool-slot-preview__arrow" aria-hidden="true">→</span>
-            <div class="setup-pool-slot-preview__card-cell setup-pool-slot-preview__card-cell--keep">
-              ${poolPreviewCardImg(0, 2)}
-            </div>
-          </div>
-          <div class="setup-pool-slot-preview__tag-row">
-            <span class="setup-pool-slot-preview__tag setup-pool-slot-preview__tag--reject">odrzucona · koszt 2</span>
-            <span class="setup-pool-slot-preview__tag-gap" aria-hidden="true"></span>
-            <span class="setup-pool-slot-preview__tag setup-pool-slot-preview__tag--keep">na polu · koszt 0</span>
-          </div>
-          <p class="setup-pool-slot-preview__note setup-pool-slot-preview__note--exchange">Karta wróciła na stos i została <strong>wymieniona</strong>, bo miała <strong>koszt inny niż 0</strong>. Tu musi leżeć karta <strong>koszt 0</strong>.</p>
-        </div>`;
-      }
-      if (slotId === 12) {
-        return `
-        <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 0)}</div>
-        <p class="setup-pool-slot-preview__note">Pierwsze pole od dołu — karta <strong>koszt 0</strong>.</p>`;
-      }
-      if (slotId === 11) {
-        return `
-        <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 1)}</div>
-        <p class="setup-pool-slot-preview__note">Drugie pole od dołu — karta <strong>koszt 0</strong>.</p>`;
-      }
-      return null;
-    },
+    renderBody: zeroPoolPreviewBody,
   });
 }
 
@@ -1602,10 +1614,17 @@ const SETUP_POOL_REST_PREVIEW_NOTES = {
   7: "Szóste pole od dołu — karta z puli (<strong>dowolny koszt</strong>).",
 };
 
-function bindRestPoolSlotPreviews(preview, restSlots, signal) {
+/* W kroku „Pula — reszta” podpowiedzi mają też karty o koszcie 0 położone wcześniej. */
+function bindRestPoolSlotPreviews(preview, restSlots, signal, zeroSlots = []) {
   bindPoolSlotPreviews(preview, restSlots, SETUP_POOL_REST_SLOTS, "#setup-deal-rest", {
     signal,
+    exchangeSlotId: SETUP_POOL_ZERO_EXCHANGE_SLOT,
+    extraSlots: zeroSlots
+      .map((slot, dealIndex) => (slot ? { slot, dealIndex, rootSel: "#setup-deal-zero" } : null))
+      .filter(Boolean),
     renderBody(slotId) {
+      const zeroHtml = zeroPoolPreviewBody(slotId);
+      if (zeroHtml) return zeroHtml;
       const dealIndex = SETUP_POOL_REST_SLOTS.indexOf(slotId);
       if (dealIndex < 0) return null;
       const cost = SETUP_POOL_REST_DEAL_COSTS[dealIndex];
@@ -1621,7 +1640,7 @@ function bindRestPoolSlotPreviews(preview, restSlots, signal) {
 function settleCoachDealRoot(root) {
   if (!root) return;
   root.classList.add("is-ready", "is-settled-layer", "is-positioned");
-  root.classList.remove("is-leaving");
+  root.classList.remove("is-leaving", "is-flying", "is-seating", "is-shuffling", "is-stacking");
   root.querySelectorAll(".setup-deal-card").forEach((c) => {
     const horiz = c.classList.contains("setup-deal-card--pool");
     const explore = c.classList.contains("setup-deal-card--explore");
@@ -2939,7 +2958,18 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     });
   };
 
-  const sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
+  /* Po zmianie kroku (Dalej/Wstecz) stara animacja zawisa i nic już nie rusza. */
+  const sleep = (ms) =>
+    new Promise((r) =>
+      window.setTimeout(() => {
+        if (bindGen === _coachBindGen) r();
+      }, ms)
+    );
+  /* Timer animacji tej fazy: po zmianie fazy (Dalej/Wstecz) nie ruszamy już kart. */
+  const coachLater = (fn, ms) =>
+    window.setTimeout(() => {
+      if (bindGen === _coachBindGen) fn();
+    }, ms);
 
   const runMainDeckEnter = () => {
     const dealRoot = appEl.querySelector("#setup-deal-main-deck");
@@ -2976,12 +3006,12 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
           c.classList.remove("is-dealt", "is-settled", "is-landing", "is-stack-hidden", "is-slot-horizontal", "is-seating")
         );
         cards.forEach((card, i) => {
-          window.setTimeout(
+          coachLater(
             () => card.classList.add("is-dealt", "is-landing"),
             20 + i * 22
           );
         });
-        window.setTimeout(() => {
+        coachLater(() => {
           layoutMainDeck();
           cards.forEach((c) => c.classList.remove("is-landing"));
           dealRoot.classList.remove("is-flying");
@@ -3012,7 +3042,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
         requestAnimationFrame(() => {
           topCard.classList.add("is-seating");
         });
-        window.setTimeout(() => {
+        coachLater(() => {
           dealRoot.classList.remove("is-seating");
           topCard.classList.remove("is-seating");
           topCard.classList.add("is-seated-visual");
@@ -3033,7 +3063,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
           requestAnimationFrame(() => {
             screen?.classList.remove("setup-screen--main-deck-settled");
             dealRoot.classList.add("is-deck-entered");
-            window.setTimeout(() => {
+            coachLater(() => {
               dealRoot.classList.remove("is-deck-entering", "is-deck-entered");
               resolve();
             }, 720);
@@ -3246,11 +3276,15 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
           await runPoolDealRound(root, targetSlots, coachPhaseNum, { rejectThird });
           if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) break;
           if (pauseBeforeDeckReset > 0) await sleep(pauseBeforeDeckReset);
+          /* Po zmianie kroku (Dalej/Wstecz) nie cofamy kart na stos — rząd został już ułożony. */
+          if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) break;
           resetPoolDealCycle(root, targetSlots, dealCosts);
           if (pauseAfterCardsOnDeck > 0) await sleep(pauseAfterCardsOnDeck);
         }
       } finally {
         poolDealLoopBusy = false;
+        /* Użytkownik poszedł dalej w trakcie animacji — ułożone karty mają zostać na polach. */
+        if (_setupDeckCoachPhase > coachPhaseNum) settleCoachDealRoot(appEl.querySelector(rootId));
       }
     })();
   };
@@ -3384,7 +3418,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       void dealRoot.offsetWidth;
       dealRoot.classList.add("is-shuffling");
       card?.classList.add("is-shuffling");
-      window.setTimeout(() => {
+      coachLater(() => {
         dealRoot.classList.remove("is-shuffling");
         card?.classList.remove("is-shuffling");
         resolve();
@@ -3401,7 +3435,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           card.classList.add("is-explore-entered");
-          window.setTimeout(() => {
+          coachLater(() => {
             card.classList.remove("is-explore-entering", "is-explore-entered");
             resolve();
           }, 720);
@@ -3414,7 +3448,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       layoutExploreGroup(dealRoot);
       dealRoot.classList.add("is-flying");
       card.classList.add("is-dealt", "is-landing");
-      window.setTimeout(() => {
+      coachLater(() => {
         layoutExploreGroup(dealRoot);
         card.classList.remove("is-landing");
         dealRoot.classList.remove("is-flying");
@@ -3428,7 +3462,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       layoutExploreGroup(dealRoot);
       dealRoot.classList.add("is-seating");
       card.classList.add("is-seating", "is-slot-horizontal");
-      window.setTimeout(() => {
+      coachLater(() => {
         dealRoot.classList.remove("is-seating");
         card.classList.remove("is-seating", "is-dealt");
         layoutExploreGroup(dealRoot);
@@ -3455,7 +3489,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       requestAnimationFrame(() => {
         card.classList.add("is-seating");
       });
-      window.setTimeout(() => {
+      coachLater(() => {
         card.classList.add("is-seat-swap");
         dealRoot.classList.remove("is-seating");
         card.classList.remove("is-seating", "is-dealt", "is-cycle-active");
@@ -3472,16 +3506,16 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       const layers = [...card.querySelectorAll(".setup-deal-events-layer")];
       dealRoot.classList.add("is-stacking");
       layers.forEach((layer, i) => {
-        window.setTimeout(() => {
+        coachLater(() => {
           layer.classList.add("is-flying-layer");
-          window.setTimeout(() => {
+          coachLater(() => {
             layer.classList.add("is-placed");
             layer.classList.remove("is-flying-layer");
           }, 420);
         }, 120 + i * 240);
       });
       const endMs = 120 + layers.length * 240 + 520;
-      window.setTimeout(() => {
+      coachLater(() => {
         dealRoot.classList.remove("is-stacking");
         card.classList.remove("is-cycle-active");
         card.classList.add("is-revealed", "is-settled");
@@ -3551,6 +3585,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
         }
       } finally {
         exploreDealLoopBusy = false;
+        if (_setupDeckCoachPhase > phaseNum) settleCoachDealRoot(appEl.querySelector(rootSel));
       }
     })();
   };
@@ -3607,8 +3642,8 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     }
     dealRoot.classList.add("is-ready");
     cards.forEach((card, i) => {
-      window.setTimeout(() => card.classList.add("is-dealt"), 80 + i * 160);
-      window.setTimeout(() => card.classList.add("is-flipped"), 420 + i * 220);
+      coachLater(() => card.classList.add("is-dealt"), 80 + i * 160);
+      coachLater(() => card.classList.add("is-flipped"), 420 + i * 220);
     });
   };
 
@@ -3838,11 +3873,11 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     const shuffleMs = 3 * 860;
     if (fightCard) {
       fightCard.classList.add("is-shuffling");
-      window.setTimeout(() => fightCard.classList.remove("is-shuffling"), shuffleMs);
-      window.setTimeout(() => fightCard.classList.add("is-dealt"), shuffleMs + 120);
+      coachLater(() => fightCard.classList.remove("is-shuffling"), shuffleMs);
+      coachLater(() => fightCard.classList.add("is-dealt"), shuffleMs + 120);
     }
     chips.forEach((chip, i) => {
-      window.setTimeout(() => chip.classList.add("is-dealt"), shuffleMs + 700 + i * 220);
+      coachLater(() => chip.classList.add("is-dealt"), shuffleMs + 700 + i * 220);
     });
   };
 
@@ -3868,12 +3903,12 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     }
     dealRoot.classList.add("is-ready");
     dice.forEach((chip, i) => {
-      window.setTimeout(() => chip.classList.add("is-dealt"), 40 + i * 80);
+      coachLater(() => chip.classList.add("is-dealt"), 40 + i * 80);
     });
     golds.forEach((chip, i) => {
-      window.setTimeout(() => chip.classList.add("is-dealt"), 320 + i * 70);
+      coachLater(() => chip.classList.add("is-dealt"), 320 + i * 70);
     });
-    window.setTimeout(revealSvg, 920);
+    coachLater(revealSvg, 920);
   };
 
   const runMonsterStacks = () => {
@@ -3895,11 +3930,11 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     /* Karty po kolei: każda leci na swoje pole, a spod niej wyłania się następna z talii. */
     const stepMs = 1000;
     cards.forEach((card, i) => {
-      window.setTimeout(() => card.classList.add("is-dealt"), 150 + i * stepMs);
-      window.setTimeout(() => card.classList.add("is-flipped"), 150 + i * stepMs + 520);
+      coachLater(() => card.classList.add("is-dealt"), 150 + i * stepMs);
+      coachLater(() => card.classList.add("is-flipped"), 150 + i * stepMs + 520);
     });
     chips.forEach((chip, i) => {
-      window.setTimeout(() => chip.classList.add("is-dealt"), 150 + i * stepMs + 700);
+      coachLater(() => chip.classList.add("is-dealt"), 150 + i * stepMs + 700);
     });
   };
 
@@ -3918,7 +3953,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     }
     dealRoot.classList.add("is-ready");
     chips.forEach((chip, i) => {
-      window.setTimeout(() => chip.classList.add("is-dealt"), 70 + i * 140);
+      coachLater(() => chip.classList.add("is-dealt"), 70 + i * 140);
     });
   };
 
@@ -3948,13 +3983,13 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     }
     dealRoot.classList.add("is-ready");
     cards.forEach((card, i) => {
-      window.setTimeout(() => card.classList.add("is-dealt"), 80 + i * 160);
-      window.setTimeout(() => card.classList.add("is-flipped"), 340 + i * 180);
+      coachLater(() => card.classList.add("is-dealt"), 80 + i * 160);
+      coachLater(() => card.classList.add("is-flipped"), 340 + i * 180);
     });
     chips.forEach((chip, i) => {
-      window.setTimeout(() => chip.classList.add("is-dealt"), 420 + i * 200);
+      coachLater(() => chip.classList.add("is-dealt"), 420 + i * 200);
     });
-    window.setTimeout(() => applyDemoMonstersToBoard(), 420 + chips.length * 200 + 200);
+    coachLater(() => applyDemoMonstersToBoard(), 420 + chips.length * 200 + 200);
   };
 
   const anchor =
@@ -3998,7 +4033,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     bindZeroPoolSlotPreviews(preview, zeroSlots, _coachResizeAbort.signal);
     afterLayout(() => runZeroPoolDeal());
   } else if (hl === 2) {
-    bindRestPoolSlotPreviews(preview, restSlots, _coachResizeAbort.signal);
+    bindRestPoolSlotPreviews(preview, restSlots, _coachResizeAbort.signal, zeroSlots);
     afterLayout(() => runRestPoolDeal());
   } else if (hl === 3) {
     afterLayout(() => runExploreDecksDeal());
@@ -4008,7 +4043,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     /* „Potwory na start”: najpierw żetony obszarów przy kartach, potem karty i żetony potworów. */
     afterLayout(() => {
       runAreaCards();
-      window.setTimeout(() => {
+      coachLater(() => {
         if (bindGen === _coachBindGen) runMonsterStacks();
       }, 1000);
     });
