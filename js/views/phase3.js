@@ -253,7 +253,7 @@ export function renderTurnSummary(ctx) {
   const to = now.locationId ? locById(now.locationId) : null;
   const fig = figureHtml(sid);
   const route = to && from && from.id !== to.id
-    ? `<div class="p3s-route"><span class="p3s-chip">${escapeHtml(from.name)}</span><i class="p3s-line"></i>${fig}<span class="p3s-chip is-end">${escapeHtml(to.name)}</span></div>`
+    ? `<div class="p3s-route"><span class="p3s-chip">${escapeHtml(from.name)}</span><i class="p3s-line"></i>${fig}<i class="p3s-line p3s-line--s"></i><span class="p3s-chip is-end">${escapeHtml(to.name)}</span></div>`
     : to
     ? `<div class="p3s-route">${fig}<span class="p3s-chip is-end">Zostałeś: ${escapeHtml(to.name)}</span></div>`
     : "";
@@ -264,7 +264,7 @@ export function renderTurnSummary(ctx) {
   const nextLabel = solo ? `Tura ${turnNo + 1}` : `Tura: ${nxt ? escapeHtml(nxt.name) : `Gracz ${nextIdx + 1}`}`;
   turnShell(
     "Podsumowanie tury",
-    `<div class="p3s">
+    `<div class="p3s" data-n="${tiles.length}">
       <header class="p3s-who"><img src="${medal(sid)}" alt="" /><span class="p3s-name"><strong>${escapeHtml(p.name)}</strong><small>${school.name}${solo ? ` · tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
       <div class="p3s-mid">${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic się nie zmieniło.</p>`}</div>
       <footer class="p3s-foot">

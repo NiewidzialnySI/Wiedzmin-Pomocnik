@@ -958,3 +958,37 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
   .p3s-next strong { font-size: 1rem; }
   .p3s-foot { padding-top: .15rem; }
 }
+
+/* p3s v2: skala kafli od liczby zmian, wyśrodkowanie, grafika mieści się w kółku */
+.p3s { --u: min(8.4vh, 6vw); }
+.p3s[data-n="0"], .p3s[data-n="1"], .p3s[data-n="2"], .p3s[data-n="3"], .p3s[data-n="4"] { --u: min(16vh, 6.6vw); }
+.p3s[data-n="5"], .p3s[data-n="6"], .p3s[data-n="7"], .p3s[data-n="8"] { --u: min(14vh, 6.6vw); }
+.p3s-who { justify-content: center; gap: 1.2rem; }
+.p3s-kick { margin-left: 1.5rem; padding-left: 1.5rem; border-left: 1px solid rgba(212,176,90,.4); }
+.p3s-tiles { gap: calc(var(--u) * .16) calc(var(--u) * .18); }
+.p3s-tile { gap: calc(var(--u) * .14); padding: calc(var(--u) * .1) calc(var(--u) * .22) calc(var(--u) * .1) calc(var(--u) * .1); border-radius: calc(var(--u) * .14); }
+.p3s-ico { width: var(--u); height: var(--u); }
+.p3s-lab { font-size: calc(var(--u) * .17); }
+.p3s-ch { font-size: calc(var(--u) * .42); }
+.p3s-lvl { font-size: calc(var(--u) * .42); }
+.p3s-tile.is-art .p3s-ico { padding: calc(var(--u) * .13); }
+.p3s-tile.is-art .p3s-ico img { object-fit: contain; }
+.p3s-tile.is-card .p3s-ico { width: auto; aspect-ratio: auto; }
+.p3s-tile.is-card .p3s-ico { display: flex; align-items: center; }
+.p3s-tile.is-card .p3s-ico img { width: auto; height: calc(var(--u) * .94); max-width: none; }
+.p3s-foot { justify-content: center; align-items: center; gap: 1rem clamp(2rem, 6vw, 8rem); }
+.p3s-route { align-items: center; flex-wrap: nowrap; gap: clamp(.3rem, .8vw, 1rem); }
+.p3s-line { flex: none; width: clamp(2.5rem, 7vw, 9rem); }
+.p3s-line--s { width: clamp(1rem, 2vw, 3rem); }
+.p3s-fig { height: clamp(4.5rem, 19vh, 12rem); margin: calc(clamp(4.5rem, 19vh, 12rem) * -.04) 0; }
+.p3s-next { margin-left: 0; }
+@media (max-height: 520px) {
+  .p3s, .p3s[data-n] { --u: 1.8rem; }
+  .p3s-lab { font-size: .62rem; }
+  .p3s-ch { font-size: 1.05rem; }
+  .p3s-tile.is-card .p3s-ico img { height: 1.7rem; }
+  .p3s-fig { height: 2.9rem; margin: 0; }
+  .p3s-line { width: 1.5rem; }
+  .p3s-line--s { width: .5rem; }
+  .p3s-foot { gap: .3rem 1.5rem; }
+}
