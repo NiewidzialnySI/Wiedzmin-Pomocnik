@@ -2,6 +2,8 @@
  * Ostatni krok maty — figurka + krążek szkoły (figurka i żeton na mapę w przygotowaniu stołu).
  */
 
+import { pawnBaseStandalone } from "./pawn-base.js";
+import { SCHOOL_COLOR } from "./player-console.js";
 import { SCHOOLS } from "./sources.js";
 import {
   schoolRepTokenSrc,
@@ -41,16 +43,9 @@ function pyramidHtml(cellFn) {
 }
 
 function basePlateHtml(school) {
-  const v = MAP_PREP_PAWN_ASSET_V;
   return `
     <li class="pb-figure-plate pb-figure-plate--base" data-school="${school.id}">
-      <img
-        class="pb-figure-prep-img pb-figure-base-plate-img pb-figure-base-plate-img--${school.id}"
-        src="${PAWN_BASE_RING_SRC}?v=${v}"
-        data-fallback="${PAWN_BASE_RING_SRC}?v=${v}"
-        alt=""
-        decoding="async"
-      />
+      ${pawnBaseStandalone(SCHOOL_COLOR[school.id] || "#888888", "pb-figure-base-plate-img")}
     </li>`;
 }
 

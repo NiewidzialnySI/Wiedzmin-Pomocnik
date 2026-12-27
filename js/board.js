@@ -16,6 +16,8 @@ import {
   placeAtSchool,
 } from "./map-data.js";
 import { ICO, SCHOOL_ICON, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
+import { pawnBaseSvg } from "./pawn-base.js";
+import { SCHOOL_COLOR } from "./player-console.js";
 import { schoolRepTokenSrc, MAP_PREP_PAWN_ASSET_V } from "./map-prep-pawns.js";
 import { nowDoingGuideHtml, moveCostChooserHtml } from "./guide.js";
 import { MAP_FLAG } from "./map/constants.js";
@@ -723,10 +725,9 @@ export function mapSvgHtml(
                 const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
                 /* figurka na podstawce w kolorze szkoły, z godłem szkoły; numer to numer gracza z nazwy */
                 return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
-            <ellipse cx="0" cy="0.7" rx="3" ry="1.15" fill="rgba(20,16,10,0.45)"/>
-            <ellipse cx="0" cy="0" rx="2.8" ry="1.05" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.8)}
             <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
-            <text x="0" y="0.5" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
+            <text x="0" y="0.65" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
           </g>`;
               })
               .join("");

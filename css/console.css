@@ -66,7 +66,7 @@
 .pc-trophies { position: absolute; left: 3%; bottom: 0; width: 0; height: 0; z-index: 1; }
 .pc-trophy { --w: calc(var(--bw) * .115); position: absolute; left: calc(var(--i) * var(--bw) * .018); bottom: calc(var(--bw) * -.0 - var(--w) * 1.4125 + var(--w) * 1.4125 * .18 + var(--i) * var(--bw) * .004); width: var(--w); aspect-ratio: 400/565; border-radius: 4.5% / 3.2%; overflow: hidden; box-shadow: 0 1px 3px #000c; opacity: 0; translate: 0 40%; transition: transform .5s, opacity .3s; }
 .pc-trophy img { width: 100%; height: 100%; display: block; }
-.pc--has-trophies .pc-trophy { opacity: 1; transform: none; }
+.pc--has-trophies .pc-trophy { opacity: 1; transform: none; translate: 0 0; }
 .pc:not(.pc--has-trophies) .pc-trophies { outline: 2px dashed rgba(212,176,90,.55); width: calc(var(--bw) * .17); height: calc(var(--bw) * .035); border-radius: 3px; bottom: 0; }
 
 .pc-gold { position: absolute; right: 0; bottom: calc(100% - var(--bw) * .09); height: calc(var(--bw) * .09); display: flex; align-items: flex-end; opacity: 0; transition: opacity .3s; z-index: 3; padding-bottom: 1px; }
@@ -90,8 +90,8 @@
 .pc-shield::before, .pc-shield::after { content: ""; position: absolute; clip-path: var(--shield-clip); }
 .pc-shield::before { inset: 0; background: color-mix(in srgb, var(--pc-col) 45%, #000); }
 .pc-shield::after { inset: 9% 9% 11% 9%; background: repeating-linear-gradient(100deg, rgba(0,0,0,.07) 0 1.5px, rgba(255,255,255,.05) 1.5px 3.5px), linear-gradient(150deg, color-mix(in srgb, var(--pc-col) 62%, #fff), var(--pc-col) 50%, color-mix(in srgb, var(--pc-col) 70%, #000)); }
-.pc--has-shield .pc-shield { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.pc:not(.pc--has-cubes) .pc-cubes.is-next, .pc:not(.pc--has-shield) .pc-shield.is-next { }
+.pc--has-cubes .pc-shield { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.pc:not(.pc--has-cubes) .pc-cubes.is-next, .pc:not(.pc--has-cubes) .pc-shield.is-next { }
 .pc .is-next { animation: pc-pulse 1.3s infinite; }
 .pc-board.is-next, .pc-pile.is-next { box-shadow: 0 0 0 2px var(--brass-bright), 0 0 16px var(--brass-bright); }
 
@@ -161,7 +161,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .pc[data-pc-next="cubes"] .pc-cube { animation: pc-drop 2.6s ease-in-out infinite; animation-delay: calc(var(--k) * .22s); }
   .pc[data-pc-next="cubes"] .pc-cube--lvl { animation-name: pc-drop-lvl; }
-  .pc[data-pc-next="shield"] .pc-shield { animation: pc-drop 2.6s ease-in-out infinite; }
+  .pc[data-pc-next="cubes"] .pc-shield { animation: pc-drop 2.6s ease-in-out infinite; }
   .pc[data-pc-next="trophies"] .pc-trophy { opacity: 1; transform: none; animation: pc-from-top 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .2s); }
   .pc[data-pc-next="deck"] .pc-deck { animation: pc-from-left 2.6s ease-in-out infinite; }
   .pc[data-pc-next="cards"] .pc-hand img { animation: pc-from-right 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .18s); }
