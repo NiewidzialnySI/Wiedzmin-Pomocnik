@@ -160,3 +160,19 @@
   .th-trail span { font-size: 1rem; }
   .turn-hud .tile-more summary { font-size: 1.2rem; padding: .5rem 0; }
 }
+
+/* koszt ruchu: pasek celu + kafelki na całą wolną wysokość */
+.th-cost-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; flex: none; }
+.th-chip { background: rgba(0,0,0,.4); border: 1px solid rgba(212,176,90,.4); border-radius: 999px; padding: .15rem .7rem; color: #efe5cf; font-size: 1rem; }
+.th-chip--to { border-color: var(--brass-bright); }
+.th-arrow { color: var(--brass-bright); }
+.th-cost-q { margin-left: auto; font-family: var(--font-display); color: #f3e6c3; font-size: 1.1rem; }
+.turn-hud .tile-grid--cost { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) and (min-aspect-ratio: 1/1) { .th-chip, .th-cost-q { font-size: .85rem; } }
+@media (max-aspect-ratio: 1/1) { .turn-hud .tile-grid--cost { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.th-body > .tile-grid--cost .tile { min-height: 7rem; }
+/* ostrzeżenia i wskazówki: ciemny tekst na jasnym tle, czytelny na każdym ekranie */
+.turn-hud .step-body > p.warn, .turn-hud p.warn, .turn-hud .warn { background: #f5dfbf; border-left: 5px solid #b3541e; color: #3a1d08; font-size: 1rem; }
+.turn-hud .step-body > p.tip, .turn-hud p.tip, .turn-hud .tip { background: #eaf0d8; border-left: 5px solid #5a7d3a; color: #1f2c10; font-size: 1rem; }
+.turn-hud .step-body > p.note, .turn-hud p.note, .turn-hud .note { color: #2c2416; }
+.turn-hud .warn strong, .turn-hud .tip strong { color: inherit; }

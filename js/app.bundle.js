@@ -937,7 +937,7 @@
           </div>
         </div>
         <div class="pc-right">
-          <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
+          <div class="pc-hand" data-pc-piece="cards">${hand}</div>
         </div>
       </div>
       <div class="pc-mapview">
@@ -1749,7 +1749,7 @@
     const ico = terrainId === "forest" ? ICO.forest() : terrainId === "mountain" ? ICO.mountain() : terrainId === "water" ? ICO.water() : "";
     return `${ico} <strong>${escapeHtml(t.label)}</strong>`;
   }
-  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null }) {
+  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null, hud = false }) {
     const lack = (c) => {
       if (!player) return "";
       if ((player.cards || 0) < c.cards) return `Za ma\u0142o kart (${player.cards || 0}/${c.cards})`;
@@ -1761,13 +1761,7 @@
     const from = fromLoc;
     const terrainLine = to ? `Cel: <strong>${escapeHtml(to.name)}</strong> (#${to.number}) \u2014 teren ${terrainChip(to.terrain)}` : "Wybierz s\u0105siada na mapie / li\u015Bcie.";
     const fromLine = from ? `Z: <strong>${escapeHtml(from.name)}</strong> (#${from.number})` : "";
-    return `
-    <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
-      <h3 style="margin:0.1rem 0 0.4rem">Dok\u0105d idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
-      <p class="lead" style="margin:0">${terrainLine}</p>
-      ${fromLine ? `<p class="note" style="margin:0.35rem 0 0">${fromLine}</p>` : ""}
-      <p class="tile-lead" style="margin:0.7rem 0 0.3rem"><strong>Czym p\u0142acisz?</strong> Kliknij:</p>
-      <div class="tile-grid">
+    const grid = `<div class="tile-grid tile-grid--cost">
         ${MOVE_COSTS.map(
       (c) => tileHtml({
         data: `data-move-cost="${c.id}"`,
@@ -1778,9 +1772,28 @@
         icon: c.id === "match" ? to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild() : c.id === "wild" ? ICO.wild() : c.id === "two" ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />` : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`
       })
     ).join("")}
-      </div>
-      ${anyOk ? "" : `<p class="warn">Nie sta\u0107 Ci\u0119 na ten ruch. Zosta\u0144 na polu i przejd\u017A do fazy II.</p><div class="tile-grid">${tileHtml({ goto: "phase2", title: "Id\u0119 do fazy II", cap: "Bez ruchu", icon: ICO.phase2() })}</div>`}
-      ${moreHtml("Zasady ruchu", MOVE_COSTS.map((c) => `<p><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.tip)}</p>`).join("") + `<p>Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz poprawi\u0107 r\u0119cznie).</p>`)}
+      </div>`;
+    const stuck = anyOk ? "" : `<p class="warn">Nie sta\u0107 Ci\u0119 na ten ruch. Zosta\u0144 na polu i przejd\u017A do fazy II.</p><div class="tile-grid">${tileHtml({ goto: "phase2", title: "Id\u0119 do fazy II", cap: "Bez ruchu", icon: ICO.phase2() })}</div>`;
+    const rules = moreHtml("Zasady ruchu", MOVE_COSTS.map((c) => `<p><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.tip)}</p>`).join("") + `<p>Po klikni\u0119ciu poradnik odejmie karty / z\u0142oto w trackerze (mo\u017Cesz poprawi\u0107 r\u0119cznie).</p>`);
+    if (hud) {
+      return `
+    <div class="th-cost-head" role="region" aria-label="Koszt ruchu">
+      <span class="th-chip">${fromLine ? fromLine.replace("Z: ", "") : ""}</span><span class="th-arrow">\u2192</span><span class="th-chip th-chip--to">${to ? `<strong>${escapeHtml(to.name)}</strong> (#${to.number}) ${terrainChip(to.terrain)}` : ""}</span>
+      <span class="th-cost-q">Czym p\u0142acisz?</span>
+    </div>
+    ${grid}
+    ${stuck}
+    ${rules}`;
+    }
+    return `
+    <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
+      <h3 style="margin:0.1rem 0 0.4rem">Dok\u0105d idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
+      <p class="lead" style="margin:0">${terrainLine}</p>
+      ${fromLine ? `<p class="note" style="margin:0.35rem 0 0">${fromLine}</p>` : ""}
+      <p class="tile-lead" style="margin:0.7rem 0 0.3rem"><strong>Czym p\u0142acisz?</strong> Kliknij:</p>
+      ${grid}
+      ${stuck}
+      ${rules}
     </div>
   `;
   }
@@ -5756,19 +5769,19 @@
       turnShell(
         "Faza I \u2014 koszt ruchu",
         `
-        ${moreHtml("Co jest na tym polu? (akcje, potw\xF3r, wied\u017Amini)", destinationPreviewHtml(to.id, {
-          player: p,
-          roster: state3.roster,
-          monsters: state3.board.monsters
-        }))}
         ${moveCostChooserHtml({
           fromLoc: from,
           toLoc: to,
           playerName: p.name,
           selectedCostId: state3.turn.moveCost,
-          player: p
+          player: p,
+          hud: true
         })}
-        <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart \xB7 <strong>${p.gold ?? 0}</strong> z\u0142ota \u2014 po wyborze odejmiemy koszt.</p>
+        ${moreHtml("Co jest na tym polu? (akcje, potw\xF3r, wied\u017Amini)", destinationPreviewHtml(to.id, {
+          player: p,
+          roster: state3.roster,
+          monsters: state3.board.monsters
+        }))}
       `
       );
       bindMoveCostTurn();

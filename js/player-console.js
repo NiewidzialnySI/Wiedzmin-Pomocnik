@@ -116,7 +116,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
           </div>
         </div>
         <div class="pc-right">
-          <div class="pc-hand" data-pc-piece="cards">${hand}<b>${cards}</b></div>
+          <div class="pc-hand" data-pc-piece="cards">${hand}</div>
         </div>
       </div>
       <div class="pc-mapview">

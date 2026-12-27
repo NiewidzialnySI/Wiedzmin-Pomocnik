@@ -355,19 +355,19 @@ export function renderTurn() {
     turnShell(
       "Faza I — koszt ruchu",
       `
-        ${moreHtml("Co jest na tym polu? (akcje, potwór, wiedźmini)", destinationPreviewHtml(to.id, {
-          player: p,
-          roster: state.roster,
-          monsters: state.board.monsters,
-        }))}
         ${moveCostChooserHtml({
           fromLoc: from,
           toLoc: to,
           playerName: p.name,
           selectedCostId: state.turn.moveCost,
           player: p,
+          hud: true,
         })}
-        <p class="tip">Tracker: <strong>${p.cards ?? 0}</strong> kart · <strong>${p.gold ?? 0}</strong> złota — po wyborze odejmiemy koszt.</p>
+        ${moreHtml("Co jest na tym polu? (akcje, potwór, wiedźmini)", destinationPreviewHtml(to.id, {
+          player: p,
+          roster: state.roster,
+          monsters: state.board.monsters,
+        }))}
       `
     );
     bindMoveCostTurn();

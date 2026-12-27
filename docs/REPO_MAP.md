@@ -13,7 +13,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/dice-poker.js` | 112 | Kościany poker — czysta logika (bez DOM): układy, porównanie, nagrody, bot. Zasady: instrukcja s. 13–15, 33, 35. |
 | `js/die-faces.js` | 28 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–VI). |
 | `js/explore-deck-prep.js` | 109 |  |
-| `js/guide.js` | 506 |  |
+| `js/guide.js` | 519 |  |
 | `js/icons.js` | 388 | Ikony-ściągi przy stole. Teren = PNG z Gemini; reszta = proste SVG (nie assety z pudełka). |
 | `js/lexicon.js` | 195 | Leksykon podstawki — reguły z instrukcji/FAQ (nie pełne teksty wszystkich kart). |
 | `js/map-data.js` | 405 |  |
@@ -70,7 +70,7 @@ mapArtHref:32, defaultBoard:51, noteReputationClaim:75, ensureReputationClaims:8
 buildSetupSteps:78, buildSoloSetupSteps:83, escapeLite:191, buildMultiSetupSteps:198, buildMonsterSetupHtml:296, schoolMedalSrc:324, boxSchoolsHtml:333, prepTile:368, buildPlayerSetupStep:372, schoolShortName:397, buildPlayerBoardSteps:403, phase1AfterMove:463, phase2Choices:492, fightBranchHtml:522, fightMonster:541, meditate:625, explore:646, phase3:669, quickRef:740
 
 ### js/guide.js
-moveCostById:50, applyMoveCost:55, escapeHtml:70, terrainChip:77, moveCostChooserHtml:92, affordNote:140, destinationPreviewHtml:152, mapLocPopupHtml:185, neighborPickerHtml:227, locationActionSteps:281, locationActionGuideHtml:412, exploreGuideHtml:433, nowDoingGuideHtml:470
+moveCostById:50, applyMoveCost:55, escapeHtml:70, terrainChip:77, moveCostChooserHtml:92, affordNote:153, destinationPreviewHtml:165, mapLocPopupHtml:198, neighborPickerHtml:240, locationActionSteps:294, locationActionGuideHtml:425, exploreGuideHtml:446, nowDoingGuideHtml:483
 
 ### js/icons.js
 svg:5, terrainPng:10, schoolPng:15, actionPng:21, goldCoinsHtml:52, actionCardsHtml:78, orderStartResourcesHtml:118, actionIconHtml:133, chip:307, iconsLegendHtml:311
