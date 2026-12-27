@@ -38,7 +38,6 @@ import {
   ACTION_CARD_ASPECT_H,
   commonActionCardFaceSrc,
 } from "./school-action-deck-prep.js";
-import { startResourcesDealIntro, startResourcesDealListHtml } from "./start-resources-screen.js";
 import { runScreenTransition } from "./screen-transition.js";
 import { mapPawnsPrepPanelHtml } from "./map-setup-pawns.js";
 import { schoolTrophyPrepScenario } from "./school-trophy-prep.js";
@@ -650,9 +649,9 @@ function renderCore() {
   ensureRoster();
   if (state.view === "home") homeViews.renderHome();
   else if (state.view === "roster") homeViews.renderRoster();
-  else if (state.view === "playerboard") (SKIP_PLAYER_BOARD_PREP ? renderDeal() : renderPlayerBoard());
+  else if (state.view === "playerboard") (SKIP_PLAYER_BOARD_PREP ? finishPlayerBoardPrep() : renderPlayerBoard());
   else if (state.view === "order") renderOrder();
-  else if (state.view === "deal") renderDeal();
+  else if (state.view === "deal") finishPlayerBoardPrep(); /* zapisany stary ekran „Dobierz karty i złoto” → od razu układanie */
   else if (state.view === "setup") renderSetup();
   else if (state.view === "board") boardView.renderBoard();
   else if (state.view === "turn") turnView.renderTurn();
@@ -1093,46 +1092,40 @@ const SKIP_PLAYER_BOARD_PREP = true;
 function renderOrder() {
   ensureRoster();
   if (isSolo()) {
-    go(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
+    go("playerboard");
     return;
   }
 
   shell(`
-    <section class="panel order-screen">
-      <div class="order-stack">
-        <header class="order-head">
-          <div class="order-title-row">
-            <h1>Kto pierwszy?</h1>
-            <button type="button" class="btn btn-ghost btn-roster-dice" id="order-dice" title="Wylosuj kolejność" aria-label="Wylosuj kolejność">
-              ${ICO.dice()}
-            </button>
-          </div>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-
-        <ul class="order-list" id="order-list" data-count="${state.roster.length}" style="--order-cols:${state.roster.length}">
+    <section class="turn-hud start-hud order-screen">
+      <div class="th-bar">
+        <div class="th-who"><strong>Kto pierwszy?</strong></div>
+        <button type="button" class="btn btn-secondary btn-roster-dice" id="order-dice" style="margin-left:auto" title="Wylosuj kolejność" aria-label="Wylosuj kolejność">${ICO.dice()} Losuj kolejność</button>
+      </div>
+      <p class="th-hint">Przeciągnij tarczę szkoły albo losuj. Pierwszy gracz wybiera teren drugiego potwora i przygotowuje się ostatni.</p>
+      <div class="th-body sh-center">
+        <ul class="order-list sh-order" id="order-list" data-count="${state.roster.length}" style="--order-cols:${state.roster.length}">
           ${state.roster
             .map((p, i) => {
               const res = startResourcesFor(state.players, i);
               const sid = p.schoolId || SCHOOLS[0].id;
               return `
-              <li class="order-item" data-idx="${i}">
-                <span class="order-pos">${i + 1}</span>
-                <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" data-school-id="${sid}" draggable="true" title="Przeciągnij, by zmienić kolejność">
-                  <img class="school-art school-art--${sid}" data-school-id="${sid}" src="${schoolArtSrc(sid)}" alt="" width="96" height="96" decoding="async" draggable="false" />
+              <li class="order-item sh-order-item" data-idx="${i}">
+                <span class="sh-order-pos">${i === 0 ? "Pierwszy" : i + 1}</span>
+                <span class="order-medal sh-big-medal" data-school-id="${sid}" draggable="true" title="Przeciągnij, by zmienić kolejność">
+                  <img data-school-id="${sid}" src="${schoolArtSrc(sid)}" alt="" decoding="async" draggable="false" />
                 </span>
                 <strong class="order-name">${escapeHtml(p.name)}</strong>
                 <span class="order-school">${escapeHtml(schoolById(sid).short)}</span>
-                ${orderStartResourcesHtml(res.cards, res.gold)}
+                ${orderStartResourcesHtml(res.cards, res.gold, { cardHeight: 90, coinSize: 44 })}
               </li>`;
             })
             .join("")}
         </ul>
-
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="back-roster">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="confirm-order">Dalej</button>
-        </div>
+      </div>
+      <div class="th-actions">
+        <button type="button" class="btn btn-secondary" id="back-roster">Wstecz</button>
+        <button type="button" class="btn btn-primary" id="confirm-order">Dalej</button>
       </div>
     </section>
   `);
@@ -1211,53 +1204,10 @@ function renderOrder() {
     state.playerBoardIndex = 0;
     state.orderDice = [];
     saveState();
-    go(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
-  });
-}
-
-function renderDeal() {
-  ensureRoster();
-  const intro = startResourcesDealIntro(isSolo());
-  const steps = buildPlayerBoardSteps({ playerCount: state.players, solo: isSolo() });
-  const deckPbIndex = playerBoardStepIndex(steps, "deck");
-  const figurePbIndex = playerBoardStepIndex(steps, "figure-ring");
-
-  shell(`
-    <section class="panel deal-screen order-screen">
-      <div class="order-stack deal-stack">
-        <header class="order-head">
-          <h1>${escapeHtml(intro.title)}</h1>
-          ${intro.lead ? `<p class="deal-lead">${escapeHtml(intro.lead)}</p>` : ""}
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-        ${startResourcesDealListHtml({ roster: state.roster, playerCount: state.players })}
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="deal-back">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="deal-next">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-
-  appEl.querySelector("#deal-back")?.addEventListener("click", () => {
-    if (SKIP_PLAYER_BOARD_PREP) {
-      goBack(isSolo() ? "roster" : "order");
-      return;
-    }
-    state.playerBoardIndex = deckPbIndex;
-    saveState();
-    goBack("playerboard");
-  });
-  appEl.querySelector("#deal-next")?.addEventListener("click", () => {
-    if (SKIP_PLAYER_BOARD_PREP) {
-      finishPlayerBoardPrep();
-      return;
-    }
-    state.playerBoardIndex = figurePbIndex;
-    saveState();
     go("playerboard");
   });
 }
+
 
 function escapeAttr(s) {
   return String(s)
@@ -2540,7 +2490,7 @@ function renderSetup() {
   if (prev) {
     prev.addEventListener("click", () => {
       if (index === 0 && SKIP_PLAYER_BOARD_PREP) {
-        goBack("deal");
+        goBack(isSolo() ? "roster" : "order");
         return;
       }
       if (index === 0) {
