@@ -9260,3 +9260,39 @@ html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
   .box-piece__art, .box-figure { height: 1.8rem; } .box-pc { height: 1.8rem; } .box-pc--trophy { height: 1.5rem; } .box-pc--board { height: 1.6rem; }
   .box-figure img { height: 1.6rem; } .box-school__arrow { display: none; }
 }
+
+/* „Do pudełka”: pełna szerokość, większe elementy, drewniane klocki jak na ekranie gracza */
+.box-tiles { grid-template-columns: repeat(var(--box-cols, 2), minmax(0, 1fr)) !important; }
+.box-tile__pieces--spare { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+.box-fan--attr { width: 5.6rem; } .box-fan--attr img { left: calc(var(--i) * 0.95rem); }
+.box-cube, .box-hex { --g: repeating-linear-gradient(100deg, rgba(0,0,0,.07) 0 1.5px, rgba(255,255,255,.05) 1.5px 3.5px); }
+.box-cube { background: var(--g), linear-gradient(150deg, color-mix(in srgb, var(--c) 62%, #fff) 0%, var(--c) 42%, color-mix(in srgb, var(--c) 58%, #000) 100%); box-shadow: inset 1px 1.5px 1px rgba(255,255,255,.4), inset -1.5px -2px 2px rgba(0,0,0,.45), 0 0 0 .6px rgba(0,0,0,.55), 2px 3px 3px rgba(0,0,0,.5); }
+.box-hex { position: relative; background: color-mix(in srgb, var(--c) 45%, #000); }
+.box-hex::after { content: ""; position: absolute; inset: 6% 6% 10% 6%; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: var(--g), linear-gradient(150deg, color-mix(in srgb, var(--c) 62%, #fff), var(--c) 50%, color-mix(in srgb, var(--c) 70%, #000)); }
+@media (min-width: 1400px) and (min-height: 700px) {
+  .box-piece__art { height: 5.6rem; } .box-pc { max-height: 5.4rem; } .box-pc--board { max-height: 4.6rem; }
+  .box-figure { width: 3.8rem; height: 5.4rem; } .box-figure img { height: 4.9rem; } .box-figure i { height: 1.2rem; }
+  .box-stack { width: 3.4rem; height: 5.4rem; } .box-stack img { height: 4.6rem; }
+  .box-fan { width: 4.9rem; height: 5.4rem; } .box-fan img { height: 4.5rem; left: calc(var(--i) * 0.7rem); }
+  .box-cubes { width: 4.2rem; } .box-cube { width: 1.25rem; height: 1.25rem; } .box-hex { width: 3.3rem; height: 2.9rem; }
+  .box-tile__pieces { grid-template-columns: repeat(4, 1fr); }
+  .box-logo { width: 4.2rem; height: 4.2rem; }
+}
+@media (min-width: 1400px) and (min-height: 700px) {
+  .box-tile__pieces { grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+  .box-tiles[style*="--box-cols:1"] .box-tile__pieces { grid-template-columns: repeat(7, 1fr); }
+  .box-piece__art { height: 4.6rem; } .box-pc { max-height: 4.4rem; } .box-pc--board { max-height: 3.4rem; } .box-pc--rep { max-height: 3rem; }
+  .box-figure { width: 3.2rem; height: 4.5rem; } .box-figure img { height: 4rem; } .box-figure i { height: 1rem; }
+  .box-stack { width: 3rem; height: 4.5rem; } .box-stack img { height: 3.8rem; }
+  .box-fan { width: 4rem; height: 4.5rem; } .box-fan img { height: 3.6rem; left: calc(var(--i) * 0.55rem); }
+  .box-fan--attr { width: 4.6rem; } .box-fan--attr img { left: calc(var(--i) * 0.8rem); }
+  .box-cubes { width: 3.4rem; } .box-cube { width: 1rem; height: 1rem; } .box-hex { width: 2.7rem; height: 2.4rem; }
+  .box-logo { width: 3.4rem; height: 3.4rem; }
+  .box-tile { padding: 0.5rem 0.7rem 0.6rem; gap: 0.3rem; }
+  .box-tile__pieces--spare { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+}
+@media (min-width: 1400px) and (min-height: 700px) {
+  .box-tile--spare .box-piece__art { height: 3.4rem; } .box-tile--spare .box-fan { height: 3.4rem; } .box-tile--spare .box-fan img { height: 2.9rem; }
+  .box-tile--spare .box-logo--sm { width: 2.2rem; height: 2.2rem; }
+  .box-tiles { gap: 0.45rem; margin-bottom: 0.3rem; padding-bottom: 0.4rem !important; }
+}

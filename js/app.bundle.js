@@ -1183,12 +1183,7 @@
         id: "box",
         title: "Do pude\u0142ka",
         body: (() => {
-          const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-          const trophies = prepTile(
-            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-            "4 karty trofe\xF3w atrybut\xF3w: dobierz 1 i po\u0142\xF3\u017C odkryt\u0105 obok planszy, pozosta\u0142e 3 \u2014 do pude\u0142ka"
-          );
-          return `${boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1)}<ul class="prep-tiles">${trophies}</ul>`;
+          return boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1, 3);
         })()
       },
       {
@@ -1270,20 +1265,12 @@
       (id) => !roster.some((r) => (r.schoolId || "") === id)
     );
     const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-    const backTiles = [
-      ...n <= 3 ? [
-        prepTile(
-          ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => imgc(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-          "4 z 8 kart trofe\xF3w atrybut\xF3w (tyle, ile gracie z 2\u20133 osobami) \u2014 do pude\u0142ka"
-        )
-      ] : []
-    ].join("");
+    const backTiles = [].join("");
     steps.push({
       id: "cleanup",
       title: "Do pude\u0142ka",
       body: `
-      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n)}
-      <ul class="prep-tiles">${backTiles}</ul>
+      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n, n <= 3 ? 4 : 0)}
       <details class="prep-more"><summary>Cel gry</summary>
         <p><strong>Cel:</strong> 4 reputacji. Trofea: potw\xF3r / walka z wied\u017Aminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie ko\u0144czy</em> gry \u2014 wygrywa tylko trofeum z walki.</p>
       </details>
@@ -1330,7 +1317,7 @@
   }
   var BOX_SCHOOL_BG = { wilk: "#5b5b5b", gryf: "#d19a2a", niedzwiedz: "#b8362d", kot: "#2f4a8a", zmija: "#4f8a49" };
   var BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Nied\u017Awied\u017A", kot: "Kot", zmija: "\u017Bmija" };
-  function boxSchoolsHtml(playedIds, playerCount) {
+  function boxSchoolsHtml(playedIds, playerCount, attr = null) {
     const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
     const played = all.filter((id) => playedIds.includes(id));
     const unused = all.filter((id) => !playedIds.includes(id));
@@ -1355,11 +1342,15 @@
     </li>`;
     };
     const left = Math.max(0, 4 - Math.max(0, playerCount - 1));
-    const spare = left ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zosta\u0142y trofea graj\u0105cych szk\xF3\u0142</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span><span class="box-tile__pieces">${played.map((id) => piece(`<span class="box-spare">${logo2(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`)).join("")}</span></li>` : "";
-    return `<ul class="box-tiles">${unused.map(tile).join("")}${spare}</ul>`;
-  }
-  function prepTile(imgHtml, caption, { wide = false } = {}) {
-    return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
+    const attrCards = attr ? piece(
+      `<span class="box-fan box-fan--attr">${["alchemia", "atak", "obrona", "zdolnosc"].map((k, i) => `<img src="./img/trophy-cards/${k}.jpg" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`,
+      attr,
+      "Karty trofe\xF3w atrybut\xF3w"
+    ) : "";
+    const spareSchools = left ? played.map((id) => piece(`<span class="box-spare">${logo2(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`)).join("") : "";
+    const spare = spareSchools || attrCards ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zostaj\u0105 jeszcze trofea</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span><span class="box-tile__pieces box-tile__pieces--spare">${spareSchools}${attrCards}</span></li>` : "";
+    const cols = Math.max(1, Math.min(3, unused.length));
+    return `<ul class="box-tiles" style="--box-cols:${cols}">${unused.map(tile).join("")}${spare}</ul>`;
   }
   function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEntry) {
     const res = START_RESOURCES[playerCount][turnOrderIndex];
