@@ -2,7 +2,7 @@
  * Ostatni krok maty — figurka + krążek szkoły (figurka i żeton na mapę w przygotowaniu stołu).
  */
 
-import { pawnBaseStandalone } from "./pawn-base.js";
+import { pawnBaseStandalone, schoolFigureSrc } from "./pawn-base.js";
 import { SCHOOL_COLOR } from "./player-console.js";
 import { SCHOOLS } from "./sources.js";
 import {
@@ -84,7 +84,7 @@ export function playerBoardFigureMainHtml({
         <div class="pb-figure-col pb-figure-col--pick">
           <p class="pb-figure-col__label">Figurka</p>
           <div class="pb-figure-pick-frame">
-            ${prepImg(WITCHER_FIGURE_SRC, WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
+            ${prepImg(schoolFigureSrc(schoolId), WITCHER_FIGURE_SRC, "pb-figure-pick-img")}
           </div>
         </div>
         <div class="pb-figure-col pb-figure-col--stand">

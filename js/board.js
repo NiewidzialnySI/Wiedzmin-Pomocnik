@@ -724,9 +724,9 @@ export function mapSvgHtml(
                 const dx = (idx - (here.length - 1) / 2) * 5.2;
                 const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
                 /* figurka na ciemnym cokole z pierścieniem w kolorze szkoły; numer gracza w monecie z przodu */
-                return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.45},${loc.y + 7.2}) scale(1.3)">
+                return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.9},${Math.min(loc.y + 10.2, 79.6)}) scale(1.5)">
             ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
-            <image href="${schoolFigureSrc(sid)}" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
+            <image href="${schoolFigureSrc(sid)}" x="-2.4" y="-5.6" width="4.8" height="5.75" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"/>
           </g>`;
               })
               .join("");
@@ -834,7 +834,7 @@ function schoolRepFill(schoolId) {
  * Domyślnie: kolor ostatniego, kto zdobył poziom; hover: animacja pozostałych na poziomie.
  */
 export function reputationTrackSvg(roster = [], board = null, { useTokenArt = false } = {}) {
-  const cy0 = 80.6; /* 0 — dół */
+  const cy0 = 79.6; /* 0 — dół */
   const edgePad = 85 - cy0; /* ten sam odstęp od lewej co od dołu */
   const cx = edgePad;
   const gap = 5.05;
