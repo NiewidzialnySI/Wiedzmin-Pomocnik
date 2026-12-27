@@ -732,4 +732,43 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
   .th-split--map .th-loc-card .map-loc-popup-meta { margin: 0; }
   .th-split--map .th-loc-card .map-loc-popup-action > :not(.map-loc-popup-hint) { display: none; }
   .turn-hud:has(.th-split--map) .th-actions .btn { min-height: 1.9rem; padding-block: .1rem; }
+
+/* ===== Okno „Po wejściu na pole” — czytelne ikony (prawdziwe znaki na pergaminowych tabliczkach, bez filtrów) ===== */
+.fm-card .fm-stats { gap: .4rem; }
+.fm-card .fm-stat { gap: .45rem; padding: .22rem .75rem .22rem .25rem; font-size: 1.15rem; }
+.fm-card .fm-stat b { font-size: 1.3rem; line-height: 1; }
+.fm-stat__ico { flex: none; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: 50%; background: #e9dfc6; border: 1px solid var(--brass); color: #3b2a1a; }
+.fm-stat__ico i { font-size: .8rem; font-weight: 700; color: #3b2a1a; }
+.fm-card .fm-stat img, .fm-card .fm-ico img, .fm-card .fm-sign img { filter: none; }
+.fm-stat__ico .ico, .fm-stat__ico img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+.fm-stat__ico .ico svg, .fm-ico .ico svg { stroke-width: 1.8; }
+.fm-stat__ico img.fm-coin { width: 100%; height: 100%; border-radius: 50%; }
+.fm-card .fm-ico { width: 3.2rem; height: 3.2rem; background: #e9dfc6; border: 2px solid var(--brass); color: #3b2a1a; }
+.fm-card .fm-ico .ico, .fm-card .fm-ico img { width: 2.1rem; height: 2.1rem; color: #3b2a1a; object-fit: contain; }
+.fm-card .fm-ico img.fm-coin { width: 100%; height: 100%; border-radius: 50%; }
+.fm-sign__tab { flex: none; display: grid; place-items: center; padding: .25rem .6rem; border-radius: 10px; background: #e9dfc6; border: 1px solid var(--brass); }
+.fm-sign__tab .ico, .fm-sign__tab img { width: auto; height: 2.4rem; max-width: 7rem; object-fit: contain; }
+@media (max-height: 520px) {
+  .fm-card .fm-stat__ico { width: 1.7rem; height: 1.7rem; }
+  .fm-card .fm-stat__ico .ico, .fm-card .fm-stat__ico img { width: 1.25rem; height: 1.25rem; }
+  .fm-card .fm-stat { padding: .12rem .5rem .12rem .15rem; }
+  .fm-card .fm-ico { width: 2.4rem; height: 2.4rem; }
+  .fm-card .fm-ico .ico, .fm-card .fm-ico img { width: 1.6rem; height: 1.6rem; }
+  .fm-sign__tab .ico, .fm-sign__tab img { height: 1.9rem; }
+}
+.field-modal-card.fm-card { width: min(100%, 40rem); overflow: auto; }
+.fm-card .fm-stats { flex-wrap: nowrap; gap: .3rem; }
+.fm-card .fm-stat { padding: .2rem .6rem .2rem .2rem; font-size: 1rem; gap: .35rem; }
+.fm-card .fm-stat b { font-size: 1.15rem; }
+.fm-stat__ico .ico svg, .fm-ico .ico svg { width: 100%; height: 100%; }
+.fm-stat__ico .ico-elixir, .fm-ico .ico-elixir { color: #2f5a1f; }
+.fm-stat__ico .ico-trophy, .fm-ico .ico-trophy { color: #6b4a14; }
+.fm-card .fm-row.is-disabled { opacity: 1; cursor: not-allowed; }
+.fm-card .fm-row.is-disabled .fm-txt, .fm-card .fm-row.is-disabled .fm-tick { opacity: .55; }
+.fm-card .fm-row.is-disabled .fm-ico { opacity: .85; filter: grayscale(.4); }
+.fm-card .fm-level .fm-row .fm-ico .ico { width: 2.1rem; height: 2.1rem; }
+@media (max-height: 520px) {
+  .field-modal { padding: .3rem; }
+  .field-modal-card.fm-card { max-height: 98vh; padding: .6rem .8rem; gap: .4rem; }
+  .fm-card .fm-stat b { font-size: 1rem; }
 }
