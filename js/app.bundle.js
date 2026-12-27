@@ -2309,7 +2309,7 @@
   }
   function mapSvgOpen({ setupFill = false, uid = "m" } = {}) {
     return `
-        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="${setupFill ? -17 : -13} ${setupFill ? -16 : -12.5} ${MAP_FLAG.viewW + (setupFill ? 17 : 13)} ${setupFill ? typeof window !== "undefined" && window.innerWidth <= 760 ? 124.5 : 117.5 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
+        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="${setupFill ? -17 : -13} ${setupFill ? -16 : -12.5} ${MAP_FLAG.viewW + (setupFill ? 17 : 13)} ${setupFill ? typeof window !== "undefined" && window.innerWidth <= 760 ? 124.5 : 110 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
   }
   function mapSvgClose() {
     return `
@@ -2692,7 +2692,7 @@
     const mapGap = 0.2;
     const rightPad = 0.35;
     const fightX = woodX - fightW - rightPad - 7;
-    const fightY = yTop - fightH - mapGap;
+    const fightY = yTop - fightH - mapGap - 1.4;
     const r = 3.15;
     const img = r * 2;
     const tokenGap = 7.05;
@@ -11510,8 +11510,8 @@
       const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
       if (fightCard && fightSlot) {
         const sr = fightSlot.getBoundingClientRect();
-        const w = Math.max(28, sr.width);
-        const h = Math.max(40, sr.height);
+        const w = Math.max(10, sr.width);
+        const h = Math.max(14, sr.height);
         fightCard.style.setProperty("--w", `${w}px`);
         fightCard.style.setProperty("--h", `${h}px`);
         fightCard.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);

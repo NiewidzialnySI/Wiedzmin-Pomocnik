@@ -122,13 +122,24 @@
   .sh-pick-btn { padding: .15rem 0; font-size: 0; }
   .sh-pick-btn img { height: 1.6rem; }
   .sh-start { font-size: .75rem; padding: .15rem .4rem; }
-  .sh-order-item { padding: .3rem .3rem; width: 22vw; }
-  .sh-order .sh-order-item .order-medal { width: 3rem; height: 3rem; }
-  .sh-order .sh-order-item .order-name { font-size: .95rem; }
-  .sh-order-item .order-res__lbl, .sh-order-item .order-school, .sh-order-pos { display: none; }
-  .sh-order-item .action-card-img { height: 2.4rem; }
-  .sh-order-item .order-res img { max-height: 1.8rem; }
-  .sh-order .sh-order-item .order-name { font-size: .85rem; }
+  /* „Kto pierwszy?”: jeden rząd kafli, medal + imię nad kartami i monetami (czytelnie, bez zoom) */
+  .sh-order { flex-wrap: nowrap; gap: .35rem; }
+  .sh-order-item { flex: 1 1 0; width: auto; min-width: 0; max-width: 17rem; padding: .35rem .4rem; }
+  .sh-order .sh-order-item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .4rem; row-gap: .25rem; align-items: center; justify-items: start; }
+  .sh-order .sh-order-item .order-medal { grid-column: 1; grid-row: 1; width: 12.5dvh; height: 12.5dvh; }
+  .sh-order .sh-order-item .order-name { grid-column: 2; grid-row: 1; font-size: min(.95rem, 4dvh); line-height: 1.1; white-space: nowrap; overflow: visible; text-overflow: clip; letter-spacing: 0; }
+  .sh-order .sh-order-item .order-school { display: block; grid-column: 2; grid-row: 1; align-self: end; font-size: .65rem; display: none; }
+  .sh-order-item .order-res__lbl, .sh-order-pos { display: none; }
+  .sh-order .sh-order-item .order-res { zoom: 1; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: center; gap: .15rem; width: 100%; padding: 0; margin: 0; }
+  .sh-order .order-res__pile { width: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  .sh-order .action-cards--fan { --card-h: 15dvh !important; --card-w: calc(var(--card-h) * 1.64) !important; min-height: 0 !important; width: 100%; }
+  .sh-order .action-cards--fan .action-card-img { height: var(--card-h) !important; width: var(--card-w) !important; }
+  .sh-order[data-count="4"] .action-cards--fan, .sh-order[data-count="5"] .action-cards--fan { --card-h: 12.5dvh !important; }
+  .sh-order[data-count="4"] .order-name, .sh-order[data-count="5"] .order-name { font-size: min(.8rem, 3.5dvh) !important; }
+  .sh-order[data-count="4"] .order-medal, .sh-order[data-count="5"] .order-medal { width: 11dvh !important; height: 11dvh !important; }
+  .sh-order .gold-coins { flex-wrap: nowrap; justify-content: center; max-width: 100%; padding: 0; }
+  .sh-order .gold-coins--stack .gold-coin-img { width: 7.5dvh !important; margin-left: -2.6dvh; }
+  .sh-order .gold-coins--stack .gold-coin-img:first-child { margin-left: 0; }
   .monsters-panel .monster-terrain-ico svg { width: 1.6rem; height: 1.6rem; }
 }
 
@@ -179,7 +190,8 @@
   .app:has(.setup-screen--prep, .setup-screen--monsters) .topbar .brand-row { gap: .2rem; }
   .setup-screen--prep .setup-head h1 { white-space: nowrap; }
   .setup-screen--prep .flow-actions .btn, .setup-screen--monsters .flow-actions .btn { min-height: 1.9rem; padding: .1rem 1rem; font-size: .9rem; width: auto; }
-  .app:has(.setup-screen) .topbar .wp-door { height: 1.3rem; }
+  .app:has(.setup-screen) .topbar .wp-door { height: 1.3rem; width: 1.05rem; }
+  .app:has(.setup-screen) .topbar .wp-door-btn { margin: 0 .25rem 0 0; padding: 0 .1rem; width: auto; min-width: 1.25rem; flex: 0 0 auto; }
   .app:has(.setup-screen) .footer-note { display: none; }
   .setup-screen--prep .setup-head { padding: .15rem 0 0; gap: 0; }
   .setup-screen--prep .setup-head h1, .setup-screen--prep.setup-screen--coach-flow .setup-head h1 { font-size: 1.15rem; }
@@ -190,3 +202,15 @@
 .setup-screen .setup-monsters-grid .setup-board-preview, .setup-screen .setup-map-embed { background: transparent; border-color: transparent; }
 .setup-screen .setup-board-preview, .setup-screen .setup-board-preview.table-static, .setup-screen .setup-map-embed .setup-board-preview { background: transparent !important; box-shadow: none !important; }
 .setup-screen .map-stage, .setup-screen .map-stage--setup-fill { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+
+/* Telefon poziomo: „Potwory na start” — plansza jak największa, podpowiedź w pasku u góry */
+@media (orientation: landscape) and (max-height: 520px) {
+  .setup-screen--monsters .setup-monsters-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 17.5rem); gap: .4rem; }
+  .setup-screen--monsters .setup-map-embed { display: flex; flex-direction: column; min-height: 0; }
+  .setup-screen--monsters .setup-map-embed h3 { display: none; }
+  .setup-screen--monsters .setup-map-embed .lead { position: absolute; top: 3px; left: 38%; right: 24%; margin: 0; font-size: min(.68rem, 3.3dvh); line-height: 1.15; z-index: 3; }
+  .setup-screen--monsters .setup-map-embed .setup-board-preview { flex: 1 1 0; min-height: 0; }
+  html[data-ui-scale="lg"] .setup-screen--monsters .setup-map-embed .lead { display: none; }
+  .setup-screen--map-pawns .setup-map-pawns-layout { grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) !important; gap: .3rem; }
+  .setup-screen--map-pawns .map-pawns-prep-caption { justify-self: stretch; width: 100%; margin: 0; }
+}
