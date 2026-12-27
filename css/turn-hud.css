@@ -325,3 +325,10 @@
 @media (max-height: 520px) { .th-aftergrid .tile-art svg, .th-aftergrid .tile-art img { height: 2.4rem; width: 2.4rem; } .th-go__main .tile-art svg { height: 2rem; width: 2rem; } }
 .th-aftergrid .tile-art, .th-go__main .tile-art { position: static; transform: none; inset: auto; }
 .th-go__main { gap: .3rem; padding: .4rem; }
+.th-aftergrid .tile-art, .th-go__main .tile-art { flex: none; width: auto; }
+@media (max-height: 520px) { .th-aftergrid .tile { gap: .1rem; padding: .25rem; } .th-aftergrid .tile-art svg, .th-aftergrid .tile-art img { height: 1.8rem; width: 1.8rem; } .th-go__main .tile-art svg { height: 1.5rem; width: 1.5rem; } }
+.th-aftergrid { flex: none; }
+.th-aftergrid .tile, .th-go__main { min-height: 11rem; justify-content: center; }
+.th-go__main { flex: 1 1 auto; }
+.th-go { min-height: 11rem; }
+@media (max-height: 520px) { .th-aftergrid .tile, .th-go__main { min-height: 4.6rem; } .th-go { min-height: 4.6rem; } }
