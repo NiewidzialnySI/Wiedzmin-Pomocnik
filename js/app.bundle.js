@@ -1328,36 +1328,35 @@
   function schoolMedalSrc(id) {
     return `./img/schools/${id}.webp?v=11`;
   }
-  var BOX_SCHOOL_BG = { wilk: "#2b2b2b", gryf: "#c08a1c", niedzwiedz: "#b8362d", kot: "#1f2b4d", zmija: "#3f6d3a" };
+  var BOX_SCHOOL_BG = { wilk: "#5b5b5b", gryf: "#d19a2a", niedzwiedz: "#b8362d", kot: "#2f4a8a", zmija: "#4f8a49" };
   var BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Nied\u017Awied\u017A", kot: "Kot", zmija: "\u017Bmija" };
   function boxSchoolsHtml(playedIds, playerCount) {
     const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
     const played = all.filter((id) => playedIds.includes(id));
     const unused = all.filter((id) => !playedIds.includes(id));
-    const trophyBack = (id) => `<img class="box-pc box-pc--trophy" src="./img/trophies/school/${id}-back.png" alt="" decoding="async" onerror="this.onerror=null;this.src='./img/cards/trophy-back.webp'" />`;
-    const piece = (inner, count, label) => `<span class="box-piece" title="${label}"><span class="box-piece__art">${inner}</span><b class="box-piece__n">\xD7${count}</b></span>`;
-    const row = (id, { full }) => {
+    const back = (id) => `./img/trophy-cards/back-${id}.webp`;
+    const logo2 = (id, cls = "") => `<img class="box-logo ${cls}" src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" />`;
+    const piece = (art, count, label) => `<span class="box-piece" title="${label}"><span class="box-piece__art">${art}</span><b class="box-piece__n">\xD7${count}</b></span>`;
+    const trophyFan = (id, k) => `<span class="box-fan">${Array.from({ length: k }, (_, i) => `<img src="${back(id)}" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+    const cardStack = `<span class="box-stack">${[0, 1, 2, 3, 4].map((i) => `<img src="./img/cards/action/common-back.png" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+    const tile = (id) => {
       const bg = BOX_SCHOOL_BG[id];
-      const leftover = full ? 4 : Math.max(0, 4 - Math.max(0, playerCount - 1));
-      if (!leftover && !full) return "";
-      const trophies = piece(Array.from({ length: Math.min(leftover, 4) }, () => trophyBack(id)).join(""), leftover, "Trofea szko\u0142y");
-      const parts = full ? [
-        piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka"),
-        piece(
-          `<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`,
-          1,
-          "Figurka na podstawce"
-        ),
-        piece(actionCardsHtml(3, { height: 34 }), 10, "Startowe karty akcji"),
-        trophies,
-        piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "\u017Beton reputacji"),
-        piece(`<span class="box-dot" style="background:${bg}"></span>`, 5, "Znaczniki"),
-        piece(`<span class="box-shield" style="background:${bg}"></span>`, 1, "Znacznik tarczy")
-      ] : [trophies];
-      return `<li class="box-school${full ? "" : " box-school--partial"}"><span class="box-school__logo"><img src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" /><small>${BOX_SCHOOL_NAME[id]}</small></span><span class="box-school__pieces">${parts.join("")}</span><span class="box-school__arrow" aria-hidden="true">\u{1F4E6}</span></li>`;
+      return `<li class="box-tile">
+      <span class="box-tile__head">${logo2(id)}<strong>${BOX_SCHOOL_NAME[id]}</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span>
+      <span class="box-tile__pieces">
+        ${piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka")}
+        ${piece(`<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
+        ${piece(cardStack, 10, "Startowe karty akcji")}
+        ${piece(trophyFan(id, 4), 4, "Trofea szko\u0142y")}
+        ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "\u017Beton reputacji")}
+        ${piece(`<span class="box-cubes">${[0, 1, 2, 3, 4].map(() => `<i class="box-cube" style="--c:${bg}"></i>`).join("")}</span>`, 5, "Znaczniki")}
+        ${piece(`<i class="box-hex" style="--c:${bg}"></i>`, 1, "Znacznik tarczy")}
+      </span>
+    </li>`;
     };
-    const rows = [...unused.map((id) => row(id, { full: true })), ...played.map((id) => row(id, { full: false }))].filter(Boolean).join("");
-    return `<p class="prep-lead">Do pude\u0142ka:</p><ul class="box-schools">${rows}</ul>`;
+    const left = Math.max(0, 4 - Math.max(0, playerCount - 1));
+    const spare = left ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zosta\u0142y trofea graj\u0105cych szk\xF3\u0142</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span><span class="box-tile__pieces">${played.map((id) => piece(`<span class="box-spare">${logo2(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`)).join("")}</span></li>` : "";
+    return `<ul class="box-tiles">${unused.map(tile).join("")}${spare}</ul>`;
   }
   function prepTile(imgHtml, caption, { wide = false } = {}) {
     return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
@@ -9795,10 +9794,11 @@
       const leftSpace = board.left - pr.left - gap - pad;
       const useLeft = rightSpace < 340 && leftSpace > rightSpace;
       const room = useLeft ? leftSpace : rightSpace;
-      const tileW = Math.max(148, Math.min(room, 420));
+      const remPx0 = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
+      const tileW = Math.max(148, Math.min(room, 24 * remPx0));
       const left = useLeft ? pad + Math.max(0, room - tileW) : boardRightInPreview + gap;
       const top = mapTopRef.top - pr.top;
-      tile.classList.toggle("is-narrow", tileW < 340);
+      tile.classList.toggle("is-narrow", tileW < 14 * remPx0);
       tile.style.width = `${tileW}px`;
       tile.style.left = `${left}px`;
       tile.style.top = `${top}px`;
@@ -9814,7 +9814,8 @@
       if (pr.width < 8 || tr.width < 2) return null;
       const tx = tr.left + tr.width / 2 - pr.left;
       const ty = tr.top + tr.height / 2 - pr.top;
-      const bubbleW = phase === 10 ? Math.min(pr.width * 0.28, 300) : Math.min(pr.width * 0.52, 352);
+      const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
+      const bubbleW = phase === 10 ? Math.min(pr.width * 0.3, 15 * remPx) : Math.min(pr.width * 0.5, 22 * remPx);
       const cornerPhases = phase === 3 || phase === 4 || phase === 5 || phase === 6 || phase === 7 || phase === 8 || phase === 9 || phase === 10;
       let bx;
       let by;
@@ -9844,6 +9845,10 @@
       else bubble.style.width = "";
       bubble.style.left = `${bx}px`;
       bubble.style.top = `${by}px`;
+      {
+        const bh = bubble.getBoundingClientRect().height;
+        if (by + bh > pr.height - 6) bubble.style.top = `${Math.max(4, pr.height - bh - 6)}px`;
+      }
       const br = bubble.getBoundingClientRect();
       const x1 = phase === 10 ? br.left - pr.left : phase === 9 ? br.left + br.width * 0.35 - pr.left : phase === 8 ? br.left + br.width * 0.28 - pr.left : phase === 6 || phase === 7 ? br.left + br.width * 0.5 - pr.left : phase === 5 ? br.left + br.width * 0.35 - pr.left : phase === 4 ? br.left + br.width * 0.55 - pr.left : phase === 3 ? br.left + br.width * 0.2 - pr.left : br.left + br.width / 2 - pr.left;
       const y1 = phase === 10 ? br.top + br.height * 0.42 - pr.top : phase === 6 || phase === 7 || phase === 8 || phase === 9 ? br.top - pr.top : br.top + br.height - pr.top;

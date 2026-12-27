@@ -326,42 +326,43 @@ function schoolMedalSrc(id) {
 }
 
 
-const BOX_SCHOOL_BG = { wilk: "#2b2b2b", gryf: "#c08a1c", niedzwiedz: "#b8362d", kot: "#1f2b4d", zmija: "#3f6d3a" };
+const BOX_SCHOOL_BG = { wilk: "#5b5b5b", gryf: "#d19a2a", niedzwiedz: "#b8362d", kot: "#2f4a8a", zmija: "#4f8a49" };
 const BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Niedźwiedź", kot: "Kot", zmija: "Żmija" };
 
-/** „Do pudełka”: jeden rząd na szkołę, której nikt nie gra (cały zestaw) + dla grających szkół — nadmiarowe trofea. */
+/** „Do pudełka”: duży kafelek na każdą szkołę, której nikt nie gra; grające szkoły — jeden mały kafelek z nadmiarowymi trofeami. */
 function boxSchoolsHtml(playedIds, playerCount) {
   const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
   const played = all.filter((id) => playedIds.includes(id));
   const unused = all.filter((id) => !playedIds.includes(id));
-  const trophyBack = (id) =>
-    `<img class="box-pc box-pc--trophy" src="./img/trophies/school/${id}-back.png" alt="" decoding="async" onerror="this.onerror=null;this.src='./img/cards/trophy-back.webp'" />`;
-  const piece = (inner, count, label) =>
-    `<span class="box-piece" title="${label}"><span class="box-piece__art">${inner}</span><b class="box-piece__n">×${count}</b></span>`;
-  const row = (id, { full }) => {
+  const back = (id) => `./img/trophy-cards/back-${id}.webp`;
+  const logo = (id, cls = "") => `<img class="box-logo ${cls}" src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" />`;
+  const piece = (art, count, label) =>
+    `<span class="box-piece" title="${label}"><span class="box-piece__art">${art}</span><b class="box-piece__n">×${count}</b></span>`;
+  const trophyFan = (id, k) =>
+    `<span class="box-fan">${Array.from({ length: k }, (_, i) => `<img src="${back(id)}" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+  const cardStack = `<span class="box-stack">${[0, 1, 2, 3, 4].map((i) => `<img src="./img/cards/action/common-back.png" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+  const tile = (id) => {
     const bg = BOX_SCHOOL_BG[id];
-    const leftover = full ? 4 : Math.max(0, 4 - Math.max(0, playerCount - 1));
-    if (!leftover && !full) return "";
-    const trophies = piece(Array.from({ length: Math.min(leftover, 4) }, () => trophyBack(id)).join(""), leftover, "Trofea szkoły");
-    const parts = full
-      ? [
-          piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka"),
-          piece(
-            `<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`,
-            1,
-            "Figurka na podstawce"
-          ),
-          piece(actionCardsHtml(3, { height: 34 }), 10, "Startowe karty akcji"),
-          trophies,
-          piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "Żeton reputacji"),
-          piece(`<span class="box-dot" style="background:${bg}"></span>`, 5, "Znaczniki"),
-          piece(`<span class="box-shield" style="background:${bg}"></span>`, 1, "Znacznik tarczy"),
-        ]
-      : [trophies];
-    return `<li class="box-school${full ? "" : " box-school--partial"}"><span class="box-school__logo"><img src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" /><small>${BOX_SCHOOL_NAME[id]}</small></span><span class="box-school__pieces">${parts.join("")}</span><span class="box-school__arrow" aria-hidden="true">📦</span></li>`;
+    return `<li class="box-tile">
+      <span class="box-tile__head">${logo(id)}<strong>${BOX_SCHOOL_NAME[id]}</strong><span class="box-tile__arrow" aria-hidden="true">→ 📦</span></span>
+      <span class="box-tile__pieces">
+        ${piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka")}
+        ${piece(`<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
+        ${piece(cardStack, 10, "Startowe karty akcji")}
+        ${piece(trophyFan(id, 4), 4, "Trofea szkoły")}
+        ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "Żeton reputacji")}
+        ${piece(`<span class="box-cubes">${[0, 1, 2, 3, 4].map(() => `<i class="box-cube" style="--c:${bg}"></i>`).join("")}</span>`, 5, "Znaczniki")}
+        ${piece(`<i class="box-hex" style="--c:${bg}"></i>`, 1, "Znacznik tarczy")}
+      </span>
+    </li>`;
   };
-  const rows = [...unused.map((id) => row(id, { full: true })), ...played.map((id) => row(id, { full: false }))].filter(Boolean).join("");
-  return `<p class="prep-lead">Do pudełka:</p><ul class="box-schools">${rows}</ul>`;
+  const left = Math.max(0, 4 - Math.max(0, playerCount - 1));
+  const spare = left
+    ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zostały trofea grających szkół</strong><span class="box-tile__arrow" aria-hidden="true">→ 📦</span></span><span class="box-tile__pieces">${played
+        .map((id) => piece(`<span class="box-spare">${logo(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`))
+        .join("")}</span></li>`
+    : "";
+  return `<ul class="box-tiles">${unused.map(tile).join("")}${spare}</ul>`;
 }
 
 function prepTile(imgHtml, caption, { wide = false } = {}) {
