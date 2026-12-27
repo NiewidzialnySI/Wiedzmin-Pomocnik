@@ -46,7 +46,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/player-board.js` | 143 | Planszetka gracza w turze: klocki na prawdziwym skanie stoją tam, gdzie wskazują wartości, |
 | `js/player-console.js` | 236 | Ekran „Układa: Gracz N” — stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33): |
 | `js/player-state.js` | 517 |  |
-| `js/quests.js` | 281 |  |
+| `js/quests.js` | 287 |  |
 | `js/school-action-deck-prep.js` | 103 |  |
 | `js/school-trophy-prep.js` | 65 |  |
 | `js/screen-transition.js` | 104 |  |
