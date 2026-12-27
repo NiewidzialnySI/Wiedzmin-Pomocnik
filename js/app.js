@@ -986,7 +986,6 @@ function paintOrderItem(el, player) {
   if (medal && medal.dataset.schoolId !== sid) {
     medal.dataset.schoolId = sid;
     medal.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
-    medal.setAttribute("draggable", "true");
     const img = medal.querySelector("img");
     if (img) {
       img.className = `school-art school-art--${sid}`;
@@ -1115,7 +1114,7 @@ function renderOrder() {
               return `
               <li class="order-item sh-order-item" data-idx="${i}">
                 <span class="sh-order-pos">${i === 0 ? "Pierwszy" : i + 1}</span>
-                <span class="order-medal sh-big-medal" data-school-id="${sid}" draggable="true" title="Przeciągnij, by zmienić kolejność">
+                <span class="order-medal sh-big-medal" data-school-id="${sid}" title="Przeciągnij albo dotknij tarczy, potem miejsca docelowego">
                   <img data-school-id="${sid}" src="${schoolArtSrc(sid)}" alt="" decoding="async" draggable="false" />
                 </span>
                 <strong class="order-name">${escapeHtml(p.name)}</strong>
@@ -1134,53 +1133,70 @@ function renderOrder() {
   `);
 
   const list = appEl.querySelector("#order-list");
-  let dragFrom = null;
-
-  list.querySelectorAll(".order-medal").forEach((medal) => {
-    medal.addEventListener("dragstart", (e) => {
-      const item = medal.closest(".order-item");
-      if (!item) return;
-      dragFrom = Number(item.dataset.idx);
-      item.classList.add("dragging");
-      try {
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", String(dragFrom));
-      } catch (_) {
-        /* ignore */
+  // Przeciąganie na wskaźnikach (mysz + dotyk) oraz „dotknij tarczę, potem miejsce”.
+  let selected = null;
+  const clearMarks = () => list.querySelectorAll(".order-item").forEach((el) => el.classList.remove("is-drop-target", "dragging", "is-selected"));
+  const moveTo = (from, to) => {
+    if (from === null || from === to) return;
+    const next = [...state.roster];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    selected = null;
+    applyOrderRoster(list, next);
+  };
+  const itemAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".order-item");
+  list.addEventListener("pointerdown", (e) => {
+    const medal = e.target.closest?.(".order-medal");
+    if (!medal) return;
+    const fromItem = medal.closest(".order-item");
+    const from = Number(fromItem.dataset.idx);
+    const sx = e.clientX, sy = e.clientY;
+    let ghost = null, moving = false;
+    try { medal.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+    const onMove = (ev) => {
+      if (!moving && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+        moving = true;
+        fromItem.classList.add("dragging");
+        ghost = medal.cloneNode(true);
+        ghost.style.cssText = "position:fixed;z-index:9999;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);width:" + medal.offsetWidth + "px";
+        document.body.appendChild(ghost);
       }
-    });
-    medal.addEventListener("dragend", () => {
-      const item = medal.closest(".order-item");
-      item?.classList.remove("dragging");
-      list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
-        el.classList.remove("is-drop-target");
-      });
-      dragFrom = null;
-    });
+      if (!moving) return;
+      ev.preventDefault();
+      ghost.style.left = ev.clientX + "px";
+      ghost.style.top = ev.clientY + "px";
+      const over = itemAt(ev.clientX, ev.clientY);
+      list.querySelectorAll(".order-item.is-drop-target").forEach((el) => { if (el !== over) el.classList.remove("is-drop-target"); });
+      if (over && over !== fromItem) over.classList.add("is-drop-target");
+    };
+    const end = (ev, cancelled) => {
+      medal.removeEventListener("pointermove", onMove);
+      medal.removeEventListener("pointerup", onUp);
+      medal.removeEventListener("pointercancel", onCancel);
+      ghost?.remove();
+      const over = !cancelled && moving ? itemAt(ev.clientX, ev.clientY) : null;
+      clearMarks();
+      if (moving) {
+        if (over) moveTo(from, Number(over.dataset.idx));
+        return;
+      }
+      if (cancelled) return;
+      // zwykłe dotknięcie: zaznacz tarczę, drugie dotknięcie innej przenosi tam
+      if (selected === null) { selected = from; fromItem.classList.add("is-selected"); }
+      else if (selected === from) selected = null;
+      else moveTo(selected, from);
+    };
+    const onUp = (ev) => end(ev, false);
+    const onCancel = (ev) => end(ev, true);
+    medal.addEventListener("pointermove", onMove);
+    medal.addEventListener("pointerup", onUp);
+    medal.addEventListener("pointercancel", onCancel);
   });
-
-  list.querySelectorAll(".order-item").forEach((item) => {
-    item.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      if (dragFrom === null) return;
-      const to = Number(item.dataset.idx);
-      list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
-        if (el !== item) el.classList.remove("is-drop-target");
-      });
-      if (to !== dragFrom) item.classList.add("is-drop-target");
-    });
-    item.addEventListener("dragleave", () => item.classList.remove("is-drop-target"));
-    item.addEventListener("drop", (e) => {
-      e.preventDefault();
-      item.classList.remove("is-drop-target");
-      const to = Number(item.dataset.idx);
-      if (dragFrom === null || dragFrom === to) return;
-      const next = [...state.roster];
-      const [moved] = next.splice(dragFrom, 1);
-      next.splice(to, 0, moved);
-      applyOrderRoster(list, next);
-      dragFrom = null;
-    });
+  // dotknięcie karty gracza (poza tarczą), gdy jakaś tarcza jest zaznaczona = przenieś tam
+  list.addEventListener("click", (e) => {
+    if (selected === null || e.target.closest(".order-medal")) return;
+    const item = e.target.closest(".order-item");
+    if (item) moveTo(selected, Number(item.dataset.idx));
   });
 
   appEl.querySelector("#order-dice")?.addEventListener("click", () => {
