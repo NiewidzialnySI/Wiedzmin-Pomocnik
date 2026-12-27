@@ -2717,7 +2717,7 @@
     const fightX = woodX - fightW - rightPad - 7;
     const fightY = yTop - fightH - mapGap - 1.4;
     const r = 3.15;
-    const img = r * 2;
+    const img2 = r * 2;
     const tokenGap = 7.05;
     const tokenRight = fightX - 0.85 - r;
     const terrains = [
@@ -2730,7 +2730,7 @@
     }));
     const cy = yTop - r - mapGap;
     const layers = 6;
-    const step = img * 0.09;
+    const step = img2 * 0.09;
     const tokens = terrains.map(
       (t, i) => `
       <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="\u017Betony obszar\xF3w \u2014 ${t.label}">
@@ -2738,7 +2738,7 @@
         ${Array.from({ length: layers }, (_, k) => {
         const y = cy - k * step;
         const top = k === layers - 1;
-        return `<g class="map-loc-token-layer${top ? " is-top" : ""}" style="--k:${k}"><circle class="map-loc-token-well" cx="${t.x}" cy="${y}" r="${r}" fill="none"/><image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${y - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/></g>`;
+        return `<g class="map-loc-token-layer${top ? " is-top" : ""}" style="--k:${k}"><circle class="map-loc-token-well" cx="${t.x}" cy="${y}" r="${r}" fill="none"/><image href="./img/terrain/${t.file}.png" x="${t.x - img2 / 2}" y="${y - img2 / 2}" width="${img2}" height="${img2}" preserveAspectRatio="xMidYMid meet"/></g>`;
       }).join("")}
       </g>`
     ).join("");
@@ -4570,8 +4570,8 @@
       });
       const hintStrong = card.querySelector(".school-start-hint strong");
       if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "\u2014";
-      const img = card.querySelector("[data-medal] img");
-      if (img) img.src = schoolArtSrc(schoolId);
+      const img2 = card.querySelector("[data-medal] img");
+      if (img2) img2.src = schoolArtSrc(schoolId);
     }
     function assignSchool(player, schoolId) {
       const prevId = player.schoolId;
@@ -4773,14 +4773,14 @@
       const imgs = Array.from({ length: shown }, (_, i) => `<img src="${src}" alt="" style="--i:${i};--n:${shown}" />`).join("");
       return `<span class="xq-art xq-art--${cls}" data-n="${n}">${imgs}${n > max ? `<b class="xq-more">\xD7${n}</b>` : ""}</span>`;
     };
-    const ART = {
+    const ART2 = {
       cards: (n) => stackArt("cards", n, "./img/cards/action/common-back.png", 8, "cards"),
       gold: (n) => stackArt("gold", n, "./img/gold/coin-gold.png", 10, "gold"),
       elixirs: (n) => stackArt("elixirs", n, "./img/cards/elixir-back.webp", 4, "elixir")
     };
     const row = (field, label, val, name) => `
     <div class="xq-res xq-res--${field}" title="${label}">
-      ${ART[field](val)}
+      ${ART2[field](val)}
       <div class="xq-res__ctl">
         <button type="button" class="xq-pm" data-adj="${field}" data-delta="-1" aria-label="mniej: ${label}">\u2212</button>
         <strong class="xq-res__n">${val}</strong>
@@ -5671,30 +5671,47 @@
       trophies: Array.isArray(p.trophies) ? p.trophies.length : p.trophies || 0
     };
   }
-  function tile(icon, label, a, b) {
-    return `<li class="p3s-tile"><span class="p3s-ico">${icon}</span><span class="p3s-lab">${label}</span><span class="p3s-ch"><i>${a}</i><em>\u2192</em><b>${b}</b></span></li>`;
+  var ROMAN_LV = ["", "I", "II", "III", "IV", "V"];
+  var ART = "./img/actions/";
+  var REP_TOKENS = ["wilk", "gryf", "niedzwiedz", "kot", "zmija"];
+  function tile(icon, label, a, b, cls = "", fmt = (n) => n) {
+    const d = typeof a === "number" && typeof b === "number" ? b - a : 0;
+    const delta = d ? `<small class="p3s-d ${d > 0 ? "is-up" : "is-down"}">${d > 0 ? "+" : "\u2212"}${Math.abs(d)}</small>` : "";
+    return `<li class="p3s-tile ${cls}"><span class="p3s-ico">${icon}</span><span class="p3s-txt"><span class="p3s-lab">${label}</span><span class="p3s-ch"><i>${fmt(a)}</i><em>\u2192</em><b>${fmt(b)}</b>${delta}</span></span></li>`;
+  }
+  var img = (src) => `<img src="${src}" alt="" />`;
+  function figureHtml(schoolId) {
+    const col = SCHOOL_COLOR[schoolId] || "#b8923e";
+    return `<svg class="p3s-fig" viewBox="-3.7 -6.9 7.4 9.7" aria-hidden="true" focusable="false">${pawnBaseSvg(col, 3)}${pawnFigureSvg(schoolId, 3)}</svg>`;
   }
   function renderTurnSummary(ctx2) {
     const { p, solo, state: state5, schoolById: schoolById5, escapeHtml: escapeHtml7, turnShell: turnShell3, addTurnButtons: addTurnButtons3, setTurn: setTurn3, nextPlayer: nextPlayer3, ICO: ICO2 } = ctx2;
     const start = p.turnStart || snapshotPlayer(p);
     const now = snapshotPlayer(p);
     const tiles = [];
-    const ic = (name, fallback) => ICO2 && ICO2[name] ? ICO2[name]() : fallback;
-    if (now.gold !== start.gold) tiles.push(tile(`<img src="./img/gold/coin-gold.png" alt="" />`, "Z\u0142oto", start.gold, now.gold));
-    if (now.cards !== start.cards) tiles.push(tile(`<img src="${CARD}common-back.png" alt="" />`, "Karty", start.cards, now.cards));
-    if (now.elixirs !== start.elixirs) tiles.push(tile(ic("elixir", "\u2697"), "Eliksiry", start.elixirs, now.elixirs));
-    if (now.reputation !== start.reputation) tiles.push(tile(ic("reputation", "\u2605"), "Reputacja", start.reputation, now.reputation));
-    for (const k of Object.keys(now.attrs)) {
-      if (now.attrs[k] !== (start.attrs[k] ?? now.attrs[k])) tiles.push(tile(ic(k, "\u2726"), ATTR_LABEL[k] || k, start.attrs[k], now.attrs[k]));
+    const sid = p.schoolId;
+    if (now.gold !== start.gold) tiles.push(tile(img("./img/gold/coin-gold.png"), "Z\u0142oto", start.gold, now.gold));
+    if (now.cards !== start.cards) tiles.push(tile(img(`${CARD}common-back.png`), "Karty", start.cards, now.cards, "is-card"));
+    if (now.elixirs !== start.elixirs) tiles.push(tile(img("./img/cards/elixir-back.webp"), "Eliksiry", start.elixirs, now.elixirs, "is-card"));
+    if (now.reputation !== start.reputation) {
+      const rep = REP_TOKENS.includes(sid) ? img(`./img/tokens/reputation/${sid}.png`) : ICO2 && ICO2.reputation ? ICO2.reputation() : "\u2605";
+      tiles.push(tile(rep, "Reputacja", start.reputation, now.reputation));
     }
-    if (now.quests !== start.quests) tiles.push(tile(ic("quest", "\u{1F4DC}"), "Zadania", start.quests, now.quests));
-    const trailDiff = Object.keys(now.trails).filter((k) => now.trails[k] !== (start.trails[k] || 0)).length;
-    if (trailDiff) tiles.push(tile(ic("monster", "\u{1F463}"), "Tropy", Object.values(start.trails).reduce((a, b) => a + b, 0), Object.values(now.trails).reduce((a, b) => a + b, 0)));
-    if (now.trophies !== start.trophies) tiles.push(tile(ic("trophy", "\u{1F3C6}"), "Trofea", start.trophies, now.trophies));
+    for (const k of ["attack", "defense", "alchemy", "specialty"]) {
+      if (now.attrs[k] !== (start.attrs[k] ?? now.attrs[k])) tiles.push(tile(img(`${ART}attr-${k}.png`), ATTR_LABEL[k] || k, start.attrs[k], now.attrs[k], "is-art"));
+    }
+    if (now.attrs.level !== (start.attrs.level ?? now.attrs.level)) {
+      tiles.push(tile(`<span class="p3s-lvl">${ROMAN_LV[now.attrs.level] || now.attrs.level}</span>`, "Poziom", start.attrs.level, now.attrs.level, "", (n) => ROMAN_LV[n] || n));
+    }
+    if (now.quests !== start.quests) tiles.push(tile(img(`${ART}quest-mark.png`), "Zadania", start.quests, now.quests, "is-art"));
+    const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    if (sum(now.trails) !== sum(start.trails || {})) tiles.push(tile(ICO2 && ICO2.wild ? ICO2.wild() : "\u{1F463}", "Tropy", sum(start.trails || {}), sum(now.trails)));
+    if (now.trophies !== start.trophies) tiles.push(tile(img("./img/cards/trophy-back.webp"), "Trofea", start.trophies, now.trophies, "is-card"));
     const from = start.locationId ? locById(start.locationId) : null;
     const to = now.locationId ? locById(now.locationId) : null;
-    const route = to && from && from.id === to.id ? `<div class="p3s-route"><span class="is-end">Zosta\u0142e\u015B: ${escapeHtml7(to.name)}</span></div>` : to ? `<div class="p3s-route"><span>${from ? escapeHtml7(from.name) : "\u2014"}</span><i></i><span class="is-end">${escapeHtml7(to.name)}</span></div>` : "";
-    const school = schoolById5(p.schoolId);
+    const fig = figureHtml(sid);
+    const route = to && from && from.id !== to.id ? `<div class="p3s-route"><span class="p3s-chip">${escapeHtml7(from.name)}</span><i class="p3s-line"></i>${fig}<span class="p3s-chip is-end">${escapeHtml7(to.name)}</span></div>` : to ? `<div class="p3s-route">${fig}<span class="p3s-chip is-end">Zosta\u0142e\u015B: ${escapeHtml7(to.name)}</span></div>` : "";
+    const school = schoolById5(sid);
     const nextIdx = (state5.activeIndex + 1) % state5.players;
     const nxt = state5.roster[nextIdx];
     const turnNo = state5.turnNumber || 1;
@@ -5702,12 +5719,12 @@
     turnShell3(
       "Podsumowanie tury",
       `<div class="p3s">
-      <header class="p3s-who"><img src="${medal2(p.schoolId)}" alt="" /><span><strong>${escapeHtml7(p.name)}</strong><small>${school.name}${solo ? ` \xB7 tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
-      <div class="p3s-mid">
-        ${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic si\u0119 nie zmieni\u0142o.</p>`}
+      <header class="p3s-who"><img src="${medal2(sid)}" alt="" /><span class="p3s-name"><strong>${escapeHtml7(p.name)}</strong><small>${school.name}${solo ? ` \xB7 tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
+      <div class="p3s-mid">${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic si\u0119 nie zmieni\u0142o.</p>`}</div>
+      <footer class="p3s-foot">
         ${route}
-      </div>
-      ${solo ? "" : `<div class="p3s-next">${nxt ? `<img src="${medal2(nxt.schoolId)}" alt="" />` : ""}<span>Nast\u0119pny gracz<strong>${nxt ? escapeHtml7(nxt.name) : ""}</strong></span></div>`}
+        ${solo ? "" : `<div class="p3s-next">${nxt ? `<img src="${medal2(nxt.schoolId)}" alt="" />` : ""}<span>Nast\u0119pny gracz<strong>${nxt ? escapeHtml7(nxt.name) : ""}</strong></span></div>`}
+      </footer>
     </div>`
     );
     addTurnButtons3([
@@ -7533,19 +7550,19 @@
     }
     const v = ACTION_DECK_ASSET_V;
     const fb = guideActionDeckFallbackSrc();
-    root2.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img, i) => {
+    root2.querySelectorAll("#pb-action-shuffle .pb-prep-card__img").forEach((img2, i) => {
       const src = pool[i % pool.length];
-      img.src = `${src}?v=${v}`;
-      img.setAttribute("data-fallback", `${fb}?v=${v}`);
+      img2.src = `${src}?v=${v}`;
+      img2.setAttribute("data-fallback", `${fb}?v=${v}`);
     });
   }
   function bindPrepCardImages(root2) {
-    root2.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img) => {
-      img.addEventListener(
+    root2.querySelectorAll(".pb-prep-card__img, .pb-trophy-card__img").forEach((img2) => {
+      img2.addEventListener(
         "error",
         () => {
-          const fb = img.getAttribute("data-fallback");
-          if (fb && img.src !== fb) img.src = fb;
+          const fb = img2.getAttribute("data-fallback");
+          if (fb && img2.src !== fb) img2.src = fb;
         },
         { once: true }
       );
@@ -7558,9 +7575,9 @@
     const zone = root2.querySelector(".player-board-action-deck-zone");
     if (!stack || !shuffle || !wrap) return () => {
     };
-    const img = stack.querySelector(".player-board-scan__img");
+    const img2 = stack.querySelector(".player-board-scan__img");
     const sync = () => {
-      const boardRect = (img || stack).getBoundingClientRect();
+      const boardRect = (img2 || stack).getBoundingClientRect();
       const boardW = boardRect.width;
       const boardH = boardRect.height;
       if (boardH < 40 || boardW < 40) return;
@@ -7598,9 +7615,9 @@
     };
     const ro = new ResizeObserver(() => sync());
     ro.observe(stack);
-    if (img) {
-      ro.observe(img);
-      if (!img.complete) img.addEventListener("load", sync, { once: true });
+    if (img2) {
+      ro.observe(img2);
+      if (!img2.complete) img2.addEventListener("load", sync, { once: true });
     }
     sync();
     requestAnimationFrame(sync);
@@ -7735,12 +7752,12 @@
     return { sr, deckX, deckY, edgeY, slotLeft, slotW };
   }
   function bindTrophyCardImages(root2) {
-    root2.querySelectorAll(".pb-trophy-card__img").forEach((img) => {
-      img.addEventListener(
+    root2.querySelectorAll(".pb-trophy-card__img").forEach((img2) => {
+      img2.addEventListener(
         "error",
         () => {
-          const fb = img.getAttribute("data-fallback");
-          if (fb && img.src !== fb) img.src = fb;
+          const fb = img2.getAttribute("data-fallback");
+          if (fb && img2.src !== fb) img2.src = fb;
         },
         { once: true }
       );
@@ -7903,13 +7920,13 @@
     </div>`;
   }
   function bindPlayerBoardFigureStep(root2) {
-    root2.querySelectorAll(".pb-figure-prep-img").forEach((img) => {
-      img.addEventListener(
+    root2.querySelectorAll(".pb-figure-prep-img").forEach((img2) => {
+      img2.addEventListener(
         "error",
         () => {
-          const fb = img.getAttribute("data-fallback");
+          const fb = img2.getAttribute("data-fallback");
           if (!fb) return;
-          if (img.src !== fb) img.src = fb;
+          if (img2.src !== fb) img2.src = fb;
         },
         { once: true }
       );
@@ -8353,9 +8370,9 @@
   }
   if (typeof Image !== "undefined") {
     Object.values(EXPLORE_DECK_ART).forEach((src) => {
-      const img = new Image();
-      img.src = `${src}?v=${EXPLORE_DECK_ASSET_V}`;
-      img.decode?.().catch(() => {
+      const img2 = new Image();
+      img2.src = `${src}?v=${EXPLORE_DECK_ASSET_V}`;
+      img2.decode?.().catch(() => {
       });
     });
   }
@@ -8548,12 +8565,12 @@
     <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij \u2715</button>
     <div class="wp-zoom__scroll"><img class="wp-zoom__img" alt="" /></div>
     <p class="wp-zoom__hint">Dotknij skan, by przybli\u017Cy\u0107 lub oddali\u0107</p>`;
-    const img = overlay2.querySelector("img");
-    img.src = src;
-    img.alt = alt || "";
-    img.addEventListener("click", (e) => {
+    const img2 = overlay2.querySelector("img");
+    img2.src = src;
+    img2.alt = alt || "";
+    img2.addEventListener("click", (e) => {
       e.stopPropagation();
-      img.classList.toggle("is-large");
+      img2.classList.toggle("is-large");
     });
     overlay2.addEventListener("click", close);
     document.body.appendChild(overlay2);
@@ -8570,23 +8587,23 @@
         openMap();
         return;
       }
-      const img = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
-      if (!img || img.closest(".wp-zoom")) return;
-      const src = img.currentSrc || img.src;
+      const img2 = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
+      if (!img2 || img2.closest(".wp-zoom")) return;
+      const src = img2.currentSrc || img2.src;
       if (!src) return;
-      open(src, img.alt);
+      open(src, img2.alt);
     });
   }
   function initCardArtFallback() {
     document.addEventListener(
       "error",
       (e) => {
-        const img = e.target;
-        if (!(img instanceof HTMLImageElement)) return;
-        const fb = img.getAttribute("data-art-fallback");
-        if (!fb || img.dataset.artFallbackUsed === "1") return;
-        img.dataset.artFallbackUsed = "1";
-        img.src = fb;
+        const img2 = e.target;
+        if (!(img2 instanceof HTMLImageElement)) return;
+        const fb = img2.getAttribute("data-art-fallback");
+        if (!fb || img2.dataset.artFallbackUsed === "1") return;
+        img2.dataset.artFallbackUsed = "1";
+        img2.src = fb;
       },
       true
     );
@@ -9383,12 +9400,12 @@
     const medal3 = el.querySelector(".order-medal");
     if (medal3 && medal3.dataset.schoolId !== sid) {
       medal3.dataset.schoolId = sid;
-      const img = medal3.querySelector("img");
-      if (img) {
-        img.draggable = false;
-        if (img.dataset.schoolId !== sid) {
-          img.dataset.schoolId = sid;
-          img.src = schoolArtSrc2(sid);
+      const img2 = medal3.querySelector("img");
+      if (img2) {
+        img2.draggable = false;
+        if (img2.dataset.schoolId !== sid) {
+          img2.dataset.schoolId = sid;
+          img2.src = schoolArtSrc2(sid);
         }
       }
     }
@@ -9657,10 +9674,10 @@
     if (el) el.textContent = String(cost);
     card?.setAttribute("data-pool-cost", String(cost));
     const deal = Number(card?.getAttribute("data-deal"));
-    const img = card?.querySelector(".setup-deal-card__face--action-front img");
-    if (img) {
+    const img2 = card?.querySelector(".setup-deal-card__face--action-front img");
+    if (img2) {
       const src = commonActionCardFaceSrc(cost, deal);
-      img.src = `${src}?v=${COMMON_ACTION_DECK_ASSET_V}`;
+      img2.src = `${src}?v=${COMMON_ACTION_DECK_ASSET_V}`;
     }
   }
   function mapBoardFaceBoundsEl(preview) {
