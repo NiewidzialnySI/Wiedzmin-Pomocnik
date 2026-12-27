@@ -3628,29 +3628,10 @@ h3 {
   display: block;
   width: var(--pb-plate);
   height: auto;
+  overflow: visible;
   max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.28));
-}
-
-.pb-figure-base-plate-img--wilk {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.32)) brightness(0.62) sepia(1) saturate(2.6) hue-rotate(352deg) contrast(1.08);
-}
-
-.pb-figure-base-plate-img--niedzwiedz {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.32)) brightness(0.58) sepia(1) saturate(5) hue-rotate(328deg) contrast(1.1);
-}
-
-.pb-figure-base-plate-img--gryf {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.32)) brightness(0.68) sepia(1) saturate(3.4) hue-rotate(2deg) contrast(1.06);
-}
-
-.pb-figure-base-plate-img--zmija {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.32)) brightness(0.6) sepia(0.85) saturate(3.2) hue-rotate(82deg) contrast(1.08);
-}
-
-.pb-figure-base-plate-img--kot {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.32)) brightness(0.65) sepia(0.75) saturate(3) hue-rotate(172deg) contrast(1.08);
 }
 
 .pb-figure-plate--token .pb-figure-plate__token {

@@ -5,6 +5,7 @@
  *  najpierw pojawiają się duże na środku i dopiero lecą pod planszetkę.
  *  Pozycje pól zmierzone na skanie każdej szkoły (1800 px szerokości). */
 import { LOCATIONS } from "./map-data.js";
+import { pawnBaseSvg } from "./pawn-base.js";
 import { BOARD } from "./board-geometry.js";
 
 const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
@@ -56,7 +57,7 @@ function areaCropHtml(sid) {
     [vx, vy, w, h],
     `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
      <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
-     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 0.55}" rx="${(W * 0.34).toFixed(2)}" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.65)" stroke-width=".22"/><ellipse cx="${x}" cy="${y + 0.3}" rx="${(W * 0.34).toFixed(2)}" ry="1.0" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
+     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
   );
 }
 
@@ -69,9 +70,8 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
     { id: "board", label: "Planszetka", hint: "Połóż planszetkę swojej szkoły poziomo przed sobą." },
     { id: "rep", label: "Reputacja", hint: "Na planszy głównej: żeton reputacji szkoły na najniższe pole toru (0), na dole po lewej." },
     { id: "fig", label: "Figurka", hint: "Figurkę z podstawką w kolorze szkoły postaw na obszarze swojej szkoły." },
-    { id: "cubes", label: "Znaczniki", hint: "5 sześcianików w kolorze szkoły: po 1 na najniższym polu (I) każdego atrybutu i poziomu wiedźmina." },
+    { id: "cubes", label: "Znaczniki", hint: "Znaczniki w kolorze szkoły: 5 sześcianików po 1 na najniższym polu (I) każdego atrybutu i poziomu, a drewnianą tarczę na „1” przy portrecie (jedno pole nad 0)." },
     ...(schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szkoły: ${schoolTrophies} (tylu masz przeciwników), zakryte, wsunięte pod górną krawędź planszetki.` }] : []),
-    { id: "shield", label: "Tarcza", hint: "Drewniany znacznik tarczy połóż na „1” przy portrecie (jedno pole nad 0)." },
     { id: "deck", label: "Talia", hint: `Potasuj 10 kart szkoły, ${cards} weź na rękę, resztę (${10 - cards}) połóż zakrytą po lewej planszetki.` },
     { id: "cards", label: "Złoto i ręka", hint: `Weź ${gold} złota (nad prawym rogiem planszetki) i ${cards} kart na rękę (wachlarz po prawej).` },
   ];
@@ -107,7 +107,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
             <img class="pc-board__img" src="./img/planszetki/${sid}.jpg" alt="Planszetka szkoły" decoding="async" />
             <div class="pc-board__pieces">
               <div class="pc-cubes" data-pc-piece="cubes">${cubes}</div>
-              <i class="pc-shield" data-pc-piece="shield" style="${at(g.shield)}"></i>
+              <i class="pc-shield" data-pc-piece="cubes" style="${at(g.shield)}"></i>
             </div>
           </div>
         </div>

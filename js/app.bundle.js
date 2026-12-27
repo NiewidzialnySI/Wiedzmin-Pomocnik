@@ -838,6 +838,38 @@
     return FATIGUE_ON_REP[rep] ?? 0;
   }
 
+  // js/pawn-base.js
+  function shade(hex, k) {
+    const n = parseInt(String(hex).replace("#", ""), 16);
+    const ch = (s) => {
+      const v = n >> s & 255;
+      const o = k < 0 ? v * (1 + k) : v + (255 - v) * k;
+      return Math.round(Math.max(0, Math.min(255, o)));
+    };
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  }
+  function pawnBaseSvg(color, rx = 3) {
+    const ry = rx * 0.38;
+    const t = rx * 0.2;
+    const side = shade(color, -0.45);
+    const rim = shade(color, 0.12);
+    const rimHi = shade(color, 0.5);
+    const well = shade(color, -0.22);
+    const sw = (rx * 0.04).toFixed(3);
+    return `<g class="pawn-base">
+    <ellipse cx="0" cy="${(t + ry * 0.2).toFixed(2)}" rx="${(rx * 1.08).toFixed(2)}" ry="${(ry * 1.1).toFixed(2)}" fill="rgba(0,0,0,.38)"/>
+    <path d="M${-rx} 0 V${t.toFixed(2)} A${rx} ${ry.toFixed(2)} 0 0 0 ${rx} ${t.toFixed(2)} V0 Z" fill="${side}"/>
+    <ellipse cx="0" cy="${t.toFixed(2)}" rx="${rx}" ry="${ry.toFixed(2)}" fill="${side}"/>
+    <path d="M${-rx} ${(t * 0.45).toFixed(2)} A${rx} ${ry.toFixed(2)} 0 0 0 ${rx} ${(t * 0.45).toFixed(2)}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="${sw}"/>
+    <ellipse cx="0" cy="0" rx="${rx}" ry="${ry.toFixed(2)}" fill="${rim}" stroke="${shade(color, -0.55)}" stroke-width="${sw}"/>
+    <ellipse cx="0" cy="${(rx * 0.01).toFixed(2)}" rx="${(rx * 0.78).toFixed(2)}" ry="${(ry * 0.78).toFixed(2)}" fill="${well}" stroke="${rimHi}" stroke-opacity=".55" stroke-width="${sw}"/>
+    <path d="M${(-rx * 0.86).toFixed(2)} ${(-ry * 0.2).toFixed(2)} A${(rx * 0.9).toFixed(2)} ${(ry * 0.85).toFixed(2)} 0 0 1 ${(rx * 0.1).toFixed(2)} ${(-ry * 0.93).toFixed(2)}" fill="none" stroke="${rimHi}" stroke-opacity=".7" stroke-width="${(rx * 0.05).toFixed(3)}" stroke-linecap="round"/>
+  </g>`;
+  }
+  function pawnBaseStandalone(color, cls = "") {
+    return `<svg class="pawn-base-svg ${cls}" viewBox="-3.4 -1.6 6.8 3.6" aria-hidden="true" focusable="false">${pawnBaseSvg(color, 3)}</svg>`;
+  }
+
   // js/board-geometry.js
   var BOARD = {
     wilk: { w: 1797, h: 761, slots: [[759, 587], [925, 588], [1093, 587], [1262, 586]], level: [655, 588], shield: [84, 588] },
@@ -903,7 +935,7 @@
       [vx, vy, w, h],
       `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
      <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc2(label)}</text></g>
-     <g class="pc-piece pc-piece--fig"><ellipse cx="${x}" cy="${y + 0.55}" rx="${(W * 0.34).toFixed(2)}" ry="1.05" fill="${col}" stroke="rgba(0,0,0,.65)" stroke-width=".22"/><ellipse cx="${x}" cy="${y + 0.3}" rx="${(W * 0.34).toFixed(2)}" ry="1.0" fill="${col}" class="pc-base-top"/><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
+     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="./img/pawns/witcher-figure.png" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
     );
   }
   function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
@@ -915,9 +947,8 @@
       { id: "board", label: "Planszetka", hint: "Po\u0142\xF3\u017C planszetk\u0119 swojej szko\u0142y poziomo przed sob\u0105." },
       { id: "rep", label: "Reputacja", hint: "Na planszy g\u0142\xF3wnej: \u017Ceton reputacji szko\u0142y na najni\u017Csze pole toru (0), na dole po lewej." },
       { id: "fig", label: "Figurka", hint: "Figurk\u0119 z podstawk\u0105 w kolorze szko\u0142y postaw na obszarze swojej szko\u0142y." },
-      { id: "cubes", label: "Znaczniki", hint: "5 sze\u015Bcianik\xF3w w kolorze szko\u0142y: po 1 na najni\u017Cszym polu (I) ka\u017Cdego atrybutu i poziomu wied\u017Amina." },
+      { id: "cubes", label: "Znaczniki", hint: "Znaczniki w kolorze szko\u0142y: 5 sze\u015Bcianik\xF3w po 1 na najni\u017Cszym polu (I) ka\u017Cdego atrybutu i poziomu, a drewnian\u0105 tarcz\u0119 na \u201E1\u201D przy portrecie (jedno pole nad 0)." },
       ...schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szko\u0142y: ${schoolTrophies} (tylu masz przeciwnik\xF3w), zakryte, wsuni\u0119te pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` }] : [],
-      { id: "shield", label: "Tarcza", hint: "Drewniany znacznik tarczy po\u0142\xF3\u017C na \u201E1\u201D przy portrecie (jedno pole nad 0)." },
       { id: "deck", label: "Talia", hint: `Potasuj 10 kart szko\u0142y, ${cards} we\u017A na r\u0119k\u0119, reszt\u0119 (${10 - cards}) po\u0142\xF3\u017C zakryt\u0105 po lewej planszetki.` },
       { id: "cards", label: "Z\u0142oto i r\u0119ka", hint: `We\u017A ${gold} z\u0142ota (nad prawym rogiem planszetki) i ${cards} kart na r\u0119k\u0119 (wachlarz po prawej).` }
     ];
@@ -953,7 +984,7 @@
             <img class="pc-board__img" src="./img/planszetki/${sid}.jpg" alt="Planszetka szko\u0142y" decoding="async" />
             <div class="pc-board__pieces">
               <div class="pc-cubes" data-pc-piece="cubes">${cubes}</div>
-              <i class="pc-shield" data-pc-piece="shield" style="${at(g.shield)}"></i>
+              <i class="pc-shield" data-pc-piece="cubes" style="${at(g.shield)}"></i>
             </div>
           </div>
         </div>
@@ -1670,7 +1701,6 @@
   var MAP_PREP_PAWN_ASSET_V = "3";
   var REP_TOKEN_FALLBACK = "./img/tokens/reputation/wilk.png";
   var WITCHER_FIGURE_SRC = "./img/pawns/witcher-figure.png";
-  var PAWN_BASE_RING_SRC = "./img/pawns/base-ring-gray.png";
   function schoolRepTokenSrc(schoolId) {
     const id = canonicalSchoolId(schoolId);
     return `./img/tokens/reputation/${id}.png`;
@@ -3541,10 +3571,9 @@
           const dx = (idx - (here2.length - 1) / 2) * 5.2;
           const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
           return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
-            <ellipse cx="0" cy="0.7" rx="3" ry="1.15" fill="rgba(20,16,10,0.45)"/>
-            <ellipse cx="0" cy="0" rx="2.8" ry="1.05" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.8)}
             <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
-            <text x="0" y="0.5" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
+            <text x="0" y="0.65" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
           </g>`;
         }).join("");
       })() : "";
@@ -7731,16 +7760,9 @@
     </div>`;
   }
   function basePlateHtml(school) {
-    const v = MAP_PREP_PAWN_ASSET_V;
     return `
     <li class="pb-figure-plate pb-figure-plate--base" data-school="${school.id}">
-      <img
-        class="pb-figure-prep-img pb-figure-base-plate-img pb-figure-base-plate-img--${school.id}"
-        src="${PAWN_BASE_RING_SRC}?v=${v}"
-        data-fallback="${PAWN_BASE_RING_SRC}?v=${v}"
-        alt=""
-        decoding="async"
-      />
+      ${pawnBaseStandalone(SCHOOL_COLOR[school.id] || "#888888", "pb-figure-base-plate-img")}
     </li>`;
   }
   function tokenPlateHtml(school, tokFb) {
