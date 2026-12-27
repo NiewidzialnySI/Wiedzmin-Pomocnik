@@ -1084,7 +1084,10 @@
     if (!cards.length || !stage || pc.dataset.view === "map") return;
     pc.querySelector(".pc-showcase")?.remove();
     const sr = stage.getBoundingClientRect();
-    cards.forEach((c) => c.style.animation = "none");
+    cards.forEach((c) => {
+      c.style.animation = "none";
+      c.style.translate = "0 0";
+    });
     const targets = cards.map((c) => c.getBoundingClientRect());
     const h = Math.min(sr.height * 0.62, 420);
     const w = h * (400 / 565);
@@ -1097,7 +1100,7 @@
     const clones = cards.map((c, i) => {
       const el = c.cloneNode(true);
       el.removeAttribute("style");
-      Object.assign(el.style, { position: "absolute", width: `${w}px`, left: `${(sr.width - total) / 2 + i * (w + gap)}px`, top: `${(sr.height - h) / 2}px`, opacity: 1, transform: "none", visibility: "visible", transition: "none" });
+      Object.assign(el.style, { position: "absolute", width: `${w}px`, left: `${(sr.width - total) / 2 + i * (w + gap)}px`, top: `${(sr.height - h) / 2}px`, opacity: 1, transform: "none", translate: "0 0", bottom: "auto", visibility: "visible", transition: "none" });
       layer.appendChild(el);
       return el;
     });
@@ -1119,6 +1122,7 @@
       a.onfinish = () => {
         cards[i].style.removeProperty("visibility");
         cards[i].style.removeProperty("animation");
+        cards[i].style.removeProperty("translate");
         el.remove();
         if (!layer.querySelector(".pc-trophy")) layer.remove();
       };
@@ -3678,11 +3682,10 @@
         const x = Math.min(95, Math.max(5, loc.x + dx));
         const y = Math.min(81.5, loc.y + 5.6);
         const me = i === activeIdx;
-        out.push(`<g class="map-pawn${me ? " map-pawn--me" : ""}" data-player="${i}" transform="translate(${x},${y}) scale(1.25)" pointer-events="none">
+        out.push(`<g class="map-pawn${me ? " map-pawn--me" : ""}" data-player="${i}" transform="translate(${x},${y}) scale(${me ? 1.45 : 1.25})" pointer-events="none">
         ${me ? `<ellipse cx="0" cy="0.3" rx="4.6" ry="2" fill="none" stroke="#f3d57a" stroke-width="0.5" class="map-pawn-glow"/>` : ""}
         ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
         ${pawnFigureSvg(sid, 2.7, 'style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"')}
-        ${me ? `<g transform="translate(0,-7.2)" class="map-pawn-you"><path d="M-2.6 -1.9 H2.6 L0 0.9 Z" fill="#f3d57a" stroke="#1a1408" stroke-width="0.25"/></g>` : ""}
       </g>`);
       });
     });
@@ -6612,6 +6615,9 @@
           }
         }
       ]);
+      const sideEl = appEl3.querySelector(".th-split--map .th-split__side");
+      const actEl = appEl3.querySelector("#turn-actions");
+      if (sideEl && actEl) sideEl.appendChild(actEl);
       return;
     }
     if (screen === "move-cost") {
