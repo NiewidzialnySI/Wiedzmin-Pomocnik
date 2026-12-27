@@ -23,6 +23,7 @@ import {
   playerBoardActionDeckMainHtml,
 } from "./player-board-action-deck.js";
 import { bindPlayerConsole } from "./player-console.js";
+import { snapshotPlayer } from "./views/phase3.js";
 import { bindSchoolTrophyStep, playerBoardTrophyMainHtml } from "./player-board-trophies.js";
 import {
   bindPlayerBoardFigureStep,
@@ -4144,6 +4145,7 @@ function setTurn(phase, screen, extra = {}) {
   if (extra.attrs) state.turn.attrs = extra.attrs;
   if (extra.tracking) state.turn.tracking = extra.tracking;
   const p = activePlayer();
+  if (p && phase !== "hub" && !p.turnStart) p.turnStart = snapshotPlayer(p);
   if (p) {
     if (phase === "I") p.nowDoing = "faza1";
     else if (
@@ -4166,7 +4168,7 @@ function setTurn(phase, screen, extra = {}) {
 
 function nextPlayer() {
   const finished = activePlayer();
-  if (finished) { delete finished.phase3Target; delete finished.pokerWithTurn; }
+  if (finished) { delete finished.turnStart; delete finished.phase3Target; delete finished.pokerWithTurn; }
   state.pokerLog = [];
   if (isSolo()) {
     state.activeIndex = 0;

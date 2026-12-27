@@ -4,6 +4,7 @@ import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locBy
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
 import { ICO, actionIconHtml } from "../icons.js";
+import { renderPhase3, renderTurnSummary } from "./phase3.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
 import { tileGridHtml, moreHtml } from "../tiles.js";
@@ -1112,76 +1113,19 @@ export function renderTurn() {
     return;
   }
 
-  if (screen === "phase3") {
-    const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
-    turnShell(
-      "Faza III — dobór i zakup",
-      `
-        <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art p3-scene">${p3SceneDiscard(p.schoolId)}</span><strong>Odrzuć do 3 kart</strong><span class="tile-cap">Więcej niż 3? Zostaw najwyżej 3. Możesz też odrzucić więcej.</span></li>
-          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art p3-scene">${p3SceneDraw(p.schoolId)}</span><strong>Dobierz do ${p.phase3Target || 3} na ręce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Z własnej talii. Pusta? Potasuj odrzucone.</span></li>
-          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art p3-scene">${p3SceneBuy()}</span><strong>Kup 1 kartę z puli</strong><span class="tile-cap">Płacisz kartami z ręki: koszt ± pole (+1 z lewej, −1 z prawej).</span></li>
-        </ol>
-        ${moreHtml("Zasady fazy III", phase3(solo))}
-        ${resourceAdjustHtml(p, { title: "Po doborze / kupnie — ustaw tracker" })}
-        <p class="tip">${escapeHtml(hint.note)}</p>
-        <div class="actions" style="margin:0.5rem 0">
-          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw rękę na ${p.phase3Target || 3} (po doborze i odrzuceniu)</button>
-        </div>
-      `
-    );
+  if (screen === "phase3" || screen === "phase3-draw" || screen === "phase3-buy") {
+    renderPhase3({ screen, p, solo, turnShell, addTurnButtons, setTurn, saveState, render, appEl });
+    return;
+  }
+
+  if (screen === "turn-fix") {
+    turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Popraw tracker" }));
     bindResourceAdjust(p);
-    const setHand = appEl.querySelector("#phase3-set-hand");
-    if (setHand) {
-      setHand.addEventListener("click", () => {
-        p.cards = p.phase3Target || 3;
-        saveState();
-        render();
-      });
-    }
-    addTurnButtons([
-      {
-        id: "summary",
-        label: "Podsumowanie tury",
-        primary: true,
-        onClick: () => setTurn("III", "turn-summary"),
-      },
-      {
-        id: "to-board",
-        label: "Stół — mapa / reputacja / karty",
-        onClick: () => go("board"),
-      },
-    ]);
+    addTurnButtons([{ id: "fix-done", label: "Gotowe", primary: true, onClick: () => setTurn("III", "turn-summary") }]);
     return;
   }
 
   if (screen === "turn-summary") {
-    const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
-    const next = state.roster[(state.activeIndex + 1) % state.players];
-    turnShell(
-      solo ? `Podsumowanie · tura ${state.turnNumber || 1}` : "Podsumowanie tury",
-      turnSummaryHtml(p, {
-        phase3Hint: hint,
-        schoolName: schoolById(p.schoolId).short,
-        turnNumber: state.turnNumber || 1,
-        isSolo: solo,
-      })
-    );
-    bindQuestForms(p);
-    addTurnButtons([
-      {
-        id: "next",
-        label: solo
-          ? `Koniec tury ${state.turnNumber || 1} → start tury ${(state.turnNumber || 1) + 1}`
-          : `Koniec tury → ${escapeHtml(next.name)}`,
-        primary: true,
-        onClick: () => nextPlayer(),
-      },
-      {
-        id: "back-p3",
-        label: "Wróć do fazy III",
-        onClick: () => setTurn("III", "phase3"),
-      },
-    ]);
+    renderTurnSummary({ p, solo, state, schoolById, escapeHtml, turnShell, addTurnButtons, setTurn, nextPlayer, ICO });
   }
 }
