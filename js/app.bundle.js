@@ -848,22 +848,37 @@
     };
     return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
   }
-  function pawnBaseSvg(color, rx = 3) {
-    const ry = rx * 0.38;
-    const t = rx * 0.2;
-    const side = shade(color, -0.45);
-    const rim = shade(color, 0.12);
-    const rimHi = shade(color, 0.5);
-    const well = shade(color, -0.22);
-    const sw = (rx * 0.04).toFixed(3);
+  var SCHOOL_FIGURES_READY = [];
+  function schoolFigureSrc(schoolId) {
+    return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
+  }
+  var uid = 0;
+  function pawnBaseSvg(color, rx = 3, label = "") {
+    const ry = rx * 0.4;
+    const t = rx * 0.26;
+    const f = (v) => Number(v).toFixed(2);
+    const id = `pbg${uid++}`;
+    const metalTop = "#4a4033";
+    const metalSide = "#1d1812";
+    const sw = (rx * 0.035).toFixed(3);
+    const enamel = shade(color, 0.05);
+    const enamelHi = shade(color, 0.55);
+    const enamelLo = shade(color, -0.4);
+    const badge = label ? `<g transform="translate(0 ${f(ry * 0.98 + t * 0.55)})">
+        <circle r="${f(rx * 0.34)}" fill="${shade(color, -0.25)}" stroke="#f6ecd0" stroke-width="${(rx * 0.06).toFixed(3)}"/>
+        <text y="${f(rx * 0.11)}" text-anchor="middle" style="font:700 ${f(rx * 0.4)}px var(--font-display),serif;fill:#fff;stroke:rgba(0,0,0,.6);stroke-width:${f(rx * 0.05)}px;paint-order:stroke">${label}</text>
+      </g>` : "";
     return `<g class="pawn-base">
-    <ellipse cx="0" cy="${(t + ry * 0.2).toFixed(2)}" rx="${(rx * 1.08).toFixed(2)}" ry="${(ry * 1.1).toFixed(2)}" fill="rgba(0,0,0,.38)"/>
-    <path d="M${-rx} 0 V${t.toFixed(2)} A${rx} ${ry.toFixed(2)} 0 0 0 ${rx} ${t.toFixed(2)} V0 Z" fill="${side}"/>
-    <ellipse cx="0" cy="${t.toFixed(2)}" rx="${rx}" ry="${ry.toFixed(2)}" fill="${side}"/>
-    <path d="M${-rx} ${(t * 0.45).toFixed(2)} A${rx} ${ry.toFixed(2)} 0 0 0 ${rx} ${(t * 0.45).toFixed(2)}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="${sw}"/>
-    <ellipse cx="0" cy="0" rx="${rx}" ry="${ry.toFixed(2)}" fill="${rim}" stroke="${shade(color, -0.55)}" stroke-width="${sw}"/>
-    <ellipse cx="0" cy="${(rx * 0.01).toFixed(2)}" rx="${(rx * 0.78).toFixed(2)}" ry="${(ry * 0.78).toFixed(2)}" fill="${well}" stroke="${rimHi}" stroke-opacity=".55" stroke-width="${sw}"/>
-    <path d="M${(-rx * 0.86).toFixed(2)} ${(-ry * 0.2).toFixed(2)} A${(rx * 0.9).toFixed(2)} ${(ry * 0.85).toFixed(2)} 0 0 1 ${(rx * 0.1).toFixed(2)} ${(-ry * 0.93).toFixed(2)}" fill="none" stroke="${rimHi}" stroke-opacity=".7" stroke-width="${(rx * 0.05).toFixed(3)}" stroke-linecap="round"/>
+    <defs><radialGradient id="${id}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="${shade(color, -0.1)}"/><stop offset="1" stop-color="#0d0b08"/></radialGradient></defs>
+    <ellipse cx="0" cy="${f(t + ry * 0.3)}" rx="${f(rx * 1.18)}" ry="${f(ry * 1.25)}" fill="rgba(0,0,0,.45)"/>
+    <path d="M${-rx} 0 V${f(t)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t)} V0 Z" fill="${metalSide}"/>
+    <path d="M${-rx} ${f(t * 0.5)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t * 0.5)}" fill="none" stroke="${enamelLo}" stroke-width="${f(t * 0.28)}"/>
+    <ellipse cx="0" cy="0" rx="${rx}" ry="${f(ry)}" fill="${metalTop}" stroke="#0d0b08" stroke-width="${sw}"/>
+    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamel}" stroke-width="${f(rx * 0.17)}"/>
+    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamelHi}" stroke-opacity=".45" stroke-width="${sw}" transform="translate(0 ${f(-rx * 0.05)})"/>
+    <ellipse cx="0" cy="${f(rx * 0.01)}" rx="${f(rx * 0.7)}" ry="${f(ry * 0.7)}" fill="url(#${id})" stroke="#0d0b08" stroke-width="${sw}"/>
+    <path d="M${f(-rx * 0.8)} ${f(-ry * 0.15)} A${f(rx * 0.82)} ${f(ry * 0.8)} 0 0 1 ${f(rx * 0.1)} ${f(-ry * 0.84)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${f(rx * 0.04)}" stroke-linecap="round"/>
+    ${badge}
   </g>`;
   }
   function pawnBaseStandalone(color, cls = "") {
@@ -2251,51 +2266,51 @@
   }
 
   // js/map/svg-defs.js
-  function mapSvgDefsHtml(uid) {
+  function mapSvgDefsHtml(uid2) {
     return `
           <defs>
-            <linearGradient id="${uid}-land" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="${uid2}-land" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#8e9b6c"/>
               <stop offset="35%" stop-color="#a39a6e"/>
               <stop offset="70%" stop-color="#8a9a68"/>
               <stop offset="100%" stop-color="#76895e"/>
             </linearGradient>
-            <linearGradient id="${uid}-sea" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="${uid2}-sea" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#3f5963"/>
               <stop offset="100%" stop-color="#5f7f88"/>
             </linearGradient>
-            <radialGradient id="${uid}-mist" cx="50%" cy="42%" r="62%">
+            <radialGradient id="${uid2}-mist" cx="50%" cy="42%" r="62%">
               <stop offset="0%" stop-color="rgba(255,248,230,0.28)"/>
               <stop offset="100%" stop-color="rgba(70,90,55,0.12)"/>
             </radialGradient>
-            <radialGradient id="${uid}-water" cx="12%" cy="18%" r="28%">
+            <radialGradient id="${uid2}-water" cx="12%" cy="18%" r="28%">
               <stop offset="0%" stop-color="rgba(70,120,150,0.28)"/>
               <stop offset="100%" stop-color="rgba(70,120,150,0)"/>
             </radialGradient>
-            <radialGradient id="${uid}-peak" cx="88%" cy="14%" r="24%">
+            <radialGradient id="${uid2}-peak" cx="88%" cy="14%" r="24%">
               <stop offset="0%" stop-color="rgba(210,215,220,0.35)"/>
               <stop offset="100%" stop-color="rgba(210,215,220,0)"/>
             </radialGradient>
-            <linearGradient id="${uid}-wood" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="${uid2}-wood" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#6b4a2e"/>
               <stop offset="35%" stop-color="#8a623c"/>
               <stop offset="70%" stop-color="#734f30"/>
               <stop offset="100%" stop-color="#5c3f28"/>
             </linearGradient>
-            <linearGradient id="${uid}-wood-shine" x1="0%" y1="0%" x2="0%" y2="100%">
+            <linearGradient id="${uid2}-wood-shine" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="rgba(255,230,190,0.14)"/>
               <stop offset="45%" stop-color="rgba(255,230,190,0)"/>
               <stop offset="100%" stop-color="rgba(30,18,8,0.18)"/>
             </linearGradient>
-            <filter id="${uid}-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <filter id="${uid2}-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
               <feTurbulence type="fractalNoise" baseFrequency="0.03 0.55" numOctaves="3" seed="7" result="n"/>
               <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.09  0 0 0 0 0.04  1.5 0 0 0 -0.55"/>
             </filter>
-            <filter id="${uid}-grain2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <filter id="${uid2}-grain2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
               <feTurbulence type="fractalNoise" baseFrequency="0.01 0.16" numOctaves="2" seed="21" result="n"/>
               <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.68  0 0 0 0 0.4  1.2 0 0 0 -0.55"/>
             </filter>
-            <clipPath id="${uid}-shell">
+            <clipPath id="${uid2}-shell">
               <path d="${boardShellPath()}"/>
             </clipPath>
           </defs>`;
@@ -2307,7 +2322,7 @@
       <div class="map-wrap${setupFill ? " map-wrap--setup-fill" : ""}" style="--map-rot:${rot}deg">
         <div class="map-layer map-layer--svg" data-map-layer="svg">`;
   }
-  function mapSvgOpen({ setupFill = false, uid = "m" } = {}) {
+  function mapSvgOpen({ setupFill = false, uid: uid2 = "m" } = {}) {
     return `
         <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="${setupFill ? -17 : -13} ${setupFill ? -16 : -12.5} ${MAP_FLAG.viewW + (setupFill ? 17 : 13)} ${setupFill ? typeof window !== "undefined" && window.innerWidth <= 760 ? 124.5 : 110 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
   }
@@ -2330,7 +2345,7 @@
   }
 
   // js/map/layers/wood-panel.js
-  function woodCardPanelSvg(uid = "m") {
+  function woodCardPanelSvg(uid2 = "m") {
     const { woodX: x, woodW: w, yTop: y } = woodCardLayout();
     const h = 83.8;
     const face = woodFacePath();
@@ -2346,12 +2361,12 @@
     ).join("");
     return `
     <g class="map-wood-panel" data-map-layer="wood" aria-label="St\xF3\u0142 na karty">
-      <path class="map-wood-face" d="${face}" fill="url(#${uid}-wood)"/>
-      <path d="${face}" fill="url(#${uid}-wood-shine)"/>
-      <clipPath id="${uid}-woodclip"><path d="${face}"/></clipPath>
-      <g clip-path="url(#${uid}-woodclip)" pointer-events="none">
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#${uid}-grain)" opacity="0.6"/>
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#${uid}-grain2)" opacity="0.35"/>
+      <path class="map-wood-face" d="${face}" fill="url(#${uid2}-wood)"/>
+      <path d="${face}" fill="url(#${uid2}-wood-shine)"/>
+      <clipPath id="${uid2}-woodclip"><path d="${face}"/></clipPath>
+      <g clip-path="url(#${uid2}-woodclip)" pointer-events="none">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#${uid2}-grain)" opacity="0.6"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#${uid2}-grain2)" opacity="0.35"/>
       </g>
       ${seams}
       ${grains}
@@ -3527,7 +3542,7 @@
     }).join("");
     const rot = board.rotation || 0;
     const labelUpright = -rot;
-    const uid = `m${Math.random().toString(36).slice(2, 9)}`;
+    const uid2 = `m${Math.random().toString(36).slice(2, 9)}`;
     const numBadges = LOCATIONS.map((loc) => {
       if (typeof loc.number !== "number") return "";
       return `<g class="map-num-badge" transform="translate(${loc.x + 2.15},${loc.y + 2.15})"><g class="map-num-badge-in">
@@ -3553,7 +3568,7 @@
       const labelH = 2.15;
       const labelX = -labelW / 2;
       const labelY = -labelH / 2;
-      const clipId = `${uid}-lbl-${loc.id}`;
+      const clipId = `${uid2}-lbl-${loc.id}`;
       const clipPad = 0.55;
       const isWild = loc.terrain === "wild" || loc.id === "behelt-nar";
       const flip = loc.x > 84;
@@ -3570,10 +3585,9 @@
           const sid = p.schoolId || "wilk";
           const dx = (idx - (here2.length - 1) / 2) * 5.2;
           const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
-          return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
-            ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.8)}
-            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
-            <text x="0" y="0.65" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
+          return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.45},${loc.y + 7.2}) scale(1.3)">
+            ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
+            <image href="${schoolFigureSrc(sid)}" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
           </g>`;
         }).join("");
       })() : "";
@@ -3611,9 +3625,9 @@
     return `
     ${mapStageOpen({ setupFill, hasPopup: Boolean(popupHtml) })}
       ${mapWrapOpen({ setupFill, rot })}
-      ${mapSvgOpen({ setupFill, uid })}
-          ${mapSvgDefsHtml(uid)}
-          <g class="map-board-united" clip-path="url(#${uid}-shell)">
+      ${mapSvgOpen({ setupFill, uid: uid2 })}
+          ${mapSvgDefsHtml(uid2)}
+          <g class="map-board-united" clip-path="url(#${uid2}-shell)">
             <g class="map-land" data-map-layer="land">
               <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="#2d4a2e"/>
               <image class="map-board-art" href="${mapArtHref()}" x="0" y="0" width="100" height="85" preserveAspectRatio="none" pointer-events="none"/>
@@ -3624,7 +3638,7 @@
               <g class="map-num-badges" pointer-events="none">${numBadges}</g>
               ${setupLite && !setupMapPawns ? "" : reputationTrackSvg(roster, board, { useTokenArt: setupMapPawns })}
             </g>
-            ${woodCardPanelSvg(uid)}
+            ${woodCardPanelSvg(uid2)}
             ${woodCardSlotsSvg()}
             ${roundFlagSvg(board)}
           </g>
