@@ -97,7 +97,7 @@ buildLedger:20, ledgerApply:34, ledgerUndo:49, bindLedger:67, handFaces:81, fanH
 ### js/zoom.js
 close:6, onKey:14, openMap:21, open:157, initScanZoom:181, initCardArtFallback:206, initCardHints:240
 
-## css/styles.css (9546 linii) — sekcje
+## css/styles.css (9563 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -204,6 +204,7 @@ close:6, onKey:14, openMap:21, open:157, initScanZoom:181, initCardArtFallback:2
 - 9441: przyciski główne wyśrodkowane, większe podsumowanie
 - 9459: ===== Stół: ciemny styl, duża mapa po lewej, stan gry po prawej =====
 - 9537: Powiększona mapa: okno dopasowane do ekranu, przybliżanie i przesuwanie
+- 9547: Stół na telefonie poziomo (niskie okno): mapa jak największa, panel obok jest zwarty
 
 ## Inne
 

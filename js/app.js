@@ -3680,8 +3680,8 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     const fightCard = dealRoot.querySelector(".setup-deal-card--fight");
     if (fightCard && fightSlot) {
       const sr = fightSlot.getBoundingClientRect();
-      const w = Math.max(28, sr.width);
-      const h = Math.max(40, sr.height);
+      const w = Math.max(10, sr.width);
+      const h = Math.max(14, sr.height);
       fightCard.style.setProperty("--w", `${w}px`);
       fightCard.style.setProperty("--h", `${h}px`);
       fightCard.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
