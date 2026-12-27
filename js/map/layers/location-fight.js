@@ -7,11 +7,11 @@ export function locationTokensAndFightDeckSvg() {
   const fightH = 10.6;
   const mapGap = 0.2;
   const rightPad = 0.35;
-  const fightX = woodX - fightW - rightPad;
+  const fightX = woodX - fightW - rightPad - 7;
   const fightY = yTop - fightH - mapGap;
 
   const r = 3.15;
-  const img = 4.5;
+  const img = r * 2;
   const tokenGap = 7.05;
   const tokenRight = fightX - 0.85 - r;
   const terrains = [
@@ -24,12 +24,19 @@ export function locationTokensAndFightDeckSvg() {
   }));
   const cy = yTop - r - mapGap;
 
+  /* Stos 6 żetonów dokładnie jeden nad drugim: z każdego wystaje cienka krawędź (~9% wysokości żetonu). */
+  const layers = 6;
+  const step = img * 0.09;
   const tokens = terrains
     .map(
-      (t) => `
-      <g class="map-loc-token-stack" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="Żetony obszarów — ${t.label}">
-        <circle class="map-loc-token-well" cx="${t.x}" cy="${cy}" r="${r}" fill="none"/>
-        <image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${cy - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/>
+      (t, i) => `
+      <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="Żetony obszarów — ${t.label}">
+        <ellipse class="map-loc-token-shadow" cx="${t.x}" cy="${cy + 0.55}" rx="${r}" ry="${r * 0.92}"/>
+        ${Array.from({ length: layers }, (_, k) => {
+          const y = cy - k * step;
+          const top = k === layers - 1;
+          return `<g class="map-loc-token-layer${top ? " is-top" : ""}" style="--k:${k}"><circle class="map-loc-token-well" cx="${t.x}" cy="${y}" r="${r}" fill="none"/><image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${y - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/></g>`;
+        }).join("")}
       </g>`
     )
     .join("");

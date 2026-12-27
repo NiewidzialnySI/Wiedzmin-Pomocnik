@@ -33,17 +33,17 @@ export function exploreDeckChooserHtml({ selected = null } = {}) {
           <button type="button" class="explore-card ${selected === "wilds" ? "active" : ""}" data-explore-deck="wilds" aria-label="Dzikie ostępy" aria-pressed="${
             selected === "wilds" ? "true" : "false"
           }">
-            <img src="./img/explore/wilds.png" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <img src="./img/explore/wilds.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Dzikie ostępy</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Dzikie ostępy</strong></span>
         </div>
         <div class="explore-card-slot">
           <button type="button" class="explore-card ${selected === "city" ? "active" : ""}" data-explore-deck="city" aria-label="Miasto" aria-pressed="${
             selected === "city" ? "true" : "false"
           }">
-            <img src="./img/explore/city.png" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <img src="./img/explore/city.webp" alt="" width="180" height="272" decoding="async" draggable="false" />
+            <span class="explore-card-label"><strong>Miasto</strong></span>
           </button>
-          <span class="explore-card-label"><strong>Miasto</strong></span>
         </div>
       </div>
     </div>
@@ -124,7 +124,7 @@ export function questAddFormHtml() {
   return `
     <div class="guide-box quest-add">
       <p class="step-kicker" style="margin:0">${ICO.quest()} Zadania (u góry)</p>
-      <p class="lead" style="margin:0.3rem 0 0">Tu zapisujesz zadania z kart (lokacja + nr Event) oraz dojście z żetonu tropienia. Po wejściu na pole helper przypomni o karcie zdarzenia.</p>
+      <p class="lead" style="margin:0.3rem 0 0">Tu zapisujesz zadania z kart (lokacja + nr Event) oraz dojście z żetonu tropienia. Po wejściu na pole poradnik przypomni o karcie zdarzenia.</p>
       <label>Tytuł / skrót z karty
         <input type="text" id="quest-title" maxlength="80" placeholder="np. Quest: Kaer Seren / trop" />
       </label>
@@ -193,7 +193,11 @@ export function questArrivalHtml(player, locId) {
                 : " — sprawdź kartę zadania (nr zdarzenia)."
             }
             ${q.note ? `<div class="note">${escapeHtml(q.note)}</div>` : ""}
-            <button type="button" class="btn btn-primary" data-quest-done="${escapeHtml(q.id)}">Rozwiązane — usuń zadanie</button>
+            ${
+              q.trackTerrain
+                ? `<button type="button" class="btn btn-primary" data-track-claim="${escapeHtml(q.id)}">Weź 1 złoto z żetonu i odwróć go w trop</button>`
+                : `<button type="button" class="btn btn-primary" data-quest-done="${escapeHtml(q.id)}">Rozwiązane — usuń zadanie</button>`
+            }
           </li>`
           )
           .join("")}
@@ -213,7 +217,7 @@ export function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, is
   const hint = phase3Hint || {};
   const turnLine =
     turnNumber != null
-      ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo ? " <span class=\"note\">(helper liczy automatycznie)</span>" : ""}</li>`
+      ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo ? " <span class=\"note\">(poradnik liczy automatycznie)</span>" : ""}</li>`
       : "";
   return `
     <div class="guide-box turn-summary">

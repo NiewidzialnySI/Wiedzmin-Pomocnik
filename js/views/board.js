@@ -3,77 +3,106 @@ import { START_RESOURCES } from "../content.js";
 import { defaultBoard, noteReputationClaim, mapSvgHtml, mapToolbarHtml, selectedLocPanel, playerTrackerHtml, movePromptHtml, fatigueForReputation, phase3DrawHint, neighborsOf, placeAtSchool, monstersPanelHtml } from "../board.js";
 import { neighborPickerHtml, applyMoveCost } from "../guide.js";
 import { ensureQuests } from "../quests.js";
+import { ICO } from "../icons.js";
+import { MONSTER_TERRAINS, monsterOccupyingTerrain } from "../board.js";
 
 // Zależności z app.js (ustawiane raz przez registerViewContext).
-let activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state;
+let tableOverlayHtml, bindTableOverlay, activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state;
 export function registerViewContext(ctx) {
-  ({ activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state } = ctx);
+  ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl, bindMonsterPanelControls, finishMoveTo, go, isSolo, render, saveState, schoolById, shell, state } = ctx);
+}
+
+const MON_ART = { I: "monster-barghest", II: "monster-bies", III: "monster-strzyga" };
+const medal = (id) => `./img/schools/${id}.webp?v=11`;
+
+function stolMonstersHtml(board) {
+  return `<div class="stol-mons">${MONSTER_TERRAINS.map((terrain) => {
+    const cur = monsterOccupyingTerrain(board, terrain);
+    const lv = cur?.level || "I";
+    const ico = ICO[terrain] ? ICO[terrain]() : "";
+    return cur
+      ? `<div class="stol-mon"><img class="stol-mon__art" src="./img/cards/${MON_ART[lv] || MON_ART.I}.webp" alt="" /><span class="stol-mon__ter">${ico}</span><b class="stol-mon__lv">${lv}</b><span class="stol-mon__txt"><strong>#${cur.loc.number}</strong> ${escapeHtmlLite(cur.loc.name)}</span></div>`
+      : `<div class="stol-mon is-empty"><span class="stol-mon__ter">${ico}</span><span class="stol-mon__txt">brak potwora</span></div>`;
+  }).join("")}</div>`;
+}
+const escapeHtmlLite = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function stolPlayersHtml(roster, activeIndex) {
+  return `<div class="stol-pls">${roster
+    .map((p, i) => {
+      const rep = p.reputation || 0;
+      const pips = [0, 1, 2, 3].map((n) => `<i class="${n < rep ? "is-on" : ""}"></i>`).join("");
+      return `<div class="stol-pl ${i === activeIndex ? "is-active" : ""}"><img class="stol-pl__logo" src="${medal(p.schoolId)}" alt="" /><span class="stol-pl__who"><strong>${escapeHtmlLite(p.name)}</strong><small>${i === activeIndex ? "teraz gra" : "czeka"}</small></span><span class="stol-pl__n" title="Złoto"><img src="./img/gold/coin-gold.png" alt="" />${p.gold ?? 0}</span><span class="stol-pl__n" title="Karty na ręce"><img src="./img/cards/action/common-back.png" alt="" />${p.cards ?? 0}</span><span class="stol-pl__n" title="Eliksiry">${ICO.elixir()}${p.elixirs ?? 0}</span><span class="stol-pl__rep" title="Reputacja ${rep}/4"><span class="stol-pips">${pips}</span><b>${rep}/4</b></span></div>`;
+    })
+    .join("")}</div>`;
 }
 
 export function renderBoard() {
   const board = state.board;
   shell(`
-    <section class="panel board-panel">
-      <p class="step-kicker">Przy stole · mapa i status</p>
-      <h1>Stół</h1>
-      <p class="lead">Schemat mapy do oznaczania potworów i wiedźminów (możesz obracać). Jak przesuniesz wiedźmina na sąsiada — wyskoczy wybór kosztu ruchu (1 karta / 2 karty / 1+złoto). Przyciski „co robi teraz” prowadzą za rękę (m.in. eksploracja wg znaków pola).</p>
-
-      <h2>Mapa (schemat)</h2>
-      ${mapToolbarHtml(board, state.roster)}
-      ${mapSvgHtml(board, state.roster, {
-        schoolById,
-        highlightFromId:
-          board.highlightFrom ||
-          board.movePrompt?.fromId ||
-          (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null),
-      })}
-      ${selectedLocPanel(board, state.roster)}
-      ${
-        (board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId
-          ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
-              player: activePlayer(),
-              monsters: board.monsters,
-            })
-          : ""
-      }
-      ${movePromptHtml(board, state.roster)}
-      ${
-        board.movePrompt
-          ? `<div class="actions" style="margin:0.5rem 0 1rem">
-              <button type="button" class="btn btn-secondary" id="dismiss-move-prompt">Anuluj ten ruch (cofnij pionek)</button>
-            </div>`
-          : ""
-      }
-
-      ${monstersPanelHtml(board)}
-
-      <h2>Gracze — reputacja i karty</h2>
-      <div class="tracker-list">
-        ${playerTrackerHtml(state.roster, {
-          schoolById,
-          isSolo: isSolo(),
-          activeIndex: state.activeIndex,
-          START_RESOURCES,
-          players: state.players,
-        })}
+    <section class="panel stol-hud">
+      <div class="stol-table">
+        <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
+          ${mapSvgHtml(board, state.roster, {
+            schoolById,
+            setupPreview: true,
+            setupMapPawns: true,
+            setupCoachPhase: 9,
+            highlightFromId:
+              board.highlightFrom ||
+              board.movePrompt?.fromId ||
+              (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null),
+          })}
+          ${tableOverlayHtml()}
+        </div>
       </div>
-
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Prowadź turę</button>
-        <button class="btn btn-secondary" id="to-icons">Co oznaczają symbole?</button>
-        <button class="btn btn-secondary" id="reset-board">Wyczyść tylko mapę</button>
-      </div>
+      <aside class="stol-side">
+        <header class="stol-head"><h1>Stół</h1><button type="button" class="btn btn-secondary" data-zoom-map>🔍 Powiększ</button></header>
+        <section class="stol-box"><h2>Gracze</h2>${stolPlayersHtml(state.roster, state.activeIndex)}
+          <details class="stol-edit"><summary>Popraw liczby graczy</summary><div class="stol-edit__body">
+            ${mapToolbarHtml(board, state.roster)}
+            <div class="tracker-list">${playerTrackerHtml(state.roster, { schoolById, isSolo: isSolo(), activeIndex: state.activeIndex, START_RESOURCES, players: state.players })}</div>
+          </div></details>
+        </section>
+        <section class="stol-box"><h2>Potwory na mapie</h2>${stolMonstersHtml(board)}
+          <details class="stol-edit"><summary>Zmień numer lub poziom</summary><div class="stol-edit__body">${monstersPanelHtml(board, state.players || 1, state.roster?.[0]?.name || "", { live: true })}</div></details>
+        </section>
+        <section class="stol-box"><h2>Wybrany obszar</h2>
+          <div id="stol-loc-panel">${selectedLocPanel(board, state.roster)}</div>
+          ${
+            (board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId
+              ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, { player: activePlayer(), monsters: board.monsters })
+              : ""
+          }
+          ${movePromptHtml(board, state.roster)}
+          ${
+            board.movePrompt
+              ? `<div class="actions"><button type="button" class="btn btn-secondary" id="dismiss-move-prompt">Anuluj ten ruch (cofnij pionek)</button></div>`
+              : ""
+          }
+        </section>
+        <div class="stol-actions">
+          <button class="btn btn-primary" id="to-turn">Prowadź turę</button>
+          <button class="btn btn-secondary" id="to-icons">Symbole</button>
+          <button class="btn btn-secondary" id="reset-board">Wyczyść mapę</button>
+        </div>
+      </aside>
     </section>
   `);
 
   bindMonsterPanelControls();
+  bindTableOverlay();
 
   appEl.querySelectorAll(".map-node").forEach((g) => {
     g.addEventListener("click", () => {
+      /* Zmiana zaznaczenia nie przerysowuje całego ekranu: tylko obwódka na mapie i panel obszaru. */
       state.board.selectedLoc = g.getAttribute("data-loc");
       state.board.placeError = null;
       saveState();
-      render();
+      appEl.querySelectorAll(".map-node-selected").forEach((n) => n.classList.remove("map-node-selected"));
+      appEl.querySelectorAll(`.map-node[data-loc="${state.board.selectedLoc}"]`).forEach((n) => n.classList.add("map-node-selected"));
+      const panel = appEl.querySelector("#stol-loc-panel");
+      if (panel) panel.innerHTML = selectedLocPanel(state.board, state.roster);
     });
   });
 
@@ -252,7 +281,7 @@ export function renderBoard() {
       const i = Number(btn.dataset.idx);
       const p = state.roster[i];
       if (!p) return;
-      const hint = phase3DrawHint(p.cards || 0);
+      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
       p.cards = hint.afterDraw;
       saveState();
       render();

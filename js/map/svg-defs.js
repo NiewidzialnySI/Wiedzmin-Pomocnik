@@ -5,10 +5,14 @@ export function mapSvgDefsHtml(uid) {
   return `
           <defs>
             <linearGradient id="${uid}-land" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#8fa57a"/>
-              <stop offset="38%" stop-color="#c2b48a"/>
-              <stop offset="72%" stop-color="#9aaf7e"/>
-              <stop offset="100%" stop-color="#7e9470"/>
+              <stop offset="0%" stop-color="#8e9b6c"/>
+              <stop offset="35%" stop-color="#a39a6e"/>
+              <stop offset="70%" stop-color="#8a9a68"/>
+              <stop offset="100%" stop-color="#76895e"/>
+            </linearGradient>
+            <linearGradient id="${uid}-sea" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3f5963"/>
+              <stop offset="100%" stop-color="#5f7f88"/>
             </linearGradient>
             <radialGradient id="${uid}-mist" cx="50%" cy="42%" r="62%">
               <stop offset="0%" stop-color="rgba(255,248,230,0.28)"/>
@@ -33,6 +37,14 @@ export function mapSvgDefsHtml(uid) {
               <stop offset="45%" stop-color="rgba(255,230,190,0)"/>
               <stop offset="100%" stop-color="rgba(30,18,8,0.18)"/>
             </linearGradient>
+            <filter id="${uid}-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.03 0.55" numOctaves="3" seed="7" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.09  0 0 0 0 0.04  1.5 0 0 0 -0.55"/>
+            </filter>
+            <filter id="${uid}-grain2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.01 0.16" numOctaves="2" seed="21" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.68  0 0 0 0 0.4  1.2 0 0 0 -0.55"/>
+            </filter>
             <clipPath id="${uid}-shell">
               <path d="${boardShellPath()}"/>
             </clipPath>

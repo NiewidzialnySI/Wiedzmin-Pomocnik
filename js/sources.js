@@ -108,7 +108,7 @@ export const RULE_CORRECTIONS = [
   },
   {
     title: "Faza III — dobór do 3 (nie do 7)",
-    body: "Po opcjonalnym odrzuceniu dobierasz, by mieć 3 karty na ręce, potem kupujesz 1. Limit 7 to osobny sufit (FAQ Rebel #25).",
+    body: "Najpierw odrzucasz do najwyżej 3 kart, potem dobierasz do 3 na ręce (łącznie), potem kupujesz 1 (instrukcja s. 18). Limit 7 to osobny sufit (FAQ Rebel #25).",
   },
   {
     title: "Usuwanie kart ≠ odrzucenie",
@@ -144,7 +144,7 @@ export const RULE_CORRECTIONS = [
   },
   {
     title: "Medytacja nie kończy gry",
-    body: "4. reputacji wygrywa tylko trofeum z walki. Medytacja jako „ostatnie” trofeum: bierzesz kartę, bez +reputacji i bez końca gry.",
+    body: "4. reputacji wygrywa tylko trofeum z walki. Przy 3 reputacjach medytacja daje kartę i jej zdolność, ale bez +reputacji, bez zmęczenia i bez końca gry.",
   },
 ];
 
@@ -163,13 +163,13 @@ export function sourcesHtml() {
   ).join("");
 
   return `
-    <p class="lead">Zasady w helperze są oparte na instrukcji Rebel + FAQ oficjalnym. Poniżej skróty filmów/forów (tylko podstawka).</p>
+    <p class="lead">Zasady w poradniku są oparte na instrukcji Rebel + FAQ oficjalnym. Poniżej skróty filmów/forów (tylko podstawka).</p>
     <p class="note">YouTube blokuje bezpośrednie pobieranie napisów z serwerów chmurowych — w projekcie jest pakiet <code>research/</code> ze spisami rozdziałów YT, cytatami z PDF Rebel i FAQ społeczności.</p>
     <h3>Źródła</h3>
     <ul class="checklist">${list}</ul>
     <h3>Pułapki i doprecyzowania (zweryfikowane)</h3>
     <ul class="checklist">${fixes}</ul>
     <h3>Faza III — nie mylić z limitem 7</h3>
-    <p class="tip">Instrukcja: dobierz do <strong>3</strong> kart na ręce, potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
+    <p class="tip">Instrukcja s. 18: odrzuć do najwyżej <strong>3</strong> kart, możesz odrzucić też więcej (s. 33), dobierz do <strong>3</strong> na ręce (łącznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
   `;
 }

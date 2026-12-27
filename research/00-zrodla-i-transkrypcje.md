@@ -25,7 +25,7 @@ Oficjalne PDF pobrane lokalnie do `/tmp` przy budowie (nie commitowane binaria):
 Wybór 1 z: walka / medytacja / eksploracja.
 
 ### Faza III (krytyczne)
-> Możesz odrzucić dowolną liczbę kart ze swojej ręki. Następnie dobierz tyle kart ze swojej talii, **aby mieć 3 karty na ręce**, i kup 1 kartę.
+> [POTWIERDZONE — zdanie pochodzi z solo karty pomocy, instrukcja s. 33; razem z s. 18: odrzuć do najwyżej 3, możesz więcej; dobierz do 3 na ręce, kup 1] Możesz odrzucić dowolną liczbę kart ze swojej ręki. Następnie dobierz tyle kart ze swojej talii, **aby mieć 3 karty na ręce**, i kup 1 kartę.
 
 Limit ręki ogólny: **7** (to sufit, nie cel doboru w fazie III).
 

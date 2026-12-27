@@ -1,81 +1,71 @@
-import { woodCardLayout } from "../wood-card-layout.js";
 import { MAP_SLOT } from "../slot-registry.js";
+import { dieFaceSvgInner, DEMO_DIE_FACES } from "../../die-faces.js";
 
+/**
+ * Bank złota i kości — obok planszy, po lewej stronie na górze (w wolnym pasie przy morzu).
+ * Kości leżą luźno w dwóch kolumnach, pod nimi kupka monet.
+ */
 export function goldBankAndDiceSvg() {
-  const { yTop } = woodCardLayout();
-  const cx = -6.2;
-  const dieSize = 2.85;
-  const dieGap = 0.38;
-  const step = dieSize + dieGap;
-  const diceY0 = yTop + 1.15;
-  const diceCells = [
-    [-1, 0],
-    [0, 0],
-    [1, 0],
-    [-0.5, 1],
-    [0.5, 1],
+  const dieSize = 5;
+  const baseY = 0.6;
+  const x0 = -15.2;
+  /* [x, y, obrót] — luźno rzucone, ale bez nakładania */
+  const spots = [
+    [0, 0, 0],
+    [6.6, 0, 0],
+    [0, 6.6, 0],
+    [6.6, 6.6, 0],
+    [3.3, 13.2, 0],
   ];
-  const pip = (x, y) => `<circle class="map-die-pip" cx="${x}" cy="${y}" r="0.26"/>`;
-  const pipLayouts = [
-    [[0.5, 0.5]],
-    [
-      [0.28, 0.28],
-      [0.72, 0.72],
-    ],
-    [
-      [0.28, 0.28],
-      [0.5, 0.5],
-      [0.72, 0.72],
-    ],
-    [
-      [0.28, 0.28],
-      [0.72, 0.28],
-      [0.28, 0.72],
-      [0.72, 0.72],
-    ],
-    [
-      [0.28, 0.28],
-      [0.72, 0.28],
-      [0.5, 0.5],
-      [0.28, 0.72],
-      [0.72, 0.72],
-    ],
-  ];
-  const dice = diceCells
-    .map(([gx, gy], i) => {
-      const x = cx + gx * step - dieSize / 2;
-      const y = diceY0 + gy * step;
-      const pips = pipLayouts[i].map(([px, py]) => pip(x + dieSize * px, y + dieSize * py)).join("");
+  const dice = spots
+    .map(([dx, dy, rot], i) => {
+      const x = x0 + dx;
+      const y = baseY + dy;
       return `
-      <g class="map-die-slot" data-slot="die-${i}" data-die="${i}">
-        <rect class="map-die-well" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" rx="0.45"/>
-        ${pips}
+      <g class="map-die-slot" data-slot="die-${i}" data-die="${i}" style="--i:${i}">
+        <g transform="rotate(${rot} ${x + dieSize / 2} ${y + dieSize / 2})">
+          <rect class="map-die-well" x="${x - 0.25}" y="${y - 0.25}" width="${dieSize + 0.5}" height="${dieSize + 0.5}" rx="0.7"/>
+          <svg class="map-die-face" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" viewBox="0 0 100 100">${dieFaceSvgInner(DEMO_DIE_FACES[i])}</svg>
+        </g>
       </g>`;
     })
     .join("");
 
-  const goldR = 2.05;
-  const goldCy = diceY0 + 2 * step + goldR + 1.35;
-  const goldOffsets = [
-    [-1.55, -0.55],
-    [1.35, -0.75],
-    [-0.15, 0.95],
-    [1.65, 0.85],
-    [-1.7, 1.15],
+  const goldR = 2.15;
+  const cx = -10.6;
+  const cy = baseY + 28.5;
+  /* 5 monet „rozdawanych” w krokach przygotowania + dodatkowe, tylko dla wyglądu kupki */
+  const coinSpots = [
+    [-4.8, 1.0, 0, 1],
+    [-0.6, 1.7, 1, 1],
+    [3.8, 0.7, 0, 1],
+    [7.6, 1.5, 1, 1],
+    [-2.5, -2.2, 0, 1],
+    [1.7, -2.7, 1, 1],
+    [5.6, -2.0, 0, 1],
+    [-0.3, -5.2, 0, 1],
+    [3.4, -4.8, 1, 1],
   ];
-  const golds = goldOffsets
-    .map(
-      ([dx, dy], i) => `
-      <g class="map-gold-coin" data-gold="${i}" transform="translate(${cx + dx}, ${goldCy + dy})">
-        <circle class="map-gold-coin-outer" r="${goldR}"/>
-        <circle class="map-gold-coin-inner" r="${goldR * 0.58}"/>
-        <text class="map-gold-coin-mark" text-anchor="middle" dominant-baseline="middle">zł</text>
-      </g>`
-    )
+  const KINDS = ["gold", "silver", "copper"];
+  const golds = coinSpots
+    .map(([dx0, dy], i) => {
+      const dx = dx0 * 0.7;
+      const data = i < 5 ? ` data-gold="${i}"` : "";
+      const kind = KINDS[(i * 2 + (i > 4 ? 1 : 0)) % 3];
+      return `
+      <g class="map-gold-coin"${data} style="--i:${i}" transform="translate(${cx + dx}, ${cy + dy})">
+        <image href="./img/gold/coin-${kind}.png" x="${-goldR}" y="${-goldR}" width="${goldR * 2}" height="${goldR * 2}"/>
+      </g>`;
+    })
     .join("");
 
+  /* Na telefonie bank i kości są powiększone (skala wokół lewego górnego rogu strefy). */
+  const k = typeof window !== "undefined" && window.innerWidth <= 760 ? 1.2 : 1;
+  const ox = x0;
+  const oy = baseY;
+  const scaleAttr = k === 1 ? "" : ` transform="translate(${ox} ${oy}) scale(${k}) translate(${-ox} ${-oy})"`;
   return `
-    <g class="map-gold-dice-setup" data-map-layer="gold-dice" aria-label="Bank złota i kości">
+    <g class="map-gold-dice-setup" data-map-layer="gold-dice" aria-label="Bank złota i kości"${scaleAttr}>
       <g class="map-dice-tray" data-slot="dice-tray" data-map-slot="${MAP_SLOT.DICE_TRAY}" aria-label="Kości do gry">${dice}</g>
       <g class="map-gold-bank" data-slot="gold-bank" data-map-slot="${MAP_SLOT.GOLD_BANK}" aria-label="Bank złota">${golds}</g>
     </g>`;

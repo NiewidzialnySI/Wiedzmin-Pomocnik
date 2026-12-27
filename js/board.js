@@ -5,6 +5,8 @@
 import {
   LOCATIONS,
   ROADS,
+  SEA_ROUTES,
+  SEA_ONLY,
   TERRAIN,
   locById,
   neighborsOf,
@@ -26,6 +28,13 @@ import { roundFlagSvg } from "./map/layers/round-flags.js";
 import { monsterLevelStacksSvg } from "./map/layers/monster-stacks.js";
 import { locationTokensAndFightDeckSvg } from "./map/layers/location-fight.js";
 import { goldBankAndDiceSvg } from "./map/layers/gold-dice.js";
+/** Własna ilustracja planszy (100×85 jednostek mapy); mniejszy plik na telefonie. */
+function mapArtHref() {
+  const narrow = typeof window !== "undefined" && window.innerWidth <= 760;
+  return narrow ? "img/map/mapa-telefon.webp" : "img/map/mapa-komputer.webp";
+}
+import { roadPathD, seaRoutePaths } from "./map/road-geometry.js";
+import { terrainGlyphSvg, hexPath } from "./map/node-art.js";
 
 export { woodCardPanelSvg, woodCardSlotsSvg, roundFlagSvg, monsterLevelStacksSvg, locationTokensAndFightDeckSvg, goldBankAndDiceSvg };
 
@@ -227,6 +236,75 @@ export function setMonsterTerrainLevel(board, terrain, level) {
   return { ok: true };
 }
 
+/** Poziomy startowych potworów wg liczby graczy (instrukcja podstawowa, s. 6 krok 8, s. 33). */
+export function monsterLevelRule(players, firstName = "") {
+  if (players <= 1) {
+    return { kind: "solo", text: "Solo: po jednym żetonie z wierzchu stosów I, II i III — każdy poziom raz." };
+  }
+  if (players === 2) {
+    return {
+      kind: "two",
+      text: `2 graczy: dwa potwory poziomu I i jeden poziomu II. ${firstName ? `Pierwszy gracz (${firstName})` : "Pierwszy gracz"} wybiera, na którym terenie stoi poziom II.`,
+    };
+  }
+  return {
+    kind: "many",
+    text:
+      players === 3
+        ? "3 graczy: trzy potwory poziomu I, po jednym na teren."
+        : `${players} graczy: trzy potwory poziomu I na planszy. ${
+            players === 4 ? "Dodatkowy żeton I leży" : "Dwa dodatkowe żetony I leżą"
+          } na osobnym stosie obok planszy (krok „Dodatki dla 4–5 graczy”).`,
+  };
+}
+
+/** Wymusza poprawne poziomy wg liczby graczy (po zmianie numeru lub poziomu). */
+export function normalizeMonsterLevels(board, players, { prefer = null } = {}) {
+  const rule = monsterLevelRule(players).kind;
+  const rows = MONSTER_TERRAINS.map((t) => ({ t, cur: monsterOccupyingTerrain(board, t) })).filter((r) => r.cur);
+  const setLv = (r, level) => {
+    board.monsters[r.cur.id] = { count: 1, level, label: `Poz. ${level}` };
+  };
+  if (rule === "many") {
+    rows.forEach((r) => setLv(r, "I"));
+  } else if (rule === "two") {
+    let seenII = false;
+    const ordered = prefer ? [...rows.filter((r) => r.t === prefer), ...rows.filter((r) => r.t !== prefer)] : rows;
+    ordered.forEach((r) => {
+      if (r.cur.level === "II" && !seenII) seenII = true;
+      else setLv(r, "I");
+    });
+  } else {
+    const used = new Set();
+    const ordered = prefer ? [...rows.filter((r) => r.t === prefer), ...rows.filter((r) => r.t !== prefer)] : rows;
+    ordered.forEach((r) => {
+      let lv = r.cur.level;
+      if (!lv || used.has(lv)) lv = ["I", "II", "III"].find((x) => !used.has(x)) || "I";
+      used.add(lv);
+      setLv(r, lv);
+    });
+  }
+}
+
+/** Wybór poziomu dla terenu z uwzględnieniem liczby graczy (zamiana poziomów w solo, jeden II przy 2 graczach). */
+export function chooseMonsterLevel(board, terrain, level, players) {
+  const cur = monsterOccupyingTerrain(board, terrain);
+  if (!cur) return { ok: false, reason: "Najpierw wybierz numer obszaru dla tego terenu." };
+  const rule = monsterLevelRule(players).kind;
+  if (rule === "many") return { ok: true };
+  const old = cur.level || "I";
+  board.monsters[cur.id] = { count: 1, level, label: `Poz. ${level}` };
+  if (rule === "solo") {
+    MONSTER_TERRAINS.filter((t) => t !== terrain).forEach((t) => {
+      const o = monsterOccupyingTerrain(board, t);
+      if (o && o.level === level) board.monsters[o.id] = { count: 1, level: old, label: `Poz. ${old}` };
+    });
+  }
+  normalizeMonsterLevels(board, players, { prefer: terrain });
+  board.placeError = null;
+  return { ok: true };
+}
+
 /** Stare zapisy: max 1 potwór na teren, count zawsze 1. */
 export function sanitizeMonstersUniqueTerrain(board) {
   if (!board?.monsters) return board;
@@ -257,7 +335,7 @@ export function sanitizeMonstersUniqueTerrain(board) {
   return board;
 }
 
-export function monsterEncounterHtml(loc, monster) {
+export function monsterEncounterHtml(loc, monster, { inFight = false } = {}) {
   if (!loc || !monster) return "";
   const lvl = monster.level ? ` poziom ${escapeHtml(String(monster.level))}` : "";
   const label = monster.label ? ` — ${escapeHtml(monster.label)}` : "";
@@ -265,8 +343,12 @@ export function monsterEncounterHtml(loc, monster) {
     <div class="guide-box guide-monster-hit" role="status">
       <p class="step-kicker" style="margin:0">${ICO.monster()} Potwór na polu</p>
       <h3 style="margin:0.25rem 0 0.4rem">Na <strong>${escapeHtml(loc.name)}</strong> stoi potwór${lvl}${label}</h3>
-      <p class="lead" style="margin:0"><strong>Nie musisz walczyć.</strong> Instrukcja: w fazie II <em>możesz</em> walczyć z potworem na tym samym obszarze — albo wybrać medytację albo eksplorację.</p>
-      <p class="note" style="margin:0.45rem 0 0">Teraz jesteś w fazie I: akcje obszaru / zadanie / kolejny ruch. Walka dopiero gdy w fazie II wybierzesz „Walka”.</p>
+      ${
+        inFight
+          ? `<p class="lead" style="margin:0">Walczysz z potworem z <strong>tego samego obszaru</strong>, na którym stoisz. Ustaw poniżej swoje karty, a na końcu wybierz wynik walki.</p>`
+          : `<p class="lead" style="margin:0"><strong>Nie musisz walczyć.</strong> Instrukcja: w fazie II <em>możesz</em> walczyć z potworem na tym samym obszarze — albo wybrać medytację albo eksplorację.</p>
+      <p class="note" style="margin:0.45rem 0 0">Teraz jesteś w fazie I: akcje obszaru / zadanie / kolejny ruch. Walka dopiero gdy w fazie II wybierzesz „Walka”.</p>`
+      }
     </div>
   `;
 }
@@ -312,7 +394,7 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
         level
       )}). Przy następnej walce ma pełną talię. Weź trop terenu „${escapeHtml(
         terrainLabel
-      )}” (jeśli go nie masz) i 1 kartę kosztu 0 na odrzucone; w tej turze w fazie III dobierasz o 1 mniej.`,
+      )}” (jeśli go nie masz) i 1 kartę kosztu 0 na odrzucone; w tej turze w fazie III dobierasz do 2 kart (zamiast 3). Bez złota, trofeum i reputacji.`,
       spawnHint: null,
     };
   }
@@ -327,12 +409,12 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
       terrainLabel,
       oldLevel: level,
       title: "Odpędzenie",
-      summary: `Zdejmij żeton z <strong>${escapeHtml(locName)}</strong>. +2 złota; żeton na stos odpędzonych; 1 karta kosztu 0 na odrzucone.`,
+      summary: `Zdejmij żeton z <strong>${escapeHtml(locName)}</strong>. +2 złota; żeton na stos odpędzonych; karta potwora na wspólny stos odrzuconych potworów; 1 karta kosztu 0 z puli na odrzucone. Bez trofeum, reputacji i zmęczenia.`,
       spawnHint: `Nowy potwór: <strong>poziom ${escapeHtml(
         level
       )}</strong> (ten sam), teren <strong>${escapeHtml(
         terrainLabel
-      )}</strong> — dobierz żeton obszaru tego terenu i wpisz jego numer poniżej.`,
+      )}</strong> — dobierz żeton obszaru tego terenu i wpisz jego numer poniżej. Gdy stos tego poziomu jest pusty, zrób nowy z żetonów odpędzonych.`,
     };
   }
 
@@ -366,14 +448,14 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
     title: "Pokonanie",
     summary: `Zdejmij żeton z <strong>${escapeHtml(
       locName
-    )}</strong>. +2 złota, trofeum, +reputacja, zmęczenie.`,
+    )}</strong>. +2 złota, karta potwora pod planszetkę jako trofeum, +reputacja, zmęczenie. Żeton potwora do pudełka; jego żeton obszaru, powiązane tropy i zadania tropienia wracają zakryte do stosów i tasujesz je.`,
     spawnHint: `Nowy potwór: <strong>poziom ${escapeHtml(
       nextLv
     )}</strong> (${escapeHtml(level)}→${escapeHtml(
       nextLv
     )}), teren <strong>${escapeHtml(
       terrainLabel
-    )}</strong> — dobierz żeton obszaru tego samego terenu i wpisz numer poniżej.`,
+    )}</strong> — dobierz żeton obszaru tego samego terenu i wpisz numer poniżej. Przy 4–5 graczach, gdy pokonałeś poziom I i na dodatkowym stosie leży żeton, wchodzi on zamiast poziomu II.`,
   };
 }
 
@@ -407,8 +489,9 @@ export function monsterSpawnSlotHtml(board, { terrain, level }) {
   `;
 }
 
-export function monstersPanelHtml(board) {
-  const levels = ["I", "II", "III"];
+export function monstersPanelHtml(board, players = 1, firstName = "", { live = false } = {}) {
+  const rule = monsterLevelRule(players, firstName);
+  const levels = live ? ["I", "II", "III"] : rule.kind === "solo" ? ["I", "II", "III"] : rule.kind === "two" ? ["I", "II"] : [];
   const slots = MONSTER_TERRAINS.map((terrain) => {
     const t = TERRAIN[terrain];
     const opts = locationsForTerrain(terrain);
@@ -418,12 +501,12 @@ export function monstersPanelHtml(board) {
     const level = cur?.level || "I";
     const filled = Boolean(cur);
     return `
-      <div class="monster-terrain-slot ${filled ? "is-filled" : "is-empty"}" data-terrain-slot="${terrain}">
-        <div class="monster-terrain-head">
+      <details class="monster-terrain-slot ${filled ? "is-filled" : "is-empty"}" data-terrain-slot="${terrain}" open>
+        <summary class="monster-terrain-head">
           <span class="monster-terrain-ico">${terrainIcon(terrain)}</span>
           <strong>${escapeHtml(t.label)}</strong>
           <span class="monster-terrain-meta">${filled ? escapeHtml(name) : "brak żetonu"}</span>
-        </div>
+        </summary>
         <div class="monster-terrain-pick" role="group" aria-label="Numer obszaru: ${escapeHtml(t.label)}">
           <button type="button" class="btn btn-secondary monster-num-btn" data-monster-cycle="${terrain}" data-delta="-1" title="Poprzedni obszar">◀</button>
           <input type="number" class="monster-num-input" data-monster-num="${terrain}" min="0" max="18" inputmode="numeric" value="${
@@ -435,34 +518,39 @@ export function monstersPanelHtml(board) {
           }>Usuń</button>
         </div>
         <div class="monster-terrain-levels" role="group" aria-label="Poziom potwora ${escapeHtml(t.label)}">
-          ${levels
-            .map(
-              (lv) =>
-                `<button type="button" class="btn ${
-                  filled && level === lv ? "btn-primary" : "btn-secondary"
-                }" data-monster-terrain-level="${terrain}" data-level="${lv}" ${
-                  filled ? "" : "disabled"
-                }>Poz. ${lv}</button>`
-            )
-            .join("")}
+          ${
+            levels.length
+              ? levels
+                  .map(
+                    (lv) =>
+                      `<button type="button" class="btn ${
+                        filled && level === lv ? "btn-primary" : "btn-secondary"
+                      }" data-monster-terrain-level="${terrain}" data-level="${lv}" ${
+                        filled ? "" : "disabled"
+                      }>Poz. ${lv}</button>`
+                  )
+                  .join("")
+              : `<span class="note">Poziom <strong>I</strong> (stały)</span>`
+          }
         </div>
         <p class="note monster-terrain-hint">Numery ${opts
           .map((l) => l.number)
           .join(", ")}</p>
-      </div>`;
+      </details>`;
   }).join("");
 
   return `
     <div class="monsters-panel">
       <h3>${ICO.monster()} Potwory na mapie</h3>
-      <p class="lead" style="margin:0">Trzy żetony obszarów = <strong>3 różne tereny</strong>. Podaj <strong>numer</strong> z żetonu (strzałki albo wpisz) — drugi potwór na ten sam teren jest niemożliwy. Szkoła (np. Kaer Seren) jest OK, jeśli tak wyszło na żetonie; <strong>Behelt Nar (0)</strong> nie ma żetonu.</p>
+      ${live ? `<p class="note" style="margin:0">Podaj numer obszaru z żetonu (strzałki albo wpisz) i prawdziwy poziom potwora.</p>` : `<p class="lead" style="margin:0"><strong>${escapeHtml(rule.text)}</strong></p>
+      <p class="lead" style="margin:0.35rem 0 0">Trzy żetony obszarów = <strong>3 różne tereny</strong>. Podaj <strong>numer</strong> z żetonu (strzałki albo wpisz) — drugi potwór na ten sam teren jest niemożliwy. Szkoła (np. Kaer Seren) jest OK, jeśli tak wyszło na żetonie; <strong>Behelt Nar (0)</strong> nie ma żetonu.</p>`}
       ${
         board.placeError
           ? `<p class="warn" style="margin:0.45rem 0 0" role="alert">${escapeHtml(board.placeError)}</p>`
           : ""
       }
       <div class="monster-terrain-grid">${slots}</div>
-      <p class="note" style="margin:0.45rem 0 0">Walka w fazie II jest <strong>opcjonalna</strong> — tylko gdy żeton stoi na Twoim polu.</p>
+      ${live ? "" : `<p class="note" style="margin:0.45rem 0 0">Walka w fazie II jest <strong>opcjonalna</strong> — tylko gdy żeton stoi na Twoim polu.</p>`}
     </div>
   `;
 }
@@ -493,24 +581,25 @@ export function handAfterFatigue(cards, rep) {
   return { lose, after, before: cards };
 }
 
-/** Faza III (instrukcja): opcjonalnie odrzuć dowolną liczbę, potem dobierz do 3 na ręce, kup 1.
+/** Faza III (instrukcja, s. 18 i karta pomocy solo s. 33): odrzuć do najwyżej 3 kart (możesz więcej), dobierz do 3 na ręce (nie „3 karty”), kup 1.
  *  Limit 7 to osobny sufit (FAQ #25), nie cel doboru w fazie III. */
-export function phase3DrawHint(cardsInHand) {
-  const phase3Target = 3;
+export function phase3DrawHint(cardsInHand, target = 3) {
+  const phase3Target = target;
+  const discardTo = 3;
   const hardLimit = 7;
-  const afterDiscardAssume = Math.min(cardsInHand, phase3Target);
+  const afterDiscardAssume = Math.min(cardsInHand, discardTo);
   const need = Math.max(0, phase3Target - afterDiscardAssume);
   return {
     limit: hardLimit,
     phase3Target,
     drawUpTo: need,
-    afterDraw: phase3Target,
+    afterDraw: Math.min(afterDiscardAssume, phase3Target) + need,
     note:
-      cardsInHand > phase3Target
-        ? `Masz ${cardsInHand} → w fazie III zwykle odrzucasz (dowolną liczbę), potem dobierasz do 3, potem kupujesz 1 (limit ręki nadal 7).`
+      cardsInHand > discardTo
+        ? `Masz ${cardsInHand} → najpierw odrzucasz ${cardsInHand - discardTo} (zostaje ${discardTo}), ${need ? `dobierasz ${need}, ` : "nic nie dobierasz, "}potem kupujesz 1 (limit ręki 7). Możesz też odrzucić więcej, żeby wymienić karty.`
         : cardsInHand < phase3Target
-          ? `Dobierz do 3: +${need} kart(y), potem kup 1 z puli (limit ręki 7).`
-          : "Masz 3 — w fazie III możesz odrzucić część i dobrać z powrotem do 3, potem kup 1.",
+          ? `Dobierz do ${phase3Target} na ręce: +${need} kart(y), potem kup 1 z puli (limit ręki 7).`
+          : `Masz ${cardsInHand}${cardsInHand === phase3Target ? " — nie musisz nic odrzucać ani dobierać" : ""}. Możesz też odrzucić więcej kart (wymiana), potem dobierz do ${phase3Target} na ręce i kup 1.`,
   };
 }
 
@@ -521,6 +610,16 @@ function escapeXml(s) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+/** Tła medalionów szkół (jak kolory na planszy). */
+const SCHOOL_MEDAL_BG = {
+  wilk: "#2b2b2b",
+  gryf: "#c08a1c",
+  niedzwiedz: "#b8362d",
+  kot: "#1f2b4d",
+  zmija: "#3f6d3a",
+  mantikora: "#c8641f",
+};
 
 export function mapSvgHtml(
   board,
@@ -541,20 +640,33 @@ export function mapSvgHtml(
   const fromId = highlightFromId || board.highlightFrom || null;
   const reachable = new Set(fromId ? neighborsOf(fromId) : []);
 
+  const isSeaOnly = (a, b) => SEA_ONLY.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   const roadSeg = ([a, b], cls) => {
-    const A = locMap[a];
-    const B = locMap[b];
-    if (!A || !B) return "";
+    if (!locMap[a] || !locMap[b] || isSeaOnly(a, b)) return "";
     const lit =
       fromId && ((a === fromId && reachable.has(b)) || (b === fromId && reachable.has(a)));
-    return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="${cls}${lit ? " map-road-lit" : ""}" />`;
+    return `<path d="${roadPathD([a, b])}" fill="none" class="${cls}${lit ? " map-road-lit" : ""}" />`;
   };
   const roadsUnder = ROADS.map((pair) => roadSeg(pair, "map-road-under")).join("");
   const roads = ROADS.map((pair) => roadSeg(pair, "map-road")).join("");
+  const seaD = seaRoutePaths();
+  const seaRoutes = SEA_ROUTES.map(([a, b], i) => {
+    const lit =
+      fromId && ((a === fromId && reachable.has(b)) || (b === fromId && reachable.has(a)));
+    return `<path d="${seaD[i]}" fill="none" class="map-sea-route${lit ? " map-sea-route-lit" : ""}" />`;
+  }).join("");
 
   const rot = board.rotation || 0;
   const labelUpright = -rot;
   const uid = `m${Math.random().toString(36).slice(2, 9)}`;
+
+  const numBadges = LOCATIONS.map((loc) => {
+    if (typeof loc.number !== "number") return "";
+    return `<g class="map-num-badge" transform="translate(${loc.x + 2.15},${loc.y + 2.15})"><g class="map-num-badge-in">
+        <circle r="1.3" fill="#1e1a14" stroke="#d6be80" stroke-width="0.22"/>
+        <text y="0.55" text-anchor="middle" class="map-num map-num--badge">${loc.number}</text>
+      </g></g>`;
+  }).join("");
 
   const nodes = LOCATIONS.map((loc) => {
     const t = TERRAIN[loc.terrain] || TERRAIN.forest;
@@ -572,39 +684,53 @@ export function mapSvgHtml(
     const name = String(loc.name || "");
     const nameLen = name.length;
     /* uppercase + letter-spacing w CSS → szerszy tekst niż surowa długość */
-    const fontPx = nameLen >= 12 ? 1.55 : nameLen >= 9 ? 1.75 : 1.95;
-    const sidePad = 2.4; /* zapas L/P, żeby tekst nie stykał z krawędzią kafelka */
-    const labelW = Math.min(30, Math.max(9.5, nameLen * fontPx * 0.62 + sidePad * 2));
-    const labelH = 2.85;
+    const fontPx = nameLen >= 12 ? 1.2 : nameLen >= 9 ? 1.32 : 1.45;
+    const sidePad = 1.7; /* zapas L/P, żeby tekst nie stykał z krawędzią kafelka */
+    const labelW = Math.min(24, Math.max(7.2, nameLen * fontPx * 0.66 + sidePad * 2));
+    const labelH = 2.15;
     const labelX = -labelW / 2;
     const labelY = -labelH / 2;
     const clipId = `${uid}-lbl-${loc.id}`;
     const clipPad = 0.55;
     const isWild = loc.terrain === "wild" || loc.id === "behelt-nar";
 
+    /* Żeton potwora: sześciokąt z poziomem (I–III) obok lokacji, po stronie bez krawędzi planszy. */
+    const flip = loc.x > 84;
+    const monX = loc.x + (flip ? -6.2 : 6.2);
     const monsterBadge = monsters
-      ? `<g class="map-monster-badge" transform="translate(${loc.x + 3.4},${loc.y - 4}) rotate(${labelUpright})">
-           <circle r="2.15" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.35"/>
-           <text y="0.85" text-anchor="middle" class="map-badge-text">${escapeXml(String(monsters.count || 1))}</text>
+      ? `<g class="map-monster-badge" transform="translate(${monX},${loc.y + 0.4}) rotate(${labelUpright})">
+           <path d="${hexPath(0, 0, 3.15)}" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.4"/>
+           <path d="${hexPath(0, 0, 2.5)}" fill="none" stroke="rgba(240,230,210,0.35)" stroke-width="0.25"/>
+           <text y="0.85" text-anchor="middle" class="map-badge-text map-monster-lvl">${escapeXml(normalizeMonsterLevel(monsters.level))}</text>
+           ${
+             (monsters.count || 1) > 1
+               ? `<circle cx="2.4" cy="-2.4" r="1.25" fill="#f0e6d2" stroke="#6b3a2f" stroke-width="0.25"/><text x="2.4" y="-1.85" text-anchor="middle" class="map-monster-count">${escapeXml(String(monsters.count))}</text>`
+               : ""
+           }
          </g>`
       : "";
 
     const setupSchoolPawns =
       setupMapPawns && loc.school
-        ? (roster || [])
-            .map((p, i) => ({ p, i }))
-            .filter(({ p }) => schoolStartId(p.schoolId) === loc.id)
-            .map(({ p, i }, idx) => {
-              const sid = p.schoolId || "wilk";
-              const ox = -2.6 + idx * 2.4;
-              const src = `${schoolRepTokenSrc(sid)}?v=${MAP_PREP_PAWN_ASSET_V}`;
-              return `<g class="map-setup-school-pawn" transform="translate(${loc.x + ox},${loc.y + 3.6})">
-            <circle r="2.05" fill="rgba(20,18,14,0.35)" stroke="#d4b05a" stroke-width="0.35"/>
-            <image class="map-setup-school-pawn__art" href="${src}" x="-1.85" y="-1.85" width="3.7" height="3.7" preserveAspectRatio="xMidYMid meet"/>
-            <text y="3.35" text-anchor="middle" class="map-badge-text map-setup-school-pawn__lbl">${escapeXml(String(i + 1))}</text>
+        ? (() => {
+            const here = (roster || [])
+              .map((p, i) => ({ p, i }))
+              .filter(({ p }) => schoolStartId(p.schoolId) === loc.id);
+            return here
+              .map(({ p, i }, idx) => {
+                const sid = p.schoolId || "wilk";
+                const dx = (idx - (here.length - 1) / 2) * 5.2;
+                const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
+                /* figurka na podstawce w kolorze szkoły, z godłem szkoły; numer to numer gracza z nazwy */
+                return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.6},${loc.y + 7.8}) scale(1.5)">
+            <ellipse cx="0" cy="0.7" rx="3" ry="1.15" fill="rgba(20,16,10,0.45)"/>
+            <ellipse cx="0" cy="0" rx="2.8" ry="1.05" fill="${SCHOOL_MEDAL_BG[sid] || "#444"}" stroke="#f4ebd6" stroke-width="0.3"/>
+            <image href="./img/pawns/witcher-figure.png" x="-1.7" y="-6.4" width="3.4" height="6.5" preserveAspectRatio="xMidYMax meet"/>
+            <text x="0" y="0.5" text-anchor="middle" class="map-setup-school-pawn__lbl" style="font-size:1.45px;font-weight:700;fill:#fff;stroke:rgba(0,0,0,0.65);stroke-width:0.25;paint-order:stroke;font-family:var(--font-display),serif">${escapeXml(num)}</text>
           </g>`;
-            })
-            .join("")
+              })
+              .join("");
+          })()
         : "";
 
     /* Na polach szkół bez żetonów graczy — pozycja i tak wynika ze startu cechu. */
@@ -615,32 +741,37 @@ export function mapSvgHtml(
           ? ""
           : witches
               .map(({ i }, idx) => {
-                const ox = -3.2 + idx * 2.4;
-                return `<g transform="translate(${loc.x + ox},${loc.y + 4.4}) rotate(${labelUpright})">
+                const ox = flip ? -10.4 - idx * 2.5 : -6 - idx * 2.5;
+                return `<g class="map-witch-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6}) rotate(${labelUpright})">
           <circle r="1.7" fill="#244833" stroke="#d4b05a" stroke-width="0.35"/>
           <text y="0.7" text-anchor="middle" class="map-badge-text">${i + 1}</text>
         </g>`;
               })
               .join("");
 
-    const disc = isWild
-      ? `<circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.4" fill="#7a6b4a" opacity="0.2"/>
-        <image class="map-node-wild" href="./img/terrain/wild.png" x="${loc.x - 3.55}" y="${loc.y - 3.55}" width="7.1" height="7.1" preserveAspectRatio="xMidYMid slice"/>
-        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="none" stroke="#f4ebd6" stroke-width="0.55"/>`
-      : `<circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="4.4" fill="${fill}" opacity="0.18"/>
-        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="3.55" fill="${fill}" stroke="#f4ebd6" stroke-width="0.55"/>
-        <circle cx="${loc.x}" cy="${loc.y}" r="2.55" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>`;
+    const schoolMedal = loc.school
+      ? `<g class="map-school-medal" transform="translate(${loc.x + (loc.x > 84 ? 4.9 : -4.9)},${loc.y - 1.2})">
+           <circle r="2.35" fill="${SCHOOL_MEDAL_BG[loc.school] || "#444"}" stroke="#f4ebd6" stroke-width="0.4"/>
+           <image href="${schoolRepTokenSrc(loc.school)}?v=${MAP_PREP_PAWN_ASSET_V}" x="-1.75" y="-1.75" width="3.5" height="3.5" preserveAspectRatio="xMidYMid meet"/>
+         </g>`
+      : "";
+    const disc = `<ellipse cx="${loc.x}" cy="${loc.y + 2.3}" rx="2.8" ry="0.85" fill="rgba(20,16,10,0.3)"/>
+        <circle class="map-node-soft" cx="${loc.x}" cy="${loc.y}" r="3.5" fill="${isWild ? "#7a6b4a" : fill}" opacity="0.2"/>
+        <circle class="map-node-disc" cx="${loc.x}" cy="${loc.y}" r="2.7" fill="${isWild ? "#6f6a4a" : fill}" stroke="#f4ebd6" stroke-width="0.45"/>
+        <circle cx="${loc.x}" cy="${loc.y}" r="2.2" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.3"/>
+        ${terrainGlyphSvg(isWild ? "wild" : loc.terrain, loc.x, loc.y)}
+        ${schoolMedal}`;
 
     return `
       <g class="map-node${terrainClass}${selected}${here}${reach}" data-loc="${loc.id}" style="cursor:pointer">
         ${
           reach
-            ? `<circle cx="${loc.x}" cy="${loc.y}" r="5" fill="none" stroke="#b8923e" stroke-width="0.5" stroke-dasharray="1.1 0.7" opacity="0.95"/>`
+            ? `<circle cx="${loc.x}" cy="${loc.y}" r="4.1" fill="none" stroke="#b8923e" stroke-width="0.5" stroke-dasharray="1.1 0.7" opacity="0.95"/>`
             : ""
         }
         ${disc}
-        <text x="${loc.x}" y="${loc.y + 1.1}" text-anchor="middle" class="map-num">${escapeXml(numLabel)}</text>
-        <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 5.2}) rotate(${labelUpright})">
+        
+        <g class="map-label-g" transform="translate(${loc.x}, ${loc.y - 4.0}) rotate(${labelUpright})">
           <clipPath id="${clipId}"><rect x="${labelX + clipPad}" y="${labelY}" width="${labelW - clipPad * 2}" height="${labelH}" rx="0.25"/></clipPath>
           <rect class="map-label-bg" x="${labelX}" y="${labelY}" width="${labelW}" height="${labelH}" rx="0.35"/>
           <text y="0" text-anchor="middle" dominant-baseline="central" class="map-label" style="font-size:${fontPx}px" clip-path="url(#${clipId})">${escapeXml(name)}</text>
@@ -657,22 +788,22 @@ export function mapSvgHtml(
           ${mapSvgDefsHtml(uid)}
           <g class="map-board-united" clip-path="url(#${uid}-shell)">
             <g class="map-land" data-map-layer="land">
-              <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-land)"/>
-              <rect class="map-board-face-mist" x="0.6" y="0.6" width="99.4" height="83.8" fill="url(#${uid}-mist)" pointer-events="none"/>
-              <ellipse cx="14" cy="16" rx="22" ry="16" fill="url(#${uid}-water)"/>
-              <ellipse cx="86" cy="14" rx="18" ry="14" fill="url(#${uid}-peak)"/>
-              <ellipse cx="78" cy="70" rx="20" ry="14" fill="url(#${uid}-peak)" opacity="0.7"/>
+              <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="#2d4a2e"/>
+              <image class="map-board-art" href="${mapArtHref()}" x="0" y="0" width="100" height="85" preserveAspectRatio="none" pointer-events="none"/>
+              <g class="map-sea-routes">${seaRoutes}</g>
               <g class="map-roads-under">${roadsUnder}</g>
               <g class="map-roads">${roads}</g>
               <g class="map-nodes">${nodes}</g>
+              <g class="map-num-badges" pointer-events="none">${numBadges}</g>
               ${setupLite && !setupMapPawns ? "" : reputationTrackSvg(roster, board, { useTokenArt: setupMapPawns })}
             </g>
             ${woodCardPanelSvg(uid)}
             ${woodCardSlotsSvg()}
             ${roundFlagSvg(board)}
-            ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
-            ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           </g>
+          ${/* Stosy potworów i żetony leżą NAD planszą (y < 0) — poza maską kształtu planszy, inaczej są ucięte. */ ""}
+          ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
+          ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           ${setupCoachPhase != null && setupCoachPhase >= 8 ? goldBankAndDiceSvg() : ""}
       ${mapSvgClose()}
       ${mapStageClose({ popupHtml })}
@@ -864,7 +995,7 @@ export function selectedLocPanel(board, roster) {
       <p class="note" style="margin:0.4rem 0 0">Sąsiedzi (ścieżki): ${
         neigh ? escapeHtml(neigh) : "—"
       }</p>
-      <p class="tip" style="margin:0.5rem 0 0">Po ruchu helper pokaże kroki tej akcji (faza I, opcjonalna).</p>
+      <p class="tip" style="margin:0.5rem 0 0">Po ruchu poradnik pokaże kroki tej akcji (faza I, opcjonalna).</p>
       ${
         m
           ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.monster()} Potwór tu: poz. <strong>${escapeHtml(

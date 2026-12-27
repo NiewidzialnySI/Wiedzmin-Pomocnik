@@ -1,6 +1,8 @@
 /** Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). */
 import { ICO, chip, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
 import { SCHOOLS } from "./sources.js";
+import { tileGridHtml, moreHtml } from "./tiles.js";
+import { playerConsoleHtml } from "./player-console.js";
 import { schoolTrophyPrepScenario } from "./school-trophy-prep.js";
 
 /** Skan planszetki (przezroczyste tło). */
@@ -93,7 +95,7 @@ function buildSoloSetupSteps(player) {
           <span class="badge">Tylko podstawka</span>
           <span class="badge">Cel: 3 potwory + trofeum atrybutu</span>
         </div>
-        <p class="tip">Gracz: ${who}. Helper <strong>sam liczy tury</strong> (widać je w zakładce Tura).</p>
+        <p class="tip">Gracz: ${who}. Poradnik <strong>sam liczy tury</strong> (widać je w zakładce Tura).</p>
       `,
     },
     {
@@ -113,7 +115,7 @@ function buildSoloSetupSteps(player) {
         <ol class="checklist">
           <li><strong>Zamiast 3× poziom I:</strong> dobierz <strong>po 1 żetonie</strong> z wierzchu stosów <strong>I, II i III</strong>.</li>
           <li>Odkryj żetony → przenieś na obszary z żetonów obszarów → dopasuj karty potworów.</li>
-          <li><strong>W helperze:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z żetonu (strzałki albo wpisz) i ustaw poziom — potem w fazie II walka opcjonalna po wejściu.</li>
+          <li><strong>W poradniku:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z żetonu (strzałki albo wpisz) i ustaw poziom — potem w fazie II walka opcjonalna po wejściu.</li>
         </ol>
         <p class="note">Jeden potwór na teren (las / góry / woda).</p>
       `,
@@ -134,20 +136,26 @@ function buildSoloSetupSteps(player) {
     {
       id: "player-solo",
       title: player ? `Twój wiedźmin (${escapeLite(player.name)})` : "Twój wiedźmin",
-      body: `
-        <ol class="checklist">
-          <li><strong>1.</strong> Weź planszetkę szkoły, którą wybrałeś w helperze (albo inną — zaktualizuj potem w zakładce Gracze).</li>
-          <li><strong>2.</strong> Żeton reputacji szkoły na 0 na torze reputacji.</li>
-          <li><strong>3.</strong> Figurka na obszarze <strong>swojej szkoły</strong>.</li>
-          <li><strong>4.</strong> 5 znaczników na najniższych polach atrybutów + poziomu wiedźmina.</li>
-          <li><strong>5.</strong> Trofea szkoły przeciwników — <strong>pomijasz</strong> (nie ma pojedynków PvP).</li>
-          <li><strong>6.</strong> Tarcza na polu <strong>„1”</strong>.</li>
-          <li><strong>7.</strong> Potasuj 10 startowych kart akcji swojej szkoły → talia z lewej.</li>
-          <li><strong>8. Start solo:</strong> <strong>3 złota</strong> z banku + <strong>5 kart</strong> na rękę.</li>
-        </ol>
-        <p class="tip"><strong>Helper dopisał trackerowi:</strong> ${actionCardsHtml(5, { height: 28 })} ${goldCoinsHtml(3, { size: 26 })}</p>
-        <p class="note">Niewykorzystane zestawy wróć do pudełka.</p>
-      `,
+      console: true,
+      body: playerConsoleHtml({
+        who: player ? escapeLite(player.name) : "Ty",
+        sid: player?.schoolId || "wilk",
+        schoolName: schoolShortName(player?.schoolId || "wilk"),
+        prepNumber: 1,
+        playerCount: 1,
+        isFirst: false,
+        gold: 3,
+        cards: 5,
+        schoolTrophies: 0,
+        solo: true,
+      }),
+    },
+    {
+      id: "box",
+      title: "Do pudełka",
+      body: (() => {
+        return boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1, 3);
+      })(),
     },
     {
       id: "cleanup",
@@ -158,7 +166,7 @@ function buildSoloSetupSteps(player) {
           <li>Zdobyć <strong>3 trofea za pokonane potwory</strong> (nie odpędzone).</li>
           <li>Zdobyć <strong>odkryte trofeum atrybutu</strong> z przygotowania (medytacja przy V).</li>
         </ol>
-        <p class="warn">Trofeum atrybutu <strong>nie może być ostatnim</strong> — najpierw medytacja, potem 3. potwór. Po wygranej wynik liczysz wg tabeli (zależnie od liczby tur z helpera).</p>
+        <p class="warn">Trofeum atrybutu <strong>nie może być ostatnim</strong> — najpierw medytacja, potem 3. potwór. Po wygranej wynik liczysz wg tabeli (zależnie od liczby tur z poradnika).</p>
         <h3>Tabela wyniku po wygranej</h3>
         ${SOLO_SCORE_TABLE}
       `,
@@ -197,7 +205,7 @@ function buildMultiSetupSteps(n, roster = []) {
     {
       id: "monsters",
       title: "Potwory na start",
-      body: buildMonsterSetupHtml(n),
+      body: buildMonsterSetupHtml(n, roster[0]?.name),
     },
     {
       id: "map-pawns",
@@ -206,11 +214,12 @@ function buildMultiSetupSteps(n, roster = []) {
     },
     {
       id: "first-player",
-      title: "Pierwszy gracz i karty pomocy",
+      title: "Karty pomocy",
       body: `
-        <p>Pierwszy gracz: kto <strong>ostatnio czytał książkę o wiedźminie</strong> (albo inaczej).</p>
         <p>Każdy bierze <strong>po 1 karcie pomocy każdego rodzaju</strong>.</p>
-        <p class="tip">Przygotowanie: od osoby <strong>po prawej</strong> pierwszego, <strong>przeciwnie do zegara</strong>. Pierwszy wybiera wiedźmina jako <strong>ostatni</strong>.</p>
+        <p class="tip">Pierwszego gracza ${
+          roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""
+        }wybraliście już w kroku „Kto pierwszy?”. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wiedźmina jako <strong>ostatni</strong>.</p>
       `,
     },
   ];
@@ -233,21 +242,36 @@ function buildMultiSetupSteps(n, roster = []) {
     });
   }
 
+  const unused = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"].filter(
+    (id) => !roster.some((r) => (r.schoolId || "") === id)
+  );
+  const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
+  const backTiles = [
+  ].join("");
   steps.push({
     id: "cleanup",
-    title: "Schować nadmiar",
+    title: "Do pudełka",
     body: `
-      <p>Niewykorzystane zestawy → do pudełka.</p>
-      <p class="tip"><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Medytacja <em>nie kończy</em> gry przy 4. reputacji.</p>
+      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n, n <= 3 ? 4 : 0)}
+      <details class="prep-more"><summary>Cel gry</summary>
+        <p><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry — wygrywa tylko trofeum z walki.</p>
+      </details>
     `,
   });
 
+  const order = roster
+    .map(
+      (r, i) =>
+        `<li class="pawn-chip">${r.schoolId ? imgc(schoolMedalSrc(r.schoolId), "pawn-chip__medal") : ""}<span class="pawn-chip__who"><strong>${escapeLite(r.name)}</strong><small>${i === 0 ? "zaczyna" : `${i + 1}. w kolejności`}</small></span></li>`
+    )
+    .join("");
   steps.push({
     id: "ready",
     title: "Gotowi do gry!",
     body: `
-      <p class="lead">Plansza gotowa. Prowadzę turę po turze.</p>
-      <p>Kolejność: zgodnie z zegarem, zaczyna <strong>pierwszy gracz</strong>.</p>
+      <p class="prep-lead prep-lead--big">Stół jest gotowy.</p>
+      <ul class="pawn-chips">${order}</ul>
+      <p class="prep-lead">Gracie zgodnie z ruchem wskazówek zegara, zaczyna <strong>pierwszy gracz</strong>. Dalej prowadzę Was turę po turze.</p>
     `,
     nextMode: "turn",
   });
@@ -255,59 +279,121 @@ function buildMultiSetupSteps(n, roster = []) {
   return steps;
 }
 
-function buildMonsterSetupHtml(n) {
-  const special2 =
-    n === 2
-      ? `<li><strong>3.</strong> <strong>2× poziom I</strong> + <strong>1× poziom II</strong>. Pierwszy gracz wybiera miejsce dla II.</li>`
-      : `<li><strong>3.</strong> <strong>3 żetony poziomu I</strong> — po 1 przy każdym żetonie obszaru.</li>`;
-
+function buildMonsterSetupHtml(n, firstName = "") {
+  /* Zasady (instrukcja podstawowa, s. 6 krok 8, s. 8, s. 26, s. 33). */
+  let tokens;
+  if (n === 1) {
+    tokens = `<li><strong>3.</strong> Solo: weź <strong>1 żeton z wierzchu każdego stosu — I, II i III</strong>. Po pokonaniu potwora nie dobiera się nowego.</li>`;
+  } else if (n === 2) {
+    tokens = `<li><strong>3.</strong> <strong>2 żetony poziomu I</strong> i <strong>1 żeton poziomu II</strong>, zakryte. ${firstName ? `Pierwszy gracz (<strong>${escapeLite(firstName)}</strong>)` : "Pierwszy gracz"} wybiera, przy którym żetonie obszaru leży II — przy pozostałych dwóch leżą I.</li>`;
+  } else {
+    const extra =
+      n === 4
+        ? " Dodatkowy żeton poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4–5 graczy”)."
+        : n === 5
+          ? " Dwa dodatkowe żetony poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4–5 graczy”)."
+          : "";
+    tokens = `<li><strong>3.</strong> <strong>3 żetony poziomu I</strong>, zakryte, losowo po 1 przy każdym z trzech żetonów obszaru (las, góry, woda).${extra}</li>`;
+  }
   return `
     <ol class="checklist">
       <li><strong>1.</strong> Karty potworów: stosy I / II / III (odkryte).</li>
       <li><strong>2.</strong> Żetony: stosy I / II / III (zakryte, pomieszane).</li>
-      ${special2}
+      ${tokens}
       <li><strong>4–6.</strong> Odkryj → przenieś na obszary → dopasuj karty.</li>
-      <li><strong>W helperze:</strong> 3 ikony terenu → numer obszaru z żetonu + poziom (<strong>max 1 na teren</strong>).</li>
+      <li><strong>W poradniku:</strong> 3 ikony terenu → numer obszaru z żetonu + poziom (<strong>max 1 na teren</strong>).</li>
       <li><strong>7.</strong> Potasuj karty walki potworów.</li>
     </ol>
   `;
 }
 
+function schoolMedalSrc(id) {
+  return `./img/schools/${id}.webp?v=11`;
+}
+
+
+const BOX_SCHOOL_BG = { wilk: "#5b5b5b", gryf: "#d19a2a", niedzwiedz: "#b8362d", kot: "#2f4a8a", zmija: "#4f8a49" };
+const BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Niedźwiedź", kot: "Kot", zmija: "Żmija" };
+
+/** „Do pudełka”: duży kafelek na każdą szkołę, której nikt nie gra; grające szkoły — jeden mały kafelek z nadmiarowymi trofeami. */
+function boxSchoolsHtml(playedIds, playerCount, attr = null) {
+  const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
+  const played = all.filter((id) => playedIds.includes(id));
+  const unused = all.filter((id) => !playedIds.includes(id));
+  const back = (id) => `./img/trophy-cards/back-${id}.webp`;
+  const logo = (id, cls = "") => `<img class="box-logo ${cls}" src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" />`;
+  const piece = (art, count, label) =>
+    `<span class="box-piece" title="${label}"><span class="box-piece__art">${art}</span><b class="box-piece__n">×${count}</b></span>`;
+  const trophyFan = (id, k) =>
+    `<span class="box-fan">${Array.from({ length: k }, (_, i) => `<img src="${back(id)}" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+  const cardStack = `<span class="box-stack">${[0, 1, 2, 3, 4].map((i) => `<img src="./img/cards/action/common-back.png" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+  const tile = (id) => {
+    const bg = BOX_SCHOOL_BG[id];
+    return `<li class="box-tile">
+      <span class="box-tile__head">${logo(id)}<strong>${BOX_SCHOOL_NAME[id]}</strong><span class="box-tile__arrow" aria-hidden="true">→ 📦</span></span>
+      <span class="box-tile__pieces">
+        ${piece(`<img class="box-pc box-pc--board" src="./img/planszetki/${id}.jpg" alt="" decoding="async" />`, 1, "Planszetka")}
+        ${piece(`<span class="box-figure"><img src="./img/pawns/witcher-figure.png" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
+        ${piece(cardStack, 10, "Startowe karty akcji")}
+        ${piece(trophyFan(id, 4), 4, "Trofea szkoły")}
+        ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "Żeton reputacji")}
+        ${piece(`<span class="box-cubes">${[0, 1, 2, 3, 4].map(() => `<i class="box-cube" style="--c:${bg}"></i>`).join("")}</span>`, 5, "Znaczniki")}
+        ${piece(`<i class="box-hex" style="--c:${bg}"></i>`, 1, "Znacznik tarczy")}
+      </span>
+    </li>`;
+  };
+  const left = Math.max(0, 4 - Math.max(0, playerCount - 1));
+  const attrCards = attr
+    ? piece(
+        `<span class="box-fan box-fan--attr">${["alchemia", "atak", "obrona", "zdolnosc"].map((k, i) => `<img src="./img/trophy-cards/${k}.jpg" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`,
+        attr,
+        "Karty trofeów atrybutów"
+      )
+    : "";
+  const spareSchools = left
+    ? played.map((id) => piece(`<span class="box-spare">${logo(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`)).join("")
+    : "";
+  const spare =
+    spareSchools || attrCards
+      ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zostają jeszcze trofea</strong><span class="box-tile__arrow" aria-hidden="true">→ 📦</span></span><span class="box-tile__pieces box-tile__pieces--spare">${spareSchools}${attrCards}</span></li>`
+      : "";
+  const cols = Math.max(1, Math.min(3, unused.length));
+  return `<ul class="box-tiles" style="--box-cols:${cols}">${unused.map(tile).join("")}${spare}</ul>`;
+}
+
+function prepTile(imgHtml, caption, { wide = false } = {}) {
+  return `<li class="prep-tile${wide ? " prep-tile--wide" : ""}"><span class="prep-tile__img">${imgHtml}</span><span class="prep-tile__cap">${caption}</span></li>`;
+}
+
 function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEntry) {
-  const label = PLAYER_LABELS[turnOrderIndex];
   const res = START_RESOURCES[playerCount][turnOrderIndex];
   const schoolTrophies = playerCount - 1;
   const isFirst = turnOrderIndex === 0;
-  const isLastPrep = prepNumber === playerCount;
-  const named = rosterEntry
-    ? ` <strong>${escapeLite(rosterEntry.name)}</strong>`
-    : "";
+  const sid = rosterEntry?.schoolId || "";
+  const who = rosterEntry ? escapeLite(rosterEntry.name) : `Gracz ${turnOrderIndex + 1}`;
 
   return {
     id: `player-${turnOrderIndex}`,
-    title: `Gracz ${prepNumber}/${playerCount}: ${label}${rosterEntry ? ` — ${escapeLite(rosterEntry.name)}` : ""}`,
-    body: `
-      <p class="lead">Teraz przygotowuje się:${named} (${label})${isFirst ? " — wybiera wiedźmina jako ostatni" : ""}.</p>
-      <ol class="checklist">
-        <li><strong>1. Planszetka:</strong> ${
-          rosterEntry
-            ? `Weź szkołę przypisaną w helperze (albo zgodnie z wyborem przy stole).`
-            : isLastPrep && playerCount === 5
-              ? "Bierze ostatnią niewybraną."
-              : "Wybiera; potem los 2 z niewybranych, zatrzymuje 1."
-        }</li>
-        <li><strong>2.</strong> Żeton reputacji na 0.</li>
-        <li><strong>3.</strong> Figurka na obszarze swojej szkoły.</li>
-        <li><strong>4.</strong> 5 znaczników na torach atrybutów + poziomu.</li>
-        <li><strong>5.</strong> <strong>${schoolTrophies}</strong> trofeów szkoły (tylu przeciwników) — zakryte pod górną krawędzią.</li>
-        <li><strong>6.</strong> Tarcza na „1”.</li>
-        <li><strong>7.</strong> Talia 10 startowych kart szkoły.</li>
-        <li><strong>8.</strong> Z banku i talii: ${goldCoinsHtml(res.gold, { size: 28 })} + ${actionCardsHtml(res.cards, { height: 28 })} na rękę.</li>
-      </ol>
-      <p class="tip"><strong>Helper dopisał trackerowi:</strong> ${actionCardsHtml(res.cards, { height: 24 })} ${goldCoinsHtml(res.gold, { size: 24 })} (kolejność przy stole = pozycja gracza).</p>
-    `,
+    title: `Układa: ${who}`,
+    console: true,
+    body: playerConsoleHtml({
+      who,
+      sid,
+      schoolName: schoolShortName(sid),
+      prepNumber,
+      playerCount,
+      isFirst,
+      gold: res.gold,
+      cards: res.cards,
+      schoolTrophies,
+    }),
   };
 }
+
+function schoolShortName(id) {
+  return (SCHOOLS_LITE[id] || id);
+}
+const SCHOOLS_LITE = { wilk: "Wilk", gryf: "Gryf", kot: "Kot", niedzwiedz: "Niedźwiedź", zmija: "Żmija", mantikora: "Mantikora" };
 
 /** Kroki ustawiania planszetki — podgląd grafiki + krótka wskazówka (fizyczna gra). */
 export function buildPlayerBoardSteps({ playerCount, solo }) {
@@ -366,7 +452,7 @@ export const MOVE_HELP = `
     <li>${ICO.forest()}${ICO.mountain()}${ICO.water()} Odrzuć kartę z <strong>pasującym terenem</strong> (las / góry / woda) na sąsiedni obszar.</li>
     <li>Albo <strong>2 dowolne</strong> karty → dowolny sąsiad.</li>
     <li>Albo <strong>1 karta + ${chip(ICO.gold, "1 złoto")}</strong> → dowolny sąsiad.</li>
-    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+góry) = 1 karta na dowolny sąsiad — to nie żeton z pudełka.</li>
+    <li>${chip(ICO.wild, "Uniwersalny")} na <em>karcie</em> (woda+las+góry) = 1 karta na dowolny sąsiad. Najwyżej <strong>1 taka karta na ruch</strong>.</li>
   </ul>
 `;
 
@@ -394,7 +480,7 @@ export function phase1AfterMove(isSolo) {
         </ol>
         ${SOLO_POKER_TABLE}
       </details>`
-      : `<p class="warn">Poker z kimś = <strong>nie walczysz</strong> z nim w fazie II tej tury.</p>`
+      : `<p class="warn">Poker z kimś = <strong>nie walczysz</strong> z nim w fazie II tej tury. Obaj dajecie po 1 złoto i bank dokłada 1 — pula to 3 złota.</p>`
   }
 `;
 }
@@ -408,50 +494,40 @@ export function phase2Choices(
     fightHint = "",
   } = {}
 ) {
-  const medClass = meditateEnabled ? "choice choice-meditate-ready" : "choice choice-disabled";
-  const medSpan = meditateEnabled
-    ? meditateHint || "Atrybut na V — możesz wziąć trofeum"
-    : meditateHint || "Zablokowane — żaden atrybut nie jest na V";
-  const fightClass = fightEnabled ? "choice" : "choice choice-disabled";
-  const fightSpan = fightEnabled
-    ? fightHint || (isSolo ? "Jeśli żeton na stole" : "Potwór (stół) lub wiedźmin")
-    : fightHint || "Brak lokacji";
-  if (isSolo) {
-    return `
-      <p class="lead">Wybierz <strong>dokładnie 1</strong> opcję. Potem nie wracasz do ruchu.</p>
-      <div class="choice-grid" data-choices="phase2">
-        <button class="${fightClass}" data-goto="fight-monster" ${fightEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${fightSpan}</span></button>
-        <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-        <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Sam czytasz kartę ostrożnie</span></button>
-      </div>
-      <p class="note">Walka jest <strong>opcjonalna</strong> (instrukcja: „możesz walczyć”). W solo nie ma walki z innymi wiedźminami. Bez celu walki i bez medytacji helper idzie do eksploracji.</p>
-    `;
-  }
+  const fightCap = fightEnabled ? fightHint || "Masz z kim" : fightHint || "Nie ma z kim";
+  const medCap = meditateEnabled ? "Atrybut na V — weź trofeum" : meditateHint || "Żaden atrybut nie jest na V";
   return `
-    <p class="lead">Wybierz <strong>dokładnie 1</strong> opcję. Potem nie wracasz do ruchu w tej turze.</p>
-    <div class="choice-grid" data-choices="phase2">
-      <button class="${fightClass}" data-goto="fight" ${fightEnabled ? "" : "disabled"}><strong>Walka</strong><span>${fightSpan}</span></button>
-      <button class="${medClass}" data-goto="meditate" ${meditateEnabled ? "" : "disabled"}><strong>Medytacja</strong><span>${medSpan}</span></button>
-      <button class="choice" data-goto="explore"><strong>Eksploracja</strong><span>Miasto albo dzikie ostępy</span></button>
-    </div>
-    <p class="note">Walka jest <strong>opcjonalna</strong> — nawet z potworem na polu możesz wybrać medytację albo eksplorację. Bez celu walki i bez medytacji helper idzie do eksploracji.</p>
+    <p class="tile-lead">Wybierz <strong>jedno</strong>:</p>
+    ${tileGridHtml(
+      [
+        { goto: isSolo ? "fight-monster" : "fight", title: "Walka", cap: fightCap, img: "./img/cards/monster-back.webp", disabled: !fightEnabled },
+        { goto: "meditate", title: "Medytacja", cap: medCap, img: "./img/cards/trophy-back.webp", disabled: !meditateEnabled, ready: meditateEnabled },
+        { goto: "explore", title: "Eksploracja", cap: "Miasto albo dzicz", img: "./img/explore/wilds.webp" },
+      ],
+      { dataChoices: "phase2" }
+    )}
+    ${moreHtml(
+      "Zasady fazy II",
+      `<p>Wybierasz <strong>dokładnie 1</strong> opcję i nie wracasz już do ruchu. Walka jest <strong>opcjonalna</strong> — nawet z potworem na polu możesz medytować albo eksplorować. ${
+        isSolo ? "W solo nie ma walki z innymi wiedźminami." : ""
+      } Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>`
+    )}
   `;
 }
 
-export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "" } = {}) {
-  const mClass = monsterEnabled ? "choice" : "choice choice-disabled";
-  const wClass = witcherEnabled ? "choice" : "choice choice-disabled";
+export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false, witcherReason = "" } = {}) {
   return `
-  <div class="choice-grid" data-choices="fight-type">
-    <button class="${mClass}" data-goto="fight-monster" ${monsterEnabled ? "" : "disabled"}><strong>Walka z potworem</strong><span>${
-      monsterEnabled ? "Jeśli żeton stoi na stole na Twoim polu" : "Brak lokacji"
-    }</span></button>
-    <button class="${wClass}" data-goto="fight-witcher" ${witcherEnabled ? "" : "disabled"}><strong>Walka z wiedźminem</strong><span>${
-      witcherEnabled ? "Na tym samym obszarze" : "Brak innego wiedźmina tu"
-    }</span></button>
-  </div>
-  ${hint ? `<p class="note">${hint}</p>` : ""}
-  <p class="note">Tylko 1 walka na turę. <strong>Walka z wiedźminem</strong> zabroniona na szkole i na zamkniętej karczmie. Bez walki z kimś po pokerze w tej turze.</p>
+  ${tileGridHtml(
+    [
+      { goto: "fight-monster", title: "Potwór", cap: monsterEnabled ? "Żeton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
+      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Wiedźmin stoi na Twoim polu" : witcherReason || (onSchool ? "Nie na szkole wiedźminów" : "Brak wiedźmina tu"), img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled },
+    ],
+    { dataChoices: "fight-type" }
+  )}
+  ${moreHtml(
+    "Zasady",
+    `${hint ? `<p>${hint}</p>` : ""}<p>Tylko 1 walka na turę. Walka z wiedźminem jest zabroniona na szkole i na zamkniętej karczmie oraz po pokerze z nim w tej turze.</p>`
+  )}
 `;
 }
 
@@ -558,7 +634,7 @@ export function meditate(isSolo) {
   <p class="warn">${
     isSolo
       ? "W solo musisz wziąć trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum."
-      : "Jeśli to byłoby 4. trofeum z medytacji — bierzesz kartę, ale bez +reputacji / zmęczenia i gra się <strong>nie kończy</strong>."
+      : "Jeśli masz już 3 reputacji — bierzesz kartę i jej zdolność, ale bez +reputacji i bez zmęczenia, a gra się <strong>nie kończy</strong> (wygrać może tylko trofeum z walki)."
   }</p>
 `;
 }
@@ -589,8 +665,8 @@ export function explore(isSolo) {
 export function phase3(isSolo) {
   return `
   <ol class="checklist">
-    <li><strong>Opcjonalnie</strong> odrzuć dowolną liczbę kart z ręki (instrukcja).</li>
-    <li>Dobierz tyle, by mieć <strong>dokładnie 3</strong> karty na ręce (nie mylić z limitem 7). Pusta talia → potasuj odrzucone w nową talię i dobieraj dalej.</li>
+    <li>Odrzuć karty z ręki, aż zostanie <strong>najwyżej 3</strong>. Możesz też odrzucić więcej, żeby wymienić karty (karta pomocy solo, s. 33).</li>
+    <li>Dobierz karty, aż będziesz mieć <strong>3 na ręce</strong> łącznie (nie „3 karty”: z 1 kartą dobierasz 2, z 3 — nic; nie mylić z limitem 7). Pusta talia → potasuj odrzucone w nową talię i dobieraj dalej.</li>
     <li>Kup <strong>1 kartę</strong> z puli. <strong>Koszt = odrzucenie tylu kart z ręki</strong>, ile wynosi koszt nadrukowany ± pole puli — <em>nie płacisz złotem</em>. Na planszy są trzy znaczniki: <strong>+1</strong> przy dwóch skrajnych lewych polach (kosztuje o 1 więcej) i <strong>−1</strong> przy skrajnym prawym (o 1 mniej, ale nie poniżej 0). Weź kartę na rękę, przesuń pulę w prawo, odkryj nową na skrajne lewe.</li>
     ${
       isSolo
@@ -672,7 +748,7 @@ export function quickRef(isSolo) {
            <li>Atak potwora: kość 1–3 szarża / 4–6 ugryzienie.</li>
            <li>Po zabiciu: bez nowego potwora; po odpędzeniu: nowy tego poziomu.</li>
            <li>Faza III: kupno nie z prawego skraju → odrzuć prawą kartę puli.</li>
-           <li>Wygrana: 3 pokonane + trofeum atrybutu; helper liczy tury.</li>
+           <li>Wygrana: 3 pokonane + trofeum atrybutu; poradnik liczy tury.</li>
          </ul>
          <h3>Wynik solo</h3>
          ${SOLO_SCORE_TABLE}

@@ -2,7 +2,7 @@
  * Atrybuty, tropy, medytacja, startowe zasoby.
  */
 import { ICO } from "./icons.js";
-import { locById, LOCATIONS, TERRAIN, actionHintFor } from "./map-data.js";
+import { locById, LOCATIONS, TERRAIN, actionHintFor, isSchoolLocationId } from "./map-data.js";
 import { START_RESOURCES } from "./content.js";
 
 export const ATTR_KEYS = [
@@ -24,6 +24,7 @@ export function ensureCombatTrack(p) {
   }
   if (typeof p.shield !== "number") p.shield = p.attrs.defense;
   if (!Array.isArray(p.attrTrophies)) p.attrTrophies = [];
+  if (!Array.isArray(p.schoolTrophies)) p.schoolTrophies = [];
   if (!Array.isArray(p.quests)) p.quests = [];
   if (!p.trails || typeof p.trails !== "object") {
     p.trails = { forest: null, mountain: null, water: null };
@@ -85,13 +86,13 @@ export function meditationStatus(player, { isSolo = false } = {}) {
     available,
     owned: [...owned],
     reason: can
-      ? `Możesz medytować: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V.`
+      ? `Możesz medytować: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V. Sprawdź jeszcze, czy trofeum tego atrybutu nadal leży na stole.`
       : readyAttrs.length
-        ? "Masz atrybut na V, ale to trofeum już masz — medytacja zablokowana."
-        : "Medytacja zablokowana: żaden atrybut nie jest na poziomie V.",
+        ? `Medytacja zablokowana: masz V w atrybucie (${readyAttrs.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")}), ale trofeum tego atrybutu już masz.`
+        : "Żaden atrybut nie jest na V",
     soloNote: isSolo
       ? "Solo: weź odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora."
-      : "Multi: trofeum ze stosu atrybutów. 4. reputacja z medytacji nie kończy gry.",
+      : "Multi: trofeum ze stosu atrybutów. Przy 3 reputacjach medytacja nie daje reputacji ani zmęczenia i nie kończy gry.",
   };
 }
 
@@ -104,16 +105,31 @@ export function phase2FightOptions(player, { board, roster = [], isSolo = false 
   const locId = player?.locationId || null;
   const m = locId ? board?.monsters?.[locId] : null;
   const canMonster = Boolean(locId && m && m.count > 0);
-  const others = (roster || []).filter(
+  const sameField = (roster || []).filter(
     (r) => r && r !== player && r.locationId && locId && r.locationId === locId
   );
-  const canWitcher = !isSolo && others.length > 0;
+  const pokered = new Set(player?.pokerWithTurn || []);
+  const closedTavern = Boolean(locId && board?.closedTaverns?.[locId]);
+  const others = sameField.filter((r) => !pokered.has((roster || []).indexOf(r)));
+  const pokeredNames = sameField.filter((r) => pokered.has((roster || []).indexOf(r))).map((r) => r.name);
+  const onSchool = Boolean(locId && isSchoolLocationId(locId));
+  const canWitcher = !isSolo && others.length > 0 && !onSchool && !closedTavern;
+  let witcherReason = "";
+  if (!isSolo && sameField.length > 0) {
+    if (onSchool) witcherReason = "Nie na szkole wiedźminów";
+    else if (closedTavern) witcherReason = "Zamknięta karczma na tym polu";
+    else if (others.length === 0 && pokeredNames.length) witcherReason = `Grałeś z nim w pokera w tej turze (${pokeredNames.join(", ")})`;
+  } else if (!isSolo) witcherReason = "Brak wiedźmina na polu";
   const can = canMonster || canWitcher;
   let reason;
   if (!locId) {
     reason = "Walka zablokowana: brak lokacji (wybierz szkołę w Graczach).";
   } else if (canMonster && canWitcher) {
     reason = `Możesz walczyć z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
+  } else if (witcherReason && !canMonster && sameField.length > 0) {
+    reason = `Z wiedźminem nie walczysz: ${witcherReason.charAt(0).toLowerCase()}${witcherReason.slice(1)}.`;
+  } else if (onSchool && others.length > 0 && !canMonster) {
+    reason = "Na szkole wiedźminów nie walczysz z wiedźminem.";
   } else if (canMonster) {
     reason = "Na Twoim polu stoi potwór — walka opcjonalna (możesz też medytować / eksplorować).";
   } else if (canWitcher) {
@@ -126,6 +142,9 @@ export function phase2FightOptions(player, { board, roster = [], isSolo = false 
     canMonster,
     canWitcher,
     others,
+    onSchool,
+    witcherReason,
+    closedTavern,
     monster: canMonster ? m : null,
     reason,
   };

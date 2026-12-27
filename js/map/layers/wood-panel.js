@@ -23,6 +23,11 @@ export function woodCardPanelSvg(uid = "m") {
     <g class="map-wood-panel" data-map-layer="wood" aria-label="Stół na karty">
       <path class="map-wood-face" d="${face}" fill="url(#${uid}-wood)"/>
       <path d="${face}" fill="url(#${uid}-wood-shine)"/>
+      <clipPath id="${uid}-woodclip"><path d="${face}"/></clipPath>
+      <g clip-path="url(#${uid}-woodclip)" pointer-events="none">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#${uid}-grain)" opacity="0.6"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#${uid}-grain2)" opacity="0.35"/>
+      </g>
       ${seams}
       ${grains}
       <line class="map-wood-join" x1="${x}" y1="${y}" x2="${x}" y2="${y + h}"/>

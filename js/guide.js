@@ -2,6 +2,7 @@
  * Prowadzenie za rękę: koszt ruchu (klikany wybór) + kroki wg znaków na polu.
  */
 import { ICO, actionIconHtml } from "./icons.js";
+import { tileHtml, moreHtml } from "./tiles.js";
 import {
   TERRAIN,
   locById,
@@ -26,7 +27,7 @@ export const MOVE_COSTS = [
     short: "Woda+las+góry na karcie",
     cards: 1,
     gold: 0,
-    tip: "Symbol uniwersalny = woda + las + góry w jednym okręgu. Liczy się jak dowolny teren. To nie żeton z planszy.",
+    tip: "Symbol uniwersalny = woda + las + góry w jednym okręgu. Liczy się jak dowolny teren. Najwyżej 1 taka karta na ruch.",
   },
   {
     id: "two",
@@ -73,6 +74,15 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;");
 }
 
+function terrainIco(id) {
+  return id === "forest" ? ICO.forest() : id === "mountain" ? ICO.mountain() : id === "water" ? ICO.water() : ICO.wild();
+}
+
+/** Karta ruchu z dużym znakiem terenu (jeden teren albo wszystkie trzy). */
+function tcardHtml(icons, triple = false) {
+  return `<span class="tcard${triple ? " tcard--3" : ""}">${icons.map((i) => `<span class="tcard__ico">${i}</span>`).join("")}</span>`;
+}
+
 function terrainChip(terrainId) {
   const t = TERRAIN[terrainId];
   if (!t) return "";
@@ -88,7 +98,14 @@ function terrainChip(terrainId) {
 }
 
 /** Panel wyboru kosztu ruchu (przyciski data-move-cost). */
-export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId }) {
+export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null, hud = false, extraMore = "" }) {
+  const lack = (c) => {
+    if (!player) return "";
+    if ((player.cards || 0) < c.cards) return `Za mało kart (${player.cards || 0}/${c.cards})`;
+    if ((player.gold || 0) < c.gold) return `Za mało złota (${player.gold || 0}/${c.gold})`;
+    return "";
+  };
+  const anyOk = !player || MOVE_COSTS.some((c) => !lack(c));
   const to = toLoc;
   const from = fromLoc;
   const terrainLine = to
@@ -98,24 +115,46 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
     ? `Z: <strong>${escapeHtml(from.name)}</strong> (#${from.number})`
     : "";
 
+  const grid = `<div class="tile-grid tile-grid--cost">
+        ${MOVE_COSTS.map((c) =>
+          tileHtml({
+            data: `data-move-cost="${c.id}"`,
+            title: escapeHtml(c.title),
+            cap: escapeHtml(lack(c) || c.short),
+            disabled: !!lack(c),
+            active: selectedCostId === c.id,
+            icon:
+              c.id === "match"
+                ? tcardHtml(to ? [terrainIco(to.terrain)] : [ICO.wild()])
+                : c.id === "wild"
+                  ? tcardHtml([ICO.forest(), ICO.mountain(), ICO.water()], true)
+                  : c.id === "two"
+                    ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />`
+                    : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`,
+          })
+        ).join("")}
+      </div>`;
+  const stuck = anyOk ? "" : `<p class="warn">Nie stać Cię na ten ruch. Zostań na polu i przejdź do fazy II.</p><div class="tile-grid">${tileHtml({ goto: "phase2", title: "Idę do fazy II", cap: "Bez ruchu", icon: ICO.phase2() })}</div>`;
+  const rules = moreHtml("Zasady ruchu", MOVE_COSTS.map((c) => `<p><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.tip)}</p>`).join("") + `<p>Po kliknięciu poradnik odejmie karty / złoto w trackerze (możesz poprawić ręcznie).</p>`);
+  if (hud) {
+    return `
+    <div class="th-cost-head" role="region" aria-label="Koszt ruchu">
+      <span class="th-chip">${fromLine ? fromLine.replace("Z: ", "") : ""}</span><span class="th-arrow">→</span><span class="th-chip th-chip--to">${to ? `<strong>${escapeHtml(to.name)}</strong> (#${to.number}) ${terrainChip(to.terrain)}` : ""}</span>
+      <span class="th-cost-q">Czym płacisz?</span>
+    </div>
+    ${grid}
+    ${stuck}
+    <div class="th-mores">${rules}${extraMore}</div>`;
+  }
   return `
     <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
-      <p class="step-kicker" style="margin:0">Ruch — prowadzenie</p>
-      <h3 style="margin:0.25rem 0 0.4rem">Dokąd idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
+      <h3 style="margin:0.1rem 0 0.4rem">Dokąd idziesz${playerName ? `, ${escapeHtml(playerName)}` : ""}?</h3>
       <p class="lead" style="margin:0">${terrainLine}</p>
       ${fromLine ? `<p class="note" style="margin:0.35rem 0 0">${fromLine}</p>` : ""}
-      <p class="tip" style="margin:0.65rem 0 0.4rem"><strong>Za ten ruch musisz coś oddać.</strong> Kliknij, co wybrałeś z ręki:</p>
-      <div class="choice-grid move-cost-grid">
-        ${MOVE_COSTS.map(
-          (c) => `
-          <button type="button" class="choice ${selectedCostId === c.id ? "active" : ""}" data-move-cost="${c.id}">
-            <strong>${escapeHtml(c.title)}</strong>
-            <span>${escapeHtml(c.short)}</span>
-            <span class="note">${escapeHtml(c.tip)}</span>
-          </button>`
-        ).join("")}
-      </div>
-      <p class="note" style="margin:0.55rem 0 0">Po kliknięciu helper odejmie karty / złoto w trackerze (możesz potem poprawić ręcznie).</p>
+      <p class="tile-lead" style="margin:0.7rem 0 0.3rem"><strong>Czym płacisz?</strong> Kliknij:</p>
+      ${grid}
+      ${stuck}
+      ${rules}
     </div>
   `;
 }
@@ -241,7 +280,7 @@ export function neighborPickerHtml(fromId, { player, monsters } = {}) {
             <span>Teren celu: ${terrainChip(n.terrain)}</span>
             ${
               mon
-                ? `<span class="warn" style="margin:0.25rem 0 0">Wejście → helper odpala walkę</span>`
+                ? `<span class="warn" style="margin:0.25rem 0 0">Wejście → poradnik uruchomi walkę</span>`
                 : ""
             }
             <span class="move-cost-lines">

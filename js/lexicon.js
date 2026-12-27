@@ -144,13 +144,13 @@ export const TRAIL_LEXICON = `
 `;
 
 export const WHAT_WE_DONT_HAVE = `
-  <h3>Czego helper NIE zastąpi</h3>
+  <h3>Czego poradnik NIE zastąpi</h3>
   <p class="lead">Nie mam dostępu do pełnej bazy ilustracji ani pełnych tekstów wszystkich kart z pudełka.</p>
   <ul class="checklist">
-    <li><strong>28 kart potworów</strong> — PW i zdolność czytaj z karty na stole (helper prowadzi procedurę walki).</li>
+    <li><strong>28 kart potworów</strong> — PW i zdolność czytaj z karty na stole (poradnik prowadzi procedurę walki).</li>
     <li><strong>90 kart akcji + startowe</strong> — teksty i symbole z kart fizycznych.</li>
     <li><strong>28 eliksirów, ekwipunek, towarzysze</strong> — efekty z karty / zdarzenia.</li>
-    <li><strong>72 eksploracji + 56 zdarzeń</strong> — fabularne teksty zawsze z karty (helper mówi tylko <em>jak</em> czytać A/B).</li>
+    <li><strong>72 eksploracji + 56 zdarzeń</strong> — fabularne teksty zawsze z karty (poradnik mówi tylko <em>jak</em> czytać A/B).</li>
   </ul>
   <p class="tip">Tak ma być: przy stole karty = treść, telefon/laptop = kto kiedy co robi i FAQ. Pełne skopiowanie wszystkich kart do sieci łamałoby prawa CDPR/Go On Board.</p>
 `;

@@ -1,0 +1,170 @@
+/** Powiększanie skanów (planszetki, karty trofeów) dotknięciem — czytelne na telefonie. */
+const SELECTOR = ".school-board-scan img, .player-board-scan img";
+
+let overlay = null;
+
+function close() {
+  if (!overlay) return;
+  overlay.remove();
+  overlay = null;
+  document.removeEventListener("keydown", onKey);
+}
+
+function onKey(e) {
+  if (e.key === "Escape") close();
+}
+
+function openMap() {
+  const svg = document.querySelector(".map-svg");
+  if (!svg) return;
+  close();
+  overlay = document.createElement("div");
+  overlay.className = "wp-zoom";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Powiększona mapa");
+  overlay.innerHTML = `
+    <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij ✕</button>
+    <div class="wp-zoom__scroll"><div class="wp-zoom__map"></div></div>
+    <p class="wp-zoom__hint">Przesuwaj palcem, by obejrzeć całą mapę</p>`;
+  const copy = svg.cloneNode(true);
+  copy.removeAttribute("style");
+  copy.style.width = "220vw";
+  copy.style.maxWidth = "none";
+  copy.style.height = "auto";
+  copy.style.maxHeight = "none";
+  const art = copy.querySelector(".map-board-art");
+  /* w podglądzie przygotowania plansza ma własny układ — zostaje oryginalny obrazek */
+  if (art && !svg.closest(".setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
+  overlay.querySelector(".wp-zoom__map").appendChild(copy);
+  overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
+  overlay.addEventListener("click", close);
+  document.body.appendChild(overlay);
+  overlay.querySelector("button").focus();
+  document.addEventListener("keydown", onKey);
+}
+
+function open(src, alt) {
+  close();
+  overlay = document.createElement("div");
+  overlay.className = "wp-zoom";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", alt || "Powiększony skan");
+  overlay.innerHTML = `
+    <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij ✕</button>
+    <div class="wp-zoom__scroll"><img class="wp-zoom__img" alt="" /></div>
+    <p class="wp-zoom__hint">Dotknij skan, by przybliżyć lub oddalić</p>`;
+  const img = overlay.querySelector("img");
+  img.src = src;
+  img.alt = alt || "";
+  img.addEventListener("click", (e) => {
+    e.stopPropagation();
+    img.classList.toggle("is-large");
+  });
+  overlay.addEventListener("click", close);
+  document.body.appendChild(overlay);
+  overlay.querySelector("button").focus();
+  document.addEventListener("keydown", onKey);
+}
+
+export function initScanZoom() {
+  document.addEventListener("click", (e) => {
+    if (e.target instanceof Element && e.target.closest("[data-zoom-map]")) {
+      openMap();
+      return;
+    }
+    /* Poziomo (telefon): dotknięcie mapy w krokach przygotowania powiększa ją, żeby dało się przeczytać nazwy miejsc. */
+    if (
+      e.target instanceof Element &&
+      window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches &&
+      e.target.closest(".setup-board-preview--coach .map-svg") &&
+      !e.target.closest(".board-panel, .stol-hud, .setup-screen--monsters .map-node, [data-card-hint], .setup-deal, button, input, a, .wp-zoom")
+    ) {
+      openMap();
+      return;
+    }
+    const img = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
+    if (!img || img.closest(".wp-zoom")) return;
+    const src = img.currentSrc || img.src;
+    if (!src) return;
+    open(src, img.alt);
+  });
+}
+
+/** Zaślepka grafiki karty: gdy skan nie istnieje, podmień na plik z data-art-fallback (raz). */
+export function initCardArtFallback() {
+  document.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement)) return;
+      const fb = img.getAttribute("data-art-fallback");
+      if (!fb || img.dataset.artFallbackUsed === "1") return;
+      img.dataset.artFallbackUsed = "1";
+      img.src = fb;
+    },
+    true
+  );
+}
+
+/** Podpowiedzi kart: myszka = po najechaniu, telefon = po dotknięciu (znika po chwili lub po dotknięciu gdzie indziej). */
+const CARD_HINT_SEL = "[data-card-hint], .action-card-img, .action-cards";
+const ACTION_HINT = "Karta akcji — z nich składa się talia Twojej szkoły. Co robi konkretna karta, sprawdź na jej skanie (dotknij, by powiększyć).";
+
+export function initCardHints() {
+  let tip = null;
+  let timer = 0;
+  let watch = 0;
+  const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
+  const hide = () => {
+    clearTimeout(timer);
+    clearInterval(watch);
+    if (tip) tip.remove();
+    tip = null;
+  };
+  const show = (el) => {
+    const text = textFor(el);
+    if (!text) return;
+    hide();
+    tip = document.createElement("div");
+    tip.className = "wp-card-hint";
+    tip.setAttribute("role", "tooltip");
+    tip.textContent = text;
+    document.body.appendChild(tip);
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth;
+    const th = tip.offsetHeight;
+    let left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 8);
+    let top = r.top - th - 8;
+    if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+    /* zmiana kroku przerysowuje ekran — podpowiedź znika razem z kartą, którą opisywała */
+    watch = setInterval(() => {
+      if (!el.isConnected) hide();
+    }, 150);
+  };
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest?.(CARD_HINT_SEL);
+    if (el) show(el);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse") return;
+    if (e.target.closest?.(CARD_HINT_SEL)) hide();
+  });
+  // dotyk: nie blokujemy zdarzeń — podpowiedź dochodzi obok obracania/powiększania karty
+  document.addEventListener("pointerup", (e) => {
+    if (e.pointerType === "mouse") return;
+    const el = e.target.closest?.(CARD_HINT_SEL);
+    if (!el) return hide();
+    show(el);
+    timer = setTimeout(hide, 3500);
+  });
+  /* kliknięcie gdziekolwiek poza kartą (np. „Dalej”) zamyka podpowiedź — także gdy krok zmienia się bez przerysowania */
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest?.(CARD_HINT_SEL)) hide();
+  });
+  window.addEventListener("scroll", hide, { passive: true });
+}

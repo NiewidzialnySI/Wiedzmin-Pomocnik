@@ -13,7 +13,7 @@ function terrainPng(file, className, size = 28) {
 
 /** Medale szkół — PNG z Gemini (bez tła). */
 function schoolPng(file, className, size = 28) {
-  const src = file === "kot" ? "./img/schools/kot-v10.png?v=10" : `./img/schools/${file}.png?v=10`;
+  const src = `./img/schools/${file}.webp?v=11`;
   return `<span class="ico ico-school-img ${className}" aria-hidden="true"><img class="ico-img" src="${src}" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
 }
 
@@ -334,7 +334,7 @@ export function iconsLegendHtml() {
     <h3>Znaki lokacji</h3>
     <p class="note">Akcje fazy I — opcjonalne, raz na turę. Walka z potworem to osobny wybór w fazie II.</p>
     ${row([
-      [ICO.actionSchool, "Szkoła", "Złoto = poziom docelowy → +1 atak/obrona/alchemia; specjalność tylko we własnej szkole."],
+      [ICO.actionSchool, "Szkoła", "Złoto = poziom docelowy → +1 atak / obrona / alchemia; specjalność tylko we własnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak ≤ poziom → +1 atak (Ard Modron)."],
       [ICO.actionDefense, "+ Obrona", "Obrona ≤ poziom → +1 obrona (Cidaris)."],
       [ICO.actionAlchemy, "+ Alchemia", "Alchemia ≤ poziom → +1 alchemia + eliksir (Ban Ard)."],
