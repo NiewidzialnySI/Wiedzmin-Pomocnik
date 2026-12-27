@@ -5710,7 +5710,7 @@
     const from = start.locationId ? locById(start.locationId) : null;
     const to = now.locationId ? locById(now.locationId) : null;
     const fig = figureHtml(sid);
-    const route = to && from && from.id !== to.id ? `<div class="p3s-route"><span class="p3s-chip">${escapeHtml7(from.name)}</span><i class="p3s-line"></i>${fig}<span class="p3s-chip is-end">${escapeHtml7(to.name)}</span></div>` : to ? `<div class="p3s-route">${fig}<span class="p3s-chip is-end">Zosta\u0142e\u015B: ${escapeHtml7(to.name)}</span></div>` : "";
+    const route = to && from && from.id !== to.id ? `<div class="p3s-route"><span class="p3s-chip">${escapeHtml7(from.name)}</span><i class="p3s-line"></i>${fig}<i class="p3s-line p3s-line--s"></i><span class="p3s-chip is-end">${escapeHtml7(to.name)}</span></div>` : to ? `<div class="p3s-route">${fig}<span class="p3s-chip is-end">Zosta\u0142e\u015B: ${escapeHtml7(to.name)}</span></div>` : "";
     const school = schoolById5(sid);
     const nextIdx = (state5.activeIndex + 1) % state5.players;
     const nxt = state5.roster[nextIdx];
@@ -5718,7 +5718,7 @@
     const nextLabel = solo ? `Tura ${turnNo + 1}` : `Tura: ${nxt ? escapeHtml7(nxt.name) : `Gracz ${nextIdx + 1}`}`;
     turnShell3(
       "Podsumowanie tury",
-      `<div class="p3s">
+      `<div class="p3s" data-n="${tiles.length}">
       <header class="p3s-who"><img src="${medal2(sid)}" alt="" /><span class="p3s-name"><strong>${escapeHtml7(p.name)}</strong><small>${school.name}${solo ? ` \xB7 tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
       <div class="p3s-mid">${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic si\u0119 nie zmieni\u0142o.</p>`}</div>
       <footer class="p3s-foot">
