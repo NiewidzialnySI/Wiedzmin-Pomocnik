@@ -4462,7 +4462,6 @@ h3 {
   cursor: grab;
   touch-action: none;
   user-select: none;
-  -webkit-user-drag: element;
 }
 
 .order-medal:active,

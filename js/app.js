@@ -1143,6 +1143,7 @@ function renderOrder() {
     applyOrderRoster(list, next);
   };
   const itemAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".order-item");
+  list.addEventListener("dragstart", (e) => e.preventDefault());
   list.addEventListener("pointerdown", (e) => {
     const medal = e.target.closest?.(".order-medal");
     if (!medal) return;
