@@ -586,8 +586,11 @@ function leavePanelThen(next, { direction = "forward" } = {}) {
   runScreenTransition(next, { direction });
 }
 
+let cameFromTurn = false;
 function go(view, extras = {}, { direction = "forward", animate = true } = {}) {
   const apply = () => {
+    if (view === "turn") cameFromTurn = true;
+    else if (["home", "roster", "order", "deal", "setup", "playerboard"].includes(view)) cameFromTurn = false;
     state.view = view;
     Object.assign(state, extras);
     if (view !== "splash") state.adventureStarted = true;
@@ -725,7 +728,7 @@ function shell(inner) {
       </div>
       <div class="top-actions">
         ${[
-          ["roster", "Gracze"],
+          ...(state.view !== "turn" && (cameFromTurn || state.turnNumber > 1) && ["board", "ref", "icons", "lexicon", "sources"].includes(state.view) ? [["turn", "Wróć do tury"]] : []),
           ["board", "Stół"],
         ]
           .map(

@@ -1,7 +1,7 @@
 /**
  * Atrybuty, tropy, medytacja, startowe zasoby.
  */
-import { ICO } from "./icons.js";
+import { ICO, actionIconHtml } from "./icons.js";
 import { locById, LOCATIONS, TERRAIN, actionHintFor, isSchoolLocationId } from "./map-data.js";
 import { START_RESOURCES } from "./content.js";
 
@@ -456,39 +456,50 @@ export function applyFieldChange(player, actionId) {
   return { ok: false, reason: "Nieznana akcja." };
 }
 
+const FIELD_ROW_ICON = {
+  attr: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
+  school: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
+  elixir: () => ICO.elixir(),
+  gold: () => ICO.gold(),
+  level: () => ICO.trophy(),
+};
+
 export function fieldChangeModalHtml(player, loc) {
   const prompt = fieldChangePrompt(player, loc);
   const a = prompt.attrs;
+  const stat = (ico, val, tip) =>
+    `<span class="fm-stat" data-card-hint="${escapeHtmlLite(tip)}">${ico}<b>${val}</b></span>`;
+  const lvl = prompt.actions.find((x) => x.kind === "level");
+  const rows = prompt.actions.filter((x) => x.kind !== "level");
+  const row = (act) => `
+    <label class="fm-row ${act.enabled ? "" : "is-disabled"}" data-card-hint="${escapeHtmlLite(act.detail)}">
+      <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${act.enabled && act.defaultOn ? "checked" : ""} ${act.enabled ? "" : "disabled"} />
+      <span class="fm-ico">${(FIELD_ROW_ICON[act.kind] || (() => ""))(act)}</span>
+      <span class="fm-txt"><strong>${escapeHtmlLite(act.label)}</strong><small>${escapeHtmlLite(act.enabled ? "Dotknij, by zaznaczyć" : act.detail)}</small></span>
+      <span class="fm-tick" aria-hidden="true">✓</span>
+    </label>`;
   return `
     <div class="field-modal" id="field-change-modal" role="dialog" aria-modal="true" aria-labelledby="field-modal-title">
-      <div class="field-modal-card">
-        <p class="step-kicker" style="margin:0">Po wejściu na pole</p>
-        <h2 id="field-modal-title" style="margin:0.25rem 0 0.4rem">${escapeHtmlLite(loc?.name || "?")}${
-          typeof loc?.number === "number" ? ` (#${loc.number})` : ""
-        }</h2>
-        <p class="lead" style="margin:0">Teraz: poziom <strong>${prompt.level}</strong> · atak ${a.attack} · obrona ${a.defense} · alchemia ${a.alchemy} · specjalność ${a.specialty} · złoto ${prompt.gold} · eliksiry ${prompt.elixirs}</p>
-        ${prompt.hint ? `<p class="note" style="margin:0.45rem 0 0"><strong>Znak:</strong> ${escapeHtmlLite(prompt.hint)}</p>` : ""}
-        <p class="tip" style="margin:0.65rem 0 0.35rem"><strong>Zaznacz, co zmieniasz na planszetce</strong>, potem Potwierdź.</p>
-        <div class="field-modal-actions">
-          ${prompt.actions
-            .map(
-              (act) => `
-            <label class="field-modal-row ${act.enabled ? "" : "is-disabled"}">
-              <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${
-                act.enabled && act.defaultOn ? "checked" : ""
-              } ${act.enabled ? "" : "disabled"} />
-              <span>
-                <strong>${escapeHtmlLite(act.label)}</strong>
-                <span class="note" style="display:block;margin:0.15rem 0 0">${escapeHtmlLite(act.detail)}</span>
-              </span>
-            </label>`
-            )
-            .join("")}
-        </div>
-        <p class="note" style="margin:0.65rem 0 0"><strong>Poziom:</strong> awansujesz, gdy <em>wszystkie</em> atrybuty są wyższe niż aktualny poziom wiedźmina (potem +1 poziom).</p>
-        <div class="actions" style="margin-top:0.85rem">
-          <button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierdź i dalej</button>
-        </div>
+      <div class="field-modal-card fm-card">
+        <header class="fm-head">
+          <div><p class="fm-kicker">Po wejściu na pole</p>
+          <h2 id="field-modal-title">${escapeHtmlLite(loc?.name || "?")}${typeof loc?.number === "number" ? ` <small>#${loc.number}</small>` : ""}</h2></div>
+          <div class="fm-stats">
+            ${stat(`<i>Poz.</i>`, prompt.level, "Poziom wiedźmina")}
+            ${stat(ICO.attrAttackPng(), a.attack, "Atak")}
+            ${stat(ICO.attrDefensePng(), a.defense, "Obrona")}
+            ${stat(ICO.attrAlchemyPng(), a.alchemy, "Alchemia")}
+            ${stat(ICO.attrSpecialtyPng(), a.specialty, "Specjalność")}
+            ${stat(ICO.gold(), prompt.gold, "Złoto")}
+            ${stat(ICO.elixir(), prompt.elixirs, "Eliksiry (max 4)")}
+          </div>
+        </header>
+        ${loc?.actionKey ? `<div class="fm-sign">${actionIconHtml(loc.actionKey)}<span>${escapeHtmlLite(prompt.hint || "Brak znaku — nic tu nie zmieniasz.")}</span></div>` : ""}
+        <div class="fm-rows">${rows.length ? rows.map(row).join("") : `<p class="fm-empty">Na tym polu nic nie zmieniasz na planszetce.</p>`}</div>
+        ${lvl ? `<div class="fm-level ${lvl.enabled ? "is-ready" : ""}" data-card-hint="Poziom rośnie, gdy wszystkie atrybuty są wyższe niż aktualny poziom wiedźmina.">
+          ${row(lvl)}
+        </div>` : ""}
+        <div class="actions"><button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierdź i dalej</button></div>
       </div>
     </div>
   `;

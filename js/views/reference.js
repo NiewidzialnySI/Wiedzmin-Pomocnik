@@ -30,9 +30,10 @@ export function renderRef(c) {
 export function renderIcons(c) {
   const { shell, go, appEl } = c;
   shell(`
-    <section class="panel">
+    <section class="panel sym-sheet">
       <p class="step-kicker">Ściąga symboli</p>
       <h1>Ikony</h1>
+      <p class="sym-lead">Dotknij symbolu, by zobaczyć, co znaczy.</p>
       ${iconsLegendHtml()}
       <div class="actions">
         <button class="btn btn-primary" id="to-turn">Do tury</button>

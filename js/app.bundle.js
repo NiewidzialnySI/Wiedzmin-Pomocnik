@@ -246,7 +246,7 @@
   function iconsLegendHtml() {
     const row = (items, rowClass = "") => `<div class="ico-legend-row${rowClass ? ` ${rowClass}` : ""}">${items.map(([fn, label, hint]) => {
       const text = hint ? `<div class="ico-legend-text"><strong>${label}</strong><span>${hint}</span></div>` : `<div class="ico-legend-text"><strong>${label}</strong></div>`;
-      return `<div class="ico-legend-item"><div class="ico-legend-ico">${fn()}</div>${text}</div>`;
+      return `<div class="ico-legend-item"${hint ? ` data-card-hint="${hint.replace(/"/g, "&quot;")}"` : ""}><div class="ico-legend-ico">${fn()}</div>${text}</div>`;
     }).join("")}</div>`;
     return `
     <h3>Teren</h3>
@@ -263,7 +263,7 @@
     <h3>Znaki lokacji</h3>
     <p class="note">Akcje fazy I \u2014 opcjonalne, raz na tur\u0119. Walka z potworem to osobny wyb\xF3r w fazie II.</p>
     ${row([
-      [ICO.actionSchool, "Szko\u0142a", "Z\u0142oto = poziom docelowy \u2192 +1 atak / obrona / alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole."],
+      [() => `<span class="ico-school-sign">+<img src="./img/actions/attr-attack.png" alt=""><img src="./img/actions/attr-defense.png" alt=""><img src="./img/actions/attr-alchemy.png" alt=""></span>`, "Szko\u0142a", "Z\u0142oto = poziom docelowy \u2192 +1 atak / obrona / alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak \u2264 poziom \u2192 +1 atak (Ard Modron)."],
       [ICO.actionDefense, "+ Obrona", "Obrona \u2264 poziom \u2192 +1 obrona (Cidaris)."],
       [ICO.actionAlchemy, "+ Alchemia", "Alchemia \u2264 poziom \u2192 +1 alchemia + eliksir (Ban Ard)."],
@@ -4211,33 +4211,48 @@
     }
     return { ok: false, reason: "Nieznana akcja." };
   }
+  var FIELD_ROW_ICON = {
+    attr: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
+    school: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
+    elixir: () => ICO.elixir(),
+    gold: () => ICO.gold(),
+    level: () => ICO.trophy()
+  };
   function fieldChangeModalHtml(player, loc) {
     const prompt = fieldChangePrompt(player, loc);
     const a = prompt.attrs;
+    const stat = (ico, val, tip) => `<span class="fm-stat" data-card-hint="${escapeHtmlLite(tip)}">${ico}<b>${val}</b></span>`;
+    const lvl = prompt.actions.find((x) => x.kind === "level");
+    const rows = prompt.actions.filter((x) => x.kind !== "level");
+    const row = (act) => `
+    <label class="fm-row ${act.enabled ? "" : "is-disabled"}" data-card-hint="${escapeHtmlLite(act.detail)}">
+      <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${act.enabled && act.defaultOn ? "checked" : ""} ${act.enabled ? "" : "disabled"} />
+      <span class="fm-ico">${(FIELD_ROW_ICON[act.kind] || (() => ""))(act)}</span>
+      <span class="fm-txt"><strong>${escapeHtmlLite(act.label)}</strong><small>${escapeHtmlLite(act.enabled ? "Dotknij, by zaznaczy\u0107" : act.detail)}</small></span>
+      <span class="fm-tick" aria-hidden="true">\u2713</span>
+    </label>`;
     return `
     <div class="field-modal" id="field-change-modal" role="dialog" aria-modal="true" aria-labelledby="field-modal-title">
-      <div class="field-modal-card">
-        <p class="step-kicker" style="margin:0">Po wej\u015Bciu na pole</p>
-        <h2 id="field-modal-title" style="margin:0.25rem 0 0.4rem">${escapeHtmlLite(loc?.name || "?")}${typeof loc?.number === "number" ? ` (#${loc.number})` : ""}</h2>
-        <p class="lead" style="margin:0">Teraz: poziom <strong>${prompt.level}</strong> \xB7 atak ${a.attack} \xB7 obrona ${a.defense} \xB7 alchemia ${a.alchemy} \xB7 specjalno\u015B\u0107 ${a.specialty} \xB7 z\u0142oto ${prompt.gold} \xB7 eliksiry ${prompt.elixirs}</p>
-        ${prompt.hint ? `<p class="note" style="margin:0.45rem 0 0"><strong>Znak:</strong> ${escapeHtmlLite(prompt.hint)}</p>` : ""}
-        <p class="tip" style="margin:0.65rem 0 0.35rem"><strong>Zaznacz, co zmieniasz na planszetce</strong>, potem Potwierd\u017A.</p>
-        <div class="field-modal-actions">
-          ${prompt.actions.map(
-      (act) => `
-            <label class="field-modal-row ${act.enabled ? "" : "is-disabled"}">
-              <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${act.enabled && act.defaultOn ? "checked" : ""} ${act.enabled ? "" : "disabled"} />
-              <span>
-                <strong>${escapeHtmlLite(act.label)}</strong>
-                <span class="note" style="display:block;margin:0.15rem 0 0">${escapeHtmlLite(act.detail)}</span>
-              </span>
-            </label>`
-    ).join("")}
-        </div>
-        <p class="note" style="margin:0.65rem 0 0"><strong>Poziom:</strong> awansujesz, gdy <em>wszystkie</em> atrybuty s\u0105 wy\u017Csze ni\u017C aktualny poziom wied\u017Amina (potem +1 poziom).</p>
-        <div class="actions" style="margin-top:0.85rem">
-          <button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierd\u017A i dalej</button>
-        </div>
+      <div class="field-modal-card fm-card">
+        <header class="fm-head">
+          <div><p class="fm-kicker">Po wej\u015Bciu na pole</p>
+          <h2 id="field-modal-title">${escapeHtmlLite(loc?.name || "?")}${typeof loc?.number === "number" ? ` <small>#${loc.number}</small>` : ""}</h2></div>
+          <div class="fm-stats">
+            ${stat(`<i>Poz.</i>`, prompt.level, "Poziom wied\u017Amina")}
+            ${stat(ICO.attrAttackPng(), a.attack, "Atak")}
+            ${stat(ICO.attrDefensePng(), a.defense, "Obrona")}
+            ${stat(ICO.attrAlchemyPng(), a.alchemy, "Alchemia")}
+            ${stat(ICO.attrSpecialtyPng(), a.specialty, "Specjalno\u015B\u0107")}
+            ${stat(ICO.gold(), prompt.gold, "Z\u0142oto")}
+            ${stat(ICO.elixir(), prompt.elixirs, "Eliksiry (max 4)")}
+          </div>
+        </header>
+        ${loc?.actionKey ? `<div class="fm-sign">${actionIconHtml(loc.actionKey)}<span>${escapeHtmlLite(prompt.hint || "Brak znaku \u2014 nic tu nie zmieniasz.")}</span></div>` : ""}
+        <div class="fm-rows">${rows.length ? rows.map(row).join("") : `<p class="fm-empty">Na tym polu nic nie zmieniasz na planszetce.</p>`}</div>
+        ${lvl ? `<div class="fm-level ${lvl.enabled ? "is-ready" : ""}" data-card-hint="Poziom ro\u015Bnie, gdy wszystkie atrybuty s\u0105 wy\u017Csze ni\u017C aktualny poziom wied\u017Amina.">
+          ${row(lvl)}
+        </div>` : ""}
+        <div class="actions"><button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierd\u017A i dalej</button></div>
       </div>
     </div>
   `;
@@ -6333,7 +6348,7 @@
         ${picker}
         <ol class="p3-steps p3-steps--phases">
           <li class="p3-step"><span class="tile-num">I</span><span class="tile-art tile-art--icon">${ICO.move()}</span><strong>Ruch i akcje</strong></li>
-          <li class="p3-step"><span class="tile-num">II</span><span class="tile-art"><img src="./img/cards/monster-back.webp" alt="" /></span><strong>Walka, medytacja albo eksploracja</strong></li>
+          <li class="p3-step"><span class="tile-num">II</span><span class="tile-art p2-fan"><img class="p2-fan__c p2-fan__c--l" src="./img/cards/monster-back.webp" alt="" data-card-hint="Walka: karta potwora \u2014 walczysz z potworem na swoim polu albo z innym wied\u017Aminem." /><img class="p2-fan__c p2-fan__c--m" src="./img/explore/wilds.webp" alt="" data-card-hint="Eksploracja: dobierasz kart\u0119 z talii miasta lub dziczy." /><img class="p2-fan__c p2-fan__c--r" src="./img/cards/trophy-back.webp" alt="" data-card-hint="Medytacja: gdy atrybut dojdzie do V, bierzesz trofeum." /></span><strong>Walka, eksploracja <em>albo</em> medytacja</strong><span class="tile-cap">Wybierasz jedno</span></li>
           <li class="p3-step"><span class="tile-num">III</span><span class="tile-art p3-scene">${fanHtml(handFaces(p.schoolId, 3))}</span><strong>Dobierz i kup kart\u0119</strong></li>
         </ol>
         ${solo || (state3.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
@@ -7242,9 +7257,10 @@
   function renderIcons(c) {
     const { shell: shell4, go: go5, appEl: appEl5 } = c;
     shell4(`
-    <section class="panel">
+    <section class="panel sym-sheet">
       <p class="step-kicker">\u015Aci\u0105ga symboli</p>
       <h1>Ikony</h1>
+      <p class="sym-lead">Dotknij symbolu, by zobaczy\u0107, co znaczy.</p>
       ${iconsLegendHtml()}
       <div class="actions">
         <button class="btn btn-primary" id="to-turn">Do tury</button>
@@ -8763,8 +8779,11 @@
     saveState4();
     if (rerender) render4();
   }
+  var cameFromTurn = false;
   function go4(view, extras = {}, { direction = "forward", animate = true } = {}) {
     const apply = () => {
+      if (view === "turn") cameFromTurn = true;
+      else if (["home", "roster", "order", "deal", "setup", "playerboard"].includes(view)) cameFromTurn = false;
       state4.view = view;
       Object.assign(state4, extras);
       if (view !== "splash") state4.adventureStarted = true;
@@ -8889,7 +8908,7 @@
       </div>
       <div class="top-actions">
         ${[
-      ["roster", "Gracze"],
+      ...state4.view !== "turn" && (cameFromTurn || state4.turnNumber > 1) && ["board", "ref", "icons", "lexicon", "sources"].includes(state4.view) ? [["turn", "Wr\xF3\u0107 do tury"]] : [],
       ["board", "St\xF3\u0142"]
     ].map(
       ([id, label]) => `<button class="btn btn-ghost ${state4.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
