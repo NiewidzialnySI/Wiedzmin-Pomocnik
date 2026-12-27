@@ -622,7 +622,7 @@ function render() {
   ensureRoster();
   if (state.view === "home") homeViews.renderHome();
   else if (state.view === "roster") homeViews.renderRoster();
-  else if (state.view === "playerboard") renderPlayerBoard();
+  else if (state.view === "playerboard") (SKIP_PLAYER_BOARD_PREP ? renderDeal() : renderPlayerBoard());
   else if (state.view === "order") renderOrder();
   else if (state.view === "deal") renderDeal();
   else if (state.view === "setup") renderSetup();
@@ -1059,10 +1059,13 @@ function applyOrderRoster(list, nextRoster) {
   });
 }
 
+/** Ogólne ekrany „Przygotuj planszetkę” (kod zostaje) są pominięte: to samo pokazuje „Układa: Gracz N” dla szkoły każdego gracza. */
+const SKIP_PLAYER_BOARD_PREP = true;
+
 function renderOrder() {
   ensureRoster();
   if (isSolo()) {
-    go("playerboard");
+    go(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
     return;
   }
 
@@ -1180,7 +1183,7 @@ function renderOrder() {
     state.playerBoardIndex = 0;
     state.orderDice = [];
     saveState();
-    go("playerboard");
+    go(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
   });
 }
 
@@ -1209,11 +1212,19 @@ function renderDeal() {
   `);
 
   appEl.querySelector("#deal-back")?.addEventListener("click", () => {
+    if (SKIP_PLAYER_BOARD_PREP) {
+      goBack(isSolo() ? "roster" : "order");
+      return;
+    }
     state.playerBoardIndex = deckPbIndex;
     saveState();
     goBack("playerboard");
   });
   appEl.querySelector("#deal-next")?.addEventListener("click", () => {
+    if (SKIP_PLAYER_BOARD_PREP) {
+      finishPlayerBoardPrep();
+      return;
+    }
     state.playerBoardIndex = figurePbIndex;
     saveState();
     go("playerboard");
@@ -2500,6 +2511,10 @@ function renderSetup() {
   const toTurn = appEl.querySelector("#to-turn");
   if (prev) {
     prev.addEventListener("click", () => {
+      if (index === 0 && SKIP_PLAYER_BOARD_PREP) {
+        goBack("deal");
+        return;
+      }
       if (index === 0) {
         const pbSteps = buildPlayerBoardSteps({ playerCount: state.players, solo: isSolo() });
         state.playerBoardIndex = playerBoardStepIndex(pbSteps, "figure-ring");

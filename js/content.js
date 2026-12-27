@@ -154,12 +154,7 @@ function buildSoloSetupSteps(player) {
       id: "box",
       title: "Do pudełka",
       body: (() => {
-        const img = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
-        const trophies = prepTile(
-          ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => img(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-          "4 karty trofeów atrybutów: dobierz 1 i połóż odkrytą obok planszy, pozostałe 3 — do pudełka"
-        );
-        return `${boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1)}<ul class="prep-tiles">${trophies}</ul>`;
+        return boxSchoolsHtml(player?.schoolId ? [player.schoolId] : [], 1, 3);
       })(),
     },
     {
@@ -252,21 +247,12 @@ function buildMultiSetupSteps(n, roster = []) {
   );
   const imgc = (src, cls = "") => `<img class="prep-img ${cls}" src="${src}" alt="" decoding="async" />`;
   const backTiles = [
-    ...(n <= 3
-      ? [
-          prepTile(
-            ["alchemia", "atak", "obrona", "zdolnosc"].map((k) => imgc(`./img/trophy-cards/${k}.jpg`, "prep-img--card")).join(""),
-            "4 z 8 kart trofeów atrybutów (tyle, ile gracie z 2–3 osobami) — do pudełka"
-          ),
-        ]
-      : []),
   ].join("");
   steps.push({
     id: "cleanup",
     title: "Do pudełka",
     body: `
-      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n)}
-      <ul class="prep-tiles">${backTiles}</ul>
+      ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n, n <= 3 ? 4 : 0)}
       <details class="prep-more"><summary>Cel gry</summary>
         <p><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry — wygrywa tylko trofeum z walki.</p>
       </details>
@@ -330,7 +316,7 @@ const BOX_SCHOOL_BG = { wilk: "#5b5b5b", gryf: "#d19a2a", niedzwiedz: "#b8362d",
 const BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Niedźwiedź", kot: "Kot", zmija: "Żmija" };
 
 /** „Do pudełka”: duży kafelek na każdą szkołę, której nikt nie gra; grające szkoły — jeden mały kafelek z nadmiarowymi trofeami. */
-function boxSchoolsHtml(playedIds, playerCount) {
+function boxSchoolsHtml(playedIds, playerCount, attr = null) {
   const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
   const played = all.filter((id) => playedIds.includes(id));
   const unused = all.filter((id) => !playedIds.includes(id));
@@ -357,12 +343,22 @@ function boxSchoolsHtml(playedIds, playerCount) {
     </li>`;
   };
   const left = Math.max(0, 4 - Math.max(0, playerCount - 1));
-  const spare = left
-    ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zostały trofea grających szkół</strong><span class="box-tile__arrow" aria-hidden="true">→ 📦</span></span><span class="box-tile__pieces">${played
-        .map((id) => piece(`<span class="box-spare">${logo(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`))
-        .join("")}</span></li>`
+  const attrCards = attr
+    ? piece(
+        `<span class="box-fan box-fan--attr">${["alchemia", "atak", "obrona", "zdolnosc"].map((k, i) => `<img src="./img/trophy-cards/${k}.jpg" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`,
+        attr,
+        "Karty trofeów atrybutów"
+      )
     : "";
-  return `<ul class="box-tiles">${unused.map(tile).join("")}${spare}</ul>`;
+  const spareSchools = left
+    ? played.map((id) => piece(`<span class="box-spare">${logo(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`)).join("")
+    : "";
+  const spare =
+    spareSchools || attrCards
+      ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zostają jeszcze trofea</strong><span class="box-tile__arrow" aria-hidden="true">→ 📦</span></span><span class="box-tile__pieces box-tile__pieces--spare">${spareSchools}${attrCards}</span></li>`
+      : "";
+  const cols = Math.max(1, Math.min(3, unused.length));
+  return `<ul class="box-tiles" style="--box-cols:${cols}">${unused.map(tile).join("")}${spare}</ul>`;
 }
 
 function prepTile(imgHtml, caption, { wide = false } = {}) {
