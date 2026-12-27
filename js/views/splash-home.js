@@ -16,47 +16,43 @@ export function renderSplash() {
   const summary = continueSummaryParts();
   const scale = loadUiScale();
   appEl.innerHTML = `
-    <div class="splash-screen">
-      <header class="splash-chrome">
-        <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
-          ${[
-            ["sm", "A−", "Mniejszy"],
-            ["md", "A", "Domyślny"],
-            ["lg", "A+", "Większy"],
-          ]
-            .map(
-              ([id, label, title]) =>
-                `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
-            )
-            .join("")}
+    <div class="splash-screen splash-dark">
+      <section class="turn-hud start-hud start-hud--splash" aria-label="Ekran tytułowy">
+        <div class="th-bar">
+          <div class="th-who"><strong>Pomocnik przy stole</strong></div>
+          <div class="ui-scale" role="group" aria-label="Rozmiar tekstu" style="margin-left:auto">
+            ${[
+              ["sm", "A−", "Mniejszy"],
+              ["md", "A", "Domyślny"],
+              ["lg", "A+", "Większy"],
+            ]
+              .map(
+                ([id, label, title]) =>
+                  `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
+              )
+              .join("")}
+          </div>
         </div>
-      </header>
-
-      <section class="splash-stage" aria-label="Ekran tytułowy">
-        <p class="splash-kicker">Pomocnik przy stole</p>
-        <h1 class="splash-brand">Wiedźmin<span>Stary Świat</span></h1>
-        <div class="splash-rule" aria-hidden="true"></div>
-        ${splashSchoolMedallionsHtml()}
-
-        <div class="splash-paths">
-          <button type="button" class="splash-path splash-path-new" id="new-adventure">
-            <span class="splash-path-kicker">Nowa ścieżka</span>
-            <strong>Rozpocznij nową przygodę</strong>
-          </button>
-
-          <button type="button" class="splash-path splash-path-continue" id="continue-adventure" ${canContinue ? "" : "disabled"}>
-            <span class="splash-path-kicker">Zapisana historia</span>
-            <strong>Kontynuuj historię</strong>
-            ${
-              summary
-                ? `<span class="splash-path-meta"><b>${escapeHtml(summary.who)}</b>${escapeHtml(summary.bits)}</span>`
-                : ""
-            }
-          </button>
+        <div class="th-body sh-center">
+          <h1 class="sh-brand">Wiedźmin<span>Stary Świat</span></h1>
+          <ul class="sh-schools">
+            ${[...SCHOOLS, { id: "mantikora", short: "Mantikora" }].map(
+              (sc) => `<li><img src="${schoolArtSrc(sc.id)}" alt="" decoding="async" /><span>${escapeHtml(sc.short)}</span></li>`
+            ).join("")}
+          </ul>
+          <div class="sh-paths">
+            <button type="button" class="choice tile sh-path" id="new-adventure">
+              <small>Nowa ścieżka</small>
+              <strong>Rozpocznij nową przygodę</strong>
+            </button>
+            <button type="button" class="choice tile sh-path" id="continue-adventure" ${canContinue ? "" : "disabled"}>
+              <small>Zapisana historia</small>
+              <strong>Kontynuuj historię</strong>
+              ${summary ? `<span class="sh-path-meta"><b>${escapeHtml(summary.who)}</b> ${escapeHtml(summary.bits)}</span>` : ""}
+            </button>
+          </div>
         </div>
       </section>
-
-      <p class="footer-note">Fanowski przewodnik</p>
     </div>
   `;
 
@@ -80,28 +76,26 @@ export function renderHome() {
   ];
 
   shell(`
-    <section class="panel home-hero">
-      <div class="home-hero-stack">
-        <header class="home-hero-head">
-          <h1>Prowadzę Cię przez grę</h1>
-        </header>
-        <div class="home-hero-rule" aria-hidden="true"></div>
-        <h3 class="home-section-title" id="player-count-label">Ile osób gra?</h3>
-        <div class="player-count" role="radiogroup" aria-labelledby="player-count-label">
+    <section class="turn-hud start-hud">
+      <div class="th-bar"><div class="th-who"><strong>Prowadzę Cię przez przygotowanie i turę</strong></div></div>
+      <h1 class="th-title" id="player-count-label">Ile osób gra?</h1>
+      <div class="th-body sh-center">
+        <div class="sh-count" role="radiogroup" aria-labelledby="player-count-label">
           ${options
             .map(
               (o) => `
-            <button type="button" role="radio" class="player-count-opt ${state.players === o.n ? "is-selected" : ""}" data-players="${o.n}" aria-checked="${state.players === o.n ? "true" : "false"}">
-              <span class="player-count-num">${o.n}</span>
-              <span class="player-count-title">${o.title}</span>
+            <button type="button" role="radio" class="choice tile sh-count-opt ${state.players === o.n ? "is-selected active" : ""}" data-players="${o.n}" aria-checked="${state.players === o.n ? "true" : "false"}">
+              <span class="sh-count-num">${o.n}</span>
+              <span class="sh-count-pawns">${SCHOOLS.slice(0, o.n)
+                .map((sc) => `<img src="${schoolArtSrc(sc.id)}" alt="" decoding="async" />`)
+                .join("")}</span>
+              <strong class="tile-title">${o.title}</strong>
             </button>`
             )
             .join("")}
         </div>
-        <div class="actions flow-actions home-hero-actions">
-          <button type="button" class="btn btn-primary" id="to-roster">Dalej</button>
-        </div>
       </div>
+      <div class="th-actions"><button type="button" class="btn btn-primary th-go" id="to-roster">Dalej</button></div>
     </section>
   `);
 
@@ -111,6 +105,7 @@ export function renderHome() {
     opts.forEach((el) => {
       const on = Number(el.dataset.players) === n;
       el.classList.toggle("is-selected", on);
+      el.classList.toggle("active", on);
       el.setAttribute("aria-checked", on ? "true" : "false");
     });
   };
@@ -126,53 +121,44 @@ export function renderRoster() {
   ensureRoster();
 
   shell(`
-    <section class="panel roster-screen">
-      <div class="roster-stack">
-        <header class="roster-head">
-          <div class="roster-title-row">
-            <h1>Imiona i szkoły</h1>
-            <button type="button" class="btn btn-ghost btn-roster-dice" id="roll-schools" title="Wylosuj szkoły dla wszystkich" aria-label="Wylosuj szkoły">
-              ${ICO.dice()}
-            </button>
-          </div>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-        <div class="roster-grid" id="roster-forms" data-count="${state.players}" style="--roster-cols:${state.players}">
+    <section class="turn-hud start-hud roster-screen">
+      <div class="th-bar">
+        <div class="th-who"><strong>Imiona i szkoły</strong></div>
+        <button type="button" class="btn btn-secondary btn-roster-dice" id="roll-schools" style="margin-left:auto" title="Wylosuj szkoły dla wszystkich" aria-label="Wylosuj szkoły">${ICO.dice()} Losuj szkoły</button>
+      </div>
+      <div class="th-body">
+        <div class="roster-grid sh-roster" id="roster-forms" data-count="${state.players}" style="--roster-cols:${state.players}">
           ${state.roster
             .map((p, i) => {
               const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-              const label = (p.name || "").trim() || fallback;
               const sid = p.schoolId || SCHOOLS[0].id;
               return `
-              <div class="roster-card" data-idx="${i}">
-                <div class="roster-card-top">
-                  <span class="splash-medal-disc splash-medal-disc--${sid} roster-medal" data-medal>
-                    <img class="school-art school-art--${sid}" src="${schoolArtSrc(sid)}" alt="" width="64" height="64" decoding="async" />
-                  </span>
-                  <strong class="roster-card-label">${escapeHtml(label)}</strong>
+              <div class="roster-card sh-card" data-idx="${i}">
+                <div class="sh-card-top">
+                  <span class="sh-big-medal" data-medal><img src="${schoolArtSrc(sid)}" alt="" decoding="async" /></span>
+                  <div class="sh-card-id">
+                    <span class="sh-card-num">Gracz ${i + 1}</span>
+                    <input type="text" data-field="name" value="${escapeAttr(p.name)}" maxlength="24" placeholder="${fallback}" aria-label="Imię gracza ${i + 1}" />
+                    <strong class="roster-card-label" hidden>${escapeHtml((p.name || "").trim() || fallback)}</strong>
+                  </div>
                 </div>
-                <label>Imię
-                  <input type="text" data-field="name" value="${escapeAttr(p.name)}" maxlength="24" />
-                </label>
-                <label>Szkoła
-                  <select data-field="schoolId">
-                    ${SCHOOLS.map(
-                      (s) =>
-                        `<option value="${s.id}" ${sid === s.id ? "selected" : ""}>${s.name}</option>`
-                    ).join("")}
-                  </select>
-                </label>
-                <p class="roster-start school-start-hint">Start: <strong>${escapeHtml(
+                <div class="sh-pick" role="radiogroup" aria-label="Szkoła gracza ${i + 1}">
+                  ${SCHOOLS.map(
+                    (sc) =>
+                      `<button type="button" class="sh-pick-btn ${sid === sc.id ? "is-on" : ""}" data-pick-school="${sc.id}" role="radio" aria-checked="${sid === sc.id}" title="${escapeAttr(sc.name)}"><img src="${schoolArtSrc(sc.id)}" alt="" decoding="async" /><span>${escapeHtml(sc.short)}</span></button>`
+                  ).join("")}
+                </div>
+                <p class="roster-start school-start-hint sh-start">Start: <strong>${escapeHtml(
                   locById(schoolStartId(sid))?.name || "—"
                 )}</strong></p>
               </div>`;
             })
             .join("")}
         </div>
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="back-home">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="to-order">Dalej</button>
-        </div>
+      </div>
+      <div class="th-actions">
+        <button type="button" class="btn btn-secondary" id="back-home">Wstecz</button>
+        <button type="button" class="btn btn-primary" id="to-order">Dalej</button>
       </div>
     </section>
   `);
@@ -185,20 +171,15 @@ export function renderRoster() {
     if (label) label.textContent = name;
     const nameInput = card.querySelector('[data-field="name"]');
     if (nameInput && document.activeElement !== nameInput) nameInput.value = p.name || "";
-    const select = card.querySelector('[data-field="schoolId"]');
-    if (select) select.value = schoolId;
+    card.querySelectorAll("[data-pick-school]").forEach((btn) => {
+      const on = btn.dataset.pickSchool === schoolId;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-checked", String(on));
+    });
     const hintStrong = card.querySelector(".school-start-hint strong");
     if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "—";
-    const medal = card.querySelector("[data-medal]");
-    const img = medal?.querySelector("img");
-    if (medal) {
-      medal.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
-      medal.setAttribute("data-medal", "");
-    }
-    if (img) {
-      img.className = `school-art school-art--${schoolId}`;
-      img.src = schoolArtSrc(schoolId);
-    }
+    const img = card.querySelector("[data-medal] img");
+    if (img) img.src = schoolArtSrc(schoolId);
   }
 
   function assignSchool(player, schoolId) {
@@ -283,10 +264,10 @@ export function renderRoster() {
     el.addEventListener("input", syncNamesFromDom);
     el.addEventListener("change", syncNamesFromDom);
   });
-  appEl.querySelectorAll('.roster-card [data-field="schoolId"]').forEach((el) => {
-    el.addEventListener("change", () => {
+  appEl.querySelectorAll(".roster-card [data-pick-school]").forEach((el) => {
+    el.addEventListener("click", () => {
       const card = el.closest(".roster-card");
-      onSchoolPick(Number(card.dataset.idx), el.value);
+      onSchoolPick(Number(card.dataset.idx), el.dataset.pickSchool);
     });
   });
   appEl.querySelector("#roll-schools")?.addEventListener("click", () => rollSchoolsForAll());
