@@ -985,10 +985,8 @@ function paintOrderItem(el, player) {
   const medal = el.querySelector(".order-medal");
   if (medal && medal.dataset.schoolId !== sid) {
     medal.dataset.schoolId = sid;
-    medal.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
     const img = medal.querySelector("img");
     if (img) {
-      img.className = `school-art school-art--${sid}`;
       img.draggable = false;
       if (img.dataset.schoolId !== sid) {
         img.dataset.schoolId = sid;

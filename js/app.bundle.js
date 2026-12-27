@@ -9305,10 +9305,8 @@
     const medal3 = el.querySelector(".order-medal");
     if (medal3 && medal3.dataset.schoolId !== sid) {
       medal3.dataset.schoolId = sid;
-      medal3.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
       const img = medal3.querySelector("img");
       if (img) {
-        img.className = `school-art school-art--${sid}`;
         img.draggable = false;
         if (img.dataset.schoolId !== sid) {
           img.dataset.schoolId = sid;
