@@ -118,7 +118,7 @@
 .pc-area-t { fill: #f3e6c3; font-size: 1.55px; font-family: var(--font-display); }
 .pc-area { fill: rgba(212,176,90,.18); stroke: #f3d77a; stroke-width: .35; stroke-dasharray: 1 .6; }
 .pc-piece { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .3s; filter: drop-shadow(.25px .4px .25px rgba(0,0,0,.7)); }
-.pc--has-rep .pc-piece--rep, .pc--has-fig .pc-piece--fig { opacity: 1; }
+.pc--has-rep .pc-piece--rep, .pc-piece--fig { opacity: 1; }
 .pc-base-top { opacity: .8; }
 
 /* dolny pasek: podpowiedź + duży przycisk */
