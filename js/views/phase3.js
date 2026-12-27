@@ -3,6 +3,8 @@ import { phase3 } from "../content.js";
 import { moreHtml } from "../tiles.js";
 import { locById } from "../board.js";
 import { ATTR_KEYS } from "../player-state.js";
+import { pawnBaseSvg, pawnFigureSvg } from "../pawn-base.js";
+import { SCHOOL_COLOR } from "../player-console.js";
 
 const CARD = "./img/cards/action/";
 const POOL = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
@@ -205,8 +207,22 @@ export function snapshotPlayer(p) {
   };
 }
 
-function tile(icon, label, a, b) {
-  return `<li class="p3s-tile"><span class="p3s-ico">${icon}</span><span class="p3s-lab">${label}</span><span class="p3s-ch"><i>${a}</i><em>→</em><b>${b}</b></span></li>`;
+const ROMAN_LV = ["", "I", "II", "III", "IV", "V"];
+const ART = "./img/actions/";
+const REP_TOKENS = ["wilk", "gryf", "niedzwiedz", "kot", "zmija"];
+
+function tile(icon, label, a, b, cls = "", fmt = (n) => n) {
+  const d = typeof a === "number" && typeof b === "number" ? b - a : 0;
+  const delta = d ? `<small class="p3s-d ${d > 0 ? "is-up" : "is-down"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</small>` : "";
+  return `<li class="p3s-tile ${cls}"><span class="p3s-ico">${icon}</span><span class="p3s-txt"><span class="p3s-lab">${label}</span><span class="p3s-ch"><i>${fmt(a)}</i><em>→</em><b>${fmt(b)}</b>${delta}</span></span></li>`;
+}
+
+const img = (src) => `<img src="${src}" alt="" />`;
+
+/** Figurka szkoły gracza na podstawce (jak na mapie i planszetce). */
+function figureHtml(schoolId) {
+  const col = SCHOOL_COLOR[schoolId] || "#b8923e";
+  return `<svg class="p3s-fig" viewBox="-3.7 -6.9 7.4 9.7" aria-hidden="true" focusable="false">${pawnBaseSvg(col, 3)}${pawnFigureSvg(schoolId, 3)}</svg>`;
 }
 
 export function renderTurnSummary(ctx) {
@@ -214,27 +230,34 @@ export function renderTurnSummary(ctx) {
   const start = p.turnStart || snapshotPlayer(p);
   const now = snapshotPlayer(p);
   const tiles = [];
-  const ic = (name, fallback) => (ICO && ICO[name] ? ICO[name]() : fallback);
-  if (now.gold !== start.gold) tiles.push(tile(`<img src="./img/gold/coin-gold.png" alt="" />`, "Złoto", start.gold, now.gold));
-  if (now.cards !== start.cards) tiles.push(tile(`<img src="${CARD}common-back.png" alt="" />`, "Karty", start.cards, now.cards));
-  if (now.elixirs !== start.elixirs) tiles.push(tile(ic("elixir", "⚗"), "Eliksiry", start.elixirs, now.elixirs));
-  if (now.reputation !== start.reputation) tiles.push(tile(ic("reputation", "★"), "Reputacja", start.reputation, now.reputation));
-  for (const k of Object.keys(now.attrs)) {
-    if (now.attrs[k] !== (start.attrs[k] ?? now.attrs[k])) tiles.push(tile(ic(k, "✦"), ATTR_LABEL[k] || k, start.attrs[k], now.attrs[k]));
+  const sid = p.schoolId;
+  if (now.gold !== start.gold) tiles.push(tile(img("./img/gold/coin-gold.png"), "Złoto", start.gold, now.gold));
+  if (now.cards !== start.cards) tiles.push(tile(img(`${CARD}common-back.png`), "Karty", start.cards, now.cards, "is-card"));
+  if (now.elixirs !== start.elixirs) tiles.push(tile(img("./img/cards/elixir-back.webp"), "Eliksiry", start.elixirs, now.elixirs, "is-card"));
+  if (now.reputation !== start.reputation) {
+    const rep = REP_TOKENS.includes(sid) ? img(`./img/tokens/reputation/${sid}.png`) : ICO && ICO.reputation ? ICO.reputation() : "★";
+    tiles.push(tile(rep, "Reputacja", start.reputation, now.reputation));
   }
-  if (now.quests !== start.quests) tiles.push(tile(ic("quest", "📜"), "Zadania", start.quests, now.quests));
-  const trailDiff = Object.keys(now.trails).filter((k) => now.trails[k] !== (start.trails[k] || 0)).length;
-  if (trailDiff) tiles.push(tile(ic("monster", "👣"), "Tropy", Object.values(start.trails).reduce((a, b) => a + b, 0), Object.values(now.trails).reduce((a, b) => a + b, 0)));
-  if (now.trophies !== start.trophies) tiles.push(tile(ic("trophy", "🏆"), "Trofea", start.trophies, now.trophies));
+  for (const k of ["attack", "defense", "alchemy", "specialty"]) {
+    if (now.attrs[k] !== (start.attrs[k] ?? now.attrs[k])) tiles.push(tile(img(`${ART}attr-${k}.png`), ATTR_LABEL[k] || k, start.attrs[k], now.attrs[k], "is-art"));
+  }
+  if (now.attrs.level !== (start.attrs.level ?? now.attrs.level)) {
+    tiles.push(tile(`<span class="p3s-lvl">${ROMAN_LV[now.attrs.level] || now.attrs.level}</span>`, "Poziom", start.attrs.level, now.attrs.level, "", (n) => ROMAN_LV[n] || n));
+  }
+  if (now.quests !== start.quests) tiles.push(tile(img(`${ART}quest-mark.png`), "Zadania", start.quests, now.quests, "is-art"));
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  if (sum(now.trails) !== sum(start.trails || {})) tiles.push(tile(ICO && ICO.wild ? ICO.wild() : "👣", "Tropy", sum(start.trails || {}), sum(now.trails)));
+  if (now.trophies !== start.trophies) tiles.push(tile(img("./img/cards/trophy-back.webp"), "Trofea", start.trophies, now.trophies, "is-card"));
 
   const from = start.locationId ? locById(start.locationId) : null;
   const to = now.locationId ? locById(now.locationId) : null;
-  const route = to && from && from.id === to.id
-    ? `<div class="p3s-route"><span class="is-end">Zostałeś: ${escapeHtml(to.name)}</span></div>`
+  const fig = figureHtml(sid);
+  const route = to && from && from.id !== to.id
+    ? `<div class="p3s-route"><span class="p3s-chip">${escapeHtml(from.name)}</span><i class="p3s-line"></i>${fig}<span class="p3s-chip is-end">${escapeHtml(to.name)}</span></div>`
     : to
-    ? `<div class="p3s-route"><span>${from ? escapeHtml(from.name) : "—"}</span><i></i><span class="is-end">${escapeHtml(to.name)}</span></div>`
+    ? `<div class="p3s-route">${fig}<span class="p3s-chip is-end">Zostałeś: ${escapeHtml(to.name)}</span></div>`
     : "";
-  const school = schoolById(p.schoolId);
+  const school = schoolById(sid);
   const nextIdx = (state.activeIndex + 1) % state.players;
   const nxt = state.roster[nextIdx];
   const turnNo = state.turnNumber || 1;
@@ -242,16 +265,16 @@ export function renderTurnSummary(ctx) {
   turnShell(
     "Podsumowanie tury",
     `<div class="p3s">
-      <header class="p3s-who"><img src="${medal(p.schoolId)}" alt="" /><span><strong>${escapeHtml(p.name)}</strong><small>${school.name}${solo ? ` · tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
-      <div class="p3s-mid">
-        ${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic się nie zmieniło.</p>`}
+      <header class="p3s-who"><img src="${medal(sid)}" alt="" /><span class="p3s-name"><strong>${escapeHtml(p.name)}</strong><small>${school.name}${solo ? ` · tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
+      <div class="p3s-mid">${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic się nie zmieniło.</p>`}</div>
+      <footer class="p3s-foot">
         ${route}
-      </div>
-      ${
-        solo
-          ? ""
-          : `<div class="p3s-next">${nxt ? `<img src="${medal(nxt.schoolId)}" alt="" />` : ""}<span>Następny gracz<strong>${nxt ? escapeHtml(nxt.name) : ""}</strong></span></div>`
-      }
+        ${
+          solo
+            ? ""
+            : `<div class="p3s-next">${nxt ? `<img src="${medal(nxt.schoolId)}" alt="" />` : ""}<span>Następny gracz<strong>${nxt ? escapeHtml(nxt.name) : ""}</strong></span></div>`
+        }
+      </footer>
     </div>`
   );
   addTurnButtons([
