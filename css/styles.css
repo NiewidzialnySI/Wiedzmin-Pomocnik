@@ -9573,9 +9573,12 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
   .setup-screen--prep.setup-screen--coach-flow .setup-head h1 { font-size: 1.7rem; line-height: 1.15; }
   .setup-screen--prep .setup-head .home-hero-rule { display: none; }
   .setup-screen--prep .flow-actions {
-    position: absolute; left: 0.8rem; bottom: 0.6rem; z-index: 12; padding: 0; width: auto;
+    position: absolute; right: 0.8rem; bottom: 0.6rem; left: auto; z-index: 12; padding: 0; width: auto;
     display: flex; gap: 0.6rem;
   }
+  /* Plansza dosunięta do lewej (przyciski są po prawej); z lewej zostaje miejsce na stos kart */
+  .setup-screen--prep .map-wrap--setup-fill { justify-content: flex-start; padding-left: 9rem; box-sizing: border-box; }
+  .setup-screen--prep .map-svg--setup-fill { width: auto; flex: 0 0 auto; aspect-ratio: 176.1 / 110; max-width: 100%; }
   .setup-screen--prep .flow-actions .btn { min-height: 3.2rem; min-width: 8rem; padding: 0.4rem 1.2rem; font-size: 1.1rem; }
   .setup-screen--prep .setup-main.setup-main--board { padding-top: 0.2rem; }
 

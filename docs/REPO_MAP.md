@@ -97,7 +97,7 @@ buildLedger:21, ledgerApply:35, ledgerUndo:50, bindLedger:68, handFaces:82, fanH
 ### js/zoom.js
 close:6, onKey:14, openMap:21, open:157, initScanZoom:181, initCardArtFallback:206, initCardHints:240
 
-## css/styles.css (9590 linii) — sekcje
+## css/styles.css (9593 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
