@@ -131,3 +131,62 @@
   .sh-order .sh-order-item .order-name { font-size: .85rem; }
   .monsters-panel .monster-terrain-ico svg { width: 1.6rem; height: 1.6rem; }
 }
+
+/* ===== Przygotowanie na planszy (plansza, talia akcji, obszary i walka, potwory, żetony): ciemny styl jak w turach ===== */
+.setup-screen {
+  background: radial-gradient(120% 90% at 50% 0%, #25352b 0%, #121b16 70%);
+  border: 1px solid rgba(212,176,90,.45);
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.35), inset 0 0 40px rgba(0,0,0,.5), var(--shadow);
+  color: #efe5cf;
+}
+.setup-screen::before, .setup-screen::after { opacity: .25; }
+.setup-screen h1, .setup-screen h2, .setup-screen h3 { color: #f3e6c3; }
+.setup-screen .home-hero-rule { opacity: .5; }
+.setup-screen .step-body, .setup-screen .step-body p, .setup-screen .step-body li, .setup-screen .setup-main { color: #efe5cf; }
+.setup-screen .note, .setup-screen .tip { color: #cdbf9d; }
+.setup-screen .btn-secondary { background: rgba(0,0,0,.35); color: #efe5cf; border-color: rgba(212,176,90,.4); }
+.setup-screen .btn-primary { box-shadow: 0 0 14px rgba(212,176,90,.3); }
+.setup-screen .setup-coach-bubble, .setup-screen .setup-coach-side-tile {
+  background: linear-gradient(180deg, #1d2a22, #131c17) !important;
+  border: 1px solid rgba(212,176,90,.55) !important;
+  color: #efe5cf !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5) !important;
+}
+.setup-screen .setup-coach-kicker, .setup-screen .setup-coach-side-tile .setup-coach-kicker { color: var(--brass-bright, #e2c36f) !important; }
+.setup-screen .setup-coach-text, .setup-screen .setup-coach-text strong, .setup-screen .setup-coach-text em { color: #efe5cf !important; }
+.setup-screen .setup-coach-arrow { filter: brightness(.9); }
+.setup-screen .setup-board-preview { background: transparent; box-shadow: none; border-color: transparent; }
+.setup-screen .setup-board-preview--coach { background: transparent; }
+
+/* Telefon poziomo i niskie okna: mniej ramek, plansza jak największa */
+@media (max-height: 520px) {
+  .app:has(.setup-screen) .topbar { padding: 0; min-height: 0; margin-bottom: .15rem; }
+  .app:has(.setup-screen) .topbar .brand { font-size: .95rem; }
+  .app:has(.setup-screen) .topbar .btn { min-height: 1.55rem !important; padding: .05rem .6rem; font-size: .85rem; }
+  .app:has(.setup-screen) .topbar .ui-scale .btn { min-height: 1.55rem !important; padding: .05rem .5rem; }
+  .app:has(.setup-screen) .topbar .btn-ghost, .app:has(.setup-screen) .topbar .ui-scale { margin-block: 0; }
+  /* nagłówek i przyciski Wstecz/Dalej w jednym rzędzie nad planszą — plansza dostaje całą resztę wysokości */
+  .setup-screen--prep .setup-stack, .setup-screen--monsters .setup-stack { display: grid; grid-template-columns: auto auto minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); gap: .1rem .6rem; }
+  .setup-screen--prep .setup-head, .setup-screen--monsters .setup-head { grid-column: 1; grid-row: 1; justify-items: start; text-align: left; }
+  .setup-screen--prep .flow-actions, .setup-screen--monsters .flow-actions { grid-column: 2; grid-row: 1; display: flex; gap: .4rem; padding: 0; align-self: center; justify-self: start; z-index: 60; }
+  .setup-screen--prep .setup-main, .setup-screen--monsters .setup-main { grid-column: 1 / -1; grid-row: 2; }
+  .setup-screen--monsters .setup-progress { display: none; }
+  .setup-screen--monsters .setup-monsters-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important; }
+  /* pasek górny leży na ramce (prawy górny róg), nie zabiera wysokości planszy */
+  .app:has(.setup-screen--prep, .setup-screen--monsters) { position: relative; }
+  .app:has(.setup-screen--prep, .setup-screen--monsters) .topbar { position: absolute; top: .3rem; right: .6rem; z-index: 70; margin: 0; min-height: 0; flex-wrap: nowrap; gap: .4rem; width: auto; }
+  .app:has(.setup-screen--prep, .setup-screen--monsters) .topbar .brand { display: none; }
+  .app:has(.setup-screen--prep, .setup-screen--monsters) .topbar .brand-row { gap: .2rem; }
+  .setup-screen--prep .setup-head h1 { white-space: nowrap; }
+  .setup-screen--prep .flow-actions .btn, .setup-screen--monsters .flow-actions .btn { min-height: 1.9rem; padding: .1rem 1rem; font-size: .9rem; width: auto; }
+  .app:has(.setup-screen) .topbar .wp-door { height: 1.3rem; }
+  .app:has(.setup-screen) .footer-note { display: none; }
+  .setup-screen--prep .setup-head { padding: .15rem 0 0; gap: 0; }
+  .setup-screen--prep .setup-head h1, .setup-screen--prep.setup-screen--coach-flow .setup-head h1 { font-size: 1.15rem; }
+  .setup-screen--prep .setup-head .home-hero-rule { display: none; }
+}
+
+.setup-screen .setup-map-embed .lead, .setup-screen .setup-map-embed h3, .setup-screen .setup-map-embed p { color: #cdbf9d; }
+.setup-screen .setup-monsters-grid .setup-board-preview, .setup-screen .setup-map-embed { background: transparent; border-color: transparent; }
+.setup-screen .setup-board-preview, .setup-screen .setup-board-preview.table-static, .setup-screen .setup-map-embed .setup-board-preview { background: transparent !important; box-shadow: none !important; }
+.setup-screen .map-stage, .setup-screen .map-stage--setup-fill { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }

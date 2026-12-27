@@ -5,6 +5,7 @@ let overlay = null;
 
 function close() {
   if (!overlay) return;
+  overlay._cleanup?.();
   overlay.remove();
   overlay = null;
   document.removeEventListener("keydown", onKey);
@@ -14,33 +15,142 @@ function onKey(e) {
   if (e.key === "Escape") close();
 }
 
+/** Powiększona mapa: cały stół (mapa + karty na planszy) w oknie, które dopasowuje się do ekranu;
+ *  przybliżanie/oddalanie przyciskami, szczypaniem, kółkiem myszy; przesuwanie palcem lub myszą.
+ *  Dotknięcie karty pokazuje krótką podpowiedź (data-card-hint, obsługuje initCardHints). */
 function openMap() {
-  const svg = document.querySelector(".map-svg");
-  if (!svg) return;
+  const stageSrc = document.querySelector(".map-stage");
+  if (!stageSrc) return;
+  const host = stageSrc.parentElement;
+  const full = (host || stageSrc).getBoundingClientRect();
+  if (!full.width || !full.height) return;
+  /* okno dopasowujemy do tego, co faktycznie widać (mapa + karty), a nie do pustego tła wokół */
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  stageSrc.querySelectorAll("svg.map-svg, .setup-deal-card, .map-layer--overlay img, [data-card-hint]").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || r.width > full.width * 1.5) return;
+    x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
+  });
+  if (!(x1 > x0)) { x0 = full.left; y0 = full.top; x1 = full.right; y1 = full.bottom; }
+  const pad = 8;
+  const crop = { x: Math.max(full.left, x0 - pad) - full.left, y: Math.max(full.top, y0 - pad) - full.top };
+  crop.w = Math.min(full.right, x1 + pad) - full.left - crop.x;
+  crop.h = Math.min(full.bottom, y1 + pad) - full.top - crop.y;
+  const rect = { width: full.width, height: full.height };
   close();
   overlay = document.createElement("div");
-  overlay.className = "wp-zoom";
+  overlay.className = "wp-zoom wp-zoom--map";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Powiększona mapa");
   overlay.innerHTML = `
-    <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij ✕</button>
-    <div class="wp-zoom__scroll"><div class="wp-zoom__map"></div></div>
-    <p class="wp-zoom__hint">Przesuwaj palcem, by obejrzeć całą mapę</p>`;
-  const copy = svg.cloneNode(true);
-  copy.removeAttribute("style");
-  copy.style.width = "220vw";
-  copy.style.maxWidth = "none";
-  copy.style.height = "auto";
-  copy.style.maxHeight = "none";
+    <div class="wp-zoom__bar">
+      <p class="wp-zoom__hint">Szczypnij lub użyj przycisków, by przybliżyć. Dotknij karty, by zobaczyć, co to jest.</p>
+      <button type="button" class="wp-zoom__close" aria-label="Zamknij">Zamknij ✕</button>
+    </div>
+    <div class="wp-zoom__view"><div class="wp-zoom__stage"></div></div>
+    <div class="wp-zoom__ctl">
+      <button type="button" data-z="out" aria-label="Oddal">−</button>
+      <button type="button" data-z="fit" aria-label="Dopasuj do ekranu">Dopasuj</button>
+      <button type="button" data-z="in" aria-label="Przybliż">+</button>
+    </div>`;
+  const view = overlay.querySelector(".wp-zoom__view");
+  const stage = overlay.querySelector(".wp-zoom__stage");
+  /* kopia ma te same klasy rodzica i ten sam rozmiar w pikselach, więc układ kart i mapy jest identyczny */
+  const frame = document.createElement("div");
+  frame.className = host.className;
+  frame.style.cssText = `position:relative;width:${rect.width}px;height:${rect.height}px;margin:0;padding:0;max-width:none;max-height:none;`;
+  const copy = stageSrc.cloneNode(true);
   const art = copy.querySelector(".map-board-art");
-  /* w podglądzie przygotowania plansza ma własny układ — zostaje oryginalny obrazek */
-  if (art && !svg.closest(".setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
-  overlay.querySelector(".wp-zoom__map").appendChild(copy);
-  overlay.querySelector(".wp-zoom__scroll").addEventListener("click", (e) => e.stopPropagation());
-  overlay.addEventListener("click", close);
+  if (art && !host.closest(".setup-board-preview") && !host.classList.contains("setup-board-preview")) art.setAttribute("href", "img/map/mapa-powiekszona.webp");
+  frame.appendChild(copy);
+  stage.style.width = `${rect.width}px`;
+  stage.style.height = `${rect.height}px`;
+  frame.style.left = `${-crop.x}px`;
+  frame.style.top = `${-crop.y}px`;
+  stage.style.width = `${crop.w}px`;
+  stage.style.height = `${crop.h}px`;
+  stage.style.overflow = "hidden";
+  rect.width = crop.w; rect.height = crop.h;
+  stage.appendChild(frame);
   document.body.appendChild(overlay);
-  overlay.querySelector("button").focus();
+
+  let scale = 1, tx = 0, ty = 0, fit = 1;
+  const MAXZ = 8;
+  const apply = () => {
+    const vw = view.clientWidth, vh = view.clientHeight;
+    const w = rect.width * scale, h = rect.height * scale;
+    /* nie pozwól zgubić mapy: co najmniej 25% musi zostać w oknie */
+    tx = w <= vw ? (vw - w) / 2 : Math.min(vw * 0.75, Math.max(vw * 0.25 - w, tx));
+    ty = h <= vh ? (vh - h) / 2 : Math.min(vh * 0.75, Math.max(vh * 0.25 - h, ty));
+    stage.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  };
+  const doFit = () => {
+    fit = Math.min(view.clientWidth / rect.width, view.clientHeight / rect.height);
+    scale = fit; tx = 0; ty = 0; apply();
+  };
+  const zoomAt = (factor, cx, cy) => {
+    const next = Math.min(fit * MAXZ, Math.max(fit * 0.9, scale * factor));
+    const k = next / scale;
+    tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; scale = next; apply();
+  };
+  const center = () => ({ x: view.clientWidth / 2, y: view.clientHeight / 2 });
+  overlay.querySelector(".wp-zoom__ctl").addEventListener("click", (e) => {
+    const z = e.target.closest("[data-z]")?.dataset.z;
+    if (!z) return;
+    const c = center();
+    if (z === "fit") doFit(); else zoomAt(z === "in" ? 1.5 : 1 / 1.5, c.x, c.y);
+  });
+  view.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = view.getBoundingClientRect();
+    zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  const ptrs = new Map();
+  let moved = false, last = null;
+  const dist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const mid = () => { const [a, b] = [...ptrs.values()]; const r = view.getBoundingClientRect(); return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; };
+  view.addEventListener("pointerdown", (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+    if (ptrs.size === 1) moved = false;
+    last = ptrs.size === 2 ? { d: dist(), m: mid() } : null;
+  });
+  const onMove = (e) => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 6) moved = true;
+    if (ptrs.size === 1 && moved) { tx += dx; ty += dy; apply(); }
+    else if (ptrs.size === 2 && last) {
+      const d = dist(), m = mid();
+      zoomAt(d / last.d, m.x, m.y);
+      tx += m.x - last.m.x; ty += m.y - last.m.y; apply();
+      last = { d, m }; moved = true;
+    }
+  };
+  const onUp = (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    last = null;
+    /* przesunięcie palcem nie ma otwierać podpowiedzi karty */
+    if (moved && e.type === "pointerup") e.stopImmediatePropagation();
+  };
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp, true);
+  window.addEventListener("pointercancel", onUp, true);
+  const onResize = () => { const keep = scale / fit; fit = Math.min(view.clientWidth / rect.width, view.clientHeight / rect.height); scale = fit * keep; apply(); };
+  window.addEventListener("resize", onResize);
+  overlay._cleanup = () => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp, true);
+    window.removeEventListener("pointercancel", onUp, true);
+    window.removeEventListener("resize", onResize);
+  };
+  overlay.querySelector(".wp-zoom__close").addEventListener("click", close);
+  doFit();
+  overlay.querySelector(".wp-zoom__close").focus();
   document.addEventListener("keydown", onKey);
 }
 
