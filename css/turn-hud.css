@@ -732,6 +732,7 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
   .th-split--map .th-loc-card .map-loc-popup-meta { margin: 0; }
   .th-split--map .th-loc-card .map-loc-popup-action > :not(.map-loc-popup-hint) { display: none; }
   .turn-hud:has(.th-split--map) .th-actions .btn { min-height: 1.9rem; padding-block: .1rem; }
+}
 
 /* ===== Okno „Po wejściu na pole” — czytelne ikony (prawdziwe znaki na pergaminowych tabliczkach, bez filtrów) ===== */
 .fm-card .fm-stats { gap: .4rem; }
@@ -785,3 +786,19 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
   .th-split--map #turn-actions .btn { min-height: 2rem; font-size: .95rem; }
   .th-split--map .th-go { min-height: 2.4rem; }
 }
+
+/* Ruch: mapa przy lewej krawędzi, prawy panel większy (tekst i przyciski) */
+.th-split--map { grid-template-columns: max-content minmax(0, 1fr); justify-content: stretch; gap: 1.5rem; }
+.th-split--map .th-hint { font-size: clamp(1.1rem, 2.8vh, 2rem); }
+.th-split--map .th-loc-card { font-size: clamp(1.05rem, 2.7vh, 2.1rem); padding: 1rem 1.3rem; }
+.th-split--map .th-go { min-height: clamp(3.2rem, 8vh, 5.5rem); font-size: clamp(1.3rem, 3.4vh, 2.4rem); }
+.th-split--map #turn-actions .btn { min-height: clamp(2.8rem, 6.5vh, 4.5rem); font-size: clamp(1.1rem, 2.8vh, 2rem); }
+@media (max-height: 520px) {
+  .th-split--map { grid-template-columns: max-content minmax(0, 1fr); gap: .6rem; }
+  .th-split--map .th-loc-card { font-size: .8rem; padding: .35rem .5rem; }
+  .th-split--map .th-go { min-height: 2.6rem; font-size: 1.1rem; }
+  .th-split--map #turn-actions .btn { min-height: 2.2rem; font-size: 1rem; }
+}
+.th-split--map .th-split__main { aspect-ratio: 102 / 87; height: 100%; width: auto; overflow: hidden; }
+.th-split--map .map-stage, .th-split--map .map-wrap, .th-split--map .map-layer--svg, .th-split--map .map-stage .map-svg--only { width: 100%; height: 100%; aspect-ratio: auto; }
+.th-split--map .th-split__main { justify-self: start; }
