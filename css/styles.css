@@ -9559,3 +9559,31 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
   .stol-pl__logo { height: 1.9em; }
   .stol-pips i { width: .55em; height: .55em; }
 }
+
+/* Duży ekran (PC): cała plansza przygotowania zajmuje prawie całą wysokość panelu.
+   Tytuł w lewym górnym rogu, przyciski Wstecz / Dalej w lewym dolnym — nie zabierają miejsca planszy. */
+@media (min-width: 2200px) and (min-height: 1100px) and (orientation: landscape) {
+  .setup-screen--prep .setup-stack { position: relative; gap: 0; }
+  .setup-screen--prep .setup-head {
+    position: absolute; left: 0.8rem; top: 0.5rem; z-index: 12;
+    text-align: left; justify-items: start; padding: 0; width: min(24rem, 22%);
+    pointer-events: none;
+  }
+  .setup-screen--prep .setup-head h1,
+  .setup-screen--prep.setup-screen--coach-flow .setup-head h1 { font-size: 1.7rem; line-height: 1.15; }
+  .setup-screen--prep .setup-head .home-hero-rule { display: none; }
+  .setup-screen--prep .flow-actions {
+    position: absolute; left: 0.8rem; bottom: 0.6rem; z-index: 12; padding: 0; width: auto;
+    display: flex; gap: 0.6rem;
+  }
+  .setup-screen--prep .flow-actions .btn { min-height: 3.2rem; min-width: 8rem; padding: 0.4rem 1.2rem; font-size: 1.1rem; }
+  .setup-screen--prep .setup-main.setup-main--board { padding-top: 0.2rem; }
+
+  /* „Potwory na start”: przyciski pod panelem po prawej, plansza dostaje całą wysokość */
+  .setup-screen--monsters .setup-stack { position: relative; grid-template-rows: auto minmax(0, 1fr); gap: 0.3rem; }
+  .setup-screen--monsters .setup-stack .flow-actions {
+    position: absolute; right: 0.8rem; bottom: 0.4rem; margin: 0; padding: 0; width: auto; display: flex; gap: 0.6rem;
+  }
+  .setup-screen--monsters .setup-stack .flow-actions .btn { min-height: 3.2rem; min-width: 8rem; padding: 0.4rem 1.2rem; font-size: 1.1rem; }
+  .setup-screen--monsters .setup-monsters-panel-wrap { padding-bottom: 4.4rem; }
+}

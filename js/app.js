@@ -1269,7 +1269,7 @@ const SETUP_EXPLORE_DECKS = [
 const SETUP_EXPLORE_SLOTS = SETUP_EXPLORE_DECKS.map((d) => d.slot);
 
 /** Kroki przygotowania przed ekranem „Potwory na start”. */
-const SETUP_PREP_BEFORE_MONSTERS = new Set(["intro", "board", "action-deck", "map-pawns"]);
+const SETUP_PREP_BEFORE_MONSTERS = new Set(["intro", "board", "action-deck"]);
 
 function leaveCoachThen(next, { keepDeals = false } = {}) {
   const coach = appEl.querySelector(".setup-coach");
@@ -2598,6 +2598,12 @@ function renderSetup() {
   if (toTurn) {
     toTurn.addEventListener("click", () => {
       applyStartResources(state.roster, state.players, { force: true });
+      /* Dawny krok „Żetony i figurki na mapie”: pionki na szkołach, reputacja 0. */
+      state.roster.forEach((p) => {
+        placeAtSchool(p, { force: true });
+        p.reputation = 0;
+      });
+      ensureReputationClaims(state.board, state.roster);
       state.activeIndex = 0;
       state.turnNumber = 1;
       go("turn", { turn: { phase: "hub", screen: "hub" } });
@@ -2719,7 +2725,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     const rightSpace = pr.width - pad - (boardRightInPreview + gap);
     const leftSpace = board.left - pr.left - gap - pad;
     /* Gdy po prawej mało miejsca (mapa wyśrodkowana), tekst idzie na lewą stronę mapy */
-    const useLeft = rightSpace < 340 && leftSpace > rightSpace;
+    const useLeft = rightSpace < 220 && leftSpace > rightSpace;
     const room = useLeft ? leftSpace : rightSpace;
     const remPx0 = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
     const tileW = Math.max(148, Math.min(room, 24 * remPx0));
