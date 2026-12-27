@@ -2323,13 +2323,16 @@
       <div class="map-wrap${setupFill ? " map-wrap--setup-fill" : ""}" style="--map-rot:${rot}deg">
         <div class="map-layer map-layer--svg" data-map-layer="svg">`;
   }
-  function mapSvgOpen({ setupFill = false, uid: uid2 = "m" } = {}) {
+  function mapSvgOpen({ setupFill = false, uid: uid2 = "m", mapOnly = false } = {}) {
+    if (mapOnly)
+      return `
+        <svg class="map-svg map-svg--only" viewBox="-1 -1 102 87" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
     return `
         <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="${setupFill ? -17 : -13} ${setupFill ? -16 : -12.5} ${MAP_FLAG.viewW + (setupFill ? 17 : 13)} ${setupFill ? typeof window !== "undefined" && window.innerWidth <= 760 ? 124.5 : 110 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
   }
-  function mapSvgClose() {
+  function mapSvgClose({ mapOnly = false } = {}) {
     return `
-          <path class="map-board-outline" d="${boardShellPath()}" fill="none" stroke="#5a4530" stroke-width="0.55"/>
+          ${mapOnly ? "" : `<path class="map-board-outline" d="${boardShellPath()}" fill="none" stroke="#5a4530" stroke-width="0.55"/>`}
         </svg>
         </div>
         <div class="map-layer map-layer--overlay" data-map-layer="overlay" aria-hidden="true"></div>
@@ -3521,7 +3524,9 @@
     popupHtml = null,
     setupCoachPhase = null,
     setupPreview = false,
-    setupMapPawns = false
+    setupMapPawns = false,
+    mapOnly = false,
+    activeIdx = null
   } = {}) {
     const setupLite = (setupPreview || setupCoachPhase != null) && !setupMapPawns;
     const setupFill = setupPreview || setupMapPawns || setupCoachPhase != null;
@@ -3592,7 +3597,7 @@
           </g>`;
         }).join("");
       })() : "";
-      const witchBadges = setupSchoolPawns ? setupSchoolPawns : setupLite || loc.school ? "" : witches.map(({ i }, idx) => {
+      const witchBadges = setupSchoolPawns ? setupSchoolPawns : mapOnly || setupLite || loc.school ? "" : witches.map(({ i }, idx) => {
         const ox = flip ? -10.4 - idx * 2.5 : -6 - idx * 2.5;
         return `<g class="map-witch-pawn" transform="translate(${loc.x + ox},${loc.y + 0.6}) rotate(${labelUpright})">
           <circle r="1.7" fill="#244833" stroke="#d4b05a" stroke-width="0.35"/>
@@ -3626,9 +3631,9 @@
     return `
     ${mapStageOpen({ setupFill, hasPopup: Boolean(popupHtml) })}
       ${mapWrapOpen({ setupFill, rot })}
-      ${mapSvgOpen({ setupFill, uid: uid2 })}
+      ${mapSvgOpen({ setupFill, uid: uid2, mapOnly })}
           ${mapSvgDefsHtml(uid2)}
-          <g class="map-board-united" clip-path="url(#${uid2}-shell)">
+          <g class="map-board-united"${mapOnly ? "" : ` clip-path="url(#${uid2}-shell)"`}>
             <g class="map-land" data-map-layer="land">
               <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="#2d4a2e"/>
               <image class="map-board-art" href="${mapArtHref()}" x="0" y="0" width="100" height="85" preserveAspectRatio="none" pointer-events="none"/>
@@ -3639,19 +3644,49 @@
               <g class="map-num-badges" pointer-events="none">${numBadges}</g>
               ${setupLite && !setupMapPawns ? "" : reputationTrackSvg(roster, board, { useTokenArt: setupMapPawns })}
             </g>
-            ${woodCardPanelSvg(uid2)}
-            ${woodCardSlotsSvg()}
-            ${roundFlagSvg(board)}
+            ${mapOnly ? "" : `${woodCardPanelSvg(uid2)}${woodCardSlotsSvg()}${roundFlagSvg(board)}`}
           </g>
+          ${mapOnly ? mapPawnsLayerSvg(roster, activeIdx) : ""}
           ${/* Stosy potworów i żetony leżą NAD planszą (y < 0) — poza maską kształtu planszy, inaczej są ucięte. */
     ""}
           ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
           ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           ${setupCoachPhase != null && setupCoachPhase >= 8 ? goldBankAndDiceSvg() : ""}
-      ${mapSvgClose()}
+      ${mapSvgClose({ mapOnly })}
       ${mapStageClose({ popupHtml })}
     ${showDisclaimer ? `<p class="note">Schemat: numery 0\u201318, tereny i drogi.</p>` : ""}
   `;
+  }
+  function mapPawnsLayerSvg(roster, activeIdx) {
+    const byLoc = {};
+    (roster || []).forEach((p, i) => {
+      const id = p.locationId || schoolStartId(p.schoolId);
+      if (!id) return;
+      (byLoc[id] = byLoc[id] || []).push(i);
+    });
+    const out = [];
+    Object.entries(byLoc).forEach(([id, list]) => {
+      const loc = LOCATIONS.find((l) => l.id === id);
+      if (!loc) return;
+      list.sort((a, b) => (a === activeIdx) - (b === activeIdx));
+      const n = list.length;
+      list.forEach((i, k) => {
+        const p = roster[i];
+        const sid = p.schoolId || "wilk";
+        const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
+        const dx = (k - (n - 1) / 2) * 5.4;
+        const x = Math.min(95, Math.max(5, loc.x + dx));
+        const y = Math.min(81.5, loc.y + 5.6);
+        const me = i === activeIdx;
+        out.push(`<g class="map-pawn${me ? " map-pawn--me" : ""}" data-player="${i}" transform="translate(${x},${y}) scale(1.25)" pointer-events="none">
+        ${me ? `<ellipse cx="0" cy="0.3" rx="4.6" ry="2" fill="none" stroke="#f3d57a" stroke-width="0.5" class="map-pawn-glow"/>` : ""}
+        ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
+        ${pawnFigureSvg(sid, 2.7, 'style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"')}
+        ${me ? `<g transform="translate(0,-7.2)" class="map-pawn-you"><path d="M-2.6 -1.9 H2.6 L0 0.9 Z" fill="#f3d57a" stroke="#1a1408" stroke-width="0.25"/></g>` : ""}
+      </g>`);
+      });
+    });
+    return `<g class="map-pawns">${out.join("")}</g>`;
   }
   var SCHOOL_REP_COLOR = {
     wilk: "#3a2210",
@@ -6491,15 +6526,16 @@
             ${mapSvgHtml(state3.board, state3.roster, {
           schoolById: schoolById2,
           highlightFromId: fromId,
-          popupHtml: popupInner
+          popupHtml: popupInner,
+          mapOnly: true,
+          activeIdx: state3.roster.indexOf(p)
         })}
           </div>
           <aside class="th-split__side">
             <p class="th-hint">Kliknij <strong>pod\u015Bwietlone pole</strong> na mapie.</p>
             <div id="th-loc-card" class="th-loc-card">${popupInner || ""}</div>
             <div id="move-pick-footer">
-              ${destOk ? `<p class="th-chosen">Wybrano: <strong>${escapeHtml5(locById(state3.turn.moveTo)?.name || "?")}</strong></p>
-                     <button type="button" class="btn btn-primary th-go" id="confirm-dest">Id\u0119 tutaj</button>` : `<p class="th-chosen th-chosen--none">Nie wybrano pola</p>`}
+              ${destOk ? `<button type="button" class="btn btn-primary th-go" id="confirm-dest">Id\u0119 tutaj</button>` : `<p class="th-chosen th-chosen--none">Nie wybrano pola</p>`}
             </div>
           </aside>
         </div>
@@ -6545,9 +6581,7 @@
         }
         const footer = appEl3.querySelector("#move-pick-footer");
         if (footer) {
-          const name = locById(toId)?.name || "?";
           footer.innerHTML = `
-          <p class="th-chosen">Wybrano: <strong>${escapeHtml5(name)}</strong></p>
           <button type="button" class="btn btn-primary th-go" id="confirm-dest">Id\u0119 tutaj</button>`;
           footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
             if (!state3.turn.moveTo) return;
