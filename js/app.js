@@ -243,6 +243,8 @@ function normalizeState(raw) {
           moveTo: raw.turn.moveTo ? String(raw.turn.moveTo) : null,
           moveCost: raw.turn.moveCost ? String(raw.turn.moveCost) : null,
           exploreDeck: raw.turn.exploreDeck ? String(raw.turn.exploreDeck) : null,
+          exploreQuest: raw.turn.exploreQuest ? String(raw.turn.exploreQuest) : null,
+          questTerrain: raw.turn.questTerrain ? String(raw.turn.questTerrain) : null,
           attrs: raw.turn.attrs && typeof raw.turn.attrs === "object" ? raw.turn.attrs : undefined,
           witcherResult: raw.turn.witcherResult && typeof raw.turn.witcherResult === "object"
             ? raw.turn.witcherResult
@@ -4139,10 +4141,12 @@ function setTurn(phase, screen, extra = {}) {
     moveCost = null;
   }
   if (extra.clearExplore) exploreDeck = null;
+  const exploreQuest = extra.clearExplore ? null : extra.exploreQuest !== undefined ? extra.exploreQuest : state.turn?.exploreQuest || null;
+  const questTerrain = extra.clearExplore ? null : extra.questTerrain !== undefined ? extra.questTerrain : state.turn?.questTerrain || null;
   if (extra.clearFightResult) fightResult = null;
   const witcherResult =
     extra.witcherResult !== undefined ? extra.witcherResult : state.turn?.witcherResult || null;
-  state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
+  state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult, exploreQuest, questTerrain };
   if (extra.skipFrom) state.turn.skipFrom = extra.skipFrom;
   if (extra.attrs) state.turn.attrs = extra.attrs;
   if (extra.tracking) state.turn.tracking = extra.tracking;
@@ -4170,7 +4174,7 @@ function setTurn(phase, screen, extra = {}) {
 
 function nextPlayer() {
   const finished = activePlayer();
-  if (finished) { delete finished.turnStart; delete finished.phase3Target; delete finished.pokerWithTurn; }
+  if (finished) { delete finished.turnStart; delete finished.phase3Target; delete finished.pokerWithTurn; delete finished.done; }
   state.pokerLog = [];
   if (isSolo()) {
     state.activeIndex = 0;
@@ -4499,6 +4503,24 @@ function bindFieldChangeModal(player) {
 }
 
 function bindQuestForms(player) {
+  appEl.querySelectorAll("[data-xq]").forEach((b) => b.addEventListener("click", () => {
+    const v = b.getAttribute("data-xq");
+    setTurn("II", "explore-resolve", { exploreQuest: v === "cancel" ? null : v, questTerrain: null });
+  }));
+  appEl.querySelectorAll("[data-xq-terrain]").forEach((b) => b.addEventListener("click", () => {
+    setTurn("II", "explore-resolve", { exploreQuest: "quest", questTerrain: b.getAttribute("data-xq-terrain") });
+  }));
+  appEl.querySelectorAll("[data-xq-area]").forEach((b) => b.addEventListener("click", () => {
+    const locationId = b.getAttribute("data-xq-area");
+    if (!locById(locationId)) return;
+    ensureQuests(player).push({ id: newQuestId(), title: "Zadanie", locationId, eventCard: "", note: "" });
+    saveState();
+    setTurn("II", "explore-resolve", { exploreQuest: "now", questTerrain: null });
+  }));
+  appEl.querySelectorAll("[data-open-attrs]").forEach((b) => b.addEventListener("click", () => {
+    const back = { phase: state.turn.phase, screen: state.turn.screen };
+    setTurn(state.turn.phase, "attrs", { attrs: { mode: "manual", back } });
+  }));
   const addBtn = appEl.querySelector("#quest-add-btn");
   if (addBtn) {
     addBtn.addEventListener("click", () => {

@@ -480,6 +480,7 @@
     if (t.disabled) cls.push("choice-disabled");
     if (t.ready) cls.push("choice-meditate-ready");
     if (t.active) cls.push("active");
+    if (t.done) cls.push("is-done");
     const attrs = [t.goto ? `data-goto="${t.goto}"` : "", t.data || "", t.disabled ? "disabled" : ""].filter(Boolean).join(" ");
     const art = t.img ? `<span class="tile-art"><img src="${t.img}" alt="" draggable="false" decoding="async" /></span>` : t.icon ? `<span class="tile-art tile-art--icon">${t.icon}</span>` : "";
     return `<button type="button" class="${cls.join(" ")}" ${attrs}>
@@ -4572,115 +4573,88 @@
     </div>
   `;
   }
-  function exploreResolveHtml({ deck, isSolo: isSolo5, player }) {
+  var QTERR = ["forest", "mountain", "water"];
+  var QTERR_LABEL = { forest: "Las", mountain: "G\xF3ry", water: "Woda" };
+  var plw = (n, one, few, many) => {
+    const m10 = n % 10, m100 = n % 100;
+    return n === 1 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many;
+  };
+  function exploreResolveHtml({ deck, isSolo: isSolo5, player, mode = null, terrain = null }) {
     const deckLabel = deck === "wilds" ? "dzikie ost\u0119py" : "miasto";
-    const steps = isSolo5 ? `
-      <ol class="checklist">
-        <li>Dobierz kart\u0119 z talii <strong>${escapeHtml4(deckLabel)}</strong> (sam).</li>
-        <li>Zakryj rezultaty \u2014 czytaj tylko wst\u0119p i 2 opcje.</li>
-        <li>Wybierz opcj\u0119 A albo B; odczytaj <strong>tylko jej</strong> rezultat.</li>
-        <li>Efekt natychmiastowy \u2192 zastosuj poni\u017Cej (z\u0142oto / karty). Potem karta do pude\u0142ka.</li>
-        <li>Je\u015Bli wynik ma s\u0142owo <strong>Zadanie / Quest</strong> \u2192 dodaj zadanie poni\u017Cej (lokacja + nr karty zdarzenia).</li>
-      </ol>` : `
-      <ol class="checklist">
-        <li>Gracz po prawej dobiera z talii <strong>${escapeHtml4(deckLabel)}</strong>.</li>
-        <li>Czyta wst\u0119p + opcje <strong>bez</strong> rezultat\xF3w.</li>
-        <li>Ty wybierasz; s\u0142yszysz tylko wybrany rezultat.</li>
-        <li>Efekt natychmiastowy \u2192 dostosuj z\u0142oto/karty poni\u017Cej. Albo zapisz <strong>zadanie</strong>.</li>
-      </ol>`;
+    const who = isSolo5 ? "Dobierz kart\u0119 (sam)" : "Gracz po prawej czyta kart\u0119";
+    const pick = mode === "quest" ? questPickHtml(terrain) : `<div class="xq-pick">
+        <button type="button" class="xq-tile${mode === "now" ? " is-on" : ""}" data-xq="now">
+          <span class="xq-ico">${ICO.gold()}</span><strong>Efekt od razu</strong><small>z\u0142oto, karty, eliksir \u2014 popraw ni\u017Cej</small>
+        </button>
+        <button type="button" class="xq-tile" data-xq="quest">
+          <span class="xq-ico">${ICO.quest()}</span><strong>Karta m\xF3wi: zadanie</strong><small>wybierz obszar z \u017Cetonu</small>
+        </button>
+      </div>`;
     return `
-    ${questAddFormHtml()}
-    ${questsListHtml(player)}
-    <div class="guide-box">
-      <p class="step-kicker" style="margin:0">Karta przeczytana \xB7 ${escapeHtml4(deckLabel)}</p>
-      <h3 style="margin:0.25rem 0 0.4rem">Zastosuj efekt</h3>
-      ${steps}
-      <p class="note">Brak z\u0142ota na opcj\u0119 = nie mo\u017Cesz jej wybra\u0107. Robisz tyle efektu, ile da si\u0119.</p>
-      <p class="tip">Je\u015Bli karta daje <strong>\u017Ceton tropu</strong> \u2014 zaznacz 1 trop poni\u017Cej. <strong>Zadanie</strong> (lokacja + nr Event) zapisuj <strong>u g\xF3ry</strong>. Brak \u017Ceton\xF3w w stosie = ten fragment efektu przepada.</p>
-    </div>
-    ${resourceAdjustHtml(player, { title: "Po karcie \u2014 popraw tracker" })}
-  `;
+    ${pick}
+    <div class="xq-secs">${questsSectionHtml(player)}${trailsSectionHtml(player)}</div>
+    ${resourceAdjustHtml(player)}
+    <details class="fx-more"><summary>Zasady \xB7 ${escapeHtml4(who)} \xB7 talia: ${escapeHtml4(deckLabel)}</summary>
+      <p>Czytasz wst\u0119p i 2 opcje bez rezultat\xF3w, wybierasz jedn\u0105 i s\u0142yszysz tylko jej rezultat. Brak z\u0142ota na opcj\u0119 = nie mo\u017Cesz jej wybra\u0107.</p>
+      <p><strong>Zadanie</strong> jest tylko wtedy, gdy rezultat tak m\xF3wi: gracz po prawej k\u0142adzie z wierzchu \u017Ceton obszaru wskazanego terenu na karcie, a karta le\u017Cy po prawej od Twojej planszetki. Wej\u015Bcie na ten obszar je wype\u0142nia. Nie wype\u0142nisz \u2014 bez kary.</p>
+    </details>`;
   }
-  function resourceAdjustHtml(player, { title = "Zasoby" } = {}) {
-    if (!player) return "";
-    return `
-    <div class="guide-box resource-adjust">
-      <p class="step-kicker" style="margin:0">${escapeHtml4(title)}</p>
-      <p class="lead" style="margin:0.3rem 0 0">Teraz: <strong>${player.cards ?? 0}</strong> kart \xB7 <strong>${player.gold ?? 0}</strong> z\u0142ota \xB7 <strong>${player.elixirs ?? 0}</strong> eliksir\xF3w</p>
-      <div class="tracker-grid" style="margin-top:0.65rem">
-        <label>Karty
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-adj="cards" data-delta="-1">\u2212</button>
-            <strong class="num-val">${player.cards ?? 0}</strong>
-            <button type="button" class="btn btn-secondary" data-adj="cards" data-delta="1">+</button>
-          </div>
-        </label>
-        <label>Z\u0142oto (monety)
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-adj="gold" data-delta="-1">\u2212</button>
-            <strong class="num-val">${player.gold ?? 0}</strong>
-            <button type="button" class="btn btn-secondary" data-adj="gold" data-delta="1">+</button>
-          </div>
-        </label>
-        <label>Eliksiry
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-adj="elixirs" data-delta="-1">\u2212</button>
-            <strong class="num-val">${player.elixirs ?? 0}</strong>
-            <button type="button" class="btn btn-secondary" data-adj="elixirs" data-delta="1">+</button>
-          </div>
-        </label>
-      </div>
-    </div>
-  `;
-  }
-  function questAddFormHtml() {
-    const opts = LOCATIONS.map(
-      (l) => `<option value="${escapeHtml4(l.id)}">${escapeHtml4(l.name)} (#${l.number})</option>`
-    ).join("");
-    return `
-    <div class="guide-box quest-add">
-      <p class="step-kicker" style="margin:0">${ICO.quest()} Zadania (u g\xF3ry)</p>
-      <p class="lead" style="margin:0.3rem 0 0">Tu zapisujesz zadania z kart (lokacja + nr Event) oraz doj\u015Bcie z \u017Cetonu tropienia. Po wej\u015Bciu na pole poradnik przypomni o karcie zdarzenia.</p>
-      <label>Tytu\u0142 / skr\xF3t z karty
-        <input type="text" id="quest-title" maxlength="80" placeholder="np. Quest: Kaer Seren / trop" />
-      </label>
-      <label>Lokacja do doj\u015Bcia
-        <select id="quest-loc">${opts}</select>
-      </label>
-      <label>Nr karty zdarzenia (Event) do przeczytania na miejscu
-        <input type="text" id="quest-event" maxlength="12" placeholder="np. 33" />
-      </label>
-      <label>Notatka (opcjonalnie)
-        <input type="text" id="quest-note" maxlength="120" placeholder="koszt wej\u015Bcia, teren \u017Cetonu\u2026" />
-      </label>
-      <div class="actions" style="margin-top:0.55rem">
-        <button type="button" class="btn btn-primary" id="quest-add-btn">Dodaj zadanie</button>
-      </div>
-    </div>
-  `;
-  }
-  function questsListHtml(player) {
-    const list = ensureQuests(player);
-    if (!list.length) {
-      return `<p class="note">Brak aktywnych zada\u0144.</p>`;
+  function questPickHtml(terrain) {
+    if (!terrain) {
+      return `<div class="xq-step"><p class="xq-kicker">Jaki teren ma \u017Ceton obszaru z karty?</p>
+      <div class="xq-pick xq-pick--3">${QTERR.map((t) => `<button type="button" class="xq-tile" data-xq-terrain="${t}"><span class="xq-ico">${ICO[t]()}</span><strong>${QTERR_LABEL[t]}</strong></button>`).join("")}
+      <button type="button" class="xq-tile xq-tile--back" data-xq="cancel"><strong>Anuluj</strong></button></div></div>`;
     }
-    return `
-    <div class="quests-list">
-      <h3>${ICO.quest()} Twoje zadania</h3>
-      <ul class="checklist">
-        ${list.map((q) => {
+    const locs = LOCATIONS.filter((l) => l.terrain === terrain);
+    return `<div class="xq-step"><p class="xq-kicker">${QTERR_LABEL[terrain]} \u2014 numer obszaru z \u017Cetonu</p>
+    <div class="xq-nums">${locs.map((l) => `<button type="button" class="xq-num" data-xq-area="${escapeHtml4(l.id)}"><b>${l.number}</b><small>${escapeHtml4(l.name)}</small></button>`).join("")}
+    <button type="button" class="xq-num xq-num--back" data-xq="cancel"><b>\u2190</b><small>wr\xF3\u0107</small></button></div></div>`;
+  }
+  function questsSectionHtml(player) {
+    const list = ensureQuests(player).filter((q) => !q.trackTerrain);
+    if (!list.length) return "";
+    return `<div class="xq-sec"><h3>${ICO.quest()} Zadania</h3><ul>${list.map((q) => {
       const loc = locById(q.locationId);
-      return `<li data-quest-id="${escapeHtml4(q.id)}">
-              <strong>${escapeHtml4(q.title || "Zadanie")}</strong>
-              \u2192 ${loc ? escapeHtml4(loc.name) : "?"}
-              ${q.eventCard ? ` \xB7 Event <strong>#${escapeHtml4(String(q.eventCard))}</strong>` : ""}
-              ${q.note ? `<div class="note">${escapeHtml4(q.note)}</div>` : ""}
-              <button type="button" class="btn btn-secondary" data-quest-done="${escapeHtml4(q.id)}">Rozwi\u0105zane / usu\u0144</button>
-            </li>`;
-    }).join("")}
-      </ul>
-    </div>
-  `;
+      return `<li>${loc ? `<b class="xq-badge">${loc.number}</b> ${escapeHtml4(loc.name)}` : escapeHtml4(q.title || "Zadanie")}
+      <button type="button" class="xq-x" data-quest-done="${escapeHtml4(q.id)}" title="Usu\u0144 zadanie" aria-label="Usu\u0144 zadanie">\u2715</button></li>`;
+    }).join("")}</ul></div>`;
+  }
+  function trailsSectionHtml(player) {
+    const tr = player?.trails || {};
+    const rows = QTERR.filter((t) => tr[t]?.kind === "trail");
+    const pend = ensureQuests(player).filter((q) => q.trackTerrain);
+    if (!rows.length && !pend.length) return "";
+    return `<div class="xq-sec"><h3>${ICO.monster()} \u017Betony tropu</h3><ul>${pend.map((q) => {
+      const loc = locById(q.locationId);
+      return `<li>${ICO[q.trackTerrain]?.() || ""} \u017Ceton z 1 z\u0142otem${loc ? ` \u2192 ${escapeHtml4(loc.name)}` : ""}</li>`;
+    }).join("")}${rows.map((t) => {
+      const loc = tr[t].locId ? locById(tr[t].locId) : null;
+      return `<li>${ICO[t]()} ${QTERR_LABEL[t]}${loc ? ` \u2192 ${escapeHtml4(loc.name)}` : ""}</li>`;
+    }).join("")}</ul></div>`;
+  }
+  function resourceAdjustHtml(player, { title = "Co si\u0119 zmieni\u0142o?" } = {}) {
+    if (!player) return "";
+    const c = player.cards ?? 0, g = player.gold ?? 0, e = player.elixirs ?? 0;
+    const row = (field, ico, label, val, name) => `
+    <div class="xq-res" title="${label}">
+      <span class="xq-res__ico">${ico}</span>
+      <div class="xq-res__ctl">
+        <button type="button" class="xq-pm" data-adj="${field}" data-delta="-1" aria-label="mniej: ${label}">\u2212</button>
+        <strong class="xq-res__n">${val}</strong>
+        <button type="button" class="xq-pm" data-adj="${field}" data-delta="1" aria-label="wi\u0119cej: ${label}">+</button>
+      </div>
+      <small>${name}</small>
+    </div>`;
+    return `
+    <div class="xq-changed">
+      <h3>${escapeHtml4(title)}</h3>
+      <div class="xq-res-row">
+        ${row("cards", ICO.hand(), "karty", c, plw(c, "karta", "karty", "kart"))}
+        ${row("gold", ICO.gold(), "z\u0142oto", g, "z\u0142ota")}
+        ${row("elixirs", ICO.elixir(), "eliksiry", e, plw(e, "eliksir", "eliksiry", "eliksir\xF3w"))}
+        <button type="button" class="xq-attrs" data-open-attrs="1"><span class="xq-res__ico">${ICO.attack()}</span><strong>Atrybuty</strong><small>otw\xF3rz planszetk\u0119</small></button>
+      </div>
+    </div>`;
   }
   function questArrivalHtml(player, locId) {
     const list = ensureQuests(player).filter((q) => q.locationId === locId);
@@ -6611,6 +6585,7 @@
     }
     if (screen === "tracking-done") {
       const area = locById(state3.turn.tracking?.areaId);
+      p.done = { ...p.done || {}, track: true };
       turnShell(
         "Tropienie \u2014 gotowe",
         `${`<ol class="th-steps"><li class="done"><b>1</b> Z\u0142oto z banku</li><li class="done"><b>2</b> Potw\xF3r</li><li class="done"><b>3</b> \u017Beton obszaru</li><li class="now"><b>4</b> Po\u0142\xF3\u017C z\u0142oto</li></ol>`}
@@ -6642,7 +6617,21 @@
       else if (key === "trailGold") tiles.push({ goto: "tracking", title: "Tropienie", cap: "\u017Beton obszaru i 1 z\u0142oto", icon: ICO.monster(), opt: true });
       else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Raz na tur\u0119", icon: key === "gainElixir" || key === "cintraElixir" ? ICO.elixir() : ICO.quest(), opt: true });
       if (pokerHere) tiles.push({ goto: "poker", title: "Ko\u015Bciany poker", cap: others.length ? `Z: ${others.map((o) => escapeHtml5(o.name)).join(", ")}` : "Z miejscowymi", icon: dieFaceSvgHtml(5), opt: true });
-      const tileHtmlList = tiles.map((t) => ({ ...t, cap: `<em class="th-opt">opcjonalne</em> ${t.cap}`, ready: false }));
+      const dn = p.done || {};
+      const doneKey = { "attrs-school": dn.train, "attrs-free": dn.train, tracking: dn.track, poker: (p.pokerWithTurn || []).length > 0 };
+      const qHere = ensureQuests(p).filter((q) => q.locationId === p.locationId);
+      qHere.forEach((q) => tiles.push({
+        data: q.trackTerrain ? `data-track-claim="${escapeHtml5(q.id)}"` : `data-quest-done="${escapeHtml5(q.id)}"`,
+        title: q.trackTerrain ? "We\u017A z\u0142oto z \u017Cetonu" : "Zadanie na tym polu",
+        cap: q.trackTerrain ? "Odwr\xF3\u0107 w trop" : "Wype\u0142nione \u2014 kliknij",
+        icon: ICO.quest(),
+        opt: true,
+        quest: true
+      }));
+      const tileHtmlList = tiles.map((t) => {
+        const done = !t.quest && doneKey[t.goto];
+        return { ...t, done, cap: done ? "\u2713 zrobione" : t.quest ? `<em class="th-opt">do zrobienia</em> ${t.cap}` : `<em class="th-opt">opcjonalne</em> ${t.cap}`, ready: false };
+      });
       const crop = (() => {
         if (!here) return "";
         let svg2 = mapSvgHtml(state3.board, state3.roster, { schoolById: schoolById2 });
@@ -6666,8 +6655,7 @@
             </div>
           </div>
         </div>
-        ${questArrivalHtml(p, p.locationId)}
-        <div class="th-aftergrid th-aftergrid--${Math.min(tileHtmlList.length, 3)}">
+        <div class="th-aftergrid th-aftergrid--${Math.min(tileHtmlList.length, 4)}">
           ${tileHtmlList.map(tileHtml).join("")}
           <div class="th-go">
             <button type="button" class="choice th-go__main" data-goto="phase2"><span class="tile-art tile-art--icon">${skipIcon()}</span><strong class="tile-title">Dalej do fazy II</strong></button>
@@ -7110,8 +7098,7 @@
       turnShell(
         "Eksploracja \u2014 po karcie",
         `
-        ${exploreResolveHtml({ deck, isSolo: solo, player: p })}
-        ${trailsHtml(p, { editable: true, board: state3.board })}
+        ${exploreResolveHtml({ deck, isSolo: solo, player: p, mode: state3.turn.exploreQuest, terrain: state3.turn.questTerrain })}
       `
       );
       bindResourceAdjust(p);
@@ -7164,6 +7151,7 @@
         onGain: (g) => {
           cfg.gain = g;
           state3.turn.attrs = cfg;
+          if (mode === "school" || mode === "free") p.done = { ...p.done || {}, train: true };
         },
         onUndo: () => {
           const u = cfg.undo;
@@ -7218,7 +7206,7 @@
       return;
     }
     if (screen === "turn-fix") {
-      turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Popraw tracker" }));
+      turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Co si\u0119 zmieni\u0142o?" }));
       bindResourceAdjust(p);
       addTurnButtons([{ id: "fix-done", label: "Gotowe", primary: true, onClick: () => setTurn("III", "turn-summary") }]);
       return;
@@ -8488,6 +8476,8 @@
       moveTo: raw.turn.moveTo ? String(raw.turn.moveTo) : null,
       moveCost: raw.turn.moveCost ? String(raw.turn.moveCost) : null,
       exploreDeck: raw.turn.exploreDeck ? String(raw.turn.exploreDeck) : null,
+      exploreQuest: raw.turn.exploreQuest ? String(raw.turn.exploreQuest) : null,
+      questTerrain: raw.turn.questTerrain ? String(raw.turn.questTerrain) : null,
       attrs: raw.turn.attrs && typeof raw.turn.attrs === "object" ? raw.turn.attrs : void 0,
       witcherResult: raw.turn.witcherResult && typeof raw.turn.witcherResult === "object" ? raw.turn.witcherResult : null,
       fightResult: raw.turn.fightResult && typeof raw.turn.fightResult === "object" ? raw.turn.fightResult : null
@@ -11717,9 +11707,11 @@
       moveCost = null;
     }
     if (extra.clearExplore) exploreDeck = null;
+    const exploreQuest = extra.clearExplore ? null : extra.exploreQuest !== void 0 ? extra.exploreQuest : state4.turn?.exploreQuest || null;
+    const questTerrain = extra.clearExplore ? null : extra.questTerrain !== void 0 ? extra.questTerrain : state4.turn?.questTerrain || null;
     if (extra.clearFightResult) fightResult = null;
     const witcherResult = extra.witcherResult !== void 0 ? extra.witcherResult : state4.turn?.witcherResult || null;
-    state4.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
+    state4.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult, exploreQuest, questTerrain };
     if (extra.skipFrom) state4.turn.skipFrom = extra.skipFrom;
     if (extra.attrs) state4.turn.attrs = extra.attrs;
     if (extra.tracking) state4.turn.tracking = extra.tracking;
@@ -11744,6 +11736,7 @@
       delete finished.turnStart;
       delete finished.phase3Target;
       delete finished.pokerWithTurn;
+      delete finished.done;
     }
     state4.pokerLog = [];
     if (isSolo4()) {
@@ -12034,6 +12027,24 @@
     });
   }
   function bindQuestForms2(player) {
+    appEl4.querySelectorAll("[data-xq]").forEach((b) => b.addEventListener("click", () => {
+      const v = b.getAttribute("data-xq");
+      setTurn2("II", "explore-resolve", { exploreQuest: v === "cancel" ? null : v, questTerrain: null });
+    }));
+    appEl4.querySelectorAll("[data-xq-terrain]").forEach((b) => b.addEventListener("click", () => {
+      setTurn2("II", "explore-resolve", { exploreQuest: "quest", questTerrain: b.getAttribute("data-xq-terrain") });
+    }));
+    appEl4.querySelectorAll("[data-xq-area]").forEach((b) => b.addEventListener("click", () => {
+      const locationId = b.getAttribute("data-xq-area");
+      if (!locById(locationId)) return;
+      ensureQuests(player).push({ id: newQuestId(), title: "Zadanie", locationId, eventCard: "", note: "" });
+      saveState4();
+      setTurn2("II", "explore-resolve", { exploreQuest: "now", questTerrain: null });
+    }));
+    appEl4.querySelectorAll("[data-open-attrs]").forEach((b) => b.addEventListener("click", () => {
+      const back2 = { phase: state4.turn.phase, screen: state4.turn.screen };
+      setTurn2(state4.turn.phase, "attrs", { attrs: { mode: "manual", back: back2 } });
+    }));
     const addBtn = appEl4.querySelector("#quest-add-btn");
     if (addBtn) {
       addBtn.addEventListener("click", () => {

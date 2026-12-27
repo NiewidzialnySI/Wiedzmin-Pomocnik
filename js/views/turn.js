@@ -465,6 +465,7 @@ export function renderTurn() {
 
   if (screen === "tracking-done") {
     const area = locById(state.turn.tracking?.areaId);
+    p.done = { ...(p.done || {}), track: true };
     turnShell(
       "Tropienie — gotowe",
       `${`<ol class="th-steps"><li class="done"><b>1</b> Złoto z banku</li><li class="done"><b>2</b> Potwór</li><li class="done"><b>3</b> Żeton obszaru</li><li class="now"><b>4</b> Połóż złoto</li></ol>`}
@@ -498,7 +499,17 @@ export function renderTurn() {
     else if (key === "trailGold") tiles.push({ goto: "tracking", title: "Tropienie", cap: "Żeton obszaru i 1 złoto", icon: ICO.monster(), opt: true });
     else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Raz na turę", icon: key === "gainElixir" || key === "cintraElixir" ? ICO.elixir() : ICO.quest(), opt: true });
     if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: others.length ? `Z: ${others.map((o) => escapeHtml(o.name)).join(", ")}` : "Z miejscowymi", icon: dieFaceSvgHtml(5), opt: true });
-    const tileHtmlList = tiles.map((t) => ({ ...t, cap: `<em class="th-opt">opcjonalne</em> ${t.cap}`, ready: false }));
+    const dn = p.done || {};
+    const doneKey = { "attrs-school": dn.train, "attrs-free": dn.train, tracking: dn.track, poker: (p.pokerWithTurn || []).length > 0 };
+    const qHere = ensureQuests(p).filter((q) => q.locationId === p.locationId);
+    qHere.forEach((q) => tiles.push({
+      data: q.trackTerrain ? `data-track-claim="${escapeHtml(q.id)}"` : `data-quest-done="${escapeHtml(q.id)}"`,
+      title: q.trackTerrain ? "Weź złoto z żetonu" : "Zadanie na tym polu", cap: q.trackTerrain ? "Odwróć w trop" : "Wypełnione — kliknij", icon: ICO.quest(), opt: true, quest: true,
+    }));
+    const tileHtmlList = tiles.map((t) => {
+      const done = !t.quest && doneKey[t.goto];
+      return { ...t, done, cap: done ? "✓ zrobione" : t.quest ? `<em class="th-opt">do zrobienia</em> ${t.cap}` : `<em class="th-opt">opcjonalne</em> ${t.cap}`, ready: false };
+    });
     const crop = (() => {
       if (!here) return "";
       let svg = mapSvgHtml(state.board, state.roster, { schoolById });
@@ -522,8 +533,7 @@ export function renderTurn() {
             </div>
           </div>
         </div>
-        ${questArrivalHtml(p, p.locationId)}
-        <div class="th-aftergrid th-aftergrid--${Math.min(tileHtmlList.length, 3)}">
+        <div class="th-aftergrid th-aftergrid--${Math.min(tileHtmlList.length, 4)}">
           ${tileHtmlList.map(tileHtml).join("")}
           <div class="th-go">
             <button type="button" class="choice th-go__main" data-goto="phase2"><span class="tile-art tile-art--icon">${skipIcon()}</span><strong class="tile-title">Dalej do fazy II</strong></button>
@@ -997,8 +1007,7 @@ export function renderTurn() {
     turnShell(
       "Eksploracja — po karcie",
       `
-        ${exploreResolveHtml({ deck, isSolo: solo, player: p })}
-        ${trailsHtml(p, { editable: true, board: state.board })}
+        ${exploreResolveHtml({ deck, isSolo: solo, player: p, mode: state.turn.exploreQuest, terrain: state.turn.questTerrain })}
       `
     );
     bindResourceAdjust(p);
@@ -1046,7 +1055,7 @@ export function renderTurn() {
       mode,
       ownSchool,
       onBefore: (snap) => { cfg.undo = snap; state.turn.attrs = cfg; },
-      onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; },
+      onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; if (mode === "school" || mode === "free") p.done = { ...(p.done || {}), train: true }; },
       onUndo: () => {
         const u = cfg.undo;
         if (!u) return;
@@ -1093,7 +1102,7 @@ export function renderTurn() {
   }
 
   if (screen === "turn-fix") {
-    turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Popraw tracker" }));
+    turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Co się zmieniło?" }));
     bindResourceAdjust(p);
     addTurnButtons([{ id: "fix-done", label: "Gotowe", primary: true, onClick: () => setTurn("III", "turn-summary") }]);
     return;

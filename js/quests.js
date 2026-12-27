@@ -50,70 +50,97 @@ export function exploreDeckChooserHtml({ selected = null } = {}) {
   `;
 }
 
-export function exploreResolveHtml({ deck, isSolo, player }) {
-  const deckLabel = deck === "wilds" ? "dzikie ostępy" : "miasto";
-  const steps = isSolo
-    ? `
-      <ol class="checklist">
-        <li>Dobierz kartę z talii <strong>${escapeHtml(deckLabel)}</strong> (sam).</li>
-        <li>Zakryj rezultaty — czytaj tylko wstęp i 2 opcje.</li>
-        <li>Wybierz opcję A albo B; odczytaj <strong>tylko jej</strong> rezultat.</li>
-        <li>Efekt natychmiastowy → zastosuj poniżej (złoto / karty). Potem karta do pudełka.</li>
-        <li>Jeśli wynik ma słowo <strong>Zadanie / Quest</strong> → dodaj zadanie poniżej (lokacja + nr karty zdarzenia).</li>
-      </ol>`
-    : `
-      <ol class="checklist">
-        <li>Gracz po prawej dobiera z talii <strong>${escapeHtml(deckLabel)}</strong>.</li>
-        <li>Czyta wstęp + opcje <strong>bez</strong> rezultatów.</li>
-        <li>Ty wybierasz; słyszysz tylko wybrany rezultat.</li>
-        <li>Efekt natychmiastowy → dostosuj złoto/karty poniżej. Albo zapisz <strong>zadanie</strong>.</li>
-      </ol>`;
+const QTERR = ["forest", "mountain", "water"];
+const QTERR_LABEL = { forest: "Las", mountain: "Góry", water: "Woda" };
+const plw = (n, one, few, many) => {
+  const m10 = n % 10, m100 = n % 100;
+  return n === 1 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many;
+};
 
+/** Ekran po karcie eksploracji: 2 kafle wyboru, (opcjonalnie) formularz zadania, sekcje i „Co się zmieniło?”. */
+export function exploreResolveHtml({ deck, isSolo, player, mode = null, terrain = null }) {
+  const deckLabel = deck === "wilds" ? "dzikie ostępy" : "miasto";
+  const who = isSolo ? "Dobierz kartę (sam)" : "Gracz po prawej czyta kartę";
+  const pick = mode === "quest"
+    ? questPickHtml(terrain)
+    : `<div class="xq-pick">
+        <button type="button" class="xq-tile${mode === "now" ? " is-on" : ""}" data-xq="now">
+          <span class="xq-ico">${ICO.gold()}</span><strong>Efekt od razu</strong><small>złoto, karty, eliksir — popraw niżej</small>
+        </button>
+        <button type="button" class="xq-tile" data-xq="quest">
+          <span class="xq-ico">${ICO.quest()}</span><strong>Karta mówi: zadanie</strong><small>wybierz obszar z żetonu</small>
+        </button>
+      </div>`;
   return `
-    ${questAddFormHtml()}
-    ${questsListHtml(player)}
-    <div class="guide-box">
-      <p class="step-kicker" style="margin:0">Karta przeczytana · ${escapeHtml(deckLabel)}</p>
-      <h3 style="margin:0.25rem 0 0.4rem">Zastosuj efekt</h3>
-      ${steps}
-      <p class="note">Brak złota na opcję = nie możesz jej wybrać. Robisz tyle efektu, ile da się.</p>
-      <p class="tip">Jeśli karta daje <strong>żeton tropu</strong> — zaznacz 1 trop poniżej. <strong>Zadanie</strong> (lokacja + nr Event) zapisuj <strong>u góry</strong>. Brak żetonów w stosie = ten fragment efektu przepada.</p>
-    </div>
-    ${resourceAdjustHtml(player, { title: "Po karcie — popraw tracker" })}
-  `;
+    ${pick}
+    <div class="xq-secs">${questsSectionHtml(player)}${trailsSectionHtml(player)}</div>
+    ${resourceAdjustHtml(player)}
+    <details class="fx-more"><summary>Zasady · ${escapeHtml(who)} · talia: ${escapeHtml(deckLabel)}</summary>
+      <p>Czytasz wstęp i 2 opcje bez rezultatów, wybierasz jedną i słyszysz tylko jej rezultat. Brak złota na opcję = nie możesz jej wybrać.</p>
+      <p><strong>Zadanie</strong> jest tylko wtedy, gdy rezultat tak mówi: gracz po prawej kładzie z wierzchu żeton obszaru wskazanego terenu na karcie, a karta leży po prawej od Twojej planszetki. Wejście na ten obszar je wypełnia. Nie wypełnisz — bez kary.</p>
+    </details>`;
 }
 
-export function resourceAdjustHtml(player, { title = "Zasoby" } = {}) {
+function questPickHtml(terrain) {
+  if (!terrain) {
+    return `<div class="xq-step"><p class="xq-kicker">Jaki teren ma żeton obszaru z karty?</p>
+      <div class="xq-pick xq-pick--3">${QTERR.map((t) => `<button type="button" class="xq-tile" data-xq-terrain="${t}"><span class="xq-ico">${ICO[t]()}</span><strong>${QTERR_LABEL[t]}</strong></button>`).join("")}
+      <button type="button" class="xq-tile xq-tile--back" data-xq="cancel"><strong>Anuluj</strong></button></div></div>`;
+  }
+  const locs = LOCATIONS.filter((l) => l.terrain === terrain);
+  return `<div class="xq-step"><p class="xq-kicker">${QTERR_LABEL[terrain]} — numer obszaru z żetonu</p>
+    <div class="xq-nums">${locs.map((l) => `<button type="button" class="xq-num" data-xq-area="${escapeHtml(l.id)}"><b>${l.number}</b><small>${escapeHtml(l.name)}</small></button>`).join("")}
+    <button type="button" class="xq-num xq-num--back" data-xq="cancel"><b>←</b><small>wróć</small></button></div></div>`;
+}
+
+export function questsSectionHtml(player) {
+  const list = ensureQuests(player).filter((q) => !q.trackTerrain);
+  if (!list.length) return "";
+  return `<div class="xq-sec"><h3>${ICO.quest()} Zadania</h3><ul>${list.map((q) => {
+    const loc = locById(q.locationId);
+    return `<li>${loc ? `<b class="xq-badge">${loc.number}</b> ${escapeHtml(loc.name)}` : escapeHtml(q.title || "Zadanie")}
+      <button type="button" class="xq-x" data-quest-done="${escapeHtml(q.id)}" title="Usuń zadanie" aria-label="Usuń zadanie">✕</button></li>`;
+  }).join("")}</ul></div>`;
+}
+
+export function trailsSectionHtml(player) {
+  const tr = player?.trails || {};
+  const rows = QTERR.filter((t) => tr[t]?.kind === "trail");
+  const pend = ensureQuests(player).filter((q) => q.trackTerrain);
+  if (!rows.length && !pend.length) return "";
+  return `<div class="xq-sec"><h3>${ICO.monster()} Żetony tropu</h3><ul>${pend.map((q) => {
+    const loc = locById(q.locationId);
+    return `<li>${ICO[q.trackTerrain]?.() || ""} żeton z 1 złotem${loc ? ` → ${escapeHtml(loc.name)}` : ""}</li>`;
+  }).join("")}${rows.map((t) => {
+    const loc = tr[t].locId ? locById(tr[t].locId) : null;
+    return `<li>${ICO[t]()} ${QTERR_LABEL[t]}${loc ? ` → ${escapeHtml(loc.name)}` : ""}</li>`;
+  }).join("")}</ul></div>`;
+}
+
+/** „Co się zmieniło?” — obrazek, duże −/+ i liczba; atrybuty otwierają planszetkę. */
+export function resourceAdjustHtml(player, { title = "Co się zmieniło?" } = {}) {
   if (!player) return "";
-  return `
-    <div class="guide-box resource-adjust">
-      <p class="step-kicker" style="margin:0">${escapeHtml(title)}</p>
-      <p class="lead" style="margin:0.3rem 0 0">Teraz: <strong>${player.cards ?? 0}</strong> kart · <strong>${player.gold ?? 0}</strong> złota · <strong>${player.elixirs ?? 0}</strong> eliksirów</p>
-      <div class="tracker-grid" style="margin-top:0.65rem">
-        <label>Karty
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-adj="cards" data-delta="-1">−</button>
-            <strong class="num-val">${player.cards ?? 0}</strong>
-            <button type="button" class="btn btn-secondary" data-adj="cards" data-delta="1">+</button>
-          </div>
-        </label>
-        <label>Złoto (monety)
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-adj="gold" data-delta="-1">−</button>
-            <strong class="num-val">${player.gold ?? 0}</strong>
-            <button type="button" class="btn btn-secondary" data-adj="gold" data-delta="1">+</button>
-          </div>
-        </label>
-        <label>Eliksiry
-          <div class="num-row">
-            <button type="button" class="btn btn-secondary" data-adj="elixirs" data-delta="-1">−</button>
-            <strong class="num-val">${player.elixirs ?? 0}</strong>
-            <button type="button" class="btn btn-secondary" data-adj="elixirs" data-delta="1">+</button>
-          </div>
-        </label>
+  const c = player.cards ?? 0, g = player.gold ?? 0, e = player.elixirs ?? 0;
+  const row = (field, ico, label, val, name) => `
+    <div class="xq-res" title="${label}">
+      <span class="xq-res__ico">${ico}</span>
+      <div class="xq-res__ctl">
+        <button type="button" class="xq-pm" data-adj="${field}" data-delta="-1" aria-label="mniej: ${label}">−</button>
+        <strong class="xq-res__n">${val}</strong>
+        <button type="button" class="xq-pm" data-adj="${field}" data-delta="1" aria-label="więcej: ${label}">+</button>
       </div>
-    </div>
-  `;
+      <small>${name}</small>
+    </div>`;
+  return `
+    <div class="xq-changed">
+      <h3>${escapeHtml(title)}</h3>
+      <div class="xq-res-row">
+        ${row("cards", ICO.hand(), "karty", c, plw(c, "karta", "karty", "kart"))}
+        ${row("gold", ICO.gold(), "złoto", g, "złota")}
+        ${row("elixirs", ICO.elixir(), "eliksiry", e, plw(e, "eliksir", "eliksiry", "eliksirów"))}
+        <button type="button" class="xq-attrs" data-open-attrs="1"><span class="xq-res__ico">${ICO.attack()}</span><strong>Atrybuty</strong><small>otwórz planszetkę</small></button>
+      </div>
+    </div>`;
 }
 
 export function questAddFormHtml() {
