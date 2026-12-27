@@ -212,16 +212,6 @@ function buildMultiSetupSteps(n, roster = []) {
       title: "Żetony i figurki na mapie",
       mapPawnsPrep: true,
     },
-    {
-      id: "first-player",
-      title: "Karty pomocy",
-      body: `
-        <p>Każdy bierze <strong>po 1 karcie pomocy każdego rodzaju</strong>.</p>
-        <p class="tip">Pierwszego gracza ${
-          roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""
-        }wybraliście już w kroku „Kto pierwszy?”. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wiedźmina jako <strong>ostatni</strong>.</p>
-      `,
-    },
   ];
 
   for (let i = 0; i < n; i++) {

@@ -924,7 +924,7 @@
     const deckN = 10 - cards;
     const back2 = SCHOOL_BACKS[sid] || COMMON_BACK;
     const faces2 = SCHOOL_FACES[sid] || FALLBACK_FACES;
-    const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
+    const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)};--k:${i}"></i>`;
     const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
     const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/trophy-cards/back-${sid}.webp" alt="" /></span>`).join("");
     const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces2[i % faces2.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
@@ -1008,6 +1008,7 @@
         const n = next2();
         if (n) done.add(n);
         paint();
+        if (n === "trophies") flyTrophies(pc);
         return;
       }
       const el = e.target.closest("[data-pc-step]");
@@ -1016,9 +1017,57 @@
         if (done.has(id)) done.delete(id);
         else done.add(id);
         paint();
+        if (id === "trophies" && done.has(id)) flyTrophies(pc);
       }
     });
     paint();
+  }
+  function flyTrophies(pc) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = [...pc.querySelectorAll(".pc-trophy")];
+    const stage = pc.querySelector(".pc-stage");
+    if (!cards.length || !stage || pc.dataset.view === "map") return;
+    pc.querySelector(".pc-showcase")?.remove();
+    const sr = stage.getBoundingClientRect();
+    const targets = cards.map((c) => c.getBoundingClientRect());
+    const h = Math.min(sr.height * 0.62, 420);
+    const w = h * (400 / 565);
+    const gap = w * 0.12;
+    const total = cards.length * w + (cards.length - 1) * gap;
+    const layer = document.createElement("div");
+    layer.className = "pc-showcase";
+    layer.innerHTML = `<p class="pc-showcase__cap">Trofea szko\u0142y: ${cards.length} (zakryte)</p>`;
+    cards.forEach((c) => c.style.setProperty("visibility", "hidden"));
+    const clones = cards.map((c, i) => {
+      const el = c.cloneNode(true);
+      el.removeAttribute("style");
+      Object.assign(el.style, { position: "absolute", width: `${w}px`, left: `${(sr.width - total) / 2 + i * (w + gap)}px`, top: `${(sr.height - h) / 2}px`, opacity: 1, transform: "none", visibility: "visible", transition: "none" });
+      layer.appendChild(el);
+      return el;
+    });
+    stage.appendChild(layer);
+    const HOLD = 1300;
+    clones.forEach((el, i) => {
+      const t = targets[i];
+      const L = parseFloat(el.style.left), T = parseFloat(el.style.top);
+      const dx = t.left - sr.left - L, dy = t.top - sr.top - T, k = t.width / w;
+      el.style.transformOrigin = "0 0";
+      el.animate(
+        [{ transform: "translateY(14%)", opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 350, easing: "ease-out" }
+      );
+      const a = el.animate(
+        [{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }],
+        { duration: 750, delay: HOLD + i * 120, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" }
+      );
+      a.onfinish = () => {
+        cards[i].style.removeProperty("visibility");
+        el.remove();
+        if (!layer.querySelector(".pc-trophy")) layer.remove();
+      };
+    });
+    setTimeout(() => layer.querySelector(".pc-showcase__cap")?.remove(), HOLD);
+    setTimeout(() => layer.remove(), HOLD + 750 + cards.length * 120 + 200);
   }
 
   // js/school-trophy-prep.js
@@ -1256,14 +1305,6 @@
         id: "map-pawns",
         title: "\u017Betony i figurki na mapie",
         mapPawnsPrep: true
-      },
-      {
-        id: "first-player",
-        title: "Karty pomocy",
-        body: `
-        <p>Ka\u017Cdy bierze <strong>po 1 karcie pomocy ka\u017Cdego rodzaju</strong>.</p>
-        <p class="tip">Pierwszego gracza ${roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""}wybrali\u015Bcie ju\u017C w kroku \u201EKto pierwszy?\u201D. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wied\u017Amina jako <strong>ostatni</strong>.</p>
-      `
       }
     ];
     for (let i = 0; i < n; i++) {
@@ -7886,13 +7927,13 @@
       const sid = p.schoolId || SCHOOLS[0].id;
       const school = schoolById4(sid);
       const start = locById(schoolStartId(sid));
+      const col = SCHOOL_COLOR[sid] || "#b8923e";
       return `
-        <li class="pawn-chip">
-          <img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
-          <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span>
-          <span class="pawn-chip__arrow" aria-hidden="true">\u2192</span>
-          <img class="pawn-chip__figure" src="./img/pawns/witcher-figure.png" alt="" width="26" height="38" decoding="async" />
-          <span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span>
+        <li class="pawn-chip" style="--c:${col}">
+          <span class="pawn-chip__head"><img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
+          <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span></span>
+          <span class="pawn-chip__row"><img class="pawn-chip__rep" src="${schoolRepTokenSrc(sid)}" alt="" decoding="async" /><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">tor reputacji, pole <b>0</b></span></span>
+          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${WITCHER_FIGURE_SRC}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span></span>
         </li>`;
     }).join("");
     return `
