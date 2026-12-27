@@ -9794,10 +9794,11 @@
       const leftSpace = board.left - pr.left - gap - pad;
       const useLeft = rightSpace < 340 && leftSpace > rightSpace;
       const room = useLeft ? leftSpace : rightSpace;
-      const tileW = Math.max(148, Math.min(room, 420));
+      const remPx0 = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
+      const tileW = Math.max(148, Math.min(room, 24 * remPx0));
       const left = useLeft ? pad + Math.max(0, room - tileW) : boardRightInPreview + gap;
       const top = mapTopRef.top - pr.top;
-      tile.classList.toggle("is-narrow", tileW < 340);
+      tile.classList.toggle("is-narrow", tileW < 14 * remPx0);
       tile.style.width = `${tileW}px`;
       tile.style.left = `${left}px`;
       tile.style.top = `${top}px`;
@@ -9813,7 +9814,8 @@
       if (pr.width < 8 || tr.width < 2) return null;
       const tx = tr.left + tr.width / 2 - pr.left;
       const ty = tr.top + tr.height / 2 - pr.top;
-      const bubbleW = phase === 10 ? Math.min(pr.width * 0.28, 300) : Math.min(pr.width * 0.52, 352);
+      const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
+      const bubbleW = phase === 10 ? Math.min(pr.width * 0.3, 15 * remPx) : Math.min(pr.width * 0.5, 22 * remPx);
       const cornerPhases = phase === 3 || phase === 4 || phase === 5 || phase === 6 || phase === 7 || phase === 8 || phase === 9 || phase === 10;
       let bx;
       let by;
@@ -9843,6 +9845,10 @@
       else bubble.style.width = "";
       bubble.style.left = `${bx}px`;
       bubble.style.top = `${by}px`;
+      {
+        const bh = bubble.getBoundingClientRect().height;
+        if (by + bh > pr.height - 6) bubble.style.top = `${Math.max(4, pr.height - bh - 6)}px`;
+      }
       const br = bubble.getBoundingClientRect();
       const x1 = phase === 10 ? br.left - pr.left : phase === 9 ? br.left + br.width * 0.35 - pr.left : phase === 8 ? br.left + br.width * 0.28 - pr.left : phase === 6 || phase === 7 ? br.left + br.width * 0.5 - pr.left : phase === 5 ? br.left + br.width * 0.35 - pr.left : phase === 4 ? br.left + br.width * 0.55 - pr.left : phase === 3 ? br.left + br.width * 0.2 - pr.left : br.left + br.width / 2 - pr.left;
       const y1 = phase === 10 ? br.top + br.height * 0.42 - pr.top : phase === 6 || phase === 7 || phase === 8 || phase === 9 ? br.top - pr.top : br.top + br.height - pr.top;

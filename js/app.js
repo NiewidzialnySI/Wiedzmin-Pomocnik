@@ -2710,11 +2710,12 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     /* Gdy po prawej mało miejsca (mapa wyśrodkowana), tekst idzie na lewą stronę mapy */
     const useLeft = rightSpace < 340 && leftSpace > rightSpace;
     const room = useLeft ? leftSpace : rightSpace;
-    const tileW = Math.max(148, Math.min(room, 420));
+    const remPx0 = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
+    const tileW = Math.max(148, Math.min(room, 24 * remPx0));
     const left = useLeft ? pad + Math.max(0, room - tileW) : boardRightInPreview + gap;
     const top = mapTopRef.top - pr.top;
 
-    tile.classList.toggle("is-narrow", tileW < 340);
+    tile.classList.toggle("is-narrow", tileW < 14 * remPx0);
     tile.style.width = `${tileW}px`;
     tile.style.left = `${left}px`;
     tile.style.top = `${top}px`;
@@ -2733,10 +2734,11 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
 
     const tx = tr.left + tr.width / 2 - pr.left;
     const ty = tr.top + tr.height / 2 - pr.top;
+    const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 20;
     const bubbleW =
       phase === 10
-        ? Math.min(pr.width * 0.28, 300)
-        : Math.min(pr.width * 0.52, 352);
+        ? Math.min(pr.width * 0.3, 15 * remPx)
+        : Math.min(pr.width * 0.5, 22 * remPx);
     const cornerPhases =
       phase === 3 ||
       phase === 4 ||
@@ -2779,6 +2781,11 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     else bubble.style.width = "";
     bubble.style.left = `${bx}px`;
     bubble.style.top = `${by}px`;
+    /* Dłuższy tekst nie może wyjść poza dolną krawędź podglądu — przesuń w górę */
+    {
+      const bh = bubble.getBoundingClientRect().height;
+      if (by + bh > pr.height - 6) bubble.style.top = `${Math.max(4, pr.height - bh - 6)}px`;
+    }
 
     const br = bubble.getBoundingClientRect();
     const x1 =

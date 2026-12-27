@@ -5835,13 +5835,13 @@ h3 {
 /* Wyższa specyficzność niż .setup-screen--coach-flow .setup-coach-* (inaczej ~0.88rem) */
 .setup-screen--coach-flow.setup-screen--coach-phase-0 .setup-coach-side-tile .setup-coach-kicker {
   margin: 0 0 0.75rem;
-  font-size: clamp(1.35rem, 1.15rem + 0.9vw, 2rem) !important;
+  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.3rem) !important;
   letter-spacing: 0.04em;
   font-weight: 700;
 }
 
 .setup-screen--coach-flow.setup-screen--coach-phase-0 .setup-coach-side-tile .setup-coach-text {
-  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.15rem) !important;
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.35rem) !important;
   line-height: 1.42;
   font-weight: 600;
 }
@@ -9209,3 +9209,37 @@ body.pk-open { overflow: hidden; }
 }
 .box-tiles { padding-bottom: 1.2rem !important; } @media (min-height: 521px) { .box-tile__pieces { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); } }
 @media (max-height: 520px) and (orientation: landscape) { .box-tile__pieces { grid-template-columns: repeat(7, 1fr) !important; } .box-tile { grid-column: 1 / -1; } .box-tiles { grid-template-columns: 1fr !important; } }
+
+/* Podpowiedź przy mapie: tekst nie jest ucinany — panel rośnie z treścią */
+.setup-board-preview--coach .setup-coach-bubble { max-height: none; overflow: visible; }
+.setup-board-preview--coach .setup-coach-bubble .setup-coach-text { font-size: 0.98rem; line-height: 1.38; }
+.setup-board-preview--coach .setup-coach-bubble .setup-coach-kicker { font-size: 0.85rem; }
+
+.setup-coach-side-tile { max-height: 100%; overflow: auto; }
+
+/* Skala bazowa rośnie z oknem (jedno miejsce dla całego poradnika, także tur); A−/A/A+ mnoży ją */
+html { --ui-base: 20px; --ui-k: 1; }
+html[data-ui-scale="sm"] { --ui-k: 0.85; }
+html[data-ui-scale="md"] { --ui-k: 1; }
+html[data-ui-scale="lg"] { --ui-k: 1.2; }
+@media (min-width: 1000px) { html { --ui-base: min(30px, calc(20px + (100vw - 1000px) * 0.0055)); } }
+html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
+/* Niskie okna (laptop 1366x640, przeglądarka z paskami): mniej miejsca na nagłówek */
+@media (min-width: 900px) and (max-height: 760px) {
+  html { --ui-base: 18px; }
+  .app { padding-top: 0.2rem; }
+  .setup-screen .setup-head h1, .setup-screen h1 { font-size: 1.35rem !important; margin: 0.1rem 0 !important; }
+  .topbar, .app-topbar, .app > header { min-height: 0; }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .player-board-head h1 { font-size: 1.5rem !important; line-height: 1.1 !important; margin: 0 !important; }
+  .player-board-head { gap: 0.2rem !important; }
+  .player-board-stack { gap: 0.35rem !important; }
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  .player-board-stack--action-deck .player-board-action-compose .player-board-scan__stack--action-deck { max-width: min(100%, calc((100dvh - 15.5rem) * 2.4)); margin-inline: auto; }
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  .player-board-stack--action-deck .player-board-action-compose .player-board-scan__stack--action-deck { width: auto !important; height: 100% !important; max-width: 100%; aspect-ratio: 1024 / 425; }
+  .player-board-stack--action-deck .player-board-action-compose .player-board-scan__img { height: 100%; width: 100%; }
+}
