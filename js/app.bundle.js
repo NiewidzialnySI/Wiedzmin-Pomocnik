@@ -1467,8 +1467,8 @@
     fightEnabled = true,
     fightHint = ""
   } = {}) {
-    const fightCap = fightEnabled ? "Masz z kim" : fightHint || "Nie ma z kim";
-    const medCap = meditateEnabled ? "Atrybut na V \u2014 we\u017A trofeum" : "\u017Baden atrybut nie jest na V";
+    const fightCap = fightEnabled ? fightHint || "Masz z kim" : fightHint || "Nie ma z kim";
+    const medCap = meditateEnabled ? "Atrybut na V \u2014 we\u017A trofeum" : meditateHint || "\u017Baden atrybut nie jest na V";
     return `
     <p class="tile-lead">Wybierz <strong>jedno</strong>:</p>
     ${tileGridHtml(
@@ -1485,12 +1485,12 @@
     )}
   `;
   }
-  function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false } = {}) {
+  function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false, witcherReason = "" } = {}) {
     return `
   ${tileGridHtml(
       [
         { goto: "fight-monster", title: "Potw\xF3r", cap: monsterEnabled ? "\u017Beton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
-        { goto: "fight-witcher", title: "Wied\u017Amin", cap: witcherEnabled ? "Nie mo\u017Cesz walczy\u0107, je\u015Bli: zamkni\u0119ta karczma albo poker z nim w tej turze" : onSchool ? "Nie na szkole wied\u017Amin\xF3w" : "Brak wied\u017Amina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled }
+        { goto: "fight-witcher", title: "Wied\u017Amin", cap: witcherEnabled ? "Wied\u017Amin stoi na Twoim polu" : witcherReason || (onSchool ? "Nie na szkole wied\u017Amin\xF3w" : "Brak wied\u017Amina tu"), img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled }
       ],
       { dataChoices: "fight-type" }
     )}
@@ -1749,7 +1749,7 @@
     const ico = terrainId === "forest" ? ICO.forest() : terrainId === "mountain" ? ICO.mountain() : terrainId === "water" ? ICO.water() : "";
     return `${ico} <strong>${escapeHtml(t.label)}</strong>`;
   }
-  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null, hud = false }) {
+  function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null, hud = false, extraMore = "" }) {
     const lack = (c) => {
       if (!player) return "";
       if ((player.cards || 0) < c.cards) return `Za ma\u0142o kart (${player.cards || 0}/${c.cards})`;
@@ -1783,7 +1783,7 @@
     </div>
     ${grid}
     ${stuck}
-    ${rules}`;
+    <div class="th-mores">${rules}${extraMore}</div>`;
     }
     return `
     <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
@@ -3948,17 +3948,29 @@
     const locId = player?.locationId || null;
     const m = locId ? board?.monsters?.[locId] : null;
     const canMonster = Boolean(locId && m && m.count > 0);
-    const others = (roster || []).filter(
+    const sameField = (roster || []).filter(
       (r) => r && r !== player && r.locationId && locId && r.locationId === locId
     );
+    const pokered = new Set(player?.pokerWithTurn || []);
+    const closedTavern = Boolean(locId && board?.closedTaverns?.[locId]);
+    const others = sameField.filter((r) => !pokered.has((roster || []).indexOf(r)));
+    const pokeredNames = sameField.filter((r) => pokered.has((roster || []).indexOf(r))).map((r) => r.name);
     const onSchool = Boolean(locId && isSchoolLocationId(locId));
-    const canWitcher = !isSolo5 && others.length > 0 && !onSchool;
+    const canWitcher = !isSolo5 && others.length > 0 && !onSchool && !closedTavern;
+    let witcherReason = "";
+    if (!isSolo5 && sameField.length > 0) {
+      if (onSchool) witcherReason = "Nie na szkole wied\u017Amin\xF3w";
+      else if (closedTavern) witcherReason = "Zamkni\u0119ta karczma na tym polu";
+      else if (others.length === 0 && pokeredNames.length) witcherReason = `Gra\u0142e\u015B z nim w pokera w tej turze (${pokeredNames.join(", ")})`;
+    } else if (!isSolo5) witcherReason = "Brak wied\u017Amina na polu";
     const can = canMonster || canWitcher;
     let reason;
     if (!locId) {
       reason = "Walka zablokowana: brak lokacji (wybierz szko\u0142\u0119 w Graczach).";
     } else if (canMonster && canWitcher) {
       reason = `Mo\u017Cesz walczy\u0107 z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
+    } else if (witcherReason && !canMonster && sameField.length > 0) {
+      reason = `Z wied\u017Aminem nie walczysz: ${witcherReason.charAt(0).toLowerCase()}${witcherReason.slice(1)}.`;
     } else if (onSchool && others.length > 0 && !canMonster) {
       reason = "Na szkole wied\u017Amin\xF3w nie walczysz z wied\u017Aminem.";
     } else if (canMonster) {
@@ -3974,6 +3986,8 @@
       canWitcher,
       others,
       onSchool,
+      witcherReason,
+      closedTavern,
       monster: canMonster ? m : null,
       reason
     };
@@ -5244,6 +5258,10 @@
       }
     }
     S.result = res;
+    if (S.mode === "witcher") {
+      const me = ctx.activePlayer();
+      if (me) me.pokerWithTurn = [.../* @__PURE__ */ new Set([...me.pokerWithTurn || [], S.opp])];
+    }
     applyLedger(true);
     const k = logKey();
     if (k) {
@@ -5574,6 +5592,12 @@
     registerPokerContext(ctx2);
     ({ activePlayer: activePlayer2, addTurnButtons, appEl: appEl3, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml: escapeHtml5, fightOptionsFor, go: go3, isSolo: isSolo3, nextPlayer, render: render3, resourcesTable, saveState: saveState3, schoolById: schoolById2, setTurn, state: state3, turnShell } = ctx2);
   }
+  function stayIcon() {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 54L32 10l26 44z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M32 54V36l-9 18M32 36l9 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+  }
+  function skipIcon() {
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10l16 14L8 38zM26 10l16 14-16 14z" fill="currentColor"/></svg>`;
+  }
   function renderTurn() {
     const { screen } = state3.turn;
     if (screen !== "poker") closePokerOverlay();
@@ -5640,7 +5664,7 @@
         `
         ${tileGridHtml([
           { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: "./img/pawns/witcher-figure.png" },
-          { goto: "phase2", title: "Zostaj\u0119", cap: "Id\u0119 do fazy II", icon: ICO.phase2() }
+          { goto: "phase2", title: "Zostaj\u0119", cap: "Bez ruchu, id\u0119 do fazy II", icon: stayIcon() }
         ])}
         ${moreHtml("Jak si\u0119 ruszy\u0107 i zasady", `<p>Ruch jest obowi\u0105zkowy albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz. Do fazy II mo\u017Cesz przej\u015B\u0107 w ka\u017Cdej chwili; bez kart na r\u0119ce musisz.</p>${MOVE_HELP}`)}
       `
@@ -5775,13 +5799,13 @@
           playerName: p.name,
           selectedCostId: state3.turn.moveCost,
           player: p,
-          hud: true
+          hud: true,
+          extraMore: moreHtml("Co jest na tym polu?", destinationPreviewHtml(to.id, {
+            player: p,
+            roster: state3.roster,
+            monsters: state3.board.monsters
+          }))
         })}
-        ${moreHtml("Co jest na tym polu? (akcje, potw\xF3r, wied\u017Amini)", destinationPreviewHtml(to.id, {
-          player: p,
-          roster: state3.roster,
-          monsters: state3.board.monsters
-        }))}
       `
       );
       bindMoveCostTurn();
@@ -5813,6 +5837,7 @@
     if (screen === "after-move") {
       const here = locById(p.locationId);
       const mon = monsterAt(state3.board, p.locationId);
+      const pokerHere = pokerOptions().some((o) => o.mode !== "practice");
       turnShell(
         "Faza I \u2014 po ruchu",
         `
@@ -5822,9 +5847,10 @@
         ${locationActionGuideHtml(here)}
         ${tileGridHtml([
           { goto: "move", title: "Ruszam si\u0119 znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
-          { goto: "poker", title: "Ko\u015Bciany poker", cap: pokerOptions().some((o) => o.mode !== "practice" && !o.disabled) ? "Mo\u017Cna zagra\u0107 tutaj!" : "Rzu\u0107 ko\u015B\u0107mi w aplikacji", icon: dieFaceSvgHtml(5) },
+          ...pokerHere ? [{ goto: "poker", title: "Ko\u015Bciany poker", cap: "Mo\u017Cna zagra\u0107 tutaj!", icon: dieFaceSvgHtml(5) }] : [],
           { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() }
         ])}
+        ${pokerHere ? "" : `<button type="button" class="choice th-train" data-goto="poker">\u{1F3B2} Trening ko\u015Bcianego pokera (bez z\u0142ota)</button>`}
         ${moreHtml("Co jeszcze mog\u0119 w fazie I?", phase1AfterMove(solo))}
         ${moreHtml("\u015Aci\u0105ga wszystkich akcji obszar\xF3w", LOCATION_ACTIONS)}
       `
@@ -5840,9 +5866,6 @@
       turnShell(
         "Faza II \u2014 wyb\xF3r",
         `
-        ${med.can ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dost\u0119pna!</strong> ${escapeHtml5(med.reason)}</p>` : ""}
-        ${fight.can ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml5(fight.reason)}</p>` : `<p class="warn" style="padding:0.55rem 0.9rem"><strong>Walka niedost\u0119pna:</strong> ${escapeHtml5(fight.reason)}</p>`}
-        ${!med.can ? `<p class="note" style="margin:0.2rem 0 0.5rem"><strong>Medytacja niedost\u0119pna:</strong> ${escapeHtml5(med.reason)}</p>` : ""}
         ${phase2Choices(solo, {
           meditateEnabled: med.can,
           meditateHint: med.reason,
@@ -5878,6 +5901,7 @@
           monsterEnabled: fight.canMonster,
           witcherEnabled: fight.canWitcher,
           onSchool: fight.onSchool,
+          witcherReason: fight.witcherReason,
           hint: fight.reason
         })
       );
@@ -6116,6 +6140,7 @@
             trophySchool: opp.schoolId
           });
           ledgerApply(plan.ledger);
+          state3.board.closedTaverns = { [p.locationId]: true };
           saveState3();
           setTurn("II", "fight-witcher-result", { witcherResult: plan });
         });
@@ -6279,6 +6304,21 @@
           onClick: () => setTurn("II", "explore", { clearExplore: true })
         }
       ]);
+      return;
+    }
+    if (screen === "skip-confirm") {
+      turnShell(
+        "Pomin\u0105\u0107 faz\u0119 II?",
+        `<p class="tile-lead">Faza II (walka, medytacja <em>albo</em> eksploracja) jest cz\u0119\u015Bci\u0105 ka\u017Cdej tury. Pomi\u0144 j\u0105 tylko wtedy, gdy naprawd\u0119 nic z tego nie robisz.</p>
+       ${tileGridHtml(
+          [
+            { goto: "phase2", title: "Wracam do fazy II", cap: "Wybior\u0119 walk\u0119, medytacj\u0119 lub eksploracj\u0119", icon: ICO.phase2() },
+            { goto: "phase3", title: "Pomijam faz\u0119 II", cap: "Przechodz\u0119 do dobierania kart", icon: skipIcon() }
+          ],
+          { dataChoices: "skip" }
+        )}`
+      );
+      bindChoices();
       return;
     }
     if (screen === "phase3") {
@@ -10962,7 +11002,11 @@
         if (id === "hub") setTurn2("hub", "hub");
         else if (id === "I") setTurn2("I", "phase1-start");
         else if (id === "II") setTurn2("II", "phase2");
-        else if (id === "III") setTurn2("III", "phase3");
+        else if (id === "III") {
+          const cur = state4.turn?.phase;
+          if (cur === "III") return;
+          setTurn2(cur === "I" || cur === "II" ? cur : "II", "skip-confirm", { skipFrom: cur });
+        }
       });
     });
   }
@@ -10979,6 +11023,7 @@
     if (extra.clearFightResult) fightResult = null;
     const witcherResult = extra.witcherResult !== void 0 ? extra.witcherResult : state4.turn?.witcherResult || null;
     state4.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
+    if (extra.skipFrom) state4.turn.skipFrom = extra.skipFrom;
     const p = activePlayer3();
     if (p) {
       if (phase === "I") p.nowDoing = "faza1";
@@ -10995,7 +11040,10 @@
   }
   function nextPlayer2() {
     const finished = activePlayer3();
-    if (finished) delete finished.phase3Target;
+    if (finished) {
+      delete finished.phase3Target;
+      delete finished.pokerWithTurn;
+    }
     state4.pokerLog = [];
     if (isSolo4()) {
       state4.activeIndex = 0;

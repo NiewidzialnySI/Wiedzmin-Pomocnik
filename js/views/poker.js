@@ -139,6 +139,10 @@ function finish() {
     }
   }
   S.result = res;
+  if (S.mode === "witcher") {
+    const me = ctx.activePlayer();
+    if (me) me.pokerWithTurn = [...new Set([...(me.pokerWithTurn || []), S.opp])];
+  }
   applyLedger(true);
   const k = logKey();
   if (k) {

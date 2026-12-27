@@ -136,6 +136,14 @@ export function registerViewContext(ctx) {
   ({ activePlayer, addTurnButtons, appEl, bindAttrAdjust, bindChoices, bindFieldChangeModal, bindMoveCostTurn, bindQuestForms, bindResourceAdjust, bindTrailForms, escapeHtml, fightOptionsFor, go, isSolo, nextPlayer, render, resourcesTable, saveState, schoolById, setTurn, state, turnShell } = ctx);
 }
 
+function stayIcon() {
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 54L32 10l26 44z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M32 54V36l-9 18M32 36l9 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+}
+
+function skipIcon() {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10l16 14L8 38zM26 10l16 14-16 14z" fill="currentColor"/></svg>`;
+}
+
 export function renderTurn() {
   const { screen } = state.turn;
   if (screen !== "poker") closePokerOverlay();
@@ -212,7 +220,7 @@ export function renderTurn() {
       `
         ${tileGridHtml([
           { goto: "move", title: "Ruszam się", cap: "Wybierz sąsiednie pole", img: "./img/pawns/witcher-figure.png" },
-          { goto: "phase2", title: "Zostaję", cap: "Idę do fazy II", icon: ICO.phase2() },
+          { goto: "phase2", title: "Zostaję", cap: "Bez ruchu, idę do fazy II", icon: stayIcon() },
         ])}
         ${moreHtml("Jak się ruszyć i zasady", `<p>Ruch jest obowiązkowy albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz. Do fazy II możesz przejść w każdej chwili; bez kart na ręce musisz.</p>${MOVE_HELP}`)}
       `
@@ -362,12 +370,12 @@ export function renderTurn() {
           selectedCostId: state.turn.moveCost,
           player: p,
           hud: true,
+          extraMore: moreHtml("Co jest na tym polu?", destinationPreviewHtml(to.id, {
+            player: p,
+            roster: state.roster,
+            monsters: state.board.monsters,
+          })),
         })}
-        ${moreHtml("Co jest na tym polu? (akcje, potwór, wiedźmini)", destinationPreviewHtml(to.id, {
-          player: p,
-          roster: state.roster,
-          monsters: state.board.monsters,
-        }))}
       `
     );
     bindMoveCostTurn();
@@ -401,6 +409,7 @@ export function renderTurn() {
   if (screen === "after-move") {
     const here = locById(p.locationId);
     const mon = monsterAt(state.board, p.locationId);
+    const pokerHere = pokerOptions().some((o) => o.mode !== "practice");
     turnShell(
       "Faza I — po ruchu",
       `
@@ -410,9 +419,10 @@ export function renderTurn() {
         ${locationActionGuideHtml(here)}
         ${tileGridHtml([
           { goto: "move", title: "Ruszam się znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
-          { goto: "poker", title: "Kościany poker", cap: pokerOptions().some((o) => o.mode !== "practice" && !o.disabled) ? "Można zagrać tutaj!" : "Rzuć kośćmi w aplikacji", icon: dieFaceSvgHtml(5) },
+          ...(pokerHere ? [{ goto: "poker", title: "Kościany poker", cap: "Można zagrać tutaj!", icon: dieFaceSvgHtml(5) }] : []),
           { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() },
         ])}
+        ${pokerHere ? "" : `<button type="button" class="choice th-train" data-goto="poker">🎲 Trening kościanego pokera (bez złota)</button>`}
         ${moreHtml("Co jeszcze mogę w fazie I?", phase1AfterMove(solo))}
         ${moreHtml("Ściąga wszystkich akcji obszarów", LOCATION_ACTIONS)}
       `
@@ -429,21 +439,6 @@ export function renderTurn() {
     turnShell(
       "Faza II — wybór",
       `
-        ${
-          med.can
-            ? `<p class="tip choice-meditate-ready" style="padding:0.7rem 0.9rem"><strong>Medytacja dostępna!</strong> ${escapeHtml(med.reason)}</p>`
-            : ""
-        }
-        ${
-          fight.can
-            ? `<p class="tip" style="padding:0.55rem 0.9rem">${escapeHtml(fight.reason)}</p>`
-            : `<p class="warn" style="padding:0.55rem 0.9rem"><strong>Walka niedostępna:</strong> ${escapeHtml(fight.reason)}</p>`
-        }
-        ${
-          !med.can
-            ? `<p class="note" style="margin:0.2rem 0 0.5rem"><strong>Medytacja niedostępna:</strong> ${escapeHtml(med.reason)}</p>`
-            : ""
-        }
         ${phase2Choices(solo, {
           meditateEnabled: med.can,
           meditateHint: med.reason,
@@ -485,6 +480,7 @@ export function renderTurn() {
         monsterEnabled: fight.canMonster,
         witcherEnabled: fight.canWitcher,
         onSchool: fight.onSchool,
+        witcherReason: fight.witcherReason,
         hint: fight.reason,
       })
     );
@@ -747,6 +743,8 @@ export function renderTurn() {
           trophySchool: opp.schoolId,
         });
         ledgerApply(plan.ledger);
+        /* Zamknięta karczma: żeton zostaje na polu do następnej walki z wiedźminem gdzie indziej (s. 28). */
+        state.board.closedTaverns = { [p.locationId]: true };
         saveState();
         setTurn("II", "fight-witcher-result", { witcherResult: plan });
       });
@@ -924,6 +922,22 @@ export function renderTurn() {
         onClick: () => setTurn("II", "explore", { clearExplore: true }),
       },
     ]);
+    return;
+  }
+
+  if (screen === "skip-confirm") {
+    turnShell(
+      "Pominąć fazę II?",
+      `<p class="tile-lead">Faza II (walka, medytacja <em>albo</em> eksploracja) jest częścią każdej tury. Pomiń ją tylko wtedy, gdy naprawdę nic z tego nie robisz.</p>
+       ${tileGridHtml(
+         [
+           { goto: "phase2", title: "Wracam do fazy II", cap: "Wybiorę walkę, medytację lub eksplorację", icon: ICO.phase2() },
+           { goto: "phase3", title: "Pomijam fazę II", cap: "Przechodzę do dobierania kart", icon: skipIcon() },
+         ],
+         { dataChoices: "skip" }
+       )}`
+    );
+    bindChoices();
     return;
   }
 

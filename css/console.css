@@ -97,7 +97,7 @@
 .pc-right { position: relative; width: calc(var(--bw) * .33); height: calc(var(--bh) * .95); margin-left: calc(var(--bw) * .01); flex: none; z-index: 3; align-self: flex-end; }
 .pc-hand { position: absolute; left: 0; bottom: 0; right: 0; height: 80%; z-index: 1; opacity: 0; transition: opacity .3s; }
 .pc--has-cards .pc-hand { opacity: 1; }
-.pc-hand img { position: absolute; bottom: 0; left: calc(4% + var(--i) * (58% / max(var(--n), 1))); height: 68%; aspect-ratio: 763/1174; object-fit: cover; border-radius: 4px; box-shadow: -1px 2px 4px #000b; transform-origin: 50% 120%; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg)); }
+.pc-hand img { position: absolute; bottom: 0; left: calc(2% + var(--i) * (46% / max(var(--n), 1))); height: 68%; aspect-ratio: 763/1174; object-fit: cover; border-radius: 4px; box-shadow: -1px 2px 4px #000b; transform-origin: 50% 120%; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg)); }
 .pc-hand b { position: absolute; right: 0; top: 0; font-family: var(--font-display); color: #f3e6c3; font-size: max(.95rem, 2.4cqh); }
 .pc--has-cards .pc:not(.pc--has-deck) .pc-pile--deck .pc-deck { opacity: .15; filter: grayscale(1); }
 .pc:not(.pc--has-deck) .pc-pile--deck { border: 2px dashed rgba(212,176,90,.45); border-radius: 6px; }

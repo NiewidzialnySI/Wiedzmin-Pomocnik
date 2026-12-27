@@ -89,7 +89,7 @@ function terrainChip(terrainId) {
 }
 
 /** Panel wyboru kosztu ruchu (przyciski data-move-cost). */
-export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null, hud = false }) {
+export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId, player = null, hud = false, extraMore = "" }) {
   const lack = (c) => {
     if (!player) return "";
     if ((player.cards || 0) < c.cards) return `Za mało kart (${player.cards || 0}/${c.cards})`;
@@ -135,7 +135,7 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
     </div>
     ${grid}
     ${stuck}
-    ${rules}`;
+    <div class="th-mores">${rules}${extraMore}</div>`;
   }
   return `
     <div class="guide-box guide-move" role="region" aria-label="Koszt ruchu">
