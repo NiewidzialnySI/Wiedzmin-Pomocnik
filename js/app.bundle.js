@@ -1737,8 +1737,8 @@
   function terrainIco(id) {
     return id === "forest" ? ICO.forest() : id === "mountain" ? ICO.mountain() : id === "water" ? ICO.water() : ICO.wild();
   }
-  function tcardHtml(icons, triple = false) {
-    return `<span class="tcard${triple ? " tcard--3" : ""}">${icons.map((i) => `<span class="tcard__ico">${i}</span>`).join("")}</span>`;
+  function tcardHtml(tokenIco, art = "koszt-0-3") {
+    return `<span class="tcard"><img class="tcard__art" src="./img/cards/action/by-cost/${art}.png" alt="" /><span class="tcard__tok">${tokenIco}</span></span>`;
   }
   function terrainChip(terrainId) {
     const t = TERRAIN[terrainId];
@@ -1766,7 +1766,7 @@
         cap: escapeHtml(lack(c) || c.short),
         disabled: !!lack(c),
         active: selectedCostId === c.id,
-        icon: c.id === "match" ? tcardHtml(to ? [terrainIco(to.terrain)] : [ICO.wild()]) : c.id === "wild" ? tcardHtml([ICO.forest(), ICO.mountain(), ICO.water()], true) : c.id === "two" ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />` : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`
+        icon: c.id === "match" ? tcardHtml(to ? terrainIco(to.terrain) : ICO.wild(), "koszt-0-3") : c.id === "wild" ? tcardHtml(ICO.wild(), "koszt-0-4") : c.id === "two" ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />` : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`
       })
     ).join("")}
       </div>`;
