@@ -614,7 +614,30 @@ function viewCtx() {
   return { appEl, shell, go, isSolo, activePlayer, escapeHtml, startNewAdventure };
 }
 
+/* Ponowne rysowanie TEGO SAMEGO ekranu (klik w mapę, licznik, poziom potwora…) nie może wyglądać jak odświeżenie strony:
+   zachowujemy pozycję przewijania i wyciszamy animacje wejścia, które inaczej odtwarzałyby się od nowa. */
+let _lastRenderKey = null;
 function render() {
+  const key = `${state.view}|${state.turn?.phase || ""}|${state.turn?.screen || ""}|${state.setupIndex}|${state.playerBoardIndex}|${bootGate ? 1 : 0}`;
+  const same = key === _lastRenderKey && !bootGate;
+  _lastRenderKey = key;
+  if (!same) {
+    renderCore();
+    return;
+  }
+  const y = window.scrollY;
+  const panel = document.querySelector(".board-panel, .turn-hud .th-body");
+  const py = panel ? panel.scrollTop : 0;
+  const root = document.documentElement;
+  root.classList.add("is-rerender");
+  renderCore();
+  window.scrollTo({ top: y, behavior: "instant" });
+  const np = document.querySelector(".board-panel, .turn-hud .th-body");
+  if (np && py) np.scrollTop = py;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("is-rerender")));
+}
+
+function renderCore() {
   if (bootGate) {
     homeViews.renderSplash();
     return;

@@ -9325,3 +9325,6 @@ html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
 .board-panel .btn, .board-panel button { white-space: normal; line-height: 1.2; text-align: center; }
 .ico-legend-item:has(.ico-legend-ico > :nth-child(2)), .ico-legend-item:has(.ico-legend-ico .ico:nth-child(2)) { grid-template-columns: 1fr; }
 .ico-legend-ico { flex-wrap: wrap; justify-content: flex-start; }
+
+/* Ponowne rysowanie tego samego ekranu: bez replay animacji wejścia */
+html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }

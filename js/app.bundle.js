@@ -4838,7 +4838,7 @@
     })}
         ${tableOverlayHtml()}
       </div>
-      ${selectedLocPanel(board, state2.roster)}
+      <div id="stol-loc-panel">${selectedLocPanel(board, state2.roster)}</div>
       ${(board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
       player: activePlayer(),
       monsters: board.monsters
@@ -4875,7 +4875,10 @@
         state2.board.selectedLoc = g.getAttribute("data-loc");
         state2.board.placeError = null;
         saveState2();
-        render2();
+        appEl2.querySelectorAll(".map-node-selected").forEach((n) => n.classList.remove("map-node-selected"));
+        appEl2.querySelectorAll(`.map-node[data-loc="${state2.board.selectedLoc}"]`).forEach((n) => n.classList.add("map-node-selected"));
+        const panel = appEl2.querySelector("#stol-loc-panel");
+        if (panel) panel.innerHTML = selectedLocPanel(state2.board, state2.roster);
       });
     });
     const dismissMove = appEl2.querySelector("#dismiss-move-prompt");
@@ -8387,7 +8390,27 @@
   function viewCtx() {
     return { appEl: appEl4, shell: shell3, go: go4, isSolo: isSolo4, activePlayer: activePlayer3, escapeHtml: escapeHtml6, startNewAdventure: startNewAdventure2 };
   }
+  var _lastRenderKey = null;
   function render4() {
+    const key = `${state4.view}|${state4.turn?.phase || ""}|${state4.turn?.screen || ""}|${state4.setupIndex}|${state4.playerBoardIndex}|${bootGate ? 1 : 0}`;
+    const same = key === _lastRenderKey && !bootGate;
+    _lastRenderKey = key;
+    if (!same) {
+      renderCore();
+      return;
+    }
+    const y = window.scrollY;
+    const panel = document.querySelector(".board-panel, .turn-hud .th-body");
+    const py = panel ? panel.scrollTop : 0;
+    const root2 = document.documentElement;
+    root2.classList.add("is-rerender");
+    renderCore();
+    window.scrollTo({ top: y, behavior: "instant" });
+    const np = document.querySelector(".board-panel, .turn-hud .th-body");
+    if (np && py) np.scrollTop = py;
+    requestAnimationFrame(() => requestAnimationFrame(() => root2.classList.remove("is-rerender")));
+  }
+  function renderCore() {
     if (bootGate) {
       renderSplash();
       return;
