@@ -62,7 +62,7 @@
     }
     const w = Math.round(height * CARD_ASPECT);
     const mid = (n - 1) / 2;
-    const fan = layout === "fan" ? " action-cards--fan" : "";
+    const fan2 = layout === "fan" ? " action-cards--fan" : "";
     const stepDeg = n === 1 ? 0 : n === 2 ? 24 : n === 3 ? 21 : n === 4 ? 18 : 15;
     const spreadPx = n === 1 ? 0 : n === 2 ? 10 : n === 3 ? 9 : 8;
     const fanStyle = layout === "fan" ? ` style="--card-h:${height}px;--card-w:${w}px;--n:${n}"` : "";
@@ -78,7 +78,7 @@
       return `<img class="action-card-img" src="${ACTION_CARD_IMAGE}" alt="" width="${w}" height="${height}" decoding="async" loading="lazy" draggable="false"${zi} />`;
     }).join("");
     const more = full > n ? `<span class="action-cards__more" title="+${full - n}">+${full - n}</span>` : "";
-    return `<span class="action-cards${fan} ${className}"${fanStyle}${aria}>${imgs}${more}</span>`;
+    return `<span class="action-cards${fan2} ${className}"${fanStyle}${aria}>${imgs}${more}</span>`;
   }
   function orderStartResourcesHtml(cards, gold, opts = {}) {
     const cardHeight = opts.cardHeight ?? 148;
@@ -921,12 +921,12 @@
       { id: "cards", label: "Z\u0142oto i r\u0119ka", hint: `We\u017A ${gold} z\u0142ota (nad prawym rogiem planszetki) i ${cards} kart na r\u0119k\u0119 (wachlarz po prawej).` }
     ];
     const deckN = 10 - cards;
-    const back = SCHOOL_BACKS[sid] || COMMON_BACK;
-    const faces = SCHOOL_FACES[sid] || FALLBACK_FACES;
+    const back2 = SCHOOL_BACKS[sid] || COMMON_BACK;
+    const faces2 = SCHOOL_FACES[sid] || FALLBACK_FACES;
     const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
     const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
     const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/trophy-cards/back-${sid}.webp" alt="" /></span>`).join("");
-    const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
+    const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces2[i % faces2.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
     const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
     const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc2(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
     return `
@@ -941,7 +941,7 @@
       <div class="pc-table">
         <div class="pc-left">
           <div class="pc-pile pc-pile--discard"><span class="pc-pile__cap">Odrzucone<br><b>0</b></span></div>
-          <div class="pc-pile pc-pile--deck" data-pc-piece="deck"><span class="pc-deck">${[0, 1, 2, 3].map((i) => `<img src="${back}" style="--i:${i}" alt="" />`).join("")}</span><span class="pc-pile__cap"><b>${deckN}</b> kart${solo ? "" : ""}</span></div>
+          <div class="pc-pile pc-pile--deck" data-pc-piece="deck"><span class="pc-deck">${[0, 1, 2, 3].map((i) => `<img src="${back2}" style="--i:${i}" alt="" />`).join("")}</span><span class="pc-pile__cap"><b>${deckN}</b> kart${solo ? "" : ""}</span></div>
         </div>
         <div class="pc-mid">
           <div class="pc-top">
@@ -1341,12 +1341,12 @@
     const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
     const played = all.filter((id) => playedIds.includes(id));
     const unused = all.filter((id) => !playedIds.includes(id));
-    const back = (id) => `./img/trophy-cards/back-${id}.webp`;
+    const back2 = (id) => `./img/trophy-cards/back-${id}.webp`;
     const logo2 = (id, cls = "") => `<img class="box-logo ${cls}" src="${schoolMedalSrc(id)}" alt="${BOX_SCHOOL_NAME[id]}" decoding="async" />`;
     const piece = (art, count, label) => `<span class="box-piece" title="${label}"><span class="box-piece__art">${art}</span><b class="box-piece__n">\xD7${count}</b></span>`;
-    const trophyFan = (id, k) => `<span class="box-fan">${Array.from({ length: k }, (_, i) => `<img src="${back(id)}" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+    const trophyFan = (id, k) => `<span class="box-fan">${Array.from({ length: k }, (_, i) => `<img src="${back2(id)}" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
     const cardStack = `<span class="box-stack">${[0, 1, 2, 3, 4].map((i) => `<img src="./img/cards/action/common-back.png" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
-    const tile = (id) => {
+    const tile2 = (id) => {
       const bg = BOX_SCHOOL_BG[id];
       return `<li class="box-tile">
       <span class="box-tile__head">${logo2(id)}<strong>${BOX_SCHOOL_NAME[id]}</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span>
@@ -1370,7 +1370,7 @@
     const spareSchools = left ? played.map((id) => piece(`<span class="box-spare">${logo2(id, "box-logo--sm")}${trophyFan(id, left)}</span>`, left, `Trofea: ${BOX_SCHOOL_NAME[id]}`)).join("") : "";
     const spare = spareSchools || attrCards ? `<li class="box-tile box-tile--spare"><span class="box-tile__head"><strong>Zostaj\u0105 jeszcze trofea</strong><span class="box-tile__arrow" aria-hidden="true">\u2192 \u{1F4E6}</span></span><span class="box-tile__pieces box-tile__pieces--spare">${spareSchools}${attrCards}</span></li>` : "";
     const cols = Math.max(1, Math.min(3, unused.length));
-    return `<ul class="box-tiles" style="--box-cols:${cols}">${unused.map(tile).join("")}${spare}</ul>`;
+    return `<ul class="box-tiles" style="--box-cols:${cols}">${unused.map(tile2).join("")}${spare}</ul>`;
   }
   function buildPlayerSetupStep(playerCount, turnOrderIndex, prepNumber, rosterEntry) {
     const res = START_RESOURCES[playerCount][turnOrderIndex];
@@ -2400,8 +2400,8 @@
   var GUIDE_ACTION_DECK_LOGO = "./img/cards/action/niedzwiedz/logo.png";
   var ACTION_DECK_POOL_SIZE = 10;
   function guideActionDeckShuffleSrcs(poolSize = ACTION_DECK_POOL_SIZE) {
-    const back = schoolActionDeckBackSrc("niedzwiedz");
-    return Array.from({ length: poolSize }, () => back);
+    const back2 = schoolActionDeckBackSrc("niedzwiedz");
+    return Array.from({ length: poolSize }, () => back2);
   }
   function guideActionDeckFallbackSrc() {
     return schoolActionDeckBackSrc("niedzwiedz");
@@ -4491,11 +4491,11 @@
       if (select) select.value = schoolId;
       const hintStrong = card.querySelector(".school-start-hint strong");
       if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "\u2014";
-      const medal = card.querySelector("[data-medal]");
-      const img = medal?.querySelector("img");
-      if (medal) {
-        medal.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
-        medal.setAttribute("data-medal", "");
+      const medal2 = card.querySelector("[data-medal]");
+      const img = medal2?.querySelector("img");
+      if (medal2) {
+        medal2.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
+        medal2.setAttribute("data-medal", "");
       }
       if (img) {
         img.className = `school-art school-art--${schoolId}`;
@@ -4768,37 +4768,6 @@
     </div>
   `;
   }
-  function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, isSolo: isSolo5 } = {}) {
-    if (!player) return "";
-    const loc = player.locationId ? locById(player.locationId) : null;
-    const quests = ensureQuests(player);
-    const cards = player.cards ?? 0;
-    const gold = player.gold ?? 0;
-    const elixirs = player.elixirs ?? 0;
-    const hint = phase3Hint || {};
-    const turnLine = turnNumber != null ? `<li><strong>Tura:</strong> ${Number(turnNumber)}${isSolo5 ? ' <span class="note">(poradnik liczy automatycznie)</span>' : ""}</li>` : "";
-    return `
-    <div class="guide-box turn-summary">
-      <p class="step-kicker" style="margin:0">Koniec tury \u2014 podsumowanie</p>
-      <h3 style="margin:0.25rem 0 0.45rem">${escapeHtml4(player.name)}${schoolName ? ` \xB7 ${escapeHtml4(schoolName)}` : ""}</h3>
-      <ul class="checklist">
-        ${turnLine}
-        <li><strong>Lokalizacja:</strong> ${loc ? `${escapeHtml4(loc.name)} (#${loc.number})` : "\u2014"}</li>
-        <li><strong>Karty na r\u0119ce:</strong> ${cards} <span class="note">(po fazie III zwykle 3 przed/po kupnie \u2014 limit 7)</span></li>
-        <li><strong>Z\u0142oto:</strong> ${gold}</li>
-        <li><strong>Eliksiry:</strong> ${elixirs} / 4</li>
-        <li><strong>Reputacja:</strong> ${player.reputation ?? 0}</li>
-        <li><strong>Zadania otwarte:</strong> ${quests.length}${quests.length ? ` \u2014 ${quests.map((q) => {
-      const L = locById(q.locationId);
-      return `${escapeHtml4(q.title || "zadanie")}@${L ? escapeHtml4(L.name) : "?"}`;
-    }).join("; ")}` : ""}</li>
-      </ul>
-      ${hint.note ? `<p class="tip"><strong>Faza III (przypomnienie):</strong> ${escapeHtml4(hint.note)}</p>` : ""}
-      <p class="note">Je\u015Bli co\u015B nie gra po efekcie karty \u2014 wr\xF3\u0107 do Sto\u0142u / tracker\xF3w i popraw \u2212/+.</p>
-      ${questsListHtml(player)}
-    </div>
-  `;
-  }
 
   // js/views/board.js
   var tableOverlayHtml;
@@ -4838,7 +4807,7 @@
     })}
         ${tableOverlayHtml()}
       </div>
-      ${selectedLocPanel(board, state2.roster)}
+      <div id="stol-loc-panel">${selectedLocPanel(board, state2.roster)}</div>
       ${(board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
       player: activePlayer(),
       monsters: board.monsters
@@ -4875,7 +4844,10 @@
         state2.board.selectedLoc = g.getAttribute("data-loc");
         state2.board.placeError = null;
         saveState2();
-        render2();
+        appEl2.querySelectorAll(".map-node-selected").forEach((n) => n.classList.remove("map-node-selected"));
+        appEl2.querySelectorAll(`.map-node[data-loc="${state2.board.selectedLoc}"]`).forEach((n) => n.classList.add("map-node-selected"));
+        const panel = appEl2.querySelector("#stol-loc-panel");
+        if (panel) panel.innerHTML = selectedLocPanel(state2.board, state2.roster);
       });
     });
     const dismissMove = appEl2.querySelector("#dismiss-move-prompt");
@@ -5058,6 +5030,234 @@
     });
   }
 
+  // js/views/phase3.js
+  var CARD = "./img/cards/action/";
+  var POOL = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
+  var SCHOOL_FACES2 = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
+  var SCHOOL_BACKS2 = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
+  var POOL_MOD = [1, 1, 0, 0, 0, -1];
+  function kartWord(n) {
+    const m10 = n % 10, m100 = n % 100;
+    if (n === 1) return "kart\u0119";
+    if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return "karty";
+    return "kart";
+  }
+  var plKart = (n) => `${n} ${kartWord(n)}`;
+  var BUY = { place: null, cost: null };
+  var medal = (id) => `./img/schools/${id}.webp?v=11`;
+  function faces(sid, n) {
+    const src = SCHOOL_FACES2[sid] || POOL;
+    return Array.from({ length: n }, (_, i) => src[i % src.length]);
+  }
+  var back = (sid) => SCHOOL_BACKS2[sid] || `${CARD}common-back.png`;
+  function fan(list, extraCls = "") {
+    const n = list.length;
+    return `<span class="p3v-fan ${extraCls}" style="--n:${n}">${list.map((f, i) => `<img style="--i:${i};--d:${i * 0.12}s" src="${f}" alt="" />`).join("")}</span>`;
+  }
+  function pile(src, count, label) {
+    const layers = Math.max(1, Math.min(5, count));
+    return `<span class="p3v-pile"><span class="p3v-pile__cards">${Array.from({ length: layers }, (_, i) => `<img style="--i:${i}" src="${src}" alt="" />`).join("")}</span><b class="p3v-pile__n">${label}</b></span>`;
+  }
+  function bar(step) {
+    const names = ["Odrzu\u0107", "Dobierz", "Kup"];
+    return `<ol class="p3v-bar">${names.map((n, i) => `<li class="${i + 1 < step ? "is-done" : i + 1 === step ? "is-cur" : ""}"><span>${i + 1 < step ? "\u2713" : i + 1}</span>${n}</li>`).join("")}</ol>`;
+  }
+  var exampleNote = `<p class="p3v-note">Obrazki kart to przyk\u0142ady \u2014 Twoje karty wygl\u0105daj\u0105 inaczej.</p>`;
+  function renderPhase3(ctx2) {
+    const { screen, p, solo, turnShell: turnShell3, addTurnButtons: addTurnButtons3, setTurn: setTurn3, saveState: saveState5, render: render5, appEl: appEl5 } = ctx2;
+    const sid = p.schoolId;
+    const cards = p.cards || 0;
+    const target = p.phase3Target || 3;
+    const rules = moreHtml("Zasady fazy III", phase3(solo));
+    if (screen === "phase3") {
+      const drop = Math.max(0, cards - 3);
+      turnShell3(
+        "Faza III \u2014 dob\xF3r i zakup",
+        `<div class="p3v">${bar(1)}
+        <div class="p3v-stage">
+          <div class="p3v-big">${drop ? `Odrzu\u0107 <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na r\u0119ce zostaj\u0105 3 z ${plKart(cards)}` : `Masz ${plKart(cards)} \u2014 limit 3 nie jest przekroczony`}</small></div>
+          <div class="p3v-row">
+            ${cards ? fan(faces(sid, Math.min(cards, 7))) : `<span class="p3v-empty">Pusta r\u0119ka</span>`}
+            ${drop ? `<span class="p3v-arrow">\u2192</span>${pile(`${CARD}common-back.png`, drop, `+${drop}`)}` : ""}
+          </div>
+          <p class="p3v-sub">Mo\u017Cesz odrzuci\u0107 te\u017C wi\u0119cej ni\u017C trzeba.</p>
+          ${exampleNote}
+        </div>${rules}</div>`
+      );
+      addTurnButtons3([
+        {
+          id: "p3-next",
+          label: drop ? "Odrzuci\u0142em \u2192 Dobierz" : "Dalej \u2192 Dobierz",
+          primary: true,
+          onClick: () => {
+            p.cards = Math.min(cards, 3);
+            saveState5();
+            setTurn3("III", "phase3-draw");
+          }
+        }
+      ]);
+      return;
+    }
+    if (screen === "phase3-draw") {
+      const have = Math.min(cards, 3);
+      const draw = Math.max(0, target - have);
+      turnShell3(
+        "Faza III \u2014 dob\xF3r i zakup",
+        `<div class="p3v">${bar(2)}
+        <div class="p3v-stage">
+          <div class="p3v-big">${draw ? `Dobierz <b>${draw}</b>` : `Nic nie dobierasz`}<small>${draw ? `Z w\u0142asnej talii do ${target} na r\u0119ce${target === 2 ? " (przegrana walka)" : ""}` : `Masz ju\u017C ${plKart(have)} \u2014 wystarczy`}</small></div>
+          <div class="p3v-row">
+            ${pile(back(sid), 5, "talia")}
+            <span class="p3v-arrow">\u2192</span>
+            ${fan(faces(sid, Math.max(have, 1) + draw).slice(0, have + draw), "p3v-fan--draw")}
+          </div>
+          <p class="p3v-sub">Talia pusta? Potasuj odrzucone karty i dobieraj dalej.</p>
+          ${exampleNote}
+        </div>${rules}</div>`
+      );
+      appEl5.querySelectorAll(".p3v-fan--draw img").forEach((im, i) => {
+        if (i < have) im.classList.add("is-held");
+      });
+      addTurnButtons3([
+        {
+          id: "p3-drew",
+          label: draw ? "Dobra\u0142em \u2192 Kup" : "Dalej \u2192 Kup",
+          primary: true,
+          onClick: () => {
+            p.cards = Math.max(have, target);
+            BUY.place = null;
+            BUY.cost = null;
+            saveState5();
+            setTurn3("III", "phase3-buy");
+          }
+        },
+        { id: "p3-back", label: "Wstecz", onClick: () => setTurn3("III", "phase3") }
+      ]);
+      return;
+    }
+    if (screen === "phase3-buy") {
+      const mod = BUY.place == null ? 0 : POOL_MOD[BUY.place];
+      const pay = BUY.cost == null || BUY.place == null ? null : Math.max(0, BUY.cost + mod);
+      const ok = pay != null && pay <= cards;
+      const mark = (m) => m > 0 ? `<b class="is-plus">+1</b>` : m < 0 ? `<b class="is-minus">\u22121</b>` : "";
+      let info;
+      if (BUY.place == null) info = `<div class="p3v-big">Kt\xF3r\u0105 kart\u0119 kupujesz?<small>Dotknij miejsca w puli</small></div>`;
+      else if (BUY.cost == null) info = `<div class="p3v-big">Jaki koszt jest na karcie?<small>Wybierz koszt wydrukowany na karcie${mod ? ` (pole ${mod > 0 ? "+1" : "\u22121"} zmieni go)` : ""}</small></div>`;
+      else if (!ok) info = `<div class="p3v-big is-bad">Brakuje kart<small>Koszt ${pay}, a masz ${cards} \u2014 wybierz ta\u0144sz\u0105</small></div>`;
+      else info = `<div class="p3v-big">${pay ? `Odrzu\u0107 <b>${pay}</b>` : `Za darmo`}<small>${pay ? `${kartWord(pay)} z r\u0119ki` : "nic nie odrzucasz"} \xB7 na r\u0119ce zostanie ${plKart(cards - pay + 1)}</small></div>`;
+      const costs = [0, 1, 2, 3, 4];
+      turnShell3(
+        "Faza III \u2014 dob\xF3r i zakup",
+        `<div class="p3v">${bar(3)}
+        <div class="p3v-stage p3v-stage--buy">
+          ${info}
+          <div class="p3v-pool">
+            <span class="p3v-pool__deck">${pile(`${CARD}common-back.png`, 4, "talia")}</span>
+            ${POOL.map(
+          (f, i) => `<button type="button" class="p3v-slot ${BUY.place === i ? "is-sel" : ""}" data-place="${i}"><img src="${f}" alt="Pole ${i + 1}" />${mark(POOL_MOD[i])}</button>`
+        ).join("")}
+          </div>
+          <div class="p3v-costs" role="group" aria-label="Koszt na karcie">
+            <span>Koszt na karcie</span>
+            ${costs.map((c) => `<button type="button" class="p3v-cost ${BUY.cost === c ? "is-sel" : ""}" data-cost="${c}">${c}</button>`).join("")}
+          </div>
+          ${ok && pay ? `<div class="p3v-row p3v-row--pay">${fan(faces(sid, Math.min(pay, 5)), "p3v-fan--pay")}<span class="p3v-arrow">\u2192</span>${pile(`${CARD}common-back.png`, pay, `\u2212${pay}`)}</div>` : ""}
+          ${exampleNote}
+        </div>${rules}</div>`
+      );
+      appEl5.querySelectorAll("[data-place]").forEach(
+        (b) => b.addEventListener("click", () => {
+          BUY.place = Number(b.getAttribute("data-place"));
+          render5();
+        })
+      );
+      appEl5.querySelectorAll("[data-cost]").forEach(
+        (b) => b.addEventListener("click", () => {
+          BUY.cost = Number(b.getAttribute("data-cost"));
+          render5();
+        })
+      );
+      addTurnButtons3([
+        {
+          id: "p3-bought",
+          label: ok ? `Kupi\u0142em${pay ? ` (odrzu\u0107 ${pay})` : ""}` : "Kupi\u0142em",
+          primary: true,
+          onClick: () => {
+            if (!ok) return;
+            p.cards = cards - pay + 1;
+            BUY.place = null;
+            BUY.cost = null;
+            saveState5();
+            setTurn3("III", "turn-summary");
+          }
+        },
+        { id: "p3-nobuy", label: "Nie sta\u0107 mnie na \u017Cadn\u0105", onClick: () => setTurn3("III", "turn-summary") },
+        { id: "p3-back", label: "Wstecz", onClick: () => setTurn3("III", "phase3-draw") }
+      ]);
+      const main = appEl5.querySelector('[data-act="p3-bought"]');
+      if (main && !ok) main.disabled = true;
+    }
+  }
+  var ATTR_LABEL = Object.fromEntries(ATTR_KEYS.map((a) => [a.id, a.label]));
+  function snapshotPlayer(p) {
+    return {
+      gold: p.gold ?? 0,
+      cards: p.cards ?? 0,
+      elixirs: p.elixirs ?? 0,
+      reputation: p.reputation ?? 0,
+      locationId: p.locationId || null,
+      attrs: { ...p.attrs || {} },
+      quests: (p.quests || []).length,
+      trails: Object.fromEntries(Object.entries(p.trails || {}).map(([k, v]) => [k, v ? 1 : 0])),
+      trophies: Array.isArray(p.trophies) ? p.trophies.length : p.trophies || 0
+    };
+  }
+  function tile(icon, label, a, b) {
+    return `<li class="p3s-tile"><span class="p3s-ico">${icon}</span><span class="p3s-lab">${label}</span><span class="p3s-ch"><i>${a}</i><em>\u2192</em><b>${b}</b></span></li>`;
+  }
+  function renderTurnSummary(ctx2) {
+    const { p, solo, state: state5, schoolById: schoolById6, escapeHtml: escapeHtml7, turnShell: turnShell3, addTurnButtons: addTurnButtons3, setTurn: setTurn3, nextPlayer: nextPlayer3, ICO: ICO2 } = ctx2;
+    const start = p.turnStart || snapshotPlayer(p);
+    const now = snapshotPlayer(p);
+    const tiles = [];
+    const ic = (name, fallback) => ICO2 && ICO2[name] ? ICO2[name]() : fallback;
+    if (now.gold !== start.gold) tiles.push(tile(`<img src="./img/gold/coin-gold.png" alt="" />`, "Z\u0142oto", start.gold, now.gold));
+    if (now.cards !== start.cards) tiles.push(tile(`<img src="${CARD}common-back.png" alt="" />`, "Karty", start.cards, now.cards));
+    if (now.elixirs !== start.elixirs) tiles.push(tile(ic("elixir", "\u2697"), "Eliksiry", start.elixirs, now.elixirs));
+    if (now.reputation !== start.reputation) tiles.push(tile(ic("reputation", "\u2605"), "Reputacja", start.reputation, now.reputation));
+    for (const k of Object.keys(now.attrs)) {
+      if (now.attrs[k] !== (start.attrs[k] ?? now.attrs[k])) tiles.push(tile(ic(k, "\u2726"), ATTR_LABEL[k] || k, start.attrs[k], now.attrs[k]));
+    }
+    if (now.quests !== start.quests) tiles.push(tile(ic("quest", "\u{1F4DC}"), "Zadania", start.quests, now.quests));
+    const trailDiff = Object.keys(now.trails).filter((k) => now.trails[k] !== (start.trails[k] || 0)).length;
+    if (trailDiff) tiles.push(tile(ic("monster", "\u{1F463}"), "Tropy", Object.values(start.trails).reduce((a, b) => a + b, 0), Object.values(now.trails).reduce((a, b) => a + b, 0)));
+    if (now.trophies !== start.trophies) tiles.push(tile(ic("trophy", "\u{1F3C6}"), "Trofea", start.trophies, now.trophies));
+    const from = start.locationId ? locById(start.locationId) : null;
+    const to = now.locationId ? locById(now.locationId) : null;
+    const route = to && from && from.id === to.id ? `<div class="p3s-route"><span class="is-end">Zosta\u0142e\u015B: ${escapeHtml7(to.name)}</span></div>` : to ? `<div class="p3s-route"><span>${from ? escapeHtml7(from.name) : "\u2014"}</span><i></i><span class="is-end">${escapeHtml7(to.name)}</span></div>` : "";
+    const school = schoolById6(p.schoolId);
+    const nextIdx = (state5.activeIndex + 1) % state5.players;
+    const nxt = state5.roster[nextIdx];
+    const turnNo = state5.turnNumber || 1;
+    const nextLabel = solo ? `Tura ${turnNo + 1}` : `Tura: ${nxt ? escapeHtml7(nxt.name) : `Gracz ${nextIdx + 1}`}`;
+    turnShell3(
+      "Podsumowanie tury",
+      `<div class="p3s">
+      <header class="p3s-who"><img src="${medal(p.schoolId)}" alt="" /><span><strong>${escapeHtml7(p.name)}</strong><small>${school.name}${solo ? ` \xB7 tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
+      <div class="p3s-mid">
+        ${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic si\u0119 nie zmieni\u0142o.</p>`}
+        ${route}
+      </div>
+      ${solo ? "" : `<div class="p3s-next">${nxt ? `<img src="${medal(nxt.schoolId)}" alt="" />` : ""}<span>Nast\u0119pny gracz<strong>${nxt ? escapeHtml7(nxt.name) : ""}</strong></span></div>`}
+    </div>`
+    );
+    addTurnButtons3([
+      { id: "next", label: nextLabel, primary: true, onClick: () => nextPlayer3() },
+      { id: "fix", label: "Popraw", onClick: () => setTurn3("III", "turn-fix") },
+      { id: "back-p3", label: "Wstecz", onClick: () => setTurn3("III", "phase3-buy") }
+    ]);
+  }
+
   // js/dice-poker.js
   var HANDS = [
     { id: "none", name: "Brak uk\u0142adu" },
@@ -5088,9 +5288,9 @@
     else if (shape === "221") id = "twoPairs";
     else if (shape === "2111") id = "pair";
     const rank = HANDS.findIndex((h) => h.id === id);
-    let faces = groups.map((g) => g[0]);
-    if (id === "none") faces = [...dice].sort((a, b) => b - a);
-    return { id, rank, name: HANDS[rank].name, key: [rank, ...faces] };
+    let faces2 = groups.map((g) => g[0]);
+    if (id === "none") faces2 = [...dice].sort((a, b) => b - a);
+    return { id, rank, name: HANDS[rank].name, key: [rank, ...faces2] };
   }
   function compareHands(a, b) {
     const ka = a.key, kb = b.key;
@@ -5698,33 +5898,17 @@
       render3();
     });
   }
-  var CARD = "./img/cards/action/";
-  var POOL_FACES = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
-  var SCHOOL_FACES2 = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
-  var SCHOOL_BACKS2 = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
+  var CARD2 = "./img/cards/action/";
+  var POOL_FACES = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD2}by-cost/${n}.png`);
+  var SCHOOL_FACES3 = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD2}niedzwiedz/card-0${n}.png`) };
+  var SCHOOL_BACKS3 = { niedzwiedz: `${CARD2}niedzwiedz-back.png` };
   function handFaces(sid, n) {
-    const src = SCHOOL_FACES2[sid] || POOL_FACES;
+    const src = SCHOOL_FACES3[sid] || POOL_FACES;
     return Array.from({ length: n }, (_, i) => src[i % src.length]);
   }
-  function fanHtml(faces, { lift = -1 } = {}) {
-    const n = faces.length;
-    return `<span class="p3-fan">${faces.map((f, i) => `<img class="${i === lift ? "is-lifted" : ""}" style="--i:${i};--n:${n}" src="${f}" alt="" />`).join("")}</span>`;
-  }
-  function deckHtml(back, layers = 5) {
-    return `<span class="p3-deck">${Array.from({ length: layers }, (_, i) => `<img style="--i:${i}" src="${back}" alt="" />`).join("")}</span>`;
-  }
-  function p3SceneDiscard(sid) {
-    return `${fanHtml(handFaces(sid, 5))}<span class="p3-arrow">\u2192</span><span class="p3-pile">${handFaces(sid, 3).map((f, i) => `<img style="--i:${i}" src="${f}" alt="" />`).join("")}</span>`;
-  }
-  function p3SceneDraw(sid) {
-    const back = SCHOOL_BACKS2[sid] || `${CARD}common-back.png`;
-    return `${deckHtml(back)}<span class="p3-arrow">\u2192</span>${fanHtml(handFaces(sid, 3), { lift: 2 })}`;
-  }
-  function p3SceneBuy() {
-    const costs = ["+1", "+1", "", "", "", "\u22121"];
-    return `${deckHtml(`${CARD}common-back.png`, 4)}<span class="p3-pool">${POOL_FACES.map(
-      (f, i) => `<span class="p3-pool__c"><img src="${f}" alt="" /><b class="${costs[i] === "\u22121" ? "is-minus" : costs[i] ? "is-plus" : ""}">${costs[i]}</b></span>`
-    ).join("")}</span>`;
+  function fanHtml(faces2, { lift = -1 } = {}) {
+    const n = faces2.length;
+    return `<span class="p3-fan">${faces2.map((f, i) => `<img class="${i === lift ? "is-lifted" : ""}" style="--i:${i};--n:${n}" src="${f}" alt="" />`).join("")}</span>`;
   }
   var activePlayer2;
   var addTurnButtons;
@@ -6611,7 +6795,7 @@
     if (screen === "attrs") {
       const cfg = state3.turn.attrs || {};
       const mode = cfg.mode || "manual";
-      const back = cfg.back || { phase: "I", screen: "after-move" };
+      const back2 = cfg.back || { phase: "I", screen: "after-move" };
       const here = locById(p.locationId);
       ensureCombatTrack(p);
       turnShell(
@@ -6636,7 +6820,7 @@
           }
         }
       });
-      addTurnButtons([{ id: "back", label: "Gotowe", onClick: () => setTurn(back.phase, back.screen) }]);
+      addTurnButtons([{ id: "back", label: "Gotowe", onClick: () => setTurn(back2.phase, back2.screen) }]);
       return;
     }
     if (screen === "skip-confirm") {
@@ -6654,74 +6838,18 @@
       bindChoices();
       return;
     }
-    if (screen === "phase3") {
-      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
-      turnShell(
-        "Faza III \u2014 dob\xF3r i zakup",
-        `
-        <ol class="p3-steps">
-          <li class="p3-step"><span class="tile-num">1</span><span class="tile-art p3-scene">${p3SceneDiscard(p.schoolId)}</span><strong>Odrzu\u0107 do 3 kart</strong><span class="tile-cap">Wi\u0119cej ni\u017C 3? Zostaw najwy\u017Cej 3. Mo\u017Cesz te\u017C odrzuci\u0107 wi\u0119cej.</span></li>
-          <li class="p3-step"><span class="tile-num">2</span><span class="tile-art p3-scene">${p3SceneDraw(p.schoolId)}</span><strong>Dobierz do ${p.phase3Target || 3} na r\u0119ce</strong><span class="tile-cap">${p.phase3Target === 2 ? "Przegrana walka: tylko do 2 w tej turze. " : ""}Z w\u0142asnej talii. Pusta? Potasuj odrzucone.</span></li>
-          <li class="p3-step"><span class="tile-num">3</span><span class="tile-art p3-scene">${p3SceneBuy()}</span><strong>Kup 1 kart\u0119 z puli</strong><span class="tile-cap">P\u0142acisz kartami z r\u0119ki: koszt \xB1 pole (+1 z lewej, \u22121 z prawej).</span></li>
-        </ol>
-        ${moreHtml("Zasady fazy III", phase3(solo))}
-        ${resourceAdjustHtml(p, { title: "Po doborze / kupnie \u2014 ustaw tracker" })}
-        <p class="tip">${escapeHtml5(hint.note)}</p>
-        <div class="actions" style="margin:0.5rem 0">
-          <button type="button" class="btn btn-secondary" id="phase3-set-hand">Ustaw r\u0119k\u0119 na ${p.phase3Target || 3} (po doborze i odrzuceniu)</button>
-        </div>
-      `
-      );
+    if (screen === "phase3" || screen === "phase3-draw" || screen === "phase3-buy") {
+      renderPhase3({ screen, p, solo, turnShell, addTurnButtons, setTurn, saveState: saveState3, render: render3, appEl: appEl3 });
+      return;
+    }
+    if (screen === "turn-fix") {
+      turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Popraw tracker" }));
       bindResourceAdjust(p);
-      const setHand = appEl3.querySelector("#phase3-set-hand");
-      if (setHand) {
-        setHand.addEventListener("click", () => {
-          p.cards = p.phase3Target || 3;
-          saveState3();
-          render3();
-        });
-      }
-      addTurnButtons([
-        {
-          id: "summary",
-          label: "Podsumowanie tury",
-          primary: true,
-          onClick: () => setTurn("III", "turn-summary")
-        },
-        {
-          id: "to-board",
-          label: "St\xF3\u0142 \u2014 mapa / reputacja / karty",
-          onClick: () => go3("board")
-        }
-      ]);
+      addTurnButtons([{ id: "fix-done", label: "Gotowe", primary: true, onClick: () => setTurn("III", "turn-summary") }]);
       return;
     }
     if (screen === "turn-summary") {
-      const hint = phase3DrawHint(p.cards || 0, p.phase3Target || 3);
-      const next2 = state3.roster[(state3.activeIndex + 1) % state3.players];
-      turnShell(
-        solo ? `Podsumowanie \xB7 tura ${state3.turnNumber || 1}` : "Podsumowanie tury",
-        turnSummaryHtml(p, {
-          phase3Hint: hint,
-          schoolName: schoolById2(p.schoolId).short,
-          turnNumber: state3.turnNumber || 1,
-          isSolo: solo
-        })
-      );
-      bindQuestForms(p);
-      addTurnButtons([
-        {
-          id: "next",
-          label: solo ? `Koniec tury ${state3.turnNumber || 1} \u2192 start tury ${(state3.turnNumber || 1) + 1}` : `Koniec tury \u2192 ${escapeHtml5(next2.name)}`,
-          primary: true,
-          onClick: () => nextPlayer()
-        },
-        {
-          id: "back-p3",
-          label: "Wr\xF3\u0107 do fazy III",
-          onClick: () => setTurn("III", "phase3")
-        }
-      ]);
+      renderTurnSummary({ p, solo, state: state3, schoolById: schoolById2, escapeHtml: escapeHtml5, turnShell, addTurnButtons, setTurn, nextPlayer, ICO });
     }
   }
 
@@ -7155,8 +7283,8 @@
   }
 
   // js/player-board-trophies.js
-  function trophyCardImg(back) {
-    return `<img class="pb-trophy-card__img" src="${back}?v=1" data-fallback="${TROPHY_BACK_FALLBACK}?v=1" alt="" decoding="async" />`;
+  function trophyCardImg(back2) {
+    return `<img class="pb-trophy-card__img" src="${back2}?v=1" data-fallback="${TROPHY_BACK_FALLBACK}?v=1" alt="" decoding="async" />`;
   }
   function playerBoardTrophyMainHtml({
     boardSrc,
@@ -7165,10 +7293,10 @@
     playerCount
   }) {
     const sc = schoolTrophyPrepScenario(playerCount);
-    const back = schoolTrophyBackSrc(schoolId);
+    const back2 = schoolTrophyBackSrc(schoolId);
     const shuffleCards = Array.from({ length: sc.poolSize }, (_, i) => `
     <div class="pb-trophy-shuffle-card" style="--i: ${i}" data-shuffle-i="${i}">
-      ${trophyCardImg(back)}
+      ${trophyCardImg(back2)}
     </div>`).join("");
     return `
     <div class="player-board-trophy-layout" id="pb-trophy-layout" data-pick="${sc.pickCount}">
@@ -7260,7 +7388,7 @@
     const slot = root2.querySelector("#pb-trophy-insert-slot");
     const fly = root2.querySelector("#pb-trophy-fly");
     const under = root2.querySelector("#pb-trophy-under");
-    const back = root2.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") || TROPHY_BACK_FALLBACK;
+    const back2 = root2.querySelector(".pb-trophy-shuffle-card img")?.getAttribute("src")?.replace(/\?.*$/, "") || TROPHY_BACK_FALLBACK;
     bindTrophyCardImages(root2);
     if (!layout || !shuffle || !stack || !slot || !fly || !under || !opts?.pickCount) {
       return;
@@ -7296,7 +7424,7 @@
         const el = document.createElement("div");
         el.className = "pb-trophy-fly-card";
         el.style.setProperty("--stack-i", String(i));
-        el.innerHTML = trophyCardImg(back);
+        el.innerHTML = trophyCardImg(back2);
         fly.appendChild(el);
         bindTrophyCardImages(el);
         const ty = edgeY - targetH / 2 + i * stackStep;
@@ -8471,7 +8599,27 @@
   function viewCtx() {
     return { appEl: appEl4, shell: shell3, go: go4, isSolo: isSolo4, activePlayer: activePlayer3, escapeHtml: escapeHtml6, startNewAdventure: startNewAdventure2 };
   }
+  var _lastRenderKey = null;
   function render4() {
+    const key = `${state4.view}|${state4.turn?.phase || ""}|${state4.turn?.screen || ""}|${state4.setupIndex}|${state4.playerBoardIndex}|${bootGate ? 1 : 0}`;
+    const same = key === _lastRenderKey && !bootGate;
+    _lastRenderKey = key;
+    if (!same) {
+      renderCore();
+      return;
+    }
+    const y = window.scrollY;
+    const panel = document.querySelector(".board-panel, .turn-hud .th-body");
+    const py = panel ? panel.scrollTop : 0;
+    const root2 = document.documentElement;
+    root2.classList.add("is-rerender");
+    renderCore();
+    window.scrollTo({ top: y, behavior: "instant" });
+    const np = document.querySelector(".board-panel, .turn-hud .th-body");
+    if (np && py) np.scrollTop = py;
+    requestAnimationFrame(() => requestAnimationFrame(() => root2.classList.remove("is-rerender")));
+  }
+  function renderCore() {
     if (bootGate) {
       renderSplash();
       return;
@@ -8753,12 +8901,12 @@
   }
   function paintOrderItem(el, player) {
     const sid = player.schoolId || SCHOOLS[0].id;
-    const medal = el.querySelector(".order-medal");
-    if (medal && medal.dataset.schoolId !== sid) {
-      medal.dataset.schoolId = sid;
-      medal.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
-      medal.setAttribute("draggable", "true");
-      const img = medal.querySelector("img");
+    const medal2 = el.querySelector(".order-medal");
+    if (medal2 && medal2.dataset.schoolId !== sid) {
+      medal2.dataset.schoolId = sid;
+      medal2.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
+      medal2.setAttribute("draggable", "true");
+      const img = medal2.querySelector("img");
       if (img) {
         img.className = `school-art school-art--${sid}`;
         img.draggable = false;
@@ -8800,15 +8948,15 @@
       return { el, player, medal: el.querySelector(".order-medal") };
     });
     saveState4();
-    const reveal = (el, medal) => {
+    const reveal = (el, medal2) => {
       el.classList.remove("is-settling");
-      if (medal) {
-        medal.style.zIndex = "";
-        medal.style.willChange = "";
+      if (medal2) {
+        medal2.style.zIndex = "";
+        medal2.style.willChange = "";
       }
     };
     if (reduce) {
-      painted.forEach(({ el, medal }) => reveal(el, medal));
+      painted.forEach(({ el, medal: medal2 }) => reveal(el, medal2));
       return;
     }
     requestAnimationFrame(() => {
@@ -8889,9 +9037,9 @@
   `);
     const list = appEl4.querySelector("#order-list");
     let dragFrom = null;
-    list.querySelectorAll(".order-medal").forEach((medal) => {
-      medal.addEventListener("dragstart", (e) => {
-        const item = medal.closest(".order-item");
+    list.querySelectorAll(".order-medal").forEach((medal2) => {
+      medal2.addEventListener("dragstart", (e) => {
+        const item = medal2.closest(".order-item");
         if (!item) return;
         dragFrom = Number(item.dataset.idx);
         item.classList.add("dragging");
@@ -8901,8 +9049,8 @@
         } catch (_) {
         }
       });
-      medal.addEventListener("dragend", () => {
-        const item = medal.closest(".order-item");
+      medal2.addEventListener("dragend", () => {
+        const item = medal2.closest(".order-item");
         item?.classList.remove("dragging");
         list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
           el.classList.remove("is-drop-target");
@@ -9663,7 +9811,7 @@
   }
   function setupGoldDiceHtml({ settled = false } = {}) {
     const chipDone = settled ? " is-dealt" : "";
-    const faces = DEMO_DIE_FACES;
+    const faces2 = DEMO_DIE_FACES;
     return `
     <div class="setup-deal setup-deal--gold-dice${dealRootClass(settled)}" id="setup-deal-gold-dice" aria-hidden="true">
       ${[0, 1, 2, 3, 4].map(
@@ -9673,7 +9821,7 @@
           <span class="setup-gold-chip__mark" aria-hidden="true">z\u0142</span>
         </div>`
     ).join("")}
-      ${faces.map(
+      ${faces2.map(
       (face, i) => `
         <div class="setup-die-chip${chipDone}" data-die="${i}" data-deal-die="${i}" data-face="${face}">
           <span class="setup-die-chip__face" data-pips="${face}" aria-hidden="true">${dieFaceSvgHtml(face)}</span>
@@ -9824,12 +9972,12 @@
   }
   function setupMainDeckStackHtml({ settled = false } = {}) {
     const v = COMMON_ACTION_DECK_ASSET_V;
-    const back = COMMON_ACTION_DECK_BACK_SRC;
+    const back2 = COMMON_ACTION_DECK_BACK_SRC;
     const cards = Array.from({ length: COMMON_ACTION_DECK_STACK_SIZE }, (_, i) => `
         <div class="setup-deal-card setup-deal-card--main-deck setup-deal-card--portrait${settled ? " is-dealt is-settled is-slot-horizontal" : ""}" data-deal="${i}" style="--stack-i: ${i}">
           <div class="setup-deal-card__inner setup-deal-card__inner--back-only">
             <div class="setup-deal-card__face setup-deal-card__face--scan setup-deal-card__face--portrait" aria-hidden="true">
-              <img src="${back}?v=${v}" alt="" decoding="async" />
+              <img src="${back2}?v=${v}" alt="" decoding="async" />
             </div>
           </div>
         </div>`).join("");
@@ -9837,14 +9985,14 @@
   }
   function setupDealCardsHtml({ costs, settled = false, useCommonBack = false } = {}) {
     const v = COMMON_ACTION_DECK_ASSET_V;
-    const back = COMMON_ACTION_DECK_BACK_SRC;
+    const back2 = COMMON_ACTION_DECK_BACK_SRC;
     return costs.map(
       (cost, i) => {
         const face = commonActionCardFaceSrc(cost, i);
         return `
         <div class="setup-deal-card${useCommonBack ? " setup-deal-card--pool is-slot-horizontal" : ""}${settled ? useCommonBack ? " is-dealt is-flipped is-settled" : " is-dealt is-flipped is-settled" : ""}" data-deal="${i}" data-pool-cost="${cost}">
           <div class="setup-deal-card__inner">
-            <div class="setup-deal-card__face setup-deal-card__face--back${useCommonBack ? " setup-deal-card__face--scan" : ""}" aria-hidden="true">${useCommonBack ? `<img src="${back}?v=${v}" alt="" decoding="async" />` : ""}</div>
+            <div class="setup-deal-card__face setup-deal-card__face--back${useCommonBack ? " setup-deal-card__face--scan" : ""}" aria-hidden="true">${useCommonBack ? `<img src="${back2}?v=${v}" alt="" decoding="async" />` : ""}</div>
             <div class="setup-deal-card__face setup-deal-card__face--front setup-deal-card__face--action-front${useCommonBack ? " setup-deal-card__face--scan-front" : ""}">
               <img src="${face}?v=${v}" alt="" decoding="async" />
               <span class="setup-deal-card__cost visually-hidden">${cost}</span>
@@ -10177,8 +10325,8 @@
       restSlots.forEach((t) => t.classList.add("is-coach-filled"));
     }
     const layoutCoachSideTile = () => {
-      const tile = appEl4.querySelector("#setup-coach-side-tile");
-      if (!tile || phase !== 0) return;
+      const tile2 = appEl4.querySelector("#setup-coach-side-tile");
+      if (!tile2 || phase !== 0) return;
       const pr = previewOrigin();
       if (pr.width < 8) return;
       const mapFace = preview.querySelector(".map-board-face");
@@ -10197,10 +10345,10 @@
       const tileW = Math.max(148, Math.min(room, 24 * remPx0));
       const left = useLeft ? pad + Math.max(0, room - tileW) : boardRightInPreview + gap;
       const top = mapTopRef.top - pr.top;
-      tile.classList.toggle("is-narrow", tileW < 14 * remPx0);
-      tile.style.width = `${tileW}px`;
-      tile.style.left = `${left}px`;
-      tile.style.top = `${top}px`;
+      tile2.classList.toggle("is-narrow", tileW < 14 * remPx0);
+      tile2.style.width = `${tileW}px`;
+      tile2.style.left = `${left}px`;
+      tile2.style.top = `${top}px`;
     };
     const placeBubble = (anchorEl) => {
       if (phase === 0) {
@@ -11373,6 +11521,7 @@
     if (extra.attrs) state4.turn.attrs = extra.attrs;
     if (extra.tracking) state4.turn.tracking = extra.tracking;
     const p = activePlayer3();
+    if (p && phase !== "hub" && !p.turnStart) p.turnStart = snapshotPlayer(p);
     if (p) {
       if (phase === "I") p.nowDoing = "faza1";
       else if (screen === "fight" || screen === "fight-monster" || screen === "fight-monster-result" || screen === "fight-witcher" || screen === "fight-witcher-result")
@@ -11389,6 +11538,7 @@
   function nextPlayer2() {
     const finished = activePlayer3();
     if (finished) {
+      delete finished.turnStart;
       delete finished.phase3Target;
       delete finished.pokerWithTurn;
     }

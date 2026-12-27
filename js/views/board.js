@@ -34,7 +34,7 @@ export function renderBoard() {
         })}
         ${tableOverlayHtml()}
       </div>
-      ${selectedLocPanel(board, state.roster)}
+      <div id="stol-loc-panel">${selectedLocPanel(board, state.roster)}</div>
       ${
         (board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId
           ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
@@ -78,10 +78,14 @@ export function renderBoard() {
 
   appEl.querySelectorAll(".map-node").forEach((g) => {
     g.addEventListener("click", () => {
+      /* Zmiana zaznaczenia nie przerysowuje całego ekranu: tylko obwódka na mapie i panel obszaru. */
       state.board.selectedLoc = g.getAttribute("data-loc");
       state.board.placeError = null;
       saveState();
-      render();
+      appEl.querySelectorAll(".map-node-selected").forEach((n) => n.classList.remove("map-node-selected"));
+      appEl.querySelectorAll(`.map-node[data-loc="${state.board.selectedLoc}"]`).forEach((n) => n.classList.add("map-node-selected"));
+      const panel = appEl.querySelector("#stol-loc-panel");
+      if (panel) panel.innerHTML = selectedLocPanel(state.board, state.roster);
     });
   });
 

@@ -23,6 +23,7 @@ import {
   playerBoardActionDeckMainHtml,
 } from "./player-board-action-deck.js";
 import { bindPlayerConsole } from "./player-console.js";
+import { snapshotPlayer } from "./views/phase3.js";
 import { bindSchoolTrophyStep, playerBoardTrophyMainHtml } from "./player-board-trophies.js";
 import {
   bindPlayerBoardFigureStep,
@@ -614,7 +615,30 @@ function viewCtx() {
   return { appEl, shell, go, isSolo, activePlayer, escapeHtml, startNewAdventure };
 }
 
+/* Ponowne rysowanie TEGO SAMEGO ekranu (klik w mapę, licznik, poziom potwora…) nie może wyglądać jak odświeżenie strony:
+   zachowujemy pozycję przewijania i wyciszamy animacje wejścia, które inaczej odtwarzałyby się od nowa. */
+let _lastRenderKey = null;
 function render() {
+  const key = `${state.view}|${state.turn?.phase || ""}|${state.turn?.screen || ""}|${state.setupIndex}|${state.playerBoardIndex}|${bootGate ? 1 : 0}`;
+  const same = key === _lastRenderKey && !bootGate;
+  _lastRenderKey = key;
+  if (!same) {
+    renderCore();
+    return;
+  }
+  const y = window.scrollY;
+  const panel = document.querySelector(".board-panel, .turn-hud .th-body");
+  const py = panel ? panel.scrollTop : 0;
+  const root = document.documentElement;
+  root.classList.add("is-rerender");
+  renderCore();
+  window.scrollTo({ top: y, behavior: "instant" });
+  const np = document.querySelector(".board-panel, .turn-hud .th-body");
+  if (np && py) np.scrollTop = py;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("is-rerender")));
+}
+
+function renderCore() {
   if (bootGate) {
     homeViews.renderSplash();
     return;
@@ -4121,6 +4145,7 @@ function setTurn(phase, screen, extra = {}) {
   if (extra.attrs) state.turn.attrs = extra.attrs;
   if (extra.tracking) state.turn.tracking = extra.tracking;
   const p = activePlayer();
+  if (p && phase !== "hub" && !p.turnStart) p.turnStart = snapshotPlayer(p);
   if (p) {
     if (phase === "I") p.nowDoing = "faza1";
     else if (
@@ -4143,7 +4168,7 @@ function setTurn(phase, screen, extra = {}) {
 
 function nextPlayer() {
   const finished = activePlayer();
-  if (finished) { delete finished.phase3Target; delete finished.pokerWithTurn; }
+  if (finished) { delete finished.turnStart; delete finished.phase3Target; delete finished.pokerWithTurn; }
   state.pokerLog = [];
   if (isSolo()) {
     state.activeIndex = 0;
