@@ -59,7 +59,8 @@
 .sh-order-item.is-drop-target { border-color: var(--brass-bright); box-shadow: 0 0 18px rgba(212,176,90,.5); }
 .sh-order-item.dragging { opacity: .5; }
 .sh-order-pos { font-family: var(--font-display); color: var(--brass-bright); font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; }
-.sh-order-item .order-medal { cursor: grab; }
+.sh-order-item .order-medal { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.sh-order-item.is-selected { border-color: var(--brass-bright); box-shadow: 0 0 18px rgba(212,176,90,.6); }
 .sh-order-item .order-name { font-family: var(--font-display); color: #f6e9c4; font-size: clamp(1.15rem, 2.6vh, 1.7rem); }
 .sh-order-item .order-school { color: #cdbf9d; }
 .sh-order-item .order-res__lbl { color: var(--brass-bright); }
