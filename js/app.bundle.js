@@ -4767,14 +4767,20 @@
   function resourceAdjustHtml(player, { title = "Co si\u0119 zmieni\u0142o?" } = {}) {
     if (!player) return "";
     const c = player.cards ?? 0, g = player.gold ?? 0, e = player.elixirs ?? 0;
+    const stackArt = (field, n, src, max, cls) => {
+      if (n <= 0) return `<span class="xq-art xq-art--${cls} xq-art--empty"><i>brak</i></span>`;
+      const shown = Math.min(n, max);
+      const imgs = Array.from({ length: shown }, (_, i) => `<img src="${src}" alt="" style="--i:${i};--n:${shown}" />`).join("");
+      return `<span class="xq-art xq-art--${cls}" data-n="${n}">${imgs}${n > max ? `<b class="xq-more">\xD7${n}</b>` : ""}</span>`;
+    };
     const ART = {
-      cards: '<span class="xq-art xq-art--cards"><img src="./img/cards/action/common-back.png" alt="" /><img src="./img/cards/action/common-back.png" alt="" /><img src="./img/cards/action/common-back.png" alt="" /></span>',
-      gold: '<span class="xq-art xq-art--gold"><img src="./img/gold/coin-gold.png" alt="" /></span>',
-      elixirs: '<span class="xq-art xq-art--elixir"><img src="./img/cards/elixir-back.webp" alt="" /></span>'
+      cards: (n) => stackArt("cards", n, "./img/cards/action/common-back.png", 8, "cards"),
+      gold: (n) => stackArt("gold", n, "./img/gold/coin-gold.png", 10, "gold"),
+      elixirs: (n) => stackArt("elixirs", n, "./img/cards/elixir-back.webp", 4, "elixir")
     };
     const row = (field, label, val, name) => `
     <div class="xq-res xq-res--${field}" title="${label}">
-      ${ART[field]}
+      ${ART[field](val)}
       <div class="xq-res__ctl">
         <button type="button" class="xq-pm" data-adj="${field}" data-delta="-1" aria-label="mniej: ${label}">\u2212</button>
         <strong class="xq-res__n">${val}</strong>
