@@ -65,10 +65,10 @@ export function exploreResolveHtml({ deck, isSolo, player, mode = null, terrain 
     ? questPickHtml(terrain)
     : `<div class="xq-pick">
         <button type="button" class="xq-tile${mode === "now" ? " is-on" : ""}" data-xq="now">
-          <span class="xq-ico">${ICO.gold()}</span><strong>Efekt od razu</strong><small>złoto, karty, eliksir — popraw niżej</small>
+          <span class="xq-ico"><img src="./img/gold/coin-gold.png" alt="" /></span><strong>Efekt od razu</strong><small>złoto, karty, eliksir — popraw niżej</small>
         </button>
         <button type="button" class="xq-tile" data-xq="quest">
-          <span class="xq-ico">${ICO.quest()}</span><strong>Karta mówi: zadanie</strong><small>wybierz obszar z żetonu</small>
+          <span class="xq-ico"><img src="./img/actions/quest-mark.png" alt="" /></span><strong>Karta mówi: zadanie</strong><small>wybierz obszar z żetonu</small>
         </button>
       </div>`;
   return `
@@ -121,24 +121,30 @@ export function trailsSectionHtml(player) {
 export function resourceAdjustHtml(player, { title = "Co się zmieniło?" } = {}) {
   if (!player) return "";
   const c = player.cards ?? 0, g = player.gold ?? 0, e = player.elixirs ?? 0;
-  const row = (field, ico, label, val, name) => `
-    <div class="xq-res" title="${label}">
-      <span class="xq-res__ico">${ico}</span>
+  const ART = {
+    cards: '<span class="xq-art xq-art--cards"><img src="./img/cards/action/common-back.png" alt="" /><img src="./img/cards/action/common-back.png" alt="" /><img src="./img/cards/action/common-back.png" alt="" /></span>',
+    gold: '<span class="xq-art xq-art--gold"><img src="./img/gold/coin-gold.png" alt="" /></span>',
+    elixirs: '<span class="xq-art xq-art--elixir"><img src="./img/cards/elixir-back.webp" alt="" /></span>',
+  };
+  const row = (field, label, val, name) => `
+    <div class="xq-res xq-res--${field}" title="${label}">
+      ${ART[field]}
       <div class="xq-res__ctl">
         <button type="button" class="xq-pm" data-adj="${field}" data-delta="-1" aria-label="mniej: ${label}">−</button>
         <strong class="xq-res__n">${val}</strong>
-        <button type="button" class="xq-pm" data-adj="${field}" data-delta="1" aria-label="więcej: ${label}">+</button>
+        <button type="button" class="xq-pm xq-pm--plus" data-adj="${field}" data-delta="1" aria-label="więcej: ${label}">+</button>
       </div>
       <small>${name}</small>
     </div>`;
+  const attrImgs = ["attack", "defense", "alchemy", "specialty"].map((a) => `<img src="./img/actions/attr-${a}.png" alt="" />`).join("");
   return `
     <div class="xq-changed">
       <h3>${escapeHtml(title)}</h3>
       <div class="xq-res-row">
-        ${row("cards", ICO.hand(), "karty", c, plw(c, "karta", "karty", "kart"))}
-        ${row("gold", ICO.gold(), "złoto", g, "złota")}
-        ${row("elixirs", ICO.elixir(), "eliksiry", e, plw(e, "eliksir", "eliksiry", "eliksirów"))}
-        <button type="button" class="xq-attrs" data-open-attrs="1"><span class="xq-res__ico">${ICO.attack()}</span><strong>Atrybuty</strong><small>otwórz planszetkę</small></button>
+        ${row("cards", "karty", c, plw(c, "karta", "karty", "kart"))}
+        ${row("gold", "złoto", g, "złota")}
+        ${row("elixirs", "eliksiry", e, plw(e, "eliksir", "eliksiry", "eliksirów"))}
+        <button type="button" class="xq-attrs" data-open-attrs="1"><span class="xq-attrs__art">${attrImgs}</span><strong>Atrybuty</strong><small>otwórz planszetkę</small></button>
       </div>
     </div>`;
 }
