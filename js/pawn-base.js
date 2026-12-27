@@ -12,23 +12,43 @@ function shade(hex, k) {
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
 }
 
-/** Fragment SVG (bez <svg>) — podstawka o środku (0,0); kolor w #rrggbb. */
-export function pawnBaseSvg(color, rx = 3) {
-  const ry = rx * 0.38;
-  const t = rx * 0.2; // grubość krążka
-  const side = shade(color, -0.45);
-  const rim = shade(color, 0.12);
-  const rimHi = shade(color, 0.5);
-  const well = shade(color, -0.22);
-  const sw = (rx * 0.04).toFixed(3);
+/** Szkoły, dla których jest już osobny obrazek figurki: img/pawns/figure/<id>.png (reszta — wspólna figurka). */
+export const SCHOOL_FIGURES_READY = [];
+export function schoolFigureSrc(schoolId) {
+  return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
+}
+
+let uid = 0;
+/** Fragment SVG (bez <svg>) — podstawka o środku (0,0); kolor w #rrggbb. Ciemny, mosiężny cokół
+ *  z emaliowanym pierścieniem w kolorze szkoły; opcjonalnie numer gracza w monecie z przodu. */
+export function pawnBaseSvg(color, rx = 3, label = "") {
+  const ry = rx * 0.4;
+  const t = rx * 0.26; // grubość cokołu
+  const f = (v) => Number(v).toFixed(2);
+  const id = `pbg${uid++}`;
+  const metalTop = "#4a4033";
+  const metalSide = "#1d1812";
+  const sw = (rx * 0.035).toFixed(3);
+  const enamel = shade(color, 0.05);
+  const enamelHi = shade(color, 0.55);
+  const enamelLo = shade(color, -0.4);
+  const badge = label
+    ? `<g transform="translate(0 ${f(ry * 0.98 + t * 0.55)})">
+        <circle r="${f(rx * 0.34)}" fill="${shade(color, -0.25)}" stroke="#f6ecd0" stroke-width="${(rx * 0.06).toFixed(3)}"/>
+        <text y="${f(rx * 0.11)}" text-anchor="middle" style="font:700 ${f(rx * 0.4)}px var(--font-display),serif;fill:#fff;stroke:rgba(0,0,0,.6);stroke-width:${f(rx * 0.05)}px;paint-order:stroke">${label}</text>
+      </g>`
+    : "";
   return `<g class="pawn-base">
-    <ellipse cx="0" cy="${(t + ry * 0.2).toFixed(2)}" rx="${(rx * 1.08).toFixed(2)}" ry="${(ry * 1.1).toFixed(2)}" fill="rgba(0,0,0,.38)"/>
-    <path d="M${-rx} 0 V${t.toFixed(2)} A${rx} ${ry.toFixed(2)} 0 0 0 ${rx} ${t.toFixed(2)} V0 Z" fill="${side}"/>
-    <ellipse cx="0" cy="${t.toFixed(2)}" rx="${rx}" ry="${ry.toFixed(2)}" fill="${side}"/>
-    <path d="M${-rx} ${(t * 0.45).toFixed(2)} A${rx} ${ry.toFixed(2)} 0 0 0 ${rx} ${(t * 0.45).toFixed(2)}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="${sw}"/>
-    <ellipse cx="0" cy="0" rx="${rx}" ry="${ry.toFixed(2)}" fill="${rim}" stroke="${shade(color, -0.55)}" stroke-width="${sw}"/>
-    <ellipse cx="0" cy="${(rx * 0.01).toFixed(2)}" rx="${(rx * 0.78).toFixed(2)}" ry="${(ry * 0.78).toFixed(2)}" fill="${well}" stroke="${rimHi}" stroke-opacity=".55" stroke-width="${sw}"/>
-    <path d="M${(-rx * 0.86).toFixed(2)} ${(-ry * 0.2).toFixed(2)} A${(rx * 0.9).toFixed(2)} ${(ry * 0.85).toFixed(2)} 0 0 1 ${(rx * 0.1).toFixed(2)} ${(-ry * 0.93).toFixed(2)}" fill="none" stroke="${rimHi}" stroke-opacity=".7" stroke-width="${(rx * 0.05).toFixed(3)}" stroke-linecap="round"/>
+    <defs><radialGradient id="${id}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="${shade(color, -0.1)}"/><stop offset="1" stop-color="#0d0b08"/></radialGradient></defs>
+    <ellipse cx="0" cy="${f(t + ry * 0.3)}" rx="${f(rx * 1.18)}" ry="${f(ry * 1.25)}" fill="rgba(0,0,0,.45)"/>
+    <path d="M${-rx} 0 V${f(t)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t)} V0 Z" fill="${metalSide}"/>
+    <path d="M${-rx} ${f(t * 0.5)} A${rx} ${f(ry)} 0 0 0 ${rx} ${f(t * 0.5)}" fill="none" stroke="${enamelLo}" stroke-width="${f(t * 0.28)}"/>
+    <ellipse cx="0" cy="0" rx="${rx}" ry="${f(ry)}" fill="${metalTop}" stroke="#0d0b08" stroke-width="${sw}"/>
+    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamel}" stroke-width="${f(rx * 0.17)}"/>
+    <ellipse cx="0" cy="0" rx="${f(rx * 0.9)}" ry="${f(ry * 0.9)}" fill="none" stroke="${enamelHi}" stroke-opacity=".45" stroke-width="${sw}" transform="translate(0 ${f(-rx * 0.05)})"/>
+    <ellipse cx="0" cy="${f(rx * 0.01)}" rx="${f(rx * 0.7)}" ry="${f(ry * 0.7)}" fill="url(#${id})" stroke="#0d0b08" stroke-width="${sw}"/>
+    <path d="M${f(-rx * 0.8)} ${f(-ry * 0.15)} A${f(rx * 0.82)} ${f(ry * 0.8)} 0 0 1 ${f(rx * 0.1)} ${f(-ry * 0.84)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${f(rx * 0.04)}" stroke-linecap="round"/>
+    ${badge}
   </g>`;
 }
 
