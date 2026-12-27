@@ -109,3 +109,38 @@ export function botChooseReroll(dice) {
   }
   return best.mask;
 }
+
+// ---- Opisy do wyświetlania (wynik układu, suma oczek, uzasadnienie wygranej) ----
+const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
+export const roman = (n) => ROMAN[n] || String(n);
+export const pipSum = (dice) => dice.reduce((a, b) => a + b, 0);
+/** Ile stopni drabinki (0–8) zajmuje układ: para = 1 … poker = 8. */
+export const ladderStep = (hand) => hand.rank;
+
+/** Krótki opis układu z wartościami kości, np. „VI i II”, „III na II”, „V”. */
+export function handDetail(hand) {
+  const f = hand.key.slice(1);
+  switch (hand.id) {
+    case "pair": case "three": case "four": case "poker": return roman(f[0]);
+    case "twoPairs": return `${roman(f[0])} i ${roman(f[1])}`;
+    case "full": return `${roman(f[0])} na ${roman(f[1])}`;
+    case "none": return `najwyższa ${roman(f[0])}`;
+    default: return "";
+  }
+}
+
+/** Jedno zdanie: dlaczego wygrał dany układ. Pełny remis → wygrywa aktywny. */
+export function explainDuel(activeDice, inactiveDice, names = { active: "aktywny", inactive: "nieaktywny" }) {
+  const a = evaluateHand(activeDice), b = evaluateHand(inactiveDice);
+  const c = compareHands(a, b);
+  if (c === 0) return "Pełny remis układów — wygrywa gracz aktywny.";
+  const [w, l] = c > 0 ? [a, b] : [b, a];
+  if (a.rank !== b.rank) return `„${w.name}” jest wyższym układem niż „${l.name}”.`;
+  for (let i = 1; i < w.key.length; i++) {
+    if (w.key[i] !== l.key[i]) {
+      const kind = i === 1 ? "wyższa wartość układu" : "wyższa kość dodatkowa";
+      return `Ten sam układ „${w.name}” — decyduje ${kind}: ${roman(w.key[i])} przeciw ${roman(l.key[i])}.`;
+    }
+  }
+  return "";
+}
