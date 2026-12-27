@@ -18,7 +18,7 @@ function pct(v, t) {
 function canRaise(p, id, mode, ownSchool, used = false) {
   const cur = p.attrs[id] || 1;
   if (cur >= 5) return { ok: false, why: mode === "reward" ? "już na V — nagroda przepada (FAQ 7)" : "już na V" };
-  if (mode === "reward" && used) return { ok: false, why: "nagroda już wykorzystana" };
+  if (used && mode !== "manual") return { ok: false, why: mode === "reward" ? "nagroda już wykorzystana" : "akcja obszaru już wykonana (raz na turę)" };
   const level = p.attrs.level || 1;
   if (mode === "school") {
     if (id === "specialty" && !ownSchool) return { ok: false, why: "specjalność tylko w swojej szkole" };
@@ -98,7 +98,7 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
   </div>`;
 }
 
-export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain, used = false } = {}) {
+export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain, onRaised, used = false } = {}) {
   const raise = (id) => {
     const r = canRaise(p, id, mode, ownSchool, used);
     if (!r.ok) return onMessage?.(r.why);
@@ -120,6 +120,7 @@ export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, on
     if (id === "alchemy" && mode !== "manual" && mode !== "school" && (p.elixirs || 0) < 4) p.elixirs = (p.elixirs || 0) + 1;
     const gained = id === "alchemy" && mode !== "manual" && (p.elixirs || 0) > elBefore;
     onBefore?.(before);
+    onRaised?.();
     onGain?.(gained || lvl ? { elixir: gained, level: lvl } : null);
     // klocek przesuwa się o jedno pole, potem odświeżamy ekran
     const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";

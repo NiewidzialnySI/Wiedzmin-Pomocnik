@@ -1053,13 +1053,17 @@ export function renderTurn() {
     const restoreSnap = (u) => {
       p.attrs = { ...u.attrs }; p.shield = u.shield; p.gold = u.gold; p.elixirs = u.elixirs;
       cfg.last = u; cfg.gain = null;
+      if (flag && !cfg.hist.length) { p.done = { ...(p.done || {}) }; delete p.done[flag]; }
       saveState();
       render();
     };
     const undo = cfg.hist.length ? true : null;
+    // Jedna nagroda / jeden trening na turę — zapisane w stanie gracza (przeżywa F5 i ponowne wejście na ekran).
+    const flag = mode === "reward" ? "reward" : mode === "school" || mode === "free" ? "train" : null;
+    const usedNow = !!(flag && p.done?.[flag]);
     turnShell(
       `Planszetka — ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: mode === "reward" && cfg.hist.length > 0 })}
+      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: usedNow })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw ręcznie (bez kosztu)", attrsAdjustHtml(p))}`
     );
@@ -1067,8 +1071,9 @@ export function renderTurn() {
     bindPlayerBoard(appEl, p, {
       mode,
       ownSchool,
-      used: mode === "reward" && cfg.hist.length > 0,
-      onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; if (mode === "school" || mode === "free") p.done = { ...(p.done || {}), train: true }; },
+      used: usedNow,
+      onRaised: () => { if (flag) p.done = { ...(p.done || {}), [flag]: true }; },
+      onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; },
       onUndo: () => { const u = cfg.hist.pop(); if (u) restoreSnap(u); },
       onReset: () => { cfg.hist = []; restoreSnap(cfg.initial); },
       onChange: () => {

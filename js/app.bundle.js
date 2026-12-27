@@ -6216,7 +6216,7 @@
   function canRaise(p, id, mode, ownSchool, used = false) {
     const cur = p.attrs[id] || 1;
     if (cur >= 5) return { ok: false, why: mode === "reward" ? "ju\u017C na V \u2014 nagroda przepada (FAQ 7)" : "ju\u017C na V" };
-    if (mode === "reward" && used) return { ok: false, why: "nagroda ju\u017C wykorzystana" };
+    if (used && mode !== "manual") return { ok: false, why: mode === "reward" ? "nagroda ju\u017C wykorzystana" : "akcja obszaru ju\u017C wykonana (raz na tur\u0119)" };
     const level = p.attrs.level || 1;
     if (mode === "school") {
       if (id === "specialty" && !ownSchool) return { ok: false, why: "specjalno\u015B\u0107 tylko w swojej szkole" };
@@ -6283,7 +6283,7 @@
     ${panel}
   </div>`;
   }
-  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain, used = false } = {}) {
+  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain, onRaised, used = false } = {}) {
     const raise = (id) => {
       const r = canRaise(p, id, mode, ownSchool, used);
       if (!r.ok) return onMessage?.(r.why);
@@ -6304,6 +6304,7 @@
       if (id === "alchemy" && mode !== "manual" && mode !== "school" && (p.elixirs || 0) < 4) p.elixirs = (p.elixirs || 0) + 1;
       const gained = id === "alchemy" && mode !== "manual" && (p.elixirs || 0) > elBefore;
       onBefore?.(before);
+      onRaised?.();
       onGain?.(gained || lvl ? { elixir: gained, level: lvl } : null);
       const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
       const g = BOARD[sid];
@@ -7301,13 +7302,19 @@
         p.elixirs = u.elixirs;
         cfg.last = u;
         cfg.gain = null;
+        if (flag && !cfg.hist.length) {
+          p.done = { ...p.done || {} };
+          delete p.done[flag];
+        }
         saveState3();
         render3();
       };
       const undo = cfg.hist.length ? true : null;
+      const flag = mode === "reward" ? "reward" : mode === "school" || mode === "free" ? "train" : null;
+      const usedNow = !!(flag && p.done?.[flag]);
       turnShell(
         `Planszetka \u2014 ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-        `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: mode === "reward" && cfg.hist.length > 0 })}
+        `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: usedNow })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw r\u0119cznie (bez kosztu)", attrsAdjustHtml(p))}`
       );
@@ -7315,11 +7322,13 @@
       bindPlayerBoard(appEl3, p, {
         mode,
         ownSchool,
-        used: mode === "reward" && cfg.hist.length > 0,
+        used: usedNow,
+        onRaised: () => {
+          if (flag) p.done = { ...p.done || {}, [flag]: true };
+        },
         onGain: (g) => {
           cfg.gain = g;
           state3.turn.attrs = cfg;
-          if (mode === "school" || mode === "free") p.done = { ...p.done || {}, train: true };
         },
         onUndo: () => {
           const u = cfg.hist.pop();
