@@ -260,3 +260,23 @@
   .pb-chip span { font-size: .65rem; line-height: 1.1; }
   .th-body > .tile-more summary { padding: .25rem .7rem; font-size: .85rem; }
 }
+.th-steps { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; flex: none; }
+.th-steps li { display: flex; align-items: center; gap: .35rem; padding: .15rem .7rem .15rem .2rem; border-radius: 999px; border: 1px solid rgba(212,176,90,.3); color: #9d9276; font-size: .95rem; }
+.th-steps li b { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1.5px solid rgba(212,176,90,.5); font-family: var(--font-display); }
+.th-steps li.done { color: #cdbf9d; } .th-steps li.done b { background: #3d6b43; border-color: #8fd29a; color: #fff; }
+.th-steps li.now { color: #f3e6c3; border-color: var(--brass-bright); } .th-steps li.now b { background: var(--brass-bright); color: #1a1408; }
+.th-body > .tile-grid { overflow: auto; }
+/* walka z potworem: runda po rundzie, czytelna dla całego stołu */
+.fr { border: 3px solid var(--brass-bright); border-radius: 12px; padding: .5rem .8rem; background: rgba(0,0,0,.4); display: flex; flex-direction: column; gap: .4rem; }
+.fr--mon { border-color: #e0894a; background: rgba(90,30,10,.35); }
+.fr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .7rem; }
+.fr-round { font-size: 1rem; color: #cdbf9d; }
+.fr-turn { font-family: var(--font-display); font-size: 1.6rem; color: #f6dc8a; letter-spacing: .04em; }
+.fr--mon .fr-turn { color: #ffb98a; }
+.fr-ctl { font-size: 1.15rem; color: #ffe3c8; margin-left: auto; }
+.fr-choice { display: flex; gap: .6rem; }
+.fr-pick { flex: 1; min-height: 3.2rem; font-family: var(--font-display); font-size: 1.3rem; border: 2px solid #e0894a; background: rgba(0,0,0,.35); color: #ffe3c8; border-radius: 10px; cursor: pointer; }
+.fr-pick.on { background: #e0894a; color: #2a1204; }
+.fr-steps { margin: 0; padding-left: 1.4rem; color: #efe5cf; font-size: 1.05rem; display: grid; gap: .2rem; }
+.fr-next { align-self: flex-start; min-height: 2.6rem; }
+@media (max-height: 520px) { .fr { padding: .3rem .6rem; gap: .25rem; } .fr-turn { font-size: 1.15rem; } .fr-steps { font-size: .8rem; } .fr-pick { min-height: 2.2rem; font-size: 1rem; } .fr-ctl { font-size: .85rem; } .fr-next { min-height: 2rem; } }

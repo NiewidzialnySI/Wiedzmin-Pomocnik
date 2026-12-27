@@ -193,7 +193,11 @@ export function questArrivalHtml(player, locId) {
                 : " — sprawdź kartę zadania (nr zdarzenia)."
             }
             ${q.note ? `<div class="note">${escapeHtml(q.note)}</div>` : ""}
-            <button type="button" class="btn btn-primary" data-quest-done="${escapeHtml(q.id)}">Rozwiązane — usuń zadanie</button>
+            ${
+              q.trackTerrain
+                ? `<button type="button" class="btn btn-primary" data-track-claim="${escapeHtml(q.id)}">Weź 1 złoto z żetonu i odwróć go w trop</button>`
+                : `<button type="button" class="btn btn-primary" data-quest-done="${escapeHtml(q.id)}">Rozwiązane — usuń zadanie</button>`
+            }
           </li>`
           )
           .join("")}

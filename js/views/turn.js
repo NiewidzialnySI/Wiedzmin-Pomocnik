@@ -9,8 +9,9 @@ import { dieFaceSvgHtml } from "../die-faces.js";
 import { tileGridHtml, moreHtml } from "../tiles.js";
 import { playerBoardHtml, bindPlayerBoard, PB_MODES } from "../player-board.js";
 import { MOVE_HELP } from "../content.js";
-import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation } from "../map-data.js";
-import { ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
+import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation, LOCATIONS, TERRAIN } from "../map-data.js";
+import { ensureQuests, newQuestId } from "../quests.js";
+import { monstersForTrails, ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
 
 
 // ---- Nagrody za walkę: jednorazowo dopisane w trackerze, z możliwością cofnięcia ----
@@ -147,6 +148,43 @@ function backIcon() {
 
 function skipIcon() {
   return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10l16 14L8 38zM26 10l16 14-16 14z" fill="currentColor"/></svg>`;
+}
+
+const ORD = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+/** Kto steruje potworem w danej jego turze: pierwszy gracz po prawej, potem kolejni przeciwnie do ruchu wskazówek. */
+function monsterController(p, k) {
+  const n = state.roster.length;
+  const me = state.roster.indexOf(p);
+  if (n < 2) return null;
+  const idx = (((me - 1 - (k % (n - 1))) % n) + n) % n;
+  return state.roster[idx]?.name || null;
+}
+
+function fightRoundHtml(p, { hasTrail, solo }) {
+  const fr = (p.fightRound = p.fightRound || { n: 1, side: hasTrail ? "you" : "monster", mt: 0, pick: null });
+  const you = fr.side === "you";
+  const atk = p.attrs?.attack || 1;
+  const steps = you
+    ? [
+        "Opcjonalnie: wypij eliksir (łącznie ≤ alchemia) lub użyj zdolności",
+        "Zagraj kombinację kart z ręki (min. 1, jeśli masz karty)",
+        "Policz miecze: potwór zrzuca tyle kart z talii walki",
+        `Dobierz ${atk} kart (Twój atak) z talii wytrzymałości`,
+      ]
+    : solo
+      ? ["Rzuć kością: 1–3 szarża, 4–6 ugryzienie", "Odkryj 1 kartę z talii walki potwora", `Obrażenia: najpierw tarcza (${p.shield ?? p.attrs?.defense ?? 1}), potem karty z Twojej talii`]
+      : [`Wybiera: ${monsterController(p, fr.mt) || "gracz po prawej"} (szarża albo ugryzienie)`, "Odkryj 1 kartę z talii walki potwora i rozpatrz wybrany atak", `Obrażenia: najpierw tarcza (${p.shield ?? p.attrs?.defense ?? 1}), potem karty z Twojej talii`];
+  const choice = !you
+    ? `<div class="fr-choice"><button type="button" class="fr-pick${fr.pick === "charge" ? " on" : ""}" data-fr-pick="charge">Szarża</button><button type="button" class="fr-pick${fr.pick === "bite" ? " on" : ""}" data-fr-pick="bite">Ugryzienie</button></div>`
+    : "";
+  return `
+    <div class="fr ${you ? "fr--you" : "fr--mon"}" role="status">
+      <div class="fr-head"><span class="fr-round">Runda ${fr.n}</span><strong class="fr-turn">${you ? "TWOJA TURA" : "TURA POTWORA"}</strong>${!you && !solo ? `<span class="fr-ctl">wybiera: ${escapeHtml(monsterController(p, fr.mt) || "—")}</span>` : ""}</div>
+      ${choice}
+      <ol class="fr-steps">${steps.map((t) => `<li>${t}</li>`).join("")}</ol>
+      <button type="button" class="btn btn-primary fr-next" data-fr-next>${you ? "Koniec mojej tury → potwór" : "Koniec tury potwora → ja"}</button>
+    </div>`;
 }
 
 export function renderTurn() {
@@ -411,6 +449,56 @@ export function renderTurn() {
     return;
   }
 
+  if (screen === "tracking") {
+    const tr = state.turn.tracking || { step: 1 };
+    const mons = monstersForTrails(state.board);
+    const stepsBar = (n) => `<ol class="th-steps">${["Złoto z banku", "Wybierz potwora", "Żeton obszaru", "Połóż złoto"].map((t, i) => `<li class="${i + 1 < n ? "done" : i + 1 === n ? "now" : ""}"><b>${i + 1}</b> ${t}</li>`).join("")}</ol>`;
+    if (tr.step === 1 || !tr.terrain) {
+      const tiles = ["forest", "mountain", "water"].flatMap((t) => (mons[t] || []).slice(0, 1).map((m) => ({ data: `data-track-pick="${t}" data-monster="${m.locId}"`, title: escapeHtml(m.loc.name), cap: `${TERRAIN[t]?.label || t}${m.level ? ` · poz. ${escapeHtml(String(m.level))}` : ""}`, img: "./img/cards/monster-back.webp" })));
+      turnShell(
+        "Tropienie — wybierz potwora",
+        `${stepsBar(2)}
+         <p class="tile-lead">Weź <strong>1 złoto z banku</strong> i odłóż obok. Teraz wskaż potwora, na którego tropisz:</p>
+         ${tiles.length ? tileGridHtml(tiles) : `<p class="warn">Na stole nie ma potwora, którego można tropić (zaznacz potwory na planszy).</p>`}`
+      );
+      appEl.querySelectorAll("[data-track-pick]").forEach((b) =>
+        b.addEventListener("click", () => setTurn("I", "tracking", { tracking: { step: 3, terrain: b.getAttribute("data-track-pick"), monsterLocId: b.getAttribute("data-monster") } }))
+      );
+      addTurnButtons([{ id: "back", label: "Wróć", onClick: () => setTurn("I", "after-move") }]);
+      return;
+    }
+    // krok 3: który obszar jest na dobranym żetonie
+    const areas = LOCATIONS.filter((l) => l.terrain === tr.terrain && l.id !== p.locationId);
+    turnShell(
+      "Tropienie — żeton obszaru",
+      `${stepsBar(3)}
+       <p class="tile-lead">Dobierz żeton obszaru <strong>tego terenu (${TERRAIN[tr.terrain]?.label || tr.terrain})</strong>. Jeśli to Twoje obecne pole, odłóż go i dobierz inny. Jaki obszar jest na żetonie?</p>
+       ${tileGridHtml(areas.map((l) => ({ data: `data-track-area="${l.id}"`, title: escapeHtml(l.name), cap: `#${l.number}` })))}`
+    );
+    appEl.querySelectorAll("[data-track-area]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const areaId = b.getAttribute("data-track-area");
+        ensureQuests(p).push({ id: newQuestId(), title: `Tropienie: ${locById(tr.monsterLocId)?.name || "potwór"}`, locationId: areaId, eventCard: "", trackTerrain: tr.terrain, monsterLocId: tr.monsterLocId, note: "Połóż żeton nazwą do góry z 1 złotem. Gdy tu dojdziesz: weź złoto i odwróć żeton w trop — pozwoli Ci zacząć walkę z tym potworem." });
+        saveState();
+        setTurn("I", "tracking-done", { tracking: { areaId } });
+      })
+    );
+    addTurnButtons([{ id: "back", label: "Wróć", onClick: () => setTurn("I", "tracking", { tracking: { step: 1 } }) }]);
+    return;
+  }
+
+  if (screen === "tracking-done") {
+    const area = locById(state.turn.tracking?.areaId);
+    turnShell(
+      "Tropienie — gotowe",
+      `${`<ol class="th-steps"><li class="done"><b>1</b> Złoto z banku</li><li class="done"><b>2</b> Potwór</li><li class="done"><b>3</b> Żeton obszaru</li><li class="now"><b>4</b> Połóż złoto</li></ol>`}
+       <p class="tile-lead">Połóż żeton <strong>nazwą do góry</strong> z <strong>1 złotem</strong> na nim${area ? ` (obszar <strong>${escapeHtml(area.name)}</strong>)` : ""}. Gdy tam dojdziesz, poradnik przypomni, żeby wziąć złoto i odwrócić żeton w trop.</p>
+       ${tileGridHtml([{ goto: "phase2", title: "Dalej do fazy II", cap: "Tropienie zapisane", icon: skipIcon(), ready: true }])}`
+    );
+    bindChoices();
+    return;
+  }
+
   if (screen === "area-action") {
     const here = locById(p.locationId);
     turnShell("Akcja pola", locationActionGuideHtml(here));
@@ -429,6 +517,7 @@ export function renderTurn() {
     const tiles = [];
     if (isSchool) tiles.push({ goto: "attrs-school", title: "Trening w szkole", cap: "Opcjonalnie · za złoto +1 atrybut", icon: actionIconHtml(key) });
     else if (isLevelFree) tiles.push({ goto: "attrs-free", title: "Darmowy trening", cap: "Opcjonalnie · +1 atrybut", icon: actionIconHtml(key) });
+    else if (key === "trailGold") tiles.push({ goto: "tracking", title: "Tropienie", cap: "Opcjonalnie · żeton obszaru i 1 złoto", icon: actionIconHtml(key) });
     else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Opcjonalnie · raz na turę", icon: actionIconHtml(key) });
     if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: "Opcjonalnie · można zagrać tutaj", icon: dieFaceSvgHtml(5) });
     tiles.push({ goto: "move", title: "Ruszam się znowu", cap: "Opcjonalnie · nowy cel i koszt", img: "./img/pawns/witcher-figure.png" });
@@ -532,7 +621,7 @@ export function renderTurn() {
       `
         <div class="th-split th-split--fight">
           <div class="th-split__main">
-            ${monsterEncounterHtml(here, mon, { inFight: true })}
+            ${fightRoundHtml(p, { hasTrail, solo })}
             ${questArrivalHtml(p, p.locationId)}
             <p class="th-trail ${hasTrail ? "is-ok" : "is-warn"}"><strong>${hasTrail ? "Masz trop — zaczynasz Ty" : "Brak tropu — zaczyna potwór"}</strong><span>${hasTrail ? `Trop terenu tego pola (${here?.terrain || "?"}).` : "Bez tropu tego terenu najpierw tura potwora."}</span></p>
             ${moreHtml("Walka krok po kroku", fightMonster(solo))}
@@ -556,9 +645,29 @@ export function renderTurn() {
     bindResourceAdjust(p);
     bindAttrAdjust(p);
     bindTrailForms(p);
+    appEl.querySelectorAll("[data-fr-pick]").forEach((b) =>
+      b.addEventListener("click", () => {
+        p.fightRound.pick = b.getAttribute("data-fr-pick");
+        saveState();
+        render();
+      })
+    );
+    appEl.querySelector("[data-fr-next]")?.addEventListener("click", () => {
+      const fr = p.fightRound;
+      if (fr.side === "you") fr.side = "monster";
+      else {
+        fr.side = "you";
+        fr.n += 1;
+        fr.mt += 1;
+        fr.pick = null;
+      }
+      saveState();
+      render();
+    });
     appEl.querySelectorAll("[data-fight-outcome]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const kind = btn.getAttribute("data-fight-outcome");
+        delete p.fightRound;
         if (kind === "loss") p.phase3Target = 2;
         const plan = monsterFightOutcomePlan({
           kind,

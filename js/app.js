@@ -4104,6 +4104,7 @@ function setTurn(phase, screen, extra = {}) {
   state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
   if (extra.skipFrom) state.turn.skipFrom = extra.skipFrom;
   if (extra.attrs) state.turn.attrs = extra.attrs;
+  if (extra.tracking) state.turn.tracking = extra.tracking;
   const p = activePlayer();
   if (p) {
     if (phase === "I") p.nowDoing = "faza1";
@@ -4306,6 +4307,7 @@ function bindChoices() {
       }
       else if (goto === "poker") setTurn("I", "poker");
       else if (goto === "area-action") setTurn("I", "area-action");
+      else if (goto === "tracking") setTurn("I", "tracking", { tracking: { step: 1 } });
       else if (goto === "attrs-school") setTurn("I", "attrs", { attrs: { mode: "school", back: { phase: "I", screen: "after-move" } } });
       else if (goto === "attrs-free") setTurn("I", "attrs", { attrs: { mode: "free", back: { phase: "I", screen: "after-move" } } });
       else if (goto === "fight") setTurn("II", "fight");
@@ -4478,6 +4480,21 @@ function bindQuestForms(player) {
       render();
     });
   }
+  appEl.querySelectorAll("[data-track-claim]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-track-claim");
+      ensureQuests(player);
+      const q = player.quests.find((x) => x.id === id);
+      if (q) {
+        ensureCombatTrack(player);
+        player.gold = (player.gold || 0) + 1;
+        player.trails[q.trackTerrain] = { kind: "trail", locId: q.monsterLocId, goldOnToken: 0 };
+        player.quests = player.quests.filter((x) => x.id !== id);
+      }
+      saveState();
+      render();
+    });
+  });
   appEl.querySelectorAll("[data-quest-done]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const id = btn.getAttribute("data-quest-done");
