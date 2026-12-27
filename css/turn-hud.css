@@ -479,7 +479,9 @@
 .pb-cond__mark { width: 1.6rem; height: 1.6rem; }
 @media (min-width: 900px) { .pb { grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); } }
 .pb-panel { position: relative; }
-.pb-undo { position: absolute; top: .4rem; right: .5rem; align-self: auto; padding: .15rem .6rem; font-size: .85rem; }
+.pb-undo-row { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pb-undo { position: static; padding: .2rem .7rem; font-size: .85rem; }
+.pb-undo:disabled { opacity: .35; cursor: default; }
 /* ekran planszetki: bez paska tury, jak największa plansza */
 .turn-hud:has(.pb) .solo-turn-counter, .panel:has(.turn-hud .pb) > .solo-turn-counter { display: none; }
 .turn-hud:has(.pb) .th-title { font-size: 1.15rem; }

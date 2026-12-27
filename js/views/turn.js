@@ -9,7 +9,7 @@ import { renderPhase3, renderTurnSummary } from "./phase3.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
 import { tileGridHtml, tileHtml, moreHtml } from "../tiles.js";
-import { playerBoardHtml, bindPlayerBoard, PB_MODES } from "../player-board.js";
+import { playerBoardHtml, bindPlayerBoard, PB_MODES, snapshotAttrs } from "../player-board.js";
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation, LOCATIONS, TERRAIN } from "../map-data.js";
 import { ensureQuests, newQuestId } from "../quests.js";
@@ -1042,10 +1042,21 @@ export function renderTurn() {
     const ownSchool = !here?.school || here.school === p.schoolId;
     const fk = { attackLevel: "attack", defenseLevel: "defense", alchemyLevel: "alchemy", specialtyLevel: "specialty" }[here?.actionKey || ""];
     const focus = cfg.focus || (mode === "free" ? fk : null) || null;
-    const undo = cfg.undo || null;
+    // Historia zmian na tym ekranie (także ręczne poprawki): Cofnij = o jeden krok, Przywróć = stan z wejścia na ekran.
+    const snapNow = snapshotAttrs(p);
+    if (!cfg.initial) { cfg.initial = snapNow; cfg.last = snapNow; cfg.hist = []; }
+    if (JSON.stringify(snapNow) !== JSON.stringify(cfg.last)) { cfg.hist.push(cfg.last); cfg.last = snapNow; }
+    state.turn.attrs = cfg;
+    const restoreSnap = (u) => {
+      p.attrs = { ...u.attrs }; p.shield = u.shield; p.gold = u.gold; p.elixirs = u.elixirs;
+      cfg.last = u; cfg.gain = null;
+      saveState();
+      render();
+    };
+    const undo = cfg.hist.length ? true : null;
     turnShell(
       `Planszetka — ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, gain: cfg.gain || null })}
+      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw ręcznie (bez kosztu)", attrsAdjustHtml(p))}`
     );
@@ -1053,16 +1064,9 @@ export function renderTurn() {
     bindPlayerBoard(appEl, p, {
       mode,
       ownSchool,
-      onBefore: (snap) => { cfg.undo = snap; state.turn.attrs = cfg; },
       onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; if (mode === "school" || mode === "free") p.done = { ...(p.done || {}), train: true }; },
-      onUndo: () => {
-        const u = cfg.undo;
-        if (!u) return;
-        p.attrs = { ...u.attrs }; p.shield = u.shield; p.gold = u.gold; p.elixirs = u.elixirs;
-        cfg.undo = null; cfg.gain = null;
-        saveState();
-        render();
-      },
+      onUndo: () => { const u = cfg.hist.pop(); if (u) restoreSnap(u); },
+      onReset: () => { cfg.hist = []; restoreSnap(cfg.initial); },
       onChange: () => {
         saveState();
         render();
@@ -1075,7 +1079,7 @@ export function renderTurn() {
         }
       },
     });
-    addTurnButtons([{ id: "back", label: "Gotowe", primary: true, onClick: () => { if (state.turn.attrs) { state.turn.attrs.gain = null; state.turn.attrs.undo = null; } setTurn(back.phase, back.screen); } }]);
+    addTurnButtons([{ id: "back", label: "Gotowe", primary: true, onClick: () => { if (state.turn.attrs) { state.turn.attrs.gain = null; state.turn.attrs.hist = null; state.turn.attrs.initial = null; state.turn.attrs.last = null; } setTurn(back.phase, back.screen); } }]);
     return;
   }
 

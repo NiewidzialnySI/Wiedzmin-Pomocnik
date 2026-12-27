@@ -38,7 +38,7 @@ export function snapshotAttrs(p) {
   return { attrs: { ...p.attrs }, shield: p.shield, gold: p.gold, elixirs: p.elixirs || 0 };
 }
 
-export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, gain = null } = {}) {
+export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, reset = false, gain = null } = {}) {
   ensureCombatTrack(p);
   const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
   const g = BOARD[sid];
@@ -66,7 +66,7 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
   }).join("");
   const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${ROMAN[p.attrs.level || 1]}</b><span>${lv.can ? "→ awans" : "awans zablokowany"}</span></button>`;
   const m = PB_MODES[mode] || PB_MODES.manual;
-  const undoBtn = undo ? `<button type="button" class="pb-undo" data-pb-undo>↶ Cofnij ostatni krok</button>` : "";
+  const undoBtn = `<div class="pb-undo-row"><button type="button" class="pb-undo" data-pb-undo${undo ? "" : " disabled"}>↶ Cofnij</button><button type="button" class="pb-undo" data-pb-reset${reset ? "" : " disabled"}>⟲ Przywróć stan początkowy</button></div>`;
   const gainHtml = gain === "elixir"
     ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksirów</span></div></div>`
     : "";
@@ -81,10 +81,10 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
       : `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "✓" : "✕"}</span><span>${r.ok ? m.note(cur - 1) : r.why}</span></p>`;
     const extra = focus === "alchemy" ? `<p class="pb-hint">Przy każdym podniesieniu alchemii dobierasz 1 eliksir.</p>` : focus === "defense" ? `<p class="pb-hint">Obrona podnosi też klocek tarczy.</p>` : "";
     const btn = cur >= 5 ? "" : `<button type="button" class="btn btn-primary pb-go${r.ok ? "" : " is-off"}" data-pb-up="${focus}">Podnieś ${ATTR_VERB[focus]} → ${ROMAN[cur + 1]}</button>`;
-    panel = `<div class="pb-panel"><h3>${lab} ${ROMAN[cur]}</h3>${cond}${extra}${btn}${gainHtml}${undoBtn}</div>`;
+    panel = `<div class="pb-panel"><h3>${lab} ${ROMAN[cur]}</h3>${undoBtn}${cond}${extra}${btn}${gainHtml}</div>`;
   } else {
     const coins = mode === "school" ? `<p class="pb-hint pb-hint--coins">Koszt: ${[1, 2, 3, 4].map((n) => `<span class="pb-coin">${n}</span>`).join("")} = złoto równe nowemu poziomowi atrybutu. Masz: <b>${p.gold ?? 0} zł</b></p>` : "";
-    panel = `<div class="pb-panel"><h3>${m.title}</h3>${coins}<div class="pb-chips">${chips}${lvChip}</div>${gainHtml}${undoBtn}</div>`;
+    panel = `<div class="pb-panel"><h3>${m.title}</h3>${undoBtn}${coins}<div class="pb-chips">${chips}${lvChip}</div>${gainHtml}</div>`;
   }
   return `
   <div class="pb${focus ? " pb--focus" : ""}" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
@@ -94,7 +94,7 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
   </div>`;
 }
 
-export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onGain } = {}) {
+export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain } = {}) {
   const raise = (id) => {
     const r = canRaise(p, id, mode, ownSchool);
     if (!r.ok) return onMessage?.(r.why);
@@ -128,6 +128,7 @@ export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, on
   };
   root.querySelectorAll("[data-pb-up]").forEach((b) => b.addEventListener("click", () => raise(b.getAttribute("data-pb-up"))));
   root.querySelectorAll("[data-pb-undo]").forEach((b) => b.addEventListener("click", () => onUndo?.()));
+  root.querySelectorAll("[data-pb-reset]").forEach((b) => b.addEventListener("click", () => onReset?.()));
   root.querySelectorAll("[data-pb-level]").forEach((b) =>
     b.addEventListener("click", () => {
       const before = snapshotAttrs(p);

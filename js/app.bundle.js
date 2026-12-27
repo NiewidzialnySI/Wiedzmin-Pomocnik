@@ -6127,7 +6127,7 @@
   function snapshotAttrs(p) {
     return { attrs: { ...p.attrs }, shield: p.shield, gold: p.gold, elixirs: p.elixirs || 0 };
   }
-  function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, gain = null } = {}) {
+  function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, reset = false, gain = null } = {}) {
     ensureCombatTrack(p);
     const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
     const g = BOARD[sid];
@@ -6153,7 +6153,7 @@
     }).join("");
     const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${ROMAN2[p.attrs.level || 1]}</b><span>${lv.can ? "\u2192 awans" : "awans zablokowany"}</span></button>`;
     const m = PB_MODES[mode] || PB_MODES.manual;
-    const undoBtn = undo ? `<button type="button" class="pb-undo" data-pb-undo>\u21B6 Cofnij ostatni krok</button>` : "";
+    const undoBtn = `<div class="pb-undo-row"><button type="button" class="pb-undo" data-pb-undo${undo ? "" : " disabled"}>\u21B6 Cofnij</button><button type="button" class="pb-undo" data-pb-reset${reset ? "" : " disabled"}>\u27F2 Przywr\xF3\u0107 stan pocz\u0105tkowy</button></div>`;
     const gainHtml = gain === "elixir" ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksir\xF3w</span></div></div>` : "";
     let panel;
     if (focus) {
@@ -6164,10 +6164,10 @@
       const cond = mode === "free" ? `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "\u2713" : "\u2715"}</span><span>${lab} <b>${ROMAN2[cur]}</b> ${cur <= level2 ? "\u2264" : ">"} poziom <b>${ROMAN2[level2]}</b><br>${r.ok ? "mo\u017Cesz trenowa\u0107 za darmo" : r.why === "ju\u017C na V" ? "atrybut jest ju\u017C na V" : "najpierw awansuj poziom wied\u017Amina"}</span></p>` : `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "\u2713" : "\u2715"}</span><span>${r.ok ? m.note(cur - 1) : r.why}</span></p>`;
       const extra = focus === "alchemy" ? `<p class="pb-hint">Przy ka\u017Cdym podniesieniu alchemii dobierasz 1 eliksir.</p>` : focus === "defense" ? `<p class="pb-hint">Obrona podnosi te\u017C klocek tarczy.</p>` : "";
       const btn = cur >= 5 ? "" : `<button type="button" class="btn btn-primary pb-go${r.ok ? "" : " is-off"}" data-pb-up="${focus}">Podnie\u015B ${ATTR_VERB[focus]} \u2192 ${ROMAN2[cur + 1]}</button>`;
-      panel = `<div class="pb-panel"><h3>${lab} ${ROMAN2[cur]}</h3>${cond}${extra}${btn}${gainHtml}${undoBtn}</div>`;
+      panel = `<div class="pb-panel"><h3>${lab} ${ROMAN2[cur]}</h3>${undoBtn}${cond}${extra}${btn}${gainHtml}</div>`;
     } else {
       const coins = mode === "school" ? `<p class="pb-hint pb-hint--coins">Koszt: ${[1, 2, 3, 4].map((n) => `<span class="pb-coin">${n}</span>`).join("")} = z\u0142oto r\xF3wne nowemu poziomowi atrybutu. Masz: <b>${p.gold ?? 0} z\u0142</b></p>` : "";
-      panel = `<div class="pb-panel"><h3>${m.title}</h3>${coins}<div class="pb-chips">${chips}${lvChip}</div>${gainHtml}${undoBtn}</div>`;
+      panel = `<div class="pb-panel"><h3>${m.title}</h3>${undoBtn}${coins}<div class="pb-chips">${chips}${lvChip}</div>${gainHtml}</div>`;
     }
     return `
   <div class="pb${focus ? " pb--focus" : ""}" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
@@ -6176,7 +6176,7 @@
     ${panel}
   </div>`;
   }
-  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onGain } = {}) {
+  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onReset, onGain } = {}) {
     const raise = (id) => {
       const r = canRaise(p, id, mode, ownSchool);
       if (!r.ok) return onMessage?.(r.why);
@@ -6212,6 +6212,7 @@
     };
     root2.querySelectorAll("[data-pb-up]").forEach((b) => b.addEventListener("click", () => raise(b.getAttribute("data-pb-up"))));
     root2.querySelectorAll("[data-pb-undo]").forEach((b) => b.addEventListener("click", () => onUndo?.()));
+    root2.querySelectorAll("[data-pb-reset]").forEach((b) => b.addEventListener("click", () => onReset?.()));
     root2.querySelectorAll("[data-pb-level]").forEach(
       (b) => b.addEventListener("click", () => {
         const before = snapshotAttrs(p);
@@ -7171,10 +7172,31 @@
       const ownSchool = !here?.school || here.school === p.schoolId;
       const fk = { attackLevel: "attack", defenseLevel: "defense", alchemyLevel: "alchemy", specialtyLevel: "specialty" }[here?.actionKey || ""];
       const focus = cfg.focus || (mode === "free" ? fk : null) || null;
-      const undo = cfg.undo || null;
+      const snapNow = snapshotAttrs(p);
+      if (!cfg.initial) {
+        cfg.initial = snapNow;
+        cfg.last = snapNow;
+        cfg.hist = [];
+      }
+      if (JSON.stringify(snapNow) !== JSON.stringify(cfg.last)) {
+        cfg.hist.push(cfg.last);
+        cfg.last = snapNow;
+      }
+      state3.turn.attrs = cfg;
+      const restoreSnap = (u) => {
+        p.attrs = { ...u.attrs };
+        p.shield = u.shield;
+        p.gold = u.gold;
+        p.elixirs = u.elixirs;
+        cfg.last = u;
+        cfg.gain = null;
+        saveState3();
+        render3();
+      };
+      const undo = cfg.hist.length ? true : null;
       turnShell(
         `Planszetka \u2014 ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-        `${playerBoardHtml(p, { mode, ownSchool, focus, undo, gain: cfg.gain || null })}
+        `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw r\u0119cznie (bez kosztu)", attrsAdjustHtml(p))}`
       );
@@ -7182,26 +7204,18 @@
       bindPlayerBoard(appEl3, p, {
         mode,
         ownSchool,
-        onBefore: (snap) => {
-          cfg.undo = snap;
-          state3.turn.attrs = cfg;
-        },
         onGain: (g) => {
           cfg.gain = g;
           state3.turn.attrs = cfg;
           if (mode === "school" || mode === "free") p.done = { ...p.done || {}, train: true };
         },
         onUndo: () => {
-          const u = cfg.undo;
-          if (!u) return;
-          p.attrs = { ...u.attrs };
-          p.shield = u.shield;
-          p.gold = u.gold;
-          p.elixirs = u.elixirs;
-          cfg.undo = null;
-          cfg.gain = null;
-          saveState3();
-          render3();
+          const u = cfg.hist.pop();
+          if (u) restoreSnap(u);
+        },
+        onReset: () => {
+          cfg.hist = [];
+          restoreSnap(cfg.initial);
         },
         onChange: () => {
           saveState3();
@@ -7218,7 +7232,9 @@
       addTurnButtons([{ id: "back", label: "Gotowe", primary: true, onClick: () => {
         if (state3.turn.attrs) {
           state3.turn.attrs.gain = null;
-          state3.turn.attrs.undo = null;
+          state3.turn.attrs.hist = null;
+          state3.turn.attrs.initial = null;
+          state3.turn.attrs.last = null;
         }
         setTurn(back2.phase, back2.screen);
       } }]);
