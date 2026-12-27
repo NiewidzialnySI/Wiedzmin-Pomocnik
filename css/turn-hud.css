@@ -660,3 +660,25 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
 
 .ico-school-sign img { width: 2rem; height: 2rem; object-fit: contain; filter: contrast(1.4) brightness(.7); }
 .sym-sheet .ico-legend-item:has(.ico-school-sign) { grid-template-columns: auto minmax(7rem,1fr); }
+
+/* Telefon poziomo (niski ekran): zbite ekrany tury — mniej pustego miejsca, nic nie schowane pod przyciskami */
+@media (max-height: 520px) {
+  .th-body > h3 { display: none; }
+  .th-body .choice-grid { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .4rem; }
+  .th-body .choice-grid .tile { padding: .25rem .4rem; min-height: 0; }
+  .th-body .choice-grid .tile-title { font-size: 1rem; }
+  .th-body .choice-grid .tile-cap { font-size: .7rem; }
+  .p3-steps--phases { gap: .3rem; margin: .2rem 0; }
+  .p3-steps--phases .p3-step { padding: .2rem; }
+  .p3-steps--phases .tile-art, .p3-steps--phases .p2-fan { height: 2.6rem; max-height: 2.6rem; }
+  .th-body > .tile-grid--cost .tile { min-height: 0; }
+  .th-body > .tile-grid--cost .tile-art { overflow: hidden; min-height: 2rem; }
+  .th-body > .tile-grid .tile-art { min-height: 2.2rem; overflow: hidden; }
+  .th-body > .tile-grid .tile-cap { font-size: .7rem; line-height: 1.15; }
+  .th-go, .th-go__main { flex: none; min-height: 2.6rem; }
+  .th-body .btn-primary, .th-body .th-go { flex-shrink: 0; }
+}
+
+/* Wybór pola ruchu: przycisk „Idę tutaj” zawsze widoczny, nawet gdy opis pola jest długi */
+.th-split--map .th-split__side { overflow-y: auto; justify-content: flex-start; }
+.th-split--map .th-split__side .th-go { flex: none; }

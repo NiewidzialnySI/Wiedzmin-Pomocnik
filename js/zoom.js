@@ -109,14 +109,35 @@ export function initCardArtFallback() {
 }
 
 /** Podpowiedzi kart: myszka = po najechaniu, telefon = po dotknięciu (znika po chwili lub po dotknięciu gdzie indziej). */
-const CARD_HINT_SEL = "[data-card-hint], .action-card-img, .action-cards";
+/** Podpowiedzi dla elementów bez własnego data-card-hint: [selektor, tekst]. */
+const AUTO_HINTS = [
+  [".th-res__i:has(img[src*='common-back'])", "Karty na ręce. W fazie III dobierasz do 3 kart (po przegranej walce w tej turze — do 2)."],
+  [".th-res__i:has(img[src*='coin-gold'])", "Twoje złoto. Wydajesz je w fazie III na kartę z puli oraz na koszty z kart."],
+  [".th-phase[data-phase='hub']", "Start tury: przegląd trzech faz i wybór aktywnego gracza."],
+  [".th-phase[data-phase='I']", "Faza I — ruch: płacisz kartami, idziesz na sąsiednie pole, potem opcjonalnie tropienie."],
+  [".th-phase[data-phase='II']", "Faza II — akcja: dokładnie jedna z trzech: walka, medytacja albo eksploracja."],
+  [".th-phase[data-phase='III']", "Faza III — karty: odrzuć, dobierz do 3 i kup 1 kartę z puli."],
+  [".map-rep-track", "Tor reputacji 0–4. Każda szkoła ma tu swój żeton; zaczynacie na polu 0."],
+  [".pb-up:not(.pb-up--lvl)", "Dotknij, by przesunąć klocek atrybutu o 1 w górę na Twojej planszetce."],
+  [".pb-up--lvl", "Dotknij, by awansować poziom wiedźmina (klocek poziomu o 1 w górę)."],
+  [".p3-step .tile-num", "Numer fazy tury."],
+  [".th-chip--to", "Pole docelowe ruchu i jego teren — od niego zależy, jakich kart użyjesz do zapłaty."],
+];
+const AUTO_SEL = AUTO_HINTS.map((h) => h[0]).join(", ");
+const CARD_HINT_SEL = `[data-card-hint], .action-card-img, .action-cards, ${AUTO_SEL}`;
 const ACTION_HINT = "Karta akcji — z nich składa się talia Twojej szkoły. Co robi konkretna karta, sprawdź na jej skanie (dotknij, by powiększyć).";
 
 export function initCardHints() {
   let tip = null;
   let timer = 0;
   let watch = 0;
-  const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
+  const textFor = (el) => {
+    const own = el.getAttribute("data-card-hint");
+    if (own) return own;
+    if (el.matches(".action-card-img, .action-cards")) return ACTION_HINT;
+    const hit = AUTO_HINTS.find(([sel]) => el.matches(sel));
+    return hit ? hit[1] : "";
+  };
   const hide = () => {
     clearTimeout(timer);
     clearInterval(watch);

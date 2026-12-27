@@ -4053,8 +4053,8 @@ function turnShell(title, body) {
             .join("")}
         </nav>
         <span class="th-res" aria-label="Zasoby">
-          <span class="th-res__i" title="Karty na ręce"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
-          <span class="th-res__i" title="Złoto"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
           ${isSolo() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state.turnNumber || 1}</b></span>` : ""}
         </span>
       </header>

@@ -194,7 +194,6 @@ export function renderTurn() {
           <li class="p3-step"><span class="tile-num">II</span><span class="tile-art p2-fan"><img class="p2-fan__c p2-fan__c--l" src="./img/cards/monster-back.webp" alt="" data-card-hint="Walka: karta potwora — walczysz z potworem na swoim polu albo z innym wiedźminem." /><img class="p2-fan__c p2-fan__c--m" src="./img/explore/wilds.webp" alt="" data-card-hint="Eksploracja: dobierasz kartę z talii miasta lub dziczy." /><img class="p2-fan__c p2-fan__c--r" src="./img/cards/trophy-back.webp" alt="" data-card-hint="Medytacja: gdy atrybut dojdzie do V, bierzesz trofeum." /></span><strong>Walka, eksploracja <em>albo</em> medytacja</strong><span class="tile-cap">Wybierasz jedno</span></li>
           <li class="p3-step"><span class="tile-num">III</span><span class="tile-art p3-scene">${fanHtml(handFaces(p.schoolId, 3))}</span><strong>Dobierz i kup kartę</strong></li>
         </ol>
-        ${solo || (state.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state.players)}`}
       `
     );
 

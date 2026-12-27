@@ -1816,7 +1816,7 @@
     <div class="guide-box guide-dest-preview">
       <p class="step-kicker" style="margin:0">Cel ruchu</p>
       <h3 style="margin:0.25rem 0 0.4rem">${escapeHtml(to.name)} (#${to.number})</h3>
-      <p class="lead" style="margin:0">Teren: ${terrainChip(to.terrain)} ${t ? escapeHtml(t.label) : ""}</p>
+      <p class="lead" style="margin:0">Teren: ${terrainChip(to.terrain)}</p>
       ${mon ? `<p class="warn" style="margin-top:0.55rem">${ICO.monster()} <strong>Potw\xF3r</strong> na polu${mon.level ? ` (poz. ${escapeHtml(String(mon.level))})` : ""} \u2014 w fazie II mo\u017Cesz walczy\u0107 (opcjonalnie).</p>` : ""}
       ${others.length ? `<p class="warn" style="margin-top:0.55rem">${ICO.specialty()} Inny wied\u017Amin: <strong>${others.map((o) => escapeHtml(o.name)).join(", ")}</strong> \u2014 mo\u017Cliwa walka / poker.</p>` : ""}
       ${locationActionGuideHtml(to, { heading: "Co zyskasz / zrobisz na tym polu (znak)" })}
@@ -1835,7 +1835,7 @@
     return `
     <p class="step-kicker" style="margin:0">Cel ruchu</p>
     <h3 class="map-loc-popup-title">${escapeHtml(to.name)} <span class="loc-num">#${to.number}</span></h3>
-    <p class="map-loc-popup-meta">${terrainChip(to.terrain)} ${t ? escapeHtml(t.label) : ""}${to.school ? " \xB7 szko\u0142a" : ""}</p>
+    <p class="map-loc-popup-meta">${terrainChip(to.terrain)}${to.school ? " \xB7 szko\u0142a" : ""}</p>
     ${to.actionKey ? `<div class="map-loc-popup-action">${actionIconHtml(to.actionKey, { width: 100, height: 34 })}${hint ? `<p class="map-loc-popup-hint">${escapeHtml(hint)}</p>` : ""}</div>` : hint ? `<p class="map-loc-popup-hint"><strong>Znak:</strong> ${escapeHtml(hint)}</p>` : ""}
     ${mon ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.monster()} <strong>Potw\xF3r</strong>${mon.level ? ` (poz. ${escapeHtml(String(mon.level))})` : ""} \u2014 walka opcjonalna (faza II)</p>` : ""}
     ${others.length ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.specialty()} Inny wied\u017Amin: <strong>${others.map((o) => escapeHtml(o.name)).join(", ")}</strong></p>` : ""}
@@ -6375,7 +6375,6 @@
           <li class="p3-step"><span class="tile-num">II</span><span class="tile-art p2-fan"><img class="p2-fan__c p2-fan__c--l" src="./img/cards/monster-back.webp" alt="" data-card-hint="Walka: karta potwora \u2014 walczysz z potworem na swoim polu albo z innym wied\u017Aminem." /><img class="p2-fan__c p2-fan__c--m" src="./img/explore/wilds.webp" alt="" data-card-hint="Eksploracja: dobierasz kart\u0119 z talii miasta lub dziczy." /><img class="p2-fan__c p2-fan__c--r" src="./img/cards/trophy-back.webp" alt="" data-card-hint="Medytacja: gdy atrybut dojdzie do V, bierzesz trofeum." /></span><strong>Walka, eksploracja <em>albo</em> medytacja</strong><span class="tile-cap">Wybierasz jedno</span></li>
           <li class="p3-step"><span class="tile-num">III</span><span class="tile-art p3-scene">${fanHtml(handFaces(p.schoolId, 3))}</span><strong>Dobierz i kup kart\u0119</strong></li>
         </ol>
-        ${solo || (state3.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
       `
       );
       if (!solo) {
@@ -8325,13 +8324,33 @@
       true
     );
   }
-  var CARD_HINT_SEL = "[data-card-hint], .action-card-img, .action-cards";
+  var AUTO_HINTS = [
+    [".th-res__i:has(img[src*='common-back'])", "Karty na r\u0119ce. W fazie III dobierasz do 3 kart (po przegranej walce w tej turze \u2014 do 2)."],
+    [".th-res__i:has(img[src*='coin-gold'])", "Twoje z\u0142oto. Wydajesz je w fazie III na kart\u0119 z puli oraz na koszty z kart."],
+    [".th-phase[data-phase='hub']", "Start tury: przegl\u0105d trzech faz i wyb\xF3r aktywnego gracza."],
+    [".th-phase[data-phase='I']", "Faza I \u2014 ruch: p\u0142acisz kartami, idziesz na s\u0105siednie pole, potem opcjonalnie tropienie."],
+    [".th-phase[data-phase='II']", "Faza II \u2014 akcja: dok\u0142adnie jedna z trzech: walka, medytacja albo eksploracja."],
+    [".th-phase[data-phase='III']", "Faza III \u2014 karty: odrzu\u0107, dobierz do 3 i kup 1 kart\u0119 z puli."],
+    [".map-rep-track", "Tor reputacji 0\u20134. Ka\u017Cda szko\u0142a ma tu sw\xF3j \u017Ceton; zaczynacie na polu 0."],
+    [".pb-up:not(.pb-up--lvl)", "Dotknij, by przesun\u0105\u0107 klocek atrybutu o 1 w g\xF3r\u0119 na Twojej planszetce."],
+    [".pb-up--lvl", "Dotknij, by awansowa\u0107 poziom wied\u017Amina (klocek poziomu o 1 w g\xF3r\u0119)."],
+    [".p3-step .tile-num", "Numer fazy tury."],
+    [".th-chip--to", "Pole docelowe ruchu i jego teren \u2014 od niego zale\u017Cy, jakich kart u\u017Cyjesz do zap\u0142aty."]
+  ];
+  var AUTO_SEL = AUTO_HINTS.map((h) => h[0]).join(", ");
+  var CARD_HINT_SEL = `[data-card-hint], .action-card-img, .action-cards, ${AUTO_SEL}`;
   var ACTION_HINT = "Karta akcji \u2014 z nich sk\u0142ada si\u0119 talia Twojej szko\u0142y. Co robi konkretna karta, sprawd\u017A na jej skanie (dotknij, by powi\u0119kszy\u0107).";
   function initCardHints() {
     let tip = null;
     let timer2 = 0;
     let watch = 0;
-    const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
+    const textFor = (el) => {
+      const own = el.getAttribute("data-card-hint");
+      if (own) return own;
+      if (el.matches(".action-card-img, .action-cards")) return ACTION_HINT;
+      const hit = AUTO_HINTS.find(([sel]) => el.matches(sel));
+      return hit ? hit[1] : "";
+    };
     const hide = () => {
       clearTimeout(timer2);
       clearInterval(watch);
@@ -11624,8 +11643,8 @@
     ).join("")}
         </nav>
         <span class="th-res" aria-label="Zasoby">
-          <span class="th-res__i" title="Karty na r\u0119ce"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
-          <span class="th-res__i" title="Z\u0142oto"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
           ${isSolo4() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state4.turnNumber || 1}</b></span>` : ""}
         </span>
       </header>

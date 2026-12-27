@@ -183,7 +183,7 @@ export function destinationPreviewHtml(toId, { player, roster = [], monsters = {
     <div class="guide-box guide-dest-preview">
       <p class="step-kicker" style="margin:0">Cel ruchu</p>
       <h3 style="margin:0.25rem 0 0.4rem">${escapeHtml(to.name)} (#${to.number})</h3>
-      <p class="lead" style="margin:0">Teren: ${terrainChip(to.terrain)} ${t ? escapeHtml(t.label) : ""}</p>
+      <p class="lead" style="margin:0">Teren: ${terrainChip(to.terrain)}</p>
       ${
         mon
           ? `<p class="warn" style="margin-top:0.55rem">${ICO.monster()} <strong>Potwór</strong> na polu${
@@ -216,7 +216,7 @@ export function mapLocPopupHtml(toId, { player, roster = [], monsters = {} } = {
   return `
     <p class="step-kicker" style="margin:0">Cel ruchu</p>
     <h3 class="map-loc-popup-title">${escapeHtml(to.name)} <span class="loc-num">#${to.number}</span></h3>
-    <p class="map-loc-popup-meta">${terrainChip(to.terrain)} ${t ? escapeHtml(t.label) : ""}${
+    <p class="map-loc-popup-meta">${terrainChip(to.terrain)}${
       to.school ? " · szkoła" : ""
     }</p>
     ${
