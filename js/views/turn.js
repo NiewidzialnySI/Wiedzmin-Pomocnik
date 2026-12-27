@@ -4,10 +4,11 @@ import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locBy
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
 import { ICO, actionIconHtml } from "../icons.js";
+import { pl, fightGuideHtml, fightUseHtml, bindFightUse, monsterResultHtml, witcherResultHtml, bindSteps } from "./fight-ui.js";
 import { renderPhase3, renderTurnSummary } from "./phase3.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
-import { tileGridHtml, moreHtml } from "../tiles.js";
+import { tileGridHtml, tileHtml, moreHtml } from "../tiles.js";
 import { playerBoardHtml, bindPlayerBoard, PB_MODES } from "../player-board.js";
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation, LOCATIONS, TERRAIN } from "../map-data.js";
@@ -61,32 +62,6 @@ function ledgerUndo(l) {
     tp.schoolTrophies = tp.schoolTrophies.filter((x) => x !== l.trophy.school);
   }
   l.applied = false;
-}
-
-function ledgerBoxHtml(l, escapeHtml) {
-  if (!l) return "";
-  const parts = [];
-  if (l.gold) parts.push(`+${l.gold.amount} złota`);
-  if (l.rep) {
-    const who = state.roster[l.rep.idx]?.name || "";
-    parts.push(`reputacja ${escapeHtml(who)}: ${l.rep.before} → ${l.rep.after}`);
-  }
-  if (!parts.length) return "";
-  const goldWho = l.gold ? state.roster[l.gold.idx]?.name || "" : "";
-  const fat = l.rep ? fatigueForReputation(l.rep.after) : 0;
-  const won = l.applied && l.rep && l.rep.after >= 4;
-  return `
-    <div class="guide-box" id="ledger-box" style="margin-top:0.7rem">
-      <p class="step-kicker" style="margin:0">Tracker</p>
-      <p class="lead" style="margin:0.25rem 0 0">${
-        l.applied
-          ? `<strong>Dopisano:</strong> ${l.gold ? `${escapeHtml(goldWho)} ${parts[0]}` : ""}${l.gold && l.rep ? "; " : ""}${l.rep ? parts[parts.length - 1] : ""}.`
-          : `<strong>Cofnięto</strong> — tracker bez zmian. Dopisz sam albo użyj przycisku poniżej.`
-      }</p>
-      ${l.applied && fat ? `<p class="note" style="margin:0.3rem 0 0">Zmęczenie: usuń z gry ${fat} kart(y) akcji (tracker ich nie zdejmuje).</p>` : ""}
-      ${won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja — wygrana! Koniec gry.</strong></p>` : ""}
-      <p style="margin:0.5rem 0 0"><button type="button" class="btn btn-secondary" id="ledger-toggle">${l.applied ? "Cofnij dopisanie" : "Dopisz ponownie"}</button></p>
-    </div>`;
 }
 
 function bindLedger(ledger) {
@@ -171,7 +146,7 @@ function fightRoundHtml(p, { hasTrail, solo }) {
         "Opcjonalnie: wypij eliksir (łącznie ≤ alchemia) lub użyj zdolności",
         "Zagraj kombinację kart z ręki (min. 1, jeśli masz karty)",
         "Policz miecze: potwór zrzuca tyle kart z talii walki",
-        `Dobierz ${atk} kart (Twój atak) z talii wytrzymałości`,
+        `Dobierz ${pl(atk, "kartę", "karty", "kart")} (Twój atak) z talii wytrzymałości`,
       ]
     : solo
       ? ["Rzuć kością: 1–3 szarża, 4–6 ugryzienie", "Odkryj 1 kartę z talii walki potwora", `Obrażenia: najpierw tarcza (${p.shield ?? p.attrs?.defense ?? 1}), potem karty z Twojej talii`]
@@ -490,6 +465,7 @@ export function renderTurn() {
 
   if (screen === "tracking-done") {
     const area = locById(state.turn.tracking?.areaId);
+    p.done = { ...(p.done || {}), track: true };
     turnShell(
       "Tropienie — gotowe",
       `${`<ol class="th-steps"><li class="done"><b>1</b> Złoto z banku</li><li class="done"><b>2</b> Potwór</li><li class="done"><b>3</b> Żeton obszaru</li><li class="now"><b>4</b> Połóż złoto</li></ol>`}
@@ -515,27 +491,57 @@ export function renderTurn() {
     const isSchool = key === "schoolTrain";
     const isLevelFree = /Level$/.test(key);
     const monLvl = mon ? normalizeMonsterLevel(mon.level) : "";
+    const others = state.roster.filter((r) => r && r !== p && r.locationId === p.locationId);
+    const attrIcon = { attackLevel: ICO.attack, defenseLevel: ICO.defense, alchemyLevel: ICO.alchemy, specialtyLevel: ICO.specialty }[key];
     const tiles = [];
-    if (isSchool) tiles.push({ goto: "attrs-school", title: "Trening w szkole", cap: "Opcjonalnie · za złoto +1 atrybut", icon: actionIconHtml(key) });
-    else if (isLevelFree) tiles.push({ goto: "attrs-free", title: "Darmowy trening", cap: "Opcjonalnie · +1 atrybut", icon: actionIconHtml(key) });
-    else if (key === "trailGold") tiles.push({ goto: "tracking", title: "Tropienie", cap: "Opcjonalnie · żeton obszaru i 1 złoto", icon: actionIconHtml(key) });
-    else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Opcjonalnie · raz na turę", icon: actionIconHtml(key) });
-    if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: "Opcjonalnie · można zagrać tutaj", icon: dieFaceSvgHtml(5) });
-    tiles.push({ goto: "move", title: "Ruszam się znowu", cap: "Opcjonalnie · nowy cel i koszt", img: "./img/pawns/witcher-figure.png" });
-    tiles.push({ goto: "phase2", title: "Dalej do fazy II", cap: "Walka, medytacja albo eksploracja", icon: skipIcon(), ready: true });
+    if (isSchool) tiles.push({ goto: "attrs-school", title: "Trening w szkole", cap: "Za złoto +1 atrybut", icon: ICO.trophy(), opt: true });
+    else if (isLevelFree) tiles.push({ goto: "attrs-free", title: "Darmowy trening", cap: "+1 atrybut do poziomu", icon: attrIcon ? attrIcon() : ICO.attack(), opt: true });
+    else if (key === "trailGold") tiles.push({ goto: "tracking", title: "Tropienie", cap: "Żeton obszaru i 1 złoto", icon: ICO.monster(), opt: true });
+    else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Raz na turę", icon: key === "gainElixir" || key === "cintraElixir" ? ICO.elixir() : ICO.quest(), opt: true });
+    if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: others.length ? `Z: ${others.map((o) => escapeHtml(o.name)).join(", ")}` : "Z miejscowymi", icon: dieFaceSvgHtml(5), opt: true });
+    const dn = p.done || {};
+    const doneKey = { "attrs-school": dn.train, "attrs-free": dn.train, tracking: dn.track, poker: (p.pokerWithTurn || []).length > 0 };
+    const qHere = ensureQuests(p).filter((q) => q.locationId === p.locationId);
+    qHere.forEach((q) => tiles.push({
+      data: q.trackTerrain ? `data-track-claim="${escapeHtml(q.id)}"` : `data-quest-done="${escapeHtml(q.id)}"`,
+      title: q.trackTerrain ? "Weź złoto z żetonu" : "Zadanie na tym polu", cap: q.trackTerrain ? "Odwróć w trop" : "Wypełnione — kliknij", icon: ICO.quest(), opt: true, quest: true,
+    }));
+    const tileHtmlList = tiles.map((t) => {
+      const done = !t.quest && doneKey[t.goto];
+      return { ...t, done, cap: done ? "✓ zrobione" : t.quest ? `<em class="th-opt">do zrobienia</em> ${t.cap}` : `<em class="th-opt">opcjonalne</em> ${t.cap}`, ready: false };
+    });
+    const crop = (() => {
+      if (!here) return "";
+      let svg = mapSvgHtml(state.board, state.roster, { schoolById });
+      svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${Math.max(here.x - 17, -2).toFixed(1)} ${Math.max(here.y - 11, 0).toFixed(1)} 34 22"`);
+      const m = svg.match(/<svg[\s\S]*<\/svg>/);
+      return m ? m[0].replace(/<svg /, '<svg preserveAspectRatio="xMidYMid slice" ') : "";
+    })();
+    const sch = schoolById(p.schoolId);
     turnShell(
       "Faza I — po ruchu",
       `
-        <div class="th-here">
-          <span class="th-chip">Jesteś na: <strong>${here ? escapeHtml(here.name) : "—"}</strong>${here ? ` (#${here.number})` : ""}</span>
-          ${mon ? `<span class="th-chip th-chip--mon"><img src="./img/cards/monster-back.webp" alt="" /> Potwór · poziom <strong>${escapeHtml(monLvl)}</strong> · walka dopiero w fazie II</span>` : ""}
+        <div class="th-where">
+          <div class="th-where__map">${crop}</div>
+          <div class="th-where__info">
+            <p class="th-where__kicker">Jesteś na polu</p>
+            <h3 class="th-where__name">${here ? escapeHtml(here.name) : "—"}${here ? ` <small>#${here.number}</small>` : ""}</h3>
+            <div class="th-where__who">
+              <span class="th-who th-who--me"><img src="./img/pawns/witcher-figure.png" alt="" /><b>${escapeHtml(p.name)}</b></span>
+              ${others.map((o) => `<span class="th-who">${ICO[`school${(o.schoolId || "wilk").charAt(0).toUpperCase()}${(o.schoolId || "wilk").slice(1)}`]?.() || ""}<b>${escapeHtml(o.name)}</b></span>`).join("")}
+              ${mon ? `<span class="th-who th-who--mon"><img src="./img/cards/monster-back.webp" alt="" /><b>Potwór · poziom ${escapeHtml(monLvl)}</b></span>` : ""}
+            </div>
+          </div>
         </div>
-        ${questArrivalHtml(p, p.locationId)}
-        ${tileGridHtml(tiles)}
+        <div class="th-aftergrid th-aftergrid--${Math.min(tileHtmlList.length, 4)}">
+          ${tileHtmlList.map(tileHtml).join("")}
+          <div class="th-go">
+            <button type="button" class="choice th-go__main" data-goto="phase2"><span class="tile-art tile-art--icon">${skipIcon()}</span><strong class="tile-title">Dalej do fazy II</strong></button>
+            <button type="button" class="choice th-go__again" data-goto="move">Ruszam się dalej</button>
+          </div>
+        </div>
         <div class="th-mores">
-          ${moreHtml("Co jeszcze mogę w fazie I?", phase1AfterMove(solo))}
-          ${mon && here ? moreHtml("Potwór na polu — co to znaczy", monsterEncounterHtml(here, mon)) : ""}
-          ${moreHtml("Ściąga akcji obszarów", LOCATION_ACTIONS)}
+          ${moreHtml("Zasady", `${phase1AfterMove(solo)}${mon && here ? monsterEncounterHtml(here, mon) : ""}${LOCATION_ACTIONS}`)}
         </div>
       `
     );
@@ -624,8 +630,7 @@ export function renderTurn() {
           <div class="th-split__main">
             ${fightRoundHtml(p, { hasTrail, solo })}
             ${questArrivalHtml(p, p.locationId)}
-            <p class="th-trail ${hasTrail ? "is-ok" : "is-warn"}"><strong>${hasTrail ? "Masz trop — zaczynasz Ty" : "Brak tropu — zaczyna potwór"}</strong><span>${hasTrail ? `Trop terenu tego pola (${here?.terrain || "?"}).` : "Bez tropu tego terenu najpierw tura potwora."}</span></p>
-            ${moreHtml("Walka krok po kroku", fightMonster(solo))}
+            ${fightUseHtml(p, { hasTrail, terrainLabel: TERRAIN[here?.terrain]?.label || here?.terrain || "?", trailIco: ICO[here?.terrain] ? ICO[here.terrain]() : "" })}
             ${moreHtml("Tracker: atrybuty, tropy, karty i złoto", `${attrsAdjustHtml(p)}${trailsHtml(p, { editable: true, board: state.board })}${resourceAdjustHtml(p, { title: "Karty / złoto / eliksiry w walce" })}`)}
           </div>
           <aside class="th-split__side" id="fight-result">
@@ -635,6 +640,7 @@ export function renderTurn() {
               { data: 'data-fight-outcome="drive"', title: "Odpędzony", cap: "Padłeś, potworowi &lt; 2 kart", icon: ICO.monster() },
               { data: 'data-fight-outcome="loss"', title: "Klęska", cap: "Padłeś, potworowi ≥ 2 kart", icon: ICO.shield() },
             ])}
+            ${fightGuideHtml({ open: !state.fightsSeen })}
           </aside>
         </div>
       `
@@ -646,6 +652,7 @@ export function renderTurn() {
     bindResourceAdjust(p);
     bindAttrAdjust(p);
     bindTrailForms(p);
+    bindFightUse(appEl);
     appEl.querySelectorAll("[data-fr-pick]").forEach((b) =>
       b.addEventListener("click", () => {
         p.fightRound.pick = b.getAttribute("data-fr-pick");
@@ -669,6 +676,7 @@ export function renderTurn() {
       btn.addEventListener("click", () => {
         const kind = btn.getAttribute("data-fight-outcome");
         delete p.fightRound;
+        state.fightsSeen = true;
         if (kind === "loss") p.phase3Target = 2;
         const plan = monsterFightOutcomePlan({
           kind,
@@ -731,36 +739,22 @@ export function renderTurn() {
             return locById(id)?.terrain === plan.terrain;
           })
       );
+    const terrainIco = ICO[plan.terrain] ? ICO[plan.terrain]() : ICO.wild();
     turnShell(
       `Po walce — ${plan.title}`,
-      `
-        <div class="guide-box">
-          <p class="lead" style="margin:0">${plan.summary}</p>
-          ${
-            plan.spawnHint
-              ? `<p class="tip" style="margin:0.55rem 0 0">${plan.spawnHint}</p>`
-              : ""
-          }
-          <p class="note" style="margin:0.55rem 0 0">Dalej: <strong>faza III</strong> (dobór / kupno). Eksploracja to osobny wybór fazy II — nie robisz jej po walce w tej turze.</p>
-        </div>
-        ${ledgerBoxHtml(plan.ledger, escapeHtml)}
-        ${
-          plan.needsSpawn && plan.terrain
-            ? monsterSpawnSlotHtml(state.board, {
-                terrain: plan.terrain,
-                level: plan.spawnLevel,
-              })
-            : ""
+      monsterResultHtml(
+        { ...plan, solo },
+        {
+          roster: state.roster,
+          locName: locById(p.locationId)?.name || "?",
+          terrainIco,
+          spawnPickerHtml: plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
+          spawnReady,
+          exception45: state.roster.length >= 4 && plan.kind === "defeat" && plan.oldLevel === "I",
         }
-        ${
-          plan.needsSpawn && !spawnReady
-            ? `<p class="warn" style="margin-top:0.6rem">Ustaw numer obszaru strzałkami (teren „${escapeHtml(
-                plan.terrainLabel || ""
-              )}”), potem przejdź do fazy III.</p>`
-            : ""
-        }
-      `
+      )
     );
+    bindSteps(appEl, plan.done || (plan.done = {}), saveState);
     bindLedger(plan.ledger || {});
     if (plan.needsSpawn) {
       // cycle/num with locked level
@@ -801,14 +795,19 @@ export function renderTurn() {
     addTurnButtons([
       {
         id: "to3",
-        label: spawnReady ? "Dalej → faza III" : "Pomiń spawn → faza III",
+        label: "Dalej do fazy III",
         primary: true,
+        disabled: !spawnReady,
         onClick: () => {
           p.nowDoing = "faza3";
           setTurn("III", "phase3", { clearFightResult: true });
         },
       },
     ]);
+    appEl.querySelector("[data-fx-skip]")?.addEventListener("click", () => {
+      p.nowDoing = "faza3";
+      setTurn("III", "phase3", { clearFightResult: true });
+    });
     return;
   }
 
@@ -894,42 +893,13 @@ export function renderTurn() {
       return;
     }
     const oppSchool = schoolById(plan.opponentSchool);
-    const attackerWins = plan.kind === "win";
-    let body;
-    if (attackerWins) {
-      const trophyText =
-        plan.trophy === "duplicate"
-          ? `Trofeum szkoły <strong>${escapeHtml(oppSchool.name || "")}</strong> już masz — z każdej szkoły tylko 1, więc nie bierzesz drugiego i <strong>nie dostajesz reputacji ani zmęczenia</strong>.`
-          : `Bierzesz trofeum szkoły <strong>${escapeHtml(oppSchool.name || "")}</strong> (przeczytaj je głośno, wsuń pod górną krawędź planszetki). <strong>+1 reputacji</strong> i zmęczenie wg toru (szczegóły w ramce „Tracker” niżej).`;
-      body = `
-        <div class="guide-box">
-          <p class="lead" style="margin:0"><strong>${escapeHtml(plan.winnerName)} wygrywa jako atakujący.</strong></p>
-          <ul class="checklist">
-            <li>${trophyText}</li>
-            <li>Złoto z banku: <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze).</li>
-            <li>${escapeHtml(plan.loserName)} (obrońca): bierze kartę kosztu 0, tasuje talię akcji i dobiera 3 karty.</li>
-            <li>Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca.</li>
-            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
-          </ul>
-        </div>`;
-    } else {
-      body = `
-        <div class="guide-box">
-          <p class="lead" style="margin:0"><strong>${escapeHtml(plan.winnerName)} wygrywa jako obrońca.</strong> Nikt nie zabiera trofeum.</p>
-          <ul class="checklist">
-            <li>${escapeHtml(plan.winnerName)}: złoto z banku <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze), tasuje talię akcji i dobiera 4 karty.</li>
-            <li>${escapeHtml(plan.loserName)} (atakujący): bierze kartę kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
-            <li>Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca.</li>
-            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy.</li>
-          </ul>
-        </div>`;
-    }
-    turnShell("Po walce z wiedźminem", body + ledgerBoxHtml(plan.ledger, escapeHtml));
+    turnShell("Po walce z wiedźminem", witcherResultHtml(plan, { roster: state.roster, oppSchoolName: oppSchool.name || "" }));
+    bindSteps(appEl, plan.done || (plan.done = {}), saveState);
     bindLedger(plan.ledger || {});
     addTurnButtons([
       {
         id: "to3",
-        label: "Dalej → faza III",
+        label: "Dalej do fazy III",
         primary: true,
         onClick: () => setTurn("III", "phase3", { witcherResult: null }),
       },
@@ -1037,8 +1007,7 @@ export function renderTurn() {
     turnShell(
       "Eksploracja — po karcie",
       `
-        ${exploreResolveHtml({ deck, isSolo: solo, player: p })}
-        ${trailsHtml(p, { editable: true, board: state.board })}
+        ${exploreResolveHtml({ deck, isSolo: solo, player: p, mode: state.turn.exploreQuest, terrain: state.turn.questTerrain })}
       `
     );
     bindResourceAdjust(p);
@@ -1071,16 +1040,30 @@ export function renderTurn() {
     const back = cfg.back || { phase: "I", screen: "after-move" };
     const here = locById(p.locationId);
     ensureCombatTrack(p);
+    const ownSchool = !here?.school || here.school === p.schoolId;
+    const fk = { attackLevel: "attack", defenseLevel: "defense", alchemyLevel: "alchemy", specialtyLevel: "specialty" }[here?.actionKey || ""];
+    const focus = cfg.focus || (mode === "free" ? fk : null) || null;
+    const undo = cfg.undo || null;
     turnShell(
       `Planszetka — ${(PB_MODES[mode] || PB_MODES.manual).title}`,
-      `${playerBoardHtml(p, { mode, ownSchool: !here?.school || here.school === p.schoolId })}
+      `${playerBoardHtml(p, { mode, ownSchool, focus, undo, gain: cfg.gain || null })}
        <p class="pb-msg warn" id="pb-msg" hidden></p>
        ${moreHtml("Popraw ręcznie (bez kosztu)", attrsAdjustHtml(p))}`
     );
     bindAttrAdjust(p);
     bindPlayerBoard(appEl, p, {
       mode,
-      ownSchool: !here?.school || here.school === p.schoolId,
+      ownSchool,
+      onBefore: (snap) => { cfg.undo = snap; state.turn.attrs = cfg; },
+      onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; if (mode === "school" || mode === "free") p.done = { ...(p.done || {}), train: true }; },
+      onUndo: () => {
+        const u = cfg.undo;
+        if (!u) return;
+        p.attrs = { ...u.attrs }; p.shield = u.shield; p.gold = u.gold; p.elixirs = u.elixirs;
+        cfg.undo = null; cfg.gain = null;
+        saveState();
+        render();
+      },
       onChange: () => {
         saveState();
         render();
@@ -1093,7 +1076,7 @@ export function renderTurn() {
         }
       },
     });
-    addTurnButtons([{ id: "back", label: "Gotowe", onClick: () => setTurn(back.phase, back.screen) }]);
+    addTurnButtons([{ id: "back", label: "Gotowe", primary: true, onClick: () => { if (state.turn.attrs) { state.turn.attrs.gain = null; state.turn.attrs.undo = null; } setTurn(back.phase, back.screen); } }]);
     return;
   }
 
@@ -1119,7 +1102,7 @@ export function renderTurn() {
   }
 
   if (screen === "turn-fix") {
-    turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Popraw tracker" }));
+    turnShell("Popraw liczby", resourceAdjustHtml(p, { title: "Co się zmieniło?" }));
     bindResourceAdjust(p);
     addTurnButtons([{ id: "fix-done", label: "Gotowe", primary: true, onClick: () => setTurn("III", "turn-summary") }]);
     return;

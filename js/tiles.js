@@ -13,6 +13,7 @@ export function tileHtml(t) {
   if (t.disabled) cls.push("choice-disabled");
   if (t.ready) cls.push("choice-meditate-ready");
   if (t.active) cls.push("active");
+  if (t.done) cls.push("is-done");
   const attrs = [t.goto ? `data-goto="${t.goto}"` : "", t.data || "", t.disabled ? "disabled" : ""]
     .filter(Boolean)
     .join(" ");

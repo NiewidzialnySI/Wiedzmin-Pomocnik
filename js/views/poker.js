@@ -1,7 +1,7 @@
 /** Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. */
 import { dieFaceSvgHtml } from "../die-faces.js";
 import { moreHtml, tileEsc } from "../tiles.js";
-import { evaluateHand, duelWinner, compareHands, rollDice, rerollDice, botChooseReroll, SOLO_REWARD, HANDS } from "../dice-poker.js";
+import { evaluateHand, duelWinner, compareHands, rollDice, rerollDice, botChooseReroll, SOLO_REWARD, HANDS, handDetail, explainDuel, pipSum, ladderStep } from "../dice-poker.js";
 import { SOLO_POKER_TABLE } from "../content.js";
 import { locById } from "../board.js";
 
@@ -12,6 +12,8 @@ export function registerPokerContext(c) {
 
 /** Sesja pokera trzymana w pamięci (nie w zapisie) — po odświeżeniu strony zaczynamy od wyboru rywala. */
 let S = null;
+/** Wynik serii w treningu — zostaje między rundami, dopóki gracz go nie wyzeruje. */
+let series = { you: 0, bot: 0, rounds: 0, best: null };
 let timer = 0;
 
 const NO_MASK = () => [false, false, false, false, false];
@@ -139,6 +141,12 @@ function finish() {
     }
   }
   S.result = res;
+  if (S.mode === "practice") {
+    series.rounds++;
+    if (res.winner === "active") series.you++;
+    else series.bot++;
+    if (!series.best || compareHands(ha, series.best) > 0) series.best = ha;
+  }
   if (S.mode === "witcher") {
     const me = ctx.activePlayer();
     if (me) me.pokerWithTurn = [...new Set([...(me.pokerWithTurn || []), S.opp])];
@@ -177,11 +185,21 @@ function diceRow(dice, { who, pick, show } = {}) {
     .join("")}</div>`;
 }
 
+function handBadge(h, dice) {
+  const detail = handDetail(h);
+  const step = ladderStep(h);
+  const bars = Array.from({ length: 8 }, (_, i) => `<i class="${i < step ? "on" : ""}"></i>`).join("");
+  return `<span class="pk-hand pk-hand--${h.id}" title="Układ ${step} z 8. Suma oczek (${pipSum(dice)}) jest tylko ciekawostką — o wygranej decyduje układ.">
+    <span class="pk-hand-top"><b>${h.name}</b>${detail ? `<span class="pk-hand-detail">${detail}</span>` : ""}</span>
+    <span class="pk-ladder" aria-label="Układ ${step} z 8">${bars}</span>
+    <small class="pk-sum">suma oczek ${pipSum(dice)}</small></span>`;
+}
+
 function seatHtml({ name, dice, pick, show, who, badge, hand, win, lose }) {
   const h = dice ? evaluateHand(dice) : null;
   return `<div class="pk-seat ${pick ? "is-turn" : ""} ${win ? "is-win" : ""} ${lose ? "is-lose" : ""}">
     <div class="pk-who"><strong>${esc(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
-      ${dice && hand !== false ? `<span class="pk-hand pk-hand--${h.id}">${h.name}</span>` : ""}
+      ${dice && hand !== false ? handBadge(h, dice) : ""}
       ${win ? '<span class="pk-crown" aria-label="Zwycięzca">♛</span>' : ""}</div>
     ${dice ? diceRow(dice, { who, pick, show }) : `<div class="pk-dice pk-dice--empty">${"<span class=\"pk-die-ghost\"></span>".repeat(5)}</div>`}
   </div>`;
@@ -191,7 +209,12 @@ function potHtml() {
   const bank = S.mode === "locals" ? 2 : S.mode === "witcher" ? 1 : 0;
   const you = S.mode === "solo" ? 1 : 1;
   const coin = (k, n, lab) => `<span class="pk-coins" title="${lab}">${Array.from({ length: n }, (_, i) => `<img src="./img/gold/coin-${k}.png" alt="" style="--i:${i}">`).join("")}</span>`;
-  if (S.mode === "practice") return `<div class="pk-pot"><span class="pk-pot-n">trening</span><small>bez złota</small></div>`;
+  if (S.mode === "practice") {
+    const best = series.best ? `${series.best.name} ${handDetail(series.best)}`.trim() : "—";
+    return `<div class="pk-pot pk-series"><span class="pk-pot-n">Trening · bez złota</span>
+      <span class="pk-score" aria-label="Wynik serii"><b>Ty ${series.you}</b> : <b>${series.bot} Bot</b></span>
+      <small>rund: ${series.rounds} · Twój najlepszy układ: ${best}</small></div>`;
+  }
   if (S.mode === "solo") return `<div class="pk-pot">${coin("gold", 1, "Twoje 1 złoto")}<small>wpłata 1 · nagroda z tabeli</small></div>`;
   const opp = S.mode === "witcher" ? 1 : 0;
   return `<div class="pk-pot">${coin("gold", you + opp, "wpłaty graczy")}${coin("silver", bank, "bank dokłada")}<span class="pk-pot-n">pula 3</span><small>wygrany bierze wszystko</small></div>`;
@@ -212,8 +235,12 @@ function resultHtml() {
     banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywają" : "Wygrywa"} <strong>${escapeHtml(winName)}</strong>${r.tie ? " — pełny remis, wygrywa aktywny gracz" : ""}`;
     if (S.mode === "locals" && r.winner !== "active") banner += " · pula wraca do banku";
   }
+  const why = S.mode === "solo"
+    ? `Układ „${r.ha.name}” daje ${zlotych(r.reward)} z banku.`
+    : explainDuel(S.a, S.b);
   return `<div class="pk-result ${S.mode !== "solo" && r.winner === "inactive" ? "is-lost" : "is-won"}">
     <p class="pk-banner">${banner}</p>
+    <p class="pk-why">${why}</p>
     ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofnięto — złoto bez zmian"}</p>` : ""}
   </div>`;
 }
@@ -267,7 +294,7 @@ export function renderPoker() {
       <button type="button" class="btn btn-secondary" id="pk-keep">Zostaw</button>`;
   else if (st === "result")
     actions = `${res.changes.length ? `<button type="button" class="btn btn-secondary" id="pk-undo">${res.applied ? "Cofnij złoto" : "Dopisz złoto"}</button>` : ""}
-      ${S.mode === "practice" ? `<button type="button" class="btn btn-secondary" id="pk-again">Jeszcze raz</button>` : ""}
+      ${S.mode === "practice" ? `<button type="button" class="btn btn-secondary" id="pk-again">Jeszcze raz</button><button type="button" class="btn btn-secondary" id="pk-reset">Wyzeruj wynik</button>` : ""}
       <button type="button" class="btn btn-primary pk-go" id="pk-done">Wróć do tury</button>`;
 
   const topSeat = solo
@@ -278,7 +305,7 @@ export function renderPoker() {
         pick: oppTurn && !oppIsBot(),
         show: st === "opp-show",
         who: "b",
-        badge: oppIsBot() ? "bot" : "rywal",
+        badge: S.mode === "practice" ? "" : oppIsBot() ? "bot" : "rywal",
         win: res && res.winner === "inactive",
         lose: res && res.winner === "active",
       });
@@ -318,6 +345,7 @@ export function renderPoker() {
   $("#pk-keep")?.addEventListener("click", () => { S.mask = NO_MASK(); finishReroll(pickSide); });
   $("#pk-undo")?.addEventListener("click", () => { applyLedger(!S.result.applied); ctx.render(); });
   $("#pk-again")?.addEventListener("click", () => { startSession("practice"); ctx.render(); });
+  $("#pk-reset")?.addEventListener("click", () => { series = { you: 0, bot: 0, rounds: 0, best: null }; ctx.render(); });
   $("#pk-done")?.addEventListener("click", () => leave());
 
   // Bot (miejscowi / trening) widzi tylko swoje kości i decyduje po chwili.

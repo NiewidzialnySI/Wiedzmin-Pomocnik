@@ -29,43 +29,77 @@ function canRaise(p, id, mode, ownSchool) {
   return { ok: true, cost: 0 };
 }
 
-export function playerBoardHtml(p, { mode = "manual", ownSchool = true } = {}) {
+const ROMAN = ["", "I", "II", "III", "IV", "V"];
+const ATTR_LABEL = { attack: "Atak", defense: "Obrona", alchemy: "Alchemia", specialty: "Specjalność" };
+const ATTR_VERB = { attack: "atak", defense: "obronę", alchemy: "alchemię", specialty: "specjalność" };
+
+/** Migawka do cofnięcia jednego kroku (zapisywana w state.turn.attrs.undo). */
+export function snapshotAttrs(p) {
+  return { attrs: { ...p.attrs }, shield: p.shield, gold: p.gold, elixirs: p.elixirs || 0 };
+}
+
+export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = null, undo = null, gain = null } = {}) {
   ensureCombatTrack(p);
   const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
   const g = BOARD[sid];
   const col = SCHOOL_COLOR[sid] || "#b8923e";
   const at = ([x, y]) => `left:${pct(x, g.w)};top:${pct(y, g.h)}`;
-  const cubes = ATTR_ORDER.map((id) => `<i class="pc-cube" style="${at(attrPos(sid, id, p.attrs[id] || 1))}"></i>`).join("");
-  const level = `<i class="pc-cube pc-cube--lvl" style="${at(levelPos(sid, p.attrs.level || 1))}"></i>`;
-  const shield = `<i class="pc-shield" style="${at(shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)))}"></i>`;
+  const cubes = ATTR_ORDER.map((id) => `<i class="pc-cube${focus && focus !== id ? " is-dim" : ""}" data-cube="${id}" style="${at(attrPos(sid, id, p.attrs[id] || 1))}"></i>`).join("");
+  const track = focus
+    ? [1, 2, 3, 4, 5].map((v) => `<i class="pb-slot${v === (p.attrs[focus] || 1) ? " is-cur" : v === (p.attrs[focus] || 1) + 1 ? " is-next" : ""}" style="${at(attrPos(sid, focus, v))}"></i>`).join("")
+    : "";
+  const level = `<i class="pc-cube pc-cube--lvl${focus ? " is-dim" : ""}" data-cube="level" style="${at(levelPos(sid, p.attrs.level || 1))}"></i>`;
+  const shield = `<i class="pc-shield${focus && focus !== "defense" ? " is-dim" : ""}" data-cube="shield" style="${at(shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)))}"></i>`;
   const ghosts = ATTR_KEYS.map((a) => {
     const cur = p.attrs[a.id] || 1;
     const r = canRaise(p, a.id, mode, ownSchool);
-    if (cur >= 5) return "";
+    if (cur >= 5 || (focus && focus !== a.id)) return "";
     return `<button type="button" class="pb-up${r.ok ? "" : " is-off"}" data-pb-up="${a.id}" style="${at(attrPos(sid, a.id, cur + 1))}" aria-label="+1 ${a.label}">+</button>`;
   }).join("");
   const lv = levelUpStatus(p);
-  const lvGhost = (p.attrs.level || 1) < 5 ? `<button type="button" class="pb-up pb-up--lvl${lv.can ? "" : " is-off"}" data-pb-level style="${at(levelPos(sid, (p.attrs.level || 1) + 1))}" aria-label="Awans">+</button>` : "";
+  const lvGhost = !focus && (p.attrs.level || 1) < 5 ? `<button type="button" class="pb-up pb-up--lvl${lv.can ? "" : " is-off"}" data-pb-level style="${at(levelPos(sid, (p.attrs.level || 1) + 1))}" aria-label="Awans">+</button>` : "";
   const chips = ATTR_KEYS.map((a) => {
     const cur = p.attrs[a.id] || 1;
     const r = canRaise(p, a.id, mode, ownSchool);
     const cap = cur >= 5 ? "V — maks." : r.ok ? (mode === "school" ? `−${r.cost} zł` : "+1") : r.why;
-    return `<button type="button" class="pb-chip${r.ok ? "" : " is-off"}" data-pb-up="${a.id}"><b>${a.label} ${["", "I", "II", "III", "IV", "V"][cur]}</b><span>${r.ok ? "→ " + ["", "I", "II", "III", "IV", "V"][cur + 1] + " · " + cap : cap}</span></button>`;
+    return `<button type="button" class="pb-chip${r.ok ? "" : " is-off"}" data-pb-up="${a.id}"><b>${a.label} ${ROMAN[cur]}</b><span>${r.ok ? "→ " + ROMAN[cur + 1] + " · " + cap : cap}</span></button>`;
   }).join("");
-  const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${["", "I", "II", "III", "IV", "V"][p.attrs.level || 1]}</b><span>${lv.can ? "→ awans" : "awans zablokowany"}</span></button>`;
+  const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${ROMAN[p.attrs.level || 1]}</b><span>${lv.can ? "→ awans" : "awans zablokowany"}</span></button>`;
   const m = PB_MODES[mode] || PB_MODES.manual;
+  const undoBtn = undo ? `<button type="button" class="pb-undo" data-pb-undo>↶ Cofnij ostatni krok</button>` : "";
+  const gainHtml = gain === "elixir"
+    ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksirów</span></div></div>`
+    : "";
+  let panel;
+  if (focus) {
+    const cur = p.attrs[focus] || 1;
+    const level = p.attrs.level || 1;
+    const r = canRaise(p, focus, mode, ownSchool);
+    const lab = ATTR_LABEL[focus];
+    const cond = mode === "free"
+      ? `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "✓" : "✕"}</span><span>${lab} <b>${ROMAN[cur]}</b> ${cur <= level ? "≤" : ">"} poziom <b>${ROMAN[level]}</b><br>${r.ok ? "możesz trenować za darmo" : r.why === "już na V" ? "atrybut jest już na V" : "najpierw awansuj poziom wiedźmina"}</span></p>`
+      : `<p class="pb-cond ${r.ok ? "is-ok" : "is-no"}"><span class="pb-cond__mark">${r.ok ? "✓" : "✕"}</span><span>${r.ok ? m.note(cur - 1) : r.why}</span></p>`;
+    const extra = focus === "alchemy" ? `<p class="pb-hint">Przy każdym podniesieniu alchemii dobierasz 1 eliksir.</p>` : focus === "defense" ? `<p class="pb-hint">Obrona podnosi też klocek tarczy.</p>` : "";
+    const btn = cur >= 5 ? "" : `<button type="button" class="btn btn-primary pb-go${r.ok ? "" : " is-off"}" data-pb-up="${focus}">Podnieś ${ATTR_VERB[focus]} → ${ROMAN[cur + 1]}</button>`;
+    panel = `<div class="pb-panel"><h3>${lab} ${ROMAN[cur]}</h3>${cond}${extra}${btn}${gainHtml}${undoBtn}</div>`;
+  } else {
+    const coins = mode === "school" ? `<p class="pb-hint pb-hint--coins">Koszt: ${[1, 2, 3, 4].map((n) => `<span class="pb-coin">${n}</span>`).join("")} = złoto równe nowemu poziomowi atrybutu. Masz: <b>${p.gold ?? 0} zł</b></p>` : "";
+    panel = `<div class="pb-panel"><h3>${m.title}</h3>${coins}<div class="pb-chips">${chips}${lvChip}</div>${gainHtml}${undoBtn}</div>`;
+  }
   return `
-  <div class="pb" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
-    <p class="pb-note">${m.note(Math.min(...ATTR_KEYS.map((a) => p.attrs[a.id] || 1)))} Złoto: <strong>${p.gold ?? 0}</strong>. Tarcza: <strong>${p.shield ?? p.attrs.defense}</strong> (rośnie z obroną).</p>
-    <div class="pb-wrap"><div class="pb-board"><img src="./img/planszetki/${sid}.jpg" alt="Planszetka" />${cubes}${level}${shield}${ghosts}${lvGhost}</div></div>
-    <div class="pb-chips">${chips}${lvChip}</div>
+  <div class="pb${focus ? " pb--focus" : ""}" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
+    <p class="pb-note">${m.note(Math.min(...ATTR_KEYS.map((a) => p.attrs[a.id] || 1)))} Złoto: <strong>${p.gold ?? 0}</strong>. Tarcza: <strong>${p.shield ?? p.attrs.defense}</strong>.</p>
+    <div class="pb-wrap"><div class="pb-board"><img src="./img/planszetki/${sid}.jpg" alt="Planszetka" />${track}${cubes}${level}${shield}${ghosts}${lvGhost}</div></div>
+    ${panel}
   </div>`;
 }
 
-export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, onChange, onMessage } = {}) {
+export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, onChange, onMessage, onBefore, onUndo, onGain } = {}) {
   const raise = (id) => {
     const r = canRaise(p, id, mode, ownSchool);
     if (!r.ok) return onMessage?.(r.why);
+    const before = snapshotAttrs(p);
+    const elBefore = p.elixirs || 0;
     let res;
     if (mode === "school") res = applyFieldChange(p, `school:${id}`);
     else if (mode === "free") res = applyFieldChange(p, `attr:${id}`);
@@ -75,13 +109,32 @@ export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, on
       res = { ok: true };
     }
     if (!res.ok) return onMessage?.(res.reason);
-    onChange?.();
+    // Podniesienie alchemii: zawsze 1 eliksir (szkoła robi to już w applyFieldChange); ręczna poprawka nie daje eliksiru.
+    if (id === "alchemy" && mode !== "manual" && mode !== "school" && (p.elixirs || 0) < 4) p.elixirs = (p.elixirs || 0) + 1;
+    const gained = id === "alchemy" && mode !== "manual" && (p.elixirs || 0) > elBefore;
+    onBefore?.(before);
+    if (gained) onGain?.("elixir");
+    else onGain?.(null);
+    // klocek przesuwa się o jedno pole, potem odświeżamy ekran
+    const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
+    const g = BOARD[sid];
+    const move = (key, [x, y]) => {
+      const el = root.querySelector(`[data-cube="${key}"]`);
+      if (el) { el.classList.add("is-sliding"); el.style.left = pct(x, g.w); el.style.top = pct(y, g.h); }
+    };
+    move(id, attrPos(sid, id, p.attrs[id]));
+    if (id === "defense") move("shield", shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)));
+    setTimeout(() => onChange?.(), 650);
   };
   root.querySelectorAll("[data-pb-up]").forEach((b) => b.addEventListener("click", () => raise(b.getAttribute("data-pb-up"))));
+  root.querySelectorAll("[data-pb-undo]").forEach((b) => b.addEventListener("click", () => onUndo?.()));
   root.querySelectorAll("[data-pb-level]").forEach((b) =>
     b.addEventListener("click", () => {
+      const before = snapshotAttrs(p);
       const res = applyFieldChange(p, "level:up");
       if (!res.ok) return onMessage?.(res.reason);
+      onBefore?.(before);
+      onGain?.(null);
       onChange?.();
     })
   );

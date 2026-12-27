@@ -47,3 +47,19 @@ test("przerzut zmienia tylko zaznaczone", () => {
   const out = rerollDice([1,2,3,4,5], [false,true,false,false,false], () => 0.99);
   assert.deepEqual(out, [1,6,3,4,5]);
 });
+
+import { handDetail, explainDuel, pipSum, ladderStep } from "../js/dice-poker.js";
+test("opisy układów i uzasadnienie wygranej", () => {
+  assert.equal(handDetail(ev([6,6,2,2,4])), "VI i II");
+  assert.equal(handDetail(ev([3,3,3,2,2])), "III na II");
+  assert.equal(handDetail(ev([5,5,1,2,3])), "V");
+  assert.equal(handDetail(ev([1,2,3,4,6])), "najwyższa VI");
+  assert.equal(pipSum([6,6,2,2,4]), 20);
+  assert.equal(ladderStep(ev([6,6,6,6,6])), 8);
+  assert.equal(ladderStep(ev([1,2,3,4,6])), 0);
+  assert.match(explainDuel([6,6,2,2,4], [3,3,1,2,5]), /Dwie pary.*wyższym układem.*Para/);
+  assert.match(explainDuel([5,5,1,2,3], [3,3,6,5,4]), /decyduje wyższa wartość układu: V przeciw III/);
+  assert.match(explainDuel([5,5,6,2,3], [5,5,4,2,3]), /wyższa kość dodatkowa: VI przeciw IV/);
+  assert.match(explainDuel([1,1,2,3,4], [4,3,2,1,1]), /wygrywa gracz aktywny/);
+  assert.match(explainDuel([1,1,2,3,4], [6,6,2,3,4]), /Para|wyższa wartość/);
+});
