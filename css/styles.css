@@ -9421,3 +9421,20 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
   .p3s-who strong { font-size: 1.1rem; }
   .p3s-mid { gap: .35rem; justify-content: flex-start; }
 }
+/* przyciski główne wyśrodkowane, większe podsumowanie */
+.turn-hud .th-actions { justify-content: center; }
+.p3s-ico svg, .p3s-ico img { height: clamp(2.6rem, 9vh, 6.5rem); max-width: 7rem; }
+.p3s-tile { min-width: clamp(8rem, 15vw, 20rem); padding: clamp(.6rem, 1.6vh, 1.6rem) clamp(.9rem, 1.6vw, 2rem); }
+.p3s-lab { font-size: clamp(.85rem, 2vh + .3rem, 1.7rem); }
+.p3s-ch { font-size: clamp(1.5rem, 4.6vh, 4rem); }
+.p3s-tiles { gap: clamp(.7rem, 1.6vw, 2rem); }
+.p3s-who img { height: clamp(3rem, 11vh, 7.5rem); }
+.p3s-next img { height: clamp(2.6rem, 11vh, 7.5rem); }
+.p3s-next strong { font-size: clamp(1.2rem, 3.6vh, 2.8rem); }
+.p3s-route { font-size: clamp(.95rem, 2.4vh, 1.9rem); }
+@media (max-height: 520px) {
+  .p3s-ico svg, .p3s-ico img { height: 1.8rem; }
+  .p3s-tile { min-width: 5.5rem; padding: .25rem .5rem; }
+  .p3s-lab { font-size: .75rem; } .p3s-ch { font-size: 1.3rem; } .p3s-who img { height: 2.2rem; } .p3s-next img { height: 2rem; } .p3s-next strong { font-size: 1.1rem; } .p3s-route { font-size: .8rem; }
+}
+.th-actions [data-act="p3-nobuy"] { order: 3; font-size: .8em; min-height: 2.1rem; padding-inline: .8rem; opacity: .85; }

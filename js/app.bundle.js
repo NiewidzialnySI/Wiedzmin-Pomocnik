@@ -5036,6 +5036,13 @@
   var SCHOOL_FACES2 = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
   var SCHOOL_BACKS2 = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
   var POOL_MOD = [1, 1, 0, 0, 0, -1];
+  function kartWord(n) {
+    const m10 = n % 10, m100 = n % 100;
+    if (n === 1) return "kart\u0119";
+    if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return "karty";
+    return "kart";
+  }
+  var plKart = (n) => `${n} ${kartWord(n)}`;
   var BUY = { place: null, cost: null };
   var medal = (id) => `./img/schools/${id}.webp?v=11`;
   function faces(sid, n) {
@@ -5068,7 +5075,7 @@
         "Faza III \u2014 dob\xF3r i zakup",
         `<div class="p3v">${bar(1)}
         <div class="p3v-stage">
-          <div class="p3v-big">${drop ? `Odrzu\u0107 <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na r\u0119ce zostaje 3 z ${cards} kart` : `Masz ${cards} ${cards === 1 ? "kart\u0119" : "kart"} \u2014 limit 3 nie jest przekroczony`}</small></div>
+          <div class="p3v-big">${drop ? `Odrzu\u0107 <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na r\u0119ce zostaj\u0105 3 z ${plKart(cards)}` : `Masz ${plKart(cards)} \u2014 limit 3 nie jest przekroczony`}</small></div>
           <div class="p3v-row">
             ${cards ? fan(faces(sid, Math.min(cards, 7))) : `<span class="p3v-empty">Pusta r\u0119ka</span>`}
             ${drop ? `<span class="p3v-arrow">\u2192</span>${pile(`${CARD}common-back.png`, drop, `+${drop}`)}` : ""}
@@ -5087,8 +5094,7 @@
             saveState5();
             setTurn3("III", "phase3-draw");
           }
-        },
-        { id: "p3-skip", label: "Pomi\u0144 do podsumowania", onClick: () => setTurn3("III", "turn-summary") }
+        }
       ]);
       return;
     }
@@ -5099,7 +5105,7 @@
         "Faza III \u2014 dob\xF3r i zakup",
         `<div class="p3v">${bar(2)}
         <div class="p3v-stage">
-          <div class="p3v-big">${draw ? `Dobierz <b>${draw}</b>` : `Nic nie dobierasz`}<small>${draw ? `Z w\u0142asnej talii do ${target} kart na r\u0119ce${target === 2 ? " (przegrana walka)" : ""}` : `Masz ju\u017C ${have} \u2014 wystarczy`}</small></div>
+          <div class="p3v-big">${draw ? `Dobierz <b>${draw}</b>` : `Nic nie dobierasz`}<small>${draw ? `Z w\u0142asnej talii do ${target} na r\u0119ce${target === 2 ? " (przegrana walka)" : ""}` : `Masz ju\u017C ${plKart(have)} \u2014 wystarczy`}</small></div>
           <div class="p3v-row">
             ${pile(back(sid), 5, "talia")}
             <span class="p3v-arrow">\u2192</span>
@@ -5115,7 +5121,7 @@
       addTurnButtons3([
         {
           id: "p3-drew",
-          label: "Dobra\u0142em \u2192 Kup",
+          label: draw ? "Dobra\u0142em \u2192 Kup" : "Dalej \u2192 Kup",
           primary: true,
           onClick: () => {
             p.cards = Math.max(have, target);
@@ -5138,7 +5144,7 @@
       if (BUY.place == null) info = `<div class="p3v-big">Kt\xF3r\u0105 kart\u0119 kupujesz?<small>Dotknij miejsca w puli</small></div>`;
       else if (BUY.cost == null) info = `<div class="p3v-big">Jaki koszt jest na karcie?<small>Wybierz koszt wydrukowany na karcie${mod ? ` (pole ${mod > 0 ? "+1" : "\u22121"} zmieni go)` : ""}</small></div>`;
       else if (!ok) info = `<div class="p3v-big is-bad">Brakuje kart<small>Koszt ${pay}, a masz ${cards} \u2014 wybierz ta\u0144sz\u0105</small></div>`;
-      else info = `<div class="p3v-big">${pay ? `Odrzu\u0107 <b>${pay}</b>` : `Za darmo`}<small>${pay ? `${pay === 1 ? "kart\u0119" : "karty"} z r\u0119ki` : "nic nie odrzucasz"} \xB7 na r\u0119ce zostanie ${cards - pay + 1}</small></div>`;
+      else info = `<div class="p3v-big">${pay ? `Odrzu\u0107 <b>${pay}</b>` : `Za darmo`}<small>${pay ? `${kartWord(pay)} z r\u0119ki` : "nic nie odrzucasz"} \xB7 na r\u0119ce zostanie ${plKart(cards - pay + 1)}</small></div>`;
       const costs = [0, 1, 2, 3, 4];
       turnShell3(
         "Faza III \u2014 dob\xF3r i zakup",
@@ -5185,7 +5191,7 @@
             setTurn3("III", "turn-summary");
           }
         },
-        { id: "p3-nobuy", label: "Nie kupuj\u0119", onClick: () => setTurn3("III", "turn-summary") },
+        { id: "p3-nobuy", label: "Nie sta\u0107 mnie na \u017Cadn\u0105", onClick: () => setTurn3("III", "turn-summary") },
         { id: "p3-back", label: "Wstecz", onClick: () => setTurn3("III", "phase3-draw") }
       ]);
       const main = appEl5.querySelector('[data-act="p3-bought"]');
@@ -5215,7 +5221,7 @@
     const now = snapshotPlayer(p);
     const tiles = [];
     const ic = (name, fallback) => ICO2 && ICO2[name] ? ICO2[name]() : fallback;
-    if (now.gold !== start.gold) tiles.push(tile(ic("gold", "\u25CF"), "Z\u0142oto", start.gold, now.gold));
+    if (now.gold !== start.gold) tiles.push(tile(`<img src="./img/gold/coin-gold.png" alt="" />`, "Z\u0142oto", start.gold, now.gold));
     if (now.cards !== start.cards) tiles.push(tile(`<img src="${CARD}common-back.png" alt="" />`, "Karty", start.cards, now.cards));
     if (now.elixirs !== start.elixirs) tiles.push(tile(ic("elixir", "\u2697"), "Eliksiry", start.elixirs, now.elixirs));
     if (now.reputation !== start.reputation) tiles.push(tile(ic("reputation", "\u2605"), "Reputacja", start.reputation, now.reputation));

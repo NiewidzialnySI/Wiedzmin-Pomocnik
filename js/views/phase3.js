@@ -10,6 +10,14 @@ const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}nied
 const SCHOOL_BACKS = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
 // Pola puli: modyfikator kosztu (jak na planszy: +1 po lewej, −1 po prawej).
 const POOL_MOD = [1, 1, 0, 0, 0, -1];
+// Odmiana "karta" (biernik): 1 kartę, 2-4 karty, 5+ kart (także 12-14, 0).
+export function kartWord(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (n === 1) return "kartę";
+  if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return "karty";
+  return "kart";
+}
+export const plKart = (n) => `${n} ${kartWord(n)}`;
 const BUY = { place: null, cost: null };
 const medal = (id) => `./img/schools/${id}.webp?v=11`;
 
@@ -50,7 +58,7 @@ export function renderPhase3(ctx) {
       "Faza III — dobór i zakup",
       `<div class="p3v">${bar(1)}
         <div class="p3v-stage">
-          <div class="p3v-big">${drop ? `Odrzuć <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na ręce zostaje 3 z ${cards} kart` : `Masz ${cards} ${cards === 1 ? "kartę" : "kart"} — limit 3 nie jest przekroczony`}</small></div>
+          <div class="p3v-big">${drop ? `Odrzuć <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na ręce zostają 3 z ${plKart(cards)}` : `Masz ${plKart(cards)} — limit 3 nie jest przekroczony`}</small></div>
           <div class="p3v-row">
             ${cards ? fan(faces(sid, Math.min(cards, 7))) : `<span class="p3v-empty">Pusta ręka</span>`}
             ${drop ? `<span class="p3v-arrow">→</span>${pile(`${CARD}common-back.png`, drop, `+${drop}`)}` : ""}
@@ -70,7 +78,6 @@ export function renderPhase3(ctx) {
           setTurn("III", "phase3-draw");
         },
       },
-      { id: "p3-skip", label: "Pomiń do podsumowania", onClick: () => setTurn("III", "turn-summary") },
     ]);
     return;
   }
@@ -83,7 +90,7 @@ export function renderPhase3(ctx) {
       `<div class="p3v">${bar(2)}
         <div class="p3v-stage">
           <div class="p3v-big">${draw ? `Dobierz <b>${draw}</b>` : `Nic nie dobierasz`}<small>${
-            draw ? `Z własnej talii do ${target} kart na ręce${target === 2 ? " (przegrana walka)" : ""}` : `Masz już ${have} — wystarczy`
+            draw ? `Z własnej talii do ${target} na ręce${target === 2 ? " (przegrana walka)" : ""}` : `Masz już ${plKart(have)} — wystarczy`
           }</small></div>
           <div class="p3v-row">
             ${pile(back(sid), 5, "talia")}
@@ -101,7 +108,7 @@ export function renderPhase3(ctx) {
     addTurnButtons([
       {
         id: "p3-drew",
-        label: "Dobrałem → Kup",
+        label: draw ? "Dobrałem → Kup" : "Dalej → Kup",
         primary: true,
         onClick: () => {
           p.cards = Math.max(have, target);
@@ -125,7 +132,7 @@ export function renderPhase3(ctx) {
     if (BUY.place == null) info = `<div class="p3v-big">Którą kartę kupujesz?<small>Dotknij miejsca w puli</small></div>`;
     else if (BUY.cost == null) info = `<div class="p3v-big">Jaki koszt jest na karcie?<small>Wybierz koszt wydrukowany na karcie${mod ? ` (pole ${mod > 0 ? "+1" : "−1"} zmieni go)` : ""}</small></div>`;
     else if (!ok) info = `<div class="p3v-big is-bad">Brakuje kart<small>Koszt ${pay}, a masz ${cards} — wybierz tańszą</small></div>`;
-    else info = `<div class="p3v-big">${pay ? `Odrzuć <b>${pay}</b>` : `Za darmo`}<small>${pay ? `${pay === 1 ? "kartę" : "karty"} z ręki` : "nic nie odrzucasz"} · na ręce zostanie ${cards - pay + 1}</small></div>`;
+    else info = `<div class="p3v-big">${pay ? `Odrzuć <b>${pay}</b>` : `Za darmo`}<small>${pay ? `${kartWord(pay)} z ręki` : "nic nie odrzucasz"} · na ręce zostanie ${plKart(cards - pay + 1)}</small></div>`;
     const costs = [0, 1, 2, 3, 4];
     turnShell(
       "Faza III — dobór i zakup",
@@ -173,7 +180,7 @@ export function renderPhase3(ctx) {
           setTurn("III", "turn-summary");
         },
       },
-      { id: "p3-nobuy", label: "Nie kupuję", onClick: () => setTurn("III", "turn-summary") },
+      { id: "p3-nobuy", label: "Nie stać mnie na żadną", onClick: () => setTurn("III", "turn-summary") },
       { id: "p3-back", label: "Wstecz", onClick: () => setTurn("III", "phase3-draw") },
     ]);
     const main = appEl.querySelector('[data-act="p3-bought"]');
@@ -208,7 +215,7 @@ export function renderTurnSummary(ctx) {
   const now = snapshotPlayer(p);
   const tiles = [];
   const ic = (name, fallback) => (ICO && ICO[name] ? ICO[name]() : fallback);
-  if (now.gold !== start.gold) tiles.push(tile(ic("gold", "●"), "Złoto", start.gold, now.gold));
+  if (now.gold !== start.gold) tiles.push(tile(`<img src="./img/gold/coin-gold.png" alt="" />`, "Złoto", start.gold, now.gold));
   if (now.cards !== start.cards) tiles.push(tile(`<img src="${CARD}common-back.png" alt="" />`, "Karty", start.cards, now.cards));
   if (now.elixirs !== start.elixirs) tiles.push(tile(ic("elixir", "⚗"), "Eliksiry", start.elixirs, now.elixirs));
   if (now.reputation !== start.reputation) tiles.push(tile(ic("reputation", "★"), "Reputacja", start.reputation, now.reputation));
