@@ -190,7 +190,7 @@ function flyTrophies(pc) {
   if (!cards.length || !stage || pc.dataset.view === "map") return;
   pc.querySelector(".pc-showcase")?.remove();
   const sr = stage.getBoundingClientRect();
-  cards.forEach((c) => (c.style.animation = "none"));
+  cards.forEach((c) => { c.style.animation = "none"; c.style.translate = "0 0"; });
   const targets = cards.map((c) => c.getBoundingClientRect());
   const h = Math.min(sr.height * 0.62, 420);
   const w = h * (400 / 565);
@@ -203,7 +203,7 @@ function flyTrophies(pc) {
   const clones = cards.map((c, i) => {
     const el = c.cloneNode(true);
     el.removeAttribute("style");
-    Object.assign(el.style, { position: "absolute", width: `${w}px`, left: `${(sr.width - total) / 2 + i * (w + gap)}px`, top: `${(sr.height - h) / 2}px`, opacity: 1, transform: "none", visibility: "visible", transition: "none" });
+    Object.assign(el.style, { position: "absolute", width: `${w}px`, left: `${(sr.width - total) / 2 + i * (w + gap)}px`, top: `${(sr.height - h) / 2}px`, opacity: 1, transform: "none", translate: "0 0", bottom: "auto", visibility: "visible", transition: "none" });
     layer.appendChild(el);
     return el;
   });
@@ -225,6 +225,7 @@ function flyTrophies(pc) {
     a.onfinish = () => {
       cards[i].style.removeProperty("visibility");
       cards[i].style.removeProperty("animation");
+      cards[i].style.removeProperty("translate");
       el.remove();
       if (!layer.querySelector(".pc-trophy")) layer.remove();
     };
