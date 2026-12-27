@@ -1,3 +1,5 @@
+/* Tarcza: kształt herbowej tarczy (płaski wierzch, proste boki, zaokrąglony szpic) — pasuje do wgłębienia na planszetce. */
+:root { --shield-clip: polygon(8.0% 3.3%, 92.0% 3.3%, 94.6% 3.6%, 96.5% 4.6%, 97.6% 6.1%, 98.0% 8.3%, 98.0% 51.7%, 97.4% 56.9%, 95.8% 62.0%, 93.3% 66.7%, 90.0% 71.2%, 86.0% 75.4%, 81.5% 79.4%, 76.6% 83.1%, 71.3% 86.6%, 65.9% 89.9%, 60.5% 92.9%, 55.1% 95.7%, 50.0% 98.3%, 44.9% 95.7%, 39.5% 92.9%, 34.1% 89.9%, 28.7% 86.6%, 23.4% 83.1%, 18.5% 79.4%, 14.0% 75.4%, 10.0% 71.2%, 6.7% 66.7%, 4.2% 62.0%, 2.6% 56.9%, 2.0% 51.7%, 2.0% 8.3%, 2.4% 6.1%, 3.5% 4.6%, 5.4% 3.6%, 8.0% 3.3%); }
 /* ===== Konsola gracza (Układa: Gracz N) — styl interfejsu gry ===== */
 .app:has(.setup-screen--console) .footer-note { display: none; }
 .app:has(.setup-screen--console) .topbar { margin-bottom: 0.15rem; }
@@ -62,7 +64,7 @@
 
 /* trofea: kaskada rewersów, widać ~18% wysokości karty spod górnej krawędzi planszetki, nad portretem po lewej */
 .pc-trophies { position: absolute; left: 3%; bottom: 0; width: 0; height: 0; z-index: 1; }
-.pc-trophy { --w: calc(var(--bw) * .115); position: absolute; left: calc(var(--i) * var(--bw) * .018); bottom: calc(var(--bw) * -.0 - var(--w) * 1.4125 + var(--w) * 1.4125 * .18 + var(--i) * var(--bw) * .004); width: var(--w); aspect-ratio: 400/565; border-radius: 4.5% / 3.2%; overflow: hidden; box-shadow: 0 1px 3px #000c; opacity: 0; transform: translateY(40%); transition: transform .5s, opacity .3s; }
+.pc-trophy { --w: calc(var(--bw) * .115); position: absolute; left: calc(var(--i) * var(--bw) * .018); bottom: calc(var(--bw) * -.0 - var(--w) * 1.4125 + var(--w) * 1.4125 * .18 + var(--i) * var(--bw) * .004); width: var(--w); aspect-ratio: 400/565; border-radius: 4.5% / 3.2%; overflow: hidden; box-shadow: 0 1px 3px #000c; opacity: 0; translate: 0 40%; transition: transform .5s, opacity .3s; }
 .pc-trophy img { width: 100%; height: 100%; display: block; }
 .pc--has-trophies .pc-trophy { opacity: 1; transform: none; }
 .pc:not(.pc--has-trophies) .pc-trophies { outline: 2px dashed rgba(212,176,90,.55); width: calc(var(--bw) * .17); height: calc(var(--bw) * .035); border-radius: 3px; bottom: 0; }
@@ -84,8 +86,8 @@
 .pc-cube--lvl { width: 2.6%; }
 .pc--has-cubes .pc-cube { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .pc--has-cubes .pc-cube--lvl { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
-.pc-shield { position: absolute; width: 3.5%; aspect-ratio: .92; transform: translate(-50%, -50%) scale(0); opacity: 0; filter: drop-shadow(2px 3px 2px rgba(0,0,0,.7)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
-.pc-shield::before, .pc-shield::after { content: ""; position: absolute; clip-path: polygon(10% 2%, 90% 2%, 100% 12%, 100% 56%, 50% 100%, 0 56%, 0 12%); }
+.pc-shield { position: absolute; width: 3.5%; aspect-ratio: .83; transform: translate(-50%, -50%) scale(0); opacity: 0; filter: drop-shadow(2px 3px 2px rgba(0,0,0,.7)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.pc-shield::before, .pc-shield::after { content: ""; position: absolute; clip-path: var(--shield-clip); }
 .pc-shield::before { inset: 0; background: color-mix(in srgb, var(--pc-col) 45%, #000); }
 .pc-shield::after { inset: 9% 9% 11% 9%; background: repeating-linear-gradient(100deg, rgba(0,0,0,.07) 0 1.5px, rgba(255,255,255,.05) 1.5px 3.5px), linear-gradient(150deg, color-mix(in srgb, var(--pc-col) 62%, #fff), var(--pc-col) 50%, color-mix(in srgb, var(--pc-col) 70%, #000)); }
 .pc--has-shield .pc-shield { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -142,3 +144,29 @@
 
 .setup-screen--console .flow-actions .btn.pc-wait { background: transparent; color: #9d9276; border: 1px solid rgba(212,176,90,.3); box-shadow: none; opacity: .55; }
 .pc-pile--discard .pc-pile__cap { font-size: max(.75rem, 1.7cqh); padding: 0 .1rem; }
+
+/* Trofea: duży pokaz na środku, potem lot na miejsce (js/player-console.js → flyTrophies) */
+.pc-showcase { position: absolute; inset: 0; z-index: 30; background: radial-gradient(ellipse at center, rgba(10,7,3,.78), rgba(10,7,3,.55)); pointer-events: none; }
+.pc-showcase .pc-trophy { border-radius: 4.5% / 3.2%; box-shadow: 0 6px 22px #000d, 0 0 0 1px rgba(231,207,136,.5); }
+.pc-showcase__cap { position: absolute; left: 0; right: 0; top: 5%; margin: 0; text-align: center; font-family: var(--font-display), serif; font-size: max(1rem, 3.2cqh); color: #f3e6c3; text-shadow: 0 2px 6px #000; }
+
+/* Animowane „duszki”: następny element zlatuje na swoje miejsce (pętla), żeby było widać, co z nim zrobić */
+@keyframes pc-drop { 0% { opacity: 0; transform: translate(-50%, -330%) scale(.8); } 35% { opacity: .85; } 60%, 88% { opacity: .85; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+@keyframes pc-drop-lvl { 0% { opacity: 0; transform: translate(-50%, -330%) rotate(45deg) scale(.8); } 35% { opacity: .85; } 60%, 88% { opacity: .85; transform: translate(-50%, -50%) rotate(45deg) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(45deg) scale(1); } }
+@keyframes pc-from-left { 0% { opacity: 0; translate: -60% 0; } 35% { opacity: 1; } 65%, 90% { opacity: 1; translate: none; } 100% { opacity: 0; translate: none; } }
+@keyframes pc-from-right { 0% { opacity: 0; translate: 60% 0; } 35% { opacity: 1; } 65%, 90% { opacity: 1; translate: none; } 100% { opacity: 0; translate: none; } }
+@keyframes pc-from-top { 0% { opacity: 0; translate: 0 -120%; } 35% { opacity: 1; } 65%, 90% { opacity: 1; translate: none; } 100% { opacity: 0; translate: none; } }
+@keyframes pc-from-low { 0% { opacity: 0; translate: 0 40%; } 35% { opacity: 1; } 65%, 90% { opacity: 1; translate: none; } 100% { opacity: 0; translate: none; } }
+@keyframes pc-svg-drop { 0% { opacity: 0; transform: translateY(-7px); } 35% { opacity: .95; } 65%, 90% { opacity: .95; transform: none; } 100% { opacity: 0; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pc[data-pc-next="cubes"] .pc-cube { animation: pc-drop 2.6s ease-in-out infinite; animation-delay: calc(var(--k) * .22s); }
+  .pc[data-pc-next="cubes"] .pc-cube--lvl { animation-name: pc-drop-lvl; }
+  .pc[data-pc-next="shield"] .pc-shield { animation: pc-drop 2.6s ease-in-out infinite; }
+  .pc[data-pc-next="trophies"] .pc-trophy { opacity: 1; transform: none; animation: pc-from-top 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .2s); }
+  .pc[data-pc-next="deck"] .pc-deck { animation: pc-from-left 2.6s ease-in-out infinite; }
+  .pc[data-pc-next="cards"] .pc-hand img { animation: pc-from-right 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .18s); }
+  .pc[data-pc-next="cards"] .pc-hand { opacity: 1; }
+  .pc[data-pc-next="cards"] .pc-gold { opacity: 1; animation: pc-from-top 2.6s ease-in-out infinite; }
+  .pc[data-pc-next="board"] .pc-board__img { animation: pc-from-low 2.6s ease-in-out infinite; }
+  .pc[data-pc-next="rep"] .pc-piece--rep, .pc[data-pc-next="fig"] .pc-piece--fig { animation: pc-svg-drop 2.6s ease-in-out infinite; }
+}

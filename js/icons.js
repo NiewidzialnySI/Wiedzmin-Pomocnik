@@ -315,7 +315,7 @@ export function iconsLegendHtml() {
         const text = hint
           ? `<div class="ico-legend-text"><strong>${label}</strong><span>${hint}</span></div>`
           : `<div class="ico-legend-text"><strong>${label}</strong></div>`;
-        return `<div class="ico-legend-item"><div class="ico-legend-ico">${fn()}</div>${text}</div>`;
+        return `<div class="ico-legend-item"${hint ? ` data-card-hint="${hint.replace(/"/g, "&quot;")}"` : ""}><div class="ico-legend-ico">${fn()}</div>${text}</div>`;
       })
       .join("")}</div>`;
 
@@ -334,7 +334,7 @@ export function iconsLegendHtml() {
     <h3>Znaki lokacji</h3>
     <p class="note">Akcje fazy I — opcjonalne, raz na turę. Walka z potworem to osobny wybór w fazie II.</p>
     ${row([
-      [ICO.actionSchool, "Szkoła", "Złoto = poziom docelowy → +1 atak / obrona / alchemia; specjalność tylko we własnej szkole."],
+      [() => `<span class="ico-school-sign">+<img src="./img/actions/attr-attack.png" alt=""><img src="./img/actions/attr-defense.png" alt=""><img src="./img/actions/attr-alchemy.png" alt=""></span>`, "Szkoła", "Złoto = poziom docelowy → +1 atak / obrona / alchemia; specjalność tylko we własnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak ≤ poziom → +1 atak (Ard Modron)."],
       [ICO.actionDefense, "+ Obrona", "Obrona ≤ poziom → +1 obrona (Cidaris)."],
       [ICO.actionAlchemy, "+ Alchemia", "Alchemia ≤ poziom → +1 alchemia + eliksir (Ban Ard)."],

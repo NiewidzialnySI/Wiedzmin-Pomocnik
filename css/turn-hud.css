@@ -588,3 +588,97 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
 .xq-sec h3 { font-size: .95rem; }
 .fx-more { padding: .15rem .6rem; }
 .fx-more > summary { font-size: 1rem; }
+
+/* ===== Okno „Po wejściu na pole” — ciemny styl gry ===== */
+.field-modal { background: rgba(6,10,8,.72); }
+.field-modal-card.fm-card { width: min(100%, 34rem); max-height: 92vh; background: radial-gradient(120% 90% at 50% 0%, #25352b 0%, #121b16 75%); color: #efe5cf; border: 1px solid rgba(212,176,90,.55); box-shadow: inset 0 0 0 3px rgba(0,0,0,.35), 0 16px 40px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: .6rem; }
+.fm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
+.fm-kicker { margin: 0; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #cdbf9d; }
+.fm-head h2 { margin: 0; color: #f3e6c3; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; }
+.fm-head h2 small { color: var(--brass-bright); font-size: .65em; }
+.fm-stats { display: flex; flex-wrap: wrap; gap: .3rem; }
+.fm-stat { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .5rem; border-radius: 999px; background: rgba(0,0,0,.4); border: 1px solid rgba(212,176,90,.4); }
+.fm-stat b { color: #f3e6c3; font-family: var(--font-display); }
+.fm-stat i { font-style: normal; font-size: .72rem; color: #cdbf9d; }
+.fm-stat .ico, .fm-stat img { width: 1.25rem; height: 1.25rem; }
+.fm-sign { display: flex; align-items: center; gap: .7rem; padding: .5rem .7rem; border-radius: 10px; background: rgba(0,0,0,.3); border-left: 4px solid var(--brass-bright); color: #efe5cf; }
+.fm-sign .ico-action { flex: none; }
+.fm-rows { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.fm-row { position: relative; display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border-radius: 12px; background: rgba(0,0,0,.32); border: 2px solid rgba(212,176,90,.4); cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.fm-row input { position: absolute; opacity: 0; pointer-events: none; }
+.fm-row:hover { border-color: var(--brass-bright); }
+.fm-row:has(input:checked) { background: rgba(212,176,90,.18); border-color: var(--brass-bright); box-shadow: 0 0 16px rgba(212,176,90,.4); }
+.fm-row.is-disabled { opacity: .45; cursor: not-allowed; }
+.fm-ico { flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; background: rgba(0,0,0,.45); border: 1px solid rgba(212,176,90,.45); }
+.fm-ico .ico, .fm-ico img { width: 1.7rem; height: 1.7rem; color: var(--brass-bright); }
+.fm-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.fm-txt strong { color: #f3e6c3; font-size: 1rem; }
+.fm-txt small { color: #cdbf9d; font-size: .78rem; line-height: 1.25; }
+.fm-tick { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(212,176,90,.5); color: transparent; font-weight: 700; }
+.fm-row:has(input:checked) .fm-tick { background: var(--brass-bright); color: #1a1814; border-color: var(--brass-bright); }
+.fm-level .fm-row { border-style: dashed; }
+.fm-level.is-ready .fm-row { border-style: solid; animation: fmPulse 1.6s ease-in-out infinite; }
+@keyframes fmPulse { 50% { box-shadow: 0 0 18px rgba(212,176,90,.65); } }
+.fm-empty { margin: 0; color: #cdbf9d; }
+.fm-card .actions { margin-top: .2rem; }
+
+/* ===== Faza II na hubie: trzy karty w wachlarzu ===== */
+.p2-fan { position: relative; display: block; height: clamp(4.5rem, 14vh, 8rem); width: 100%; }
+.p2-fan__c { position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 5/7; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,.5); transition: transform .35s cubic-bezier(.3,1.4,.5,1); transform-origin: 50% 110%; }
+.p2-fan__c--l { transform: translateX(-100%) rotate(-12deg); }
+.p2-fan__c--m { transform: translateX(-50%) translateY(-4%); z-index: 1; }
+.p2-fan__c--r { transform: translateX(0) rotate(12deg); }
+.p3-step:hover .p2-fan__c--l { transform: translateX(-125%) rotate(-18deg); }
+.p3-step:hover .p2-fan__c--r { transform: translateX(25%) rotate(18deg); }
+
+/* ===== Ściąga symboli — ciemny styl ===== */
+.sym-sheet { background: radial-gradient(120% 90% at 50% 0%, #25352b 0%, #121b16 75%); border: 1px solid rgba(212,176,90,.45); color: #efe5cf; }
+.sym-sheet h1, .sym-sheet h3 { color: #f3e6c3; }
+.sym-sheet h3 { border-bottom: 1px solid rgba(212,176,90,.3); padding-bottom: .2rem; }
+.sym-sheet .step-kicker, .sym-sheet .note, .sym-lead { color: #cdbf9d; }
+.sym-sheet .ico-legend-item { background: rgba(0,0,0,.32); border: 2px solid rgba(212,176,90,.35); color: #efe5cf; cursor: help; transition: border-color .15s, box-shadow .15s; }
+.sym-sheet .ico-legend-item:hover { border-color: var(--brass-bright); box-shadow: 0 0 14px rgba(212,176,90,.35); }
+.sym-sheet .ico-legend-ico { min-width: 3.4rem; min-height: 3.4rem; padding: .35rem; border-radius: 14px; background: radial-gradient(circle at 50% 35%, #2c3a30, #0e1511); border: 1px solid rgba(212,176,90,.45); color: var(--brass-bright); }
+.sym-sheet .ico-legend-ico:has(.ico-action) { padding: .35rem .6rem; }
+.sym-sheet .ico-legend-ico > * { margin: 0; }
+.sym-sheet .ico-legend-text strong { color: #f3e6c3; }
+.sym-sheet .ico-legend-text span { color: #cdbf9d; }
+.sym-sheet .btn-secondary { background: rgba(0,0,0,.35); color: #efe5cf; border-color: rgba(212,176,90,.4); }
+.fm-stat img, .fm-ico img, .fm-sign img, .sym-sheet .ico-legend-ico img.ico-img { filter: brightness(2.6) saturate(.8) drop-shadow(0 0 2px rgba(0,0,0,.6)); }
+/* znaki lokacji: ciemny rysunek na jasnej tabliczce, jak na planszy */
+.sym-sheet .ico-legend-ico:has(.ico-loc-action), .sym-sheet .ico-legend-ico:has(.ico-action-img[width="72"]), .sym-sheet .ico-legend-ico:has(.ico-action-img[width="110"]) { background: #e9dfc6; border-color: var(--brass); }
+.sym-sheet .ico-legend-ico:has(.ico-loc-action) img, .sym-sheet .ico-legend-ico:has(.ico-action-img[width="72"]) img, .sym-sheet .ico-legend-ico:has(.ico-action-img[width="110"]) img { filter: none; }
+/* hub tury: kafle faz mieszczą się bez ucinania */
+.p3-steps--phases .tile-art { max-height: clamp(3.5rem, 11vh, 6.5rem); }
+.p3-steps--phases .p2-fan { height: clamp(3.5rem, 11vh, 6.5rem); }
+.p3-steps--phases .tile-cap { display: none; }
+.ico-school-sign { display: inline-flex; align-items: center; gap: .15rem; font-weight: 700; font-size: 1.4rem; color: #1a1814; }
+.sym-sheet .ico-legend-ico:has(.ico-school-sign) { background: #e9dfc6; border-color: var(--brass); }
+.sym-sheet .ico-school-sign img { filter: none; }
+.ico-school-sign { flex-wrap: nowrap; white-space: nowrap; }
+
+
+.ico-school-sign img { width: 2rem; height: 2rem; object-fit: contain; filter: contrast(1.4) brightness(.7); }
+.sym-sheet .ico-legend-item:has(.ico-school-sign) { grid-template-columns: auto minmax(7rem,1fr); }
+
+/* Telefon poziomo (niski ekran): zbite ekrany tury — mniej pustego miejsca, nic nie schowane pod przyciskami */
+@media (max-height: 520px) {
+  .th-body > h3 { display: none; }
+  .th-body .choice-grid { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .4rem; }
+  .th-body .choice-grid .tile { padding: .25rem .4rem; min-height: 0; }
+  .th-body .choice-grid .tile-title { font-size: 1rem; }
+  .th-body .choice-grid .tile-cap { font-size: .7rem; }
+  .p3-steps--phases { gap: .3rem; margin: .2rem 0; }
+  .p3-steps--phases .p3-step { padding: .2rem; }
+  .p3-steps--phases .tile-art, .p3-steps--phases .p2-fan { height: 2.6rem; max-height: 2.6rem; }
+  .th-body > .tile-grid--cost .tile { min-height: 0; }
+  .th-body > .tile-grid--cost .tile-art { overflow: hidden; min-height: 2rem; }
+  .th-body > .tile-grid .tile-art { min-height: 2.2rem; overflow: hidden; }
+  .th-body > .tile-grid .tile-cap { font-size: .7rem; line-height: 1.15; }
+  .th-go, .th-go__main { flex: none; min-height: 2.6rem; }
+  .th-body .btn-primary, .th-body .th-go { flex-shrink: 0; }
+}
+
+/* Wybór pola ruchu: przycisk „Idę tutaj” zawsze widoczny, nawet gdy opis pola jest długi */
+.th-split--map .th-split__side { overflow-y: auto; justify-content: flex-start; }
+.th-split--map .th-split__side .th-go { flex: none; }

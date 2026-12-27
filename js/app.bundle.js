@@ -246,7 +246,7 @@
   function iconsLegendHtml() {
     const row = (items, rowClass = "") => `<div class="ico-legend-row${rowClass ? ` ${rowClass}` : ""}">${items.map(([fn, label, hint]) => {
       const text = hint ? `<div class="ico-legend-text"><strong>${label}</strong><span>${hint}</span></div>` : `<div class="ico-legend-text"><strong>${label}</strong></div>`;
-      return `<div class="ico-legend-item"><div class="ico-legend-ico">${fn()}</div>${text}</div>`;
+      return `<div class="ico-legend-item"${hint ? ` data-card-hint="${hint.replace(/"/g, "&quot;")}"` : ""}><div class="ico-legend-ico">${fn()}</div>${text}</div>`;
     }).join("")}</div>`;
     return `
     <h3>Teren</h3>
@@ -263,7 +263,7 @@
     <h3>Znaki lokacji</h3>
     <p class="note">Akcje fazy I \u2014 opcjonalne, raz na tur\u0119. Walka z potworem to osobny wyb\xF3r w fazie II.</p>
     ${row([
-      [ICO.actionSchool, "Szko\u0142a", "Z\u0142oto = poziom docelowy \u2192 +1 atak / obrona / alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole."],
+      [() => `<span class="ico-school-sign">+<img src="./img/actions/attr-attack.png" alt=""><img src="./img/actions/attr-defense.png" alt=""><img src="./img/actions/attr-alchemy.png" alt=""></span>`, "Szko\u0142a", "Z\u0142oto = poziom docelowy \u2192 +1 atak / obrona / alchemia; specjalno\u015B\u0107 tylko we w\u0142asnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak \u2264 poziom \u2192 +1 atak (Ard Modron)."],
       [ICO.actionDefense, "+ Obrona", "Obrona \u2264 poziom \u2192 +1 obrona (Cidaris)."],
       [ICO.actionAlchemy, "+ Alchemia", "Alchemia \u2264 poziom \u2192 +1 alchemia + eliksir (Ban Ard)."],
@@ -924,7 +924,7 @@
     const deckN = 10 - cards;
     const back2 = SCHOOL_BACKS[sid] || COMMON_BACK;
     const faces2 = SCHOOL_FACES[sid] || FALLBACK_FACES;
-    const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
+    const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)};--k:${i}"></i>`;
     const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
     const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/trophy-cards/back-${sid}.webp" alt="" /></span>`).join("");
     const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces2[i % faces2.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
@@ -1008,6 +1008,7 @@
         const n = next2();
         if (n) done.add(n);
         paint();
+        if (n === "trophies") flyTrophies(pc);
         return;
       }
       const el = e.target.closest("[data-pc-step]");
@@ -1016,9 +1017,57 @@
         if (done.has(id)) done.delete(id);
         else done.add(id);
         paint();
+        if (id === "trophies" && done.has(id)) flyTrophies(pc);
       }
     });
     paint();
+  }
+  function flyTrophies(pc) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = [...pc.querySelectorAll(".pc-trophy")];
+    const stage = pc.querySelector(".pc-stage");
+    if (!cards.length || !stage || pc.dataset.view === "map") return;
+    pc.querySelector(".pc-showcase")?.remove();
+    const sr = stage.getBoundingClientRect();
+    const targets = cards.map((c) => c.getBoundingClientRect());
+    const h = Math.min(sr.height * 0.62, 420);
+    const w = h * (400 / 565);
+    const gap = w * 0.12;
+    const total = cards.length * w + (cards.length - 1) * gap;
+    const layer = document.createElement("div");
+    layer.className = "pc-showcase";
+    layer.innerHTML = `<p class="pc-showcase__cap">Trofea szko\u0142y: ${cards.length} (zakryte)</p>`;
+    cards.forEach((c) => c.style.setProperty("visibility", "hidden"));
+    const clones = cards.map((c, i) => {
+      const el = c.cloneNode(true);
+      el.removeAttribute("style");
+      Object.assign(el.style, { position: "absolute", width: `${w}px`, left: `${(sr.width - total) / 2 + i * (w + gap)}px`, top: `${(sr.height - h) / 2}px`, opacity: 1, transform: "none", visibility: "visible", transition: "none" });
+      layer.appendChild(el);
+      return el;
+    });
+    stage.appendChild(layer);
+    const HOLD = 1300;
+    clones.forEach((el, i) => {
+      const t = targets[i];
+      const L = parseFloat(el.style.left), T = parseFloat(el.style.top);
+      const dx = t.left - sr.left - L, dy = t.top - sr.top - T, k = t.width / w;
+      el.style.transformOrigin = "0 0";
+      el.animate(
+        [{ transform: "translateY(14%)", opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 350, easing: "ease-out" }
+      );
+      const a = el.animate(
+        [{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }],
+        { duration: 750, delay: HOLD + i * 120, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" }
+      );
+      a.onfinish = () => {
+        cards[i].style.removeProperty("visibility");
+        el.remove();
+        if (!layer.querySelector(".pc-trophy")) layer.remove();
+      };
+    });
+    setTimeout(() => layer.querySelector(".pc-showcase__cap")?.remove(), HOLD);
+    setTimeout(() => layer.remove(), HOLD + 750 + cards.length * 120 + 200);
   }
 
   // js/school-trophy-prep.js
@@ -1256,14 +1305,6 @@
         id: "map-pawns",
         title: "\u017Betony i figurki na mapie",
         mapPawnsPrep: true
-      },
-      {
-        id: "first-player",
-        title: "Karty pomocy",
-        body: `
-        <p>Ka\u017Cdy bierze <strong>po 1 karcie pomocy ka\u017Cdego rodzaju</strong>.</p>
-        <p class="tip">Pierwszego gracza ${roster[0] ? `(<strong>${escapeLite(roster[0].name)}</strong>) ` : ""}wybrali\u015Bcie ju\u017C w kroku \u201EKto pierwszy?\u201D. Przygotowanie przebiega od osoby <strong>po prawej</strong> od niego, <strong>przeciwnie do zegara</strong>; pierwszy wybiera wied\u017Amina jako <strong>ostatni</strong>.</p>
-      `
       }
     ];
     for (let i = 0; i < n; i++) {
@@ -1775,7 +1816,7 @@
     <div class="guide-box guide-dest-preview">
       <p class="step-kicker" style="margin:0">Cel ruchu</p>
       <h3 style="margin:0.25rem 0 0.4rem">${escapeHtml(to.name)} (#${to.number})</h3>
-      <p class="lead" style="margin:0">Teren: ${terrainChip(to.terrain)} ${t ? escapeHtml(t.label) : ""}</p>
+      <p class="lead" style="margin:0">Teren: ${terrainChip(to.terrain)}</p>
       ${mon ? `<p class="warn" style="margin-top:0.55rem">${ICO.monster()} <strong>Potw\xF3r</strong> na polu${mon.level ? ` (poz. ${escapeHtml(String(mon.level))})` : ""} \u2014 w fazie II mo\u017Cesz walczy\u0107 (opcjonalnie).</p>` : ""}
       ${others.length ? `<p class="warn" style="margin-top:0.55rem">${ICO.specialty()} Inny wied\u017Amin: <strong>${others.map((o) => escapeHtml(o.name)).join(", ")}</strong> \u2014 mo\u017Cliwa walka / poker.</p>` : ""}
       ${locationActionGuideHtml(to, { heading: "Co zyskasz / zrobisz na tym polu (znak)" })}
@@ -1794,7 +1835,7 @@
     return `
     <p class="step-kicker" style="margin:0">Cel ruchu</p>
     <h3 class="map-loc-popup-title">${escapeHtml(to.name)} <span class="loc-num">#${to.number}</span></h3>
-    <p class="map-loc-popup-meta">${terrainChip(to.terrain)} ${t ? escapeHtml(t.label) : ""}${to.school ? " \xB7 szko\u0142a" : ""}</p>
+    <p class="map-loc-popup-meta">${terrainChip(to.terrain)}${to.school ? " \xB7 szko\u0142a" : ""}</p>
     ${to.actionKey ? `<div class="map-loc-popup-action">${actionIconHtml(to.actionKey, { width: 100, height: 34 })}${hint ? `<p class="map-loc-popup-hint">${escapeHtml(hint)}</p>` : ""}</div>` : hint ? `<p class="map-loc-popup-hint"><strong>Znak:</strong> ${escapeHtml(hint)}</p>` : ""}
     ${mon ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.monster()} <strong>Potw\xF3r</strong>${mon.level ? ` (poz. ${escapeHtml(String(mon.level))})` : ""} \u2014 walka opcjonalna (faza II)</p>` : ""}
     ${others.length ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.specialty()} Inny wied\u017Amin: <strong>${others.map((o) => escapeHtml(o.name)).join(", ")}</strong></p>` : ""}
@@ -3428,7 +3469,7 @@
     mantikora: "#c8641f"
   };
   function mapSvgHtml(board, roster, {
-    schoolById: schoolById6,
+    schoolById: schoolById5,
     highlightFromId,
     showDisclaimer = false,
     popupHtml = null,
@@ -3713,9 +3754,9 @@
       selectedCostId: mp.costId || null
     });
   }
-  function playerTrackerHtml(roster, { schoolById: schoolById6, activeIndex, START_RESOURCES: START_RESOURCES2, players, isSolo: isSolo5 }) {
+  function playerTrackerHtml(roster, { schoolById: schoolById5, activeIndex, START_RESOURCES: START_RESOURCES2, players, isSolo: isSolo5 }) {
     return roster.map((p, i) => {
-      const school = schoolById6(p.schoolId);
+      const school = schoolById5(p.schoolId);
       const iconFn = SCHOOL_ICON[p.schoolId] || ICO.specialty;
       const loc = p.locationId ? locById(p.locationId) : null;
       const fat = fatigueForReputation(Math.min(4, (p.reputation || 0) + 1));
@@ -4211,33 +4252,48 @@
     }
     return { ok: false, reason: "Nieznana akcja." };
   }
+  var FIELD_ROW_ICON = {
+    attr: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
+    school: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
+    elixir: () => ICO.elixir(),
+    gold: () => ICO.gold(),
+    level: () => ICO.trophy()
+  };
   function fieldChangeModalHtml(player, loc) {
     const prompt = fieldChangePrompt(player, loc);
     const a = prompt.attrs;
+    const stat = (ico, val, tip) => `<span class="fm-stat" data-card-hint="${escapeHtmlLite(tip)}">${ico}<b>${val}</b></span>`;
+    const lvl = prompt.actions.find((x) => x.kind === "level");
+    const rows = prompt.actions.filter((x) => x.kind !== "level");
+    const row = (act) => `
+    <label class="fm-row ${act.enabled ? "" : "is-disabled"}" data-card-hint="${escapeHtmlLite(act.detail)}">
+      <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${act.enabled && act.defaultOn ? "checked" : ""} ${act.enabled ? "" : "disabled"} />
+      <span class="fm-ico">${(FIELD_ROW_ICON[act.kind] || (() => ""))(act)}</span>
+      <span class="fm-txt"><strong>${escapeHtmlLite(act.label)}</strong><small>${escapeHtmlLite(act.enabled ? "Dotknij, by zaznaczy\u0107" : act.detail)}</small></span>
+      <span class="fm-tick" aria-hidden="true">\u2713</span>
+    </label>`;
     return `
     <div class="field-modal" id="field-change-modal" role="dialog" aria-modal="true" aria-labelledby="field-modal-title">
-      <div class="field-modal-card">
-        <p class="step-kicker" style="margin:0">Po wej\u015Bciu na pole</p>
-        <h2 id="field-modal-title" style="margin:0.25rem 0 0.4rem">${escapeHtmlLite(loc?.name || "?")}${typeof loc?.number === "number" ? ` (#${loc.number})` : ""}</h2>
-        <p class="lead" style="margin:0">Teraz: poziom <strong>${prompt.level}</strong> \xB7 atak ${a.attack} \xB7 obrona ${a.defense} \xB7 alchemia ${a.alchemy} \xB7 specjalno\u015B\u0107 ${a.specialty} \xB7 z\u0142oto ${prompt.gold} \xB7 eliksiry ${prompt.elixirs}</p>
-        ${prompt.hint ? `<p class="note" style="margin:0.45rem 0 0"><strong>Znak:</strong> ${escapeHtmlLite(prompt.hint)}</p>` : ""}
-        <p class="tip" style="margin:0.65rem 0 0.35rem"><strong>Zaznacz, co zmieniasz na planszetce</strong>, potem Potwierd\u017A.</p>
-        <div class="field-modal-actions">
-          ${prompt.actions.map(
-      (act) => `
-            <label class="field-modal-row ${act.enabled ? "" : "is-disabled"}">
-              <input type="checkbox" data-field-action="${escapeHtmlLite(act.id)}" ${act.enabled && act.defaultOn ? "checked" : ""} ${act.enabled ? "" : "disabled"} />
-              <span>
-                <strong>${escapeHtmlLite(act.label)}</strong>
-                <span class="note" style="display:block;margin:0.15rem 0 0">${escapeHtmlLite(act.detail)}</span>
-              </span>
-            </label>`
-    ).join("")}
-        </div>
-        <p class="note" style="margin:0.65rem 0 0"><strong>Poziom:</strong> awansujesz, gdy <em>wszystkie</em> atrybuty s\u0105 wy\u017Csze ni\u017C aktualny poziom wied\u017Amina (potem +1 poziom).</p>
-        <div class="actions" style="margin-top:0.85rem">
-          <button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierd\u017A i dalej</button>
-        </div>
+      <div class="field-modal-card fm-card">
+        <header class="fm-head">
+          <div><p class="fm-kicker">Po wej\u015Bciu na pole</p>
+          <h2 id="field-modal-title">${escapeHtmlLite(loc?.name || "?")}${typeof loc?.number === "number" ? ` <small>#${loc.number}</small>` : ""}</h2></div>
+          <div class="fm-stats">
+            ${stat(`<i>Poz.</i>`, prompt.level, "Poziom wied\u017Amina")}
+            ${stat(ICO.attrAttackPng(), a.attack, "Atak")}
+            ${stat(ICO.attrDefensePng(), a.defense, "Obrona")}
+            ${stat(ICO.attrAlchemyPng(), a.alchemy, "Alchemia")}
+            ${stat(ICO.attrSpecialtyPng(), a.specialty, "Specjalno\u015B\u0107")}
+            ${stat(ICO.gold(), prompt.gold, "Z\u0142oto")}
+            ${stat(ICO.elixir(), prompt.elixirs, "Eliksiry (max 4)")}
+          </div>
+        </header>
+        ${loc?.actionKey ? `<div class="fm-sign">${actionIconHtml(loc.actionKey)}<span>${escapeHtmlLite(prompt.hint || "Brak znaku \u2014 nic tu nie zmieniasz.")}</span></div>` : ""}
+        <div class="fm-rows">${rows.length ? rows.map(row).join("") : `<p class="fm-empty">Na tym polu nic nie zmieniasz na planszetce.</p>`}</div>
+        ${lvl ? `<div class="fm-level ${lvl.enabled ? "is-ready" : ""}" data-card-hint="Poziom ro\u015Bnie, gdy wszystkie atrybuty s\u0105 wy\u017Csze ni\u017C aktualny poziom wied\u017Amina.">
+          ${row(lvl)}
+        </div>` : ""}
+        <div class="actions"><button type="button" class="btn btn-primary" id="field-modal-confirm">Potwierd\u017A i dalej</button></div>
       </div>
     </div>
   `;
@@ -4276,40 +4332,40 @@
     const summary = continueSummaryParts();
     const scale = loadUiScale();
     appEl.innerHTML = `
-    <div class="splash-screen">
-      <header class="splash-chrome">
-        <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
-          ${[
+    <div class="splash-screen splash-dark">
+      <section class="turn-hud start-hud start-hud--splash" aria-label="Ekran tytu\u0142owy">
+        <div class="th-bar">
+          <div class="th-who"><strong>Pomocnik przy stole</strong></div>
+          <div class="ui-scale" role="group" aria-label="Rozmiar tekstu" style="margin-left:auto">
+            ${[
       ["sm", "A\u2212", "Mniejszy"],
       ["md", "A", "Domy\u015Blny"],
       ["lg", "A+", "Wi\u0119kszy"]
     ].map(
       ([id, label, title]) => `<button type="button" class="btn btn-ghost ${scale === id ? "nav-active" : ""}" data-ui-scale="${id}" title="${title}">${label}</button>`
     ).join("")}
+          </div>
         </div>
-      </header>
-
-      <section class="splash-stage" aria-label="Ekran tytu\u0142owy">
-        <p class="splash-kicker">Pomocnik przy stole</p>
-        <h1 class="splash-brand">Wied\u017Amin<span>Stary \u015Awiat</span></h1>
-        <div class="splash-rule" aria-hidden="true"></div>
-        ${splashSchoolMedallionsHtml()}
-
-        <div class="splash-paths">
-          <button type="button" class="splash-path splash-path-new" id="new-adventure">
-            <span class="splash-path-kicker">Nowa \u015Bcie\u017Cka</span>
-            <strong>Rozpocznij now\u0105 przygod\u0119</strong>
-          </button>
-
-          <button type="button" class="splash-path splash-path-continue" id="continue-adventure" ${canContinue ? "" : "disabled"}>
-            <span class="splash-path-kicker">Zapisana historia</span>
-            <strong>Kontynuuj histori\u0119</strong>
-            ${summary ? `<span class="splash-path-meta"><b>${escapeHtml3(summary.who)}</b>${escapeHtml3(summary.bits)}</span>` : ""}
-          </button>
+        <div class="th-body sh-center">
+          <h1 class="sh-brand">Wied\u017Amin<span>Stary \u015Awiat</span></h1>
+          <ul class="sh-schools">
+            ${[...SCHOOLS, { id: "mantikora", short: "Mantikora" }].map(
+      (sc) => `<li><img src="${schoolArtSrc(sc.id)}" alt="" decoding="async" /><span>${escapeHtml3(sc.short)}</span></li>`
+    ).join("")}
+          </ul>
+          <div class="sh-paths">
+            <button type="button" class="choice tile sh-path" id="new-adventure">
+              <small>Nowa \u015Bcie\u017Cka</small>
+              <strong>Rozpocznij now\u0105 przygod\u0119</strong>
+            </button>
+            <button type="button" class="choice tile sh-path" id="continue-adventure" ${canContinue ? "" : "disabled"}>
+              <small>Zapisana historia</small>
+              <strong>Kontynuuj histori\u0119</strong>
+              ${summary ? `<span class="sh-path-meta"><b>${escapeHtml3(summary.who)}</b> ${escapeHtml3(summary.bits)}</span>` : ""}
+            </button>
+          </div>
         </div>
       </section>
-
-      <p class="footer-note">Fanowski przewodnik</p>
     </div>
   `;
     appEl.querySelectorAll("[data-ui-scale]").forEach((btn) => {
@@ -4330,26 +4386,22 @@
       { n: 5, title: "Pi\u0105tka" }
     ];
     shell(`
-    <section class="panel home-hero">
-      <div class="home-hero-stack">
-        <header class="home-hero-head">
-          <h1>Prowadz\u0119 Ci\u0119 przez gr\u0119</h1>
-        </header>
-        <div class="home-hero-rule" aria-hidden="true"></div>
-        <h3 class="home-section-title" id="player-count-label">Ile os\xF3b gra?</h3>
-        <div class="player-count" role="radiogroup" aria-labelledby="player-count-label">
+    <section class="turn-hud start-hud">
+      <div class="th-bar"><div class="th-who"><strong>Prowadz\u0119 Ci\u0119 przez przygotowanie i tur\u0119</strong></div></div>
+      <h1 class="th-title" id="player-count-label">Ile os\xF3b gra?</h1>
+      <div class="th-body sh-center">
+        <div class="sh-count" role="radiogroup" aria-labelledby="player-count-label">
           ${options.map(
       (o) => `
-            <button type="button" role="radio" class="player-count-opt ${state.players === o.n ? "is-selected" : ""}" data-players="${o.n}" aria-checked="${state.players === o.n ? "true" : "false"}">
-              <span class="player-count-num">${o.n}</span>
-              <span class="player-count-title">${o.title}</span>
+            <button type="button" role="radio" class="choice tile sh-count-opt ${state.players === o.n ? "is-selected active" : ""}" data-players="${o.n}" aria-checked="${state.players === o.n ? "true" : "false"}">
+              <span class="sh-count-num">${o.n}</span>
+              <span class="sh-count-pawns">${SCHOOLS.slice(0, o.n).map((sc) => `<img src="${schoolArtSrc(sc.id)}" alt="" decoding="async" />`).join("")}</span>
+              <strong class="tile-title">${o.title}</strong>
             </button>`
     ).join("")}
         </div>
-        <div class="actions flow-actions home-hero-actions">
-          <button type="button" class="btn btn-primary" id="to-roster">Dalej</button>
-        </div>
       </div>
+      <div class="th-actions"><button type="button" class="btn btn-primary th-go" id="to-roster">Dalej</button></div>
     </section>
   `);
     const opts = [...appEl.querySelectorAll("[data-players]")];
@@ -4358,6 +4410,7 @@
       opts.forEach((el) => {
         const on = Number(el.dataset.players) === n;
         el.classList.toggle("is-selected", on);
+        el.classList.toggle("active", on);
         el.setAttribute("aria-checked", on ? "true" : "false");
       });
     };
@@ -4371,50 +4424,41 @@
   function renderRoster() {
     ensureRoster();
     shell(`
-    <section class="panel roster-screen">
-      <div class="roster-stack">
-        <header class="roster-head">
-          <div class="roster-title-row">
-            <h1>Imiona i szko\u0142y</h1>
-            <button type="button" class="btn btn-ghost btn-roster-dice" id="roll-schools" title="Wylosuj szko\u0142y dla wszystkich" aria-label="Wylosuj szko\u0142y">
-              ${ICO.dice()}
-            </button>
-          </div>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-        <div class="roster-grid" id="roster-forms" data-count="${state.players}" style="--roster-cols:${state.players}">
+    <section class="turn-hud start-hud roster-screen">
+      <div class="th-bar">
+        <div class="th-who"><strong>Imiona i szko\u0142y</strong></div>
+        <button type="button" class="btn btn-secondary btn-roster-dice" id="roll-schools" style="margin-left:auto" title="Wylosuj szko\u0142y dla wszystkich" aria-label="Wylosuj szko\u0142y">${ICO.dice()} Losuj szko\u0142y</button>
+      </div>
+      <div class="th-body">
+        <div class="roster-grid sh-roster" id="roster-forms" data-count="${state.players}" style="--roster-cols:${state.players}">
           ${state.roster.map((p, i) => {
       const fallback = state.players === 1 ? "Ty" : `Gracz ${i + 1}`;
-      const label = (p.name || "").trim() || fallback;
       const sid = p.schoolId || SCHOOLS[0].id;
       return `
-              <div class="roster-card" data-idx="${i}">
-                <div class="roster-card-top">
-                  <span class="splash-medal-disc splash-medal-disc--${sid} roster-medal" data-medal>
-                    <img class="school-art school-art--${sid}" src="${schoolArtSrc(sid)}" alt="" width="64" height="64" decoding="async" />
-                  </span>
-                  <strong class="roster-card-label">${escapeHtml3(label)}</strong>
+              <div class="roster-card sh-card" data-idx="${i}">
+                <div class="sh-card-top">
+                  <span class="sh-big-medal" data-medal><img src="${schoolArtSrc(sid)}" alt="" decoding="async" /></span>
+                  <div class="sh-card-id">
+                    <span class="sh-card-num">Gracz ${i + 1}</span>
+                    <input type="text" data-field="name" value="${escapeAttr(p.name)}" maxlength="24" placeholder="${fallback}" aria-label="Imi\u0119 gracza ${i + 1}" />
+                    <strong class="roster-card-label" hidden>${escapeHtml3((p.name || "").trim() || fallback)}</strong>
+                  </div>
                 </div>
-                <label>Imi\u0119
-                  <input type="text" data-field="name" value="${escapeAttr(p.name)}" maxlength="24" />
-                </label>
-                <label>Szko\u0142a
-                  <select data-field="schoolId">
-                    ${SCHOOLS.map(
-        (s) => `<option value="${s.id}" ${sid === s.id ? "selected" : ""}>${s.name}</option>`
+                <div class="sh-pick" role="radiogroup" aria-label="Szko\u0142a gracza ${i + 1}">
+                  ${SCHOOLS.map(
+        (sc) => `<button type="button" class="sh-pick-btn ${sid === sc.id ? "is-on" : ""}" data-pick-school="${sc.id}" role="radio" aria-checked="${sid === sc.id}" title="${escapeAttr(sc.name)}"><img src="${schoolArtSrc(sc.id)}" alt="" decoding="async" /><span>${escapeHtml3(sc.short)}</span></button>`
       ).join("")}
-                  </select>
-                </label>
-                <p class="roster-start school-start-hint">Start: <strong>${escapeHtml3(
+                </div>
+                <p class="roster-start school-start-hint sh-start">Start: <strong>${escapeHtml3(
         locById(schoolStartId(sid))?.name || "\u2014"
       )}</strong></p>
               </div>`;
     }).join("")}
         </div>
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="back-home">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="to-order">Dalej</button>
-        </div>
+      </div>
+      <div class="th-actions">
+        <button type="button" class="btn btn-secondary" id="back-home">Wstecz</button>
+        <button type="button" class="btn btn-primary" id="to-order">Dalej</button>
       </div>
     </section>
   `);
@@ -4426,20 +4470,15 @@
       if (label) label.textContent = name;
       const nameInput = card.querySelector('[data-field="name"]');
       if (nameInput && document.activeElement !== nameInput) nameInput.value = p.name || "";
-      const select = card.querySelector('[data-field="schoolId"]');
-      if (select) select.value = schoolId;
+      card.querySelectorAll("[data-pick-school]").forEach((btn) => {
+        const on = btn.dataset.pickSchool === schoolId;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-checked", String(on));
+      });
       const hintStrong = card.querySelector(".school-start-hint strong");
       if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "\u2014";
-      const medal3 = card.querySelector("[data-medal]");
-      const img = medal3?.querySelector("img");
-      if (medal3) {
-        medal3.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
-        medal3.setAttribute("data-medal", "");
-      }
-      if (img) {
-        img.className = `school-art school-art--${schoolId}`;
-        img.src = schoolArtSrc(schoolId);
-      }
+      const img = card.querySelector("[data-medal] img");
+      if (img) img.src = schoolArtSrc(schoolId);
     }
     function assignSchool(player, schoolId) {
       const prevId = player.schoolId;
@@ -4516,10 +4555,10 @@
       el.addEventListener("input", syncNamesFromDom);
       el.addEventListener("change", syncNamesFromDom);
     });
-    appEl.querySelectorAll('.roster-card [data-field="schoolId"]').forEach((el) => {
-      el.addEventListener("change", () => {
+    appEl.querySelectorAll(".roster-card [data-pick-school]").forEach((el) => {
+      el.addEventListener("click", () => {
         const card = el.closest(".roster-card");
-        onSchoolPick(Number(card.dataset.idx), el.value);
+        onSchoolPick(Number(card.dataset.idx), el.dataset.pickSchool);
       });
     });
     appEl.querySelector("#roll-schools")?.addEventListener("click", () => rollSchoolsForAll());
@@ -5531,7 +5570,7 @@
     return `<li class="p3s-tile"><span class="p3s-ico">${icon}</span><span class="p3s-lab">${label}</span><span class="p3s-ch"><i>${a}</i><em>\u2192</em><b>${b}</b></span></li>`;
   }
   function renderTurnSummary(ctx2) {
-    const { p, solo, state: state5, schoolById: schoolById6, escapeHtml: escapeHtml7, turnShell: turnShell3, addTurnButtons: addTurnButtons3, setTurn: setTurn3, nextPlayer: nextPlayer3, ICO: ICO2 } = ctx2;
+    const { p, solo, state: state5, schoolById: schoolById5, escapeHtml: escapeHtml7, turnShell: turnShell3, addTurnButtons: addTurnButtons3, setTurn: setTurn3, nextPlayer: nextPlayer3, ICO: ICO2 } = ctx2;
     const start = p.turnStart || snapshotPlayer(p);
     const now = snapshotPlayer(p);
     const tiles = [];
@@ -5550,7 +5589,7 @@
     const from = start.locationId ? locById(start.locationId) : null;
     const to = now.locationId ? locById(now.locationId) : null;
     const route = to && from && from.id === to.id ? `<div class="p3s-route"><span class="is-end">Zosta\u0142e\u015B: ${escapeHtml7(to.name)}</span></div>` : to ? `<div class="p3s-route"><span>${from ? escapeHtml7(from.name) : "\u2014"}</span><i></i><span class="is-end">${escapeHtml7(to.name)}</span></div>` : "";
-    const school = schoolById6(p.schoolId);
+    const school = schoolById5(p.schoolId);
     const nextIdx = (state5.activeIndex + 1) % state5.players;
     const nxt = state5.roster[nextIdx];
     const turnNo = state5.turnNumber || 1;
@@ -6333,10 +6372,9 @@
         ${picker}
         <ol class="p3-steps p3-steps--phases">
           <li class="p3-step"><span class="tile-num">I</span><span class="tile-art tile-art--icon">${ICO.move()}</span><strong>Ruch i akcje</strong></li>
-          <li class="p3-step"><span class="tile-num">II</span><span class="tile-art"><img src="./img/cards/monster-back.webp" alt="" /></span><strong>Walka, medytacja albo eksploracja</strong></li>
+          <li class="p3-step"><span class="tile-num">II</span><span class="tile-art p2-fan"><img class="p2-fan__c p2-fan__c--l" src="./img/cards/monster-back.webp" alt="" data-card-hint="Walka: karta potwora \u2014 walczysz z potworem na swoim polu albo z innym wied\u017Aminem." /><img class="p2-fan__c p2-fan__c--m" src="./img/explore/wilds.webp" alt="" data-card-hint="Eksploracja: dobierasz kart\u0119 z talii miasta lub dziczy." /><img class="p2-fan__c p2-fan__c--r" src="./img/cards/trophy-back.webp" alt="" data-card-hint="Medytacja: gdy atrybut dojdzie do V, bierzesz trofeum." /></span><strong>Walka, eksploracja <em>albo</em> medytacja</strong><span class="tile-cap">Wybierasz jedno</span></li>
           <li class="p3-step"><span class="tile-num">III</span><span class="tile-art p3-scene">${fanHtml(handFaces(p.schoolId, 3))}</span><strong>Dobierz i kup kart\u0119</strong></li>
         </ol>
-        ${solo || (state3.turnNumber || 1) > 1 ? "" : `<h3>Startowe zasoby (przypomnienie)</h3>${resourcesTable(state3.players)}`}
       `
       );
       if (!solo) {
@@ -7242,9 +7280,10 @@
   function renderIcons(c) {
     const { shell: shell4, go: go5, appEl: appEl5 } = c;
     shell4(`
-    <section class="panel">
+    <section class="panel sym-sheet">
       <p class="step-kicker">\u015Aci\u0105ga symboli</p>
       <h1>Ikony</h1>
+      <p class="sym-lead">Dotknij symbolu, by zobaczy\u0107, co znaczy.</p>
       ${iconsLegendHtml()}
       <div class="actions">
         <button class="btn btn-primary" id="to-turn">Do tury</button>
@@ -7747,49 +7786,6 @@
     });
   }
 
-  // js/start-resources-screen.js
-  var RES_OPTS = { cardHeight: 140, coinSize: 56 };
-  function schoolById3(id) {
-    return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
-  }
-  function schoolArtSrc2(id) {
-    return `./img/schools/${id}.webp?v=11`;
-  }
-  function dealItemHtml(player, index, playerCount) {
-    const res = startResourcesFor(playerCount, index);
-    const sid = player.schoolId || SCHOOLS[0].id;
-    const school = schoolById3(sid);
-    return `
-    <li class="deal-item order-item" data-idx="${index}">
-      <span class="order-pos">${index + 1}</span>
-      <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" aria-hidden="true">
-        <img class="school-art school-art--${sid}" src="${schoolArtSrc2(sid)}" alt="" width="72" height="72" decoding="async" />
-      </span>
-      <strong class="order-name">${escapeHtmlLite(player.name)}</strong>
-      <span class="order-school">${escapeHtmlLite(school.short)}</span>
-      ${orderStartResourcesHtml(res.cards, res.gold, RES_OPTS)}
-    </li>`;
-  }
-  function startResourcesDealIntro(solo) {
-    if (solo) {
-      return {
-        title: "Dobierz karty i z\u0142oto",
-        lead: "We\u017A podane poni\u017Cej karty z talii akcji oraz z\u0142oto z banku i u\u0142\xF3\u017C je na planszecie."
-      };
-    }
-    return {
-      title: "Dobierz karty i z\u0142oto",
-      lead: ""
-    };
-  }
-  function startResourcesDealListHtml({ roster, playerCount }) {
-    const list = roster || [];
-    return `
-    <ul class="deal-list order-list" data-count="${list.length}" style="--order-cols:${list.length}">
-      ${list.map((p, i) => dealItemHtml(p, i, playerCount)).join("")}
-    </ul>`;
-  }
-
   // js/screen-transition.js
   var FLOW_DURATION_MS = 380;
   function motionEnabled() {
@@ -7875,7 +7871,7 @@
   }
 
   // js/map-setup-pawns.js
-  function schoolById4(id) {
+  function schoolById3(id) {
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
   function medalSrc(id) {
@@ -7884,15 +7880,15 @@
   function mapPawnsPrepPanelHtml({ roster }) {
     const chips = (roster || []).map((p, i) => {
       const sid = p.schoolId || SCHOOLS[0].id;
-      const school = schoolById4(sid);
+      const school = schoolById3(sid);
       const start = locById(schoolStartId(sid));
+      const col = SCHOOL_COLOR[sid] || "#b8923e";
       return `
-        <li class="pawn-chip">
-          <img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
-          <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span>
-          <span class="pawn-chip__arrow" aria-hidden="true">\u2192</span>
-          <img class="pawn-chip__figure" src="./img/pawns/witcher-figure.png" alt="" width="26" height="38" decoding="async" />
-          <span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span>
+        <li class="pawn-chip" style="--c:${col}">
+          <span class="pawn-chip__head"><img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
+          <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span></span>
+          <span class="pawn-chip__row"><img class="pawn-chip__rep" src="${schoolRepTokenSrc(sid)}" alt="" decoding="async" /><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">tor reputacji, pole <b>0</b></span></span>
+          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${WITCHER_FIGURE_SRC}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">\u2192</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "\u2014")}</span></span>
         </li>`;
     }).join("");
     return `
@@ -8328,13 +8324,33 @@
       true
     );
   }
-  var CARD_HINT_SEL = "[data-card-hint], .action-card-img, .action-cards";
+  var AUTO_HINTS = [
+    [".th-res__i:has(img[src*='common-back'])", "Karty na r\u0119ce. W fazie III dobierasz do 3 kart (po przegranej walce w tej turze \u2014 do 2)."],
+    [".th-res__i:has(img[src*='coin-gold'])", "Twoje z\u0142oto. Wydajesz je w fazie III na kart\u0119 z puli oraz na koszty z kart."],
+    [".th-phase[data-phase='hub']", "Start tury: przegl\u0105d trzech faz i wyb\xF3r aktywnego gracza."],
+    [".th-phase[data-phase='I']", "Faza I \u2014 ruch: p\u0142acisz kartami, idziesz na s\u0105siednie pole, potem opcjonalnie tropienie."],
+    [".th-phase[data-phase='II']", "Faza II \u2014 akcja: dok\u0142adnie jedna z trzech: walka, medytacja albo eksploracja."],
+    [".th-phase[data-phase='III']", "Faza III \u2014 karty: odrzu\u0107, dobierz do 3 i kup 1 kart\u0119 z puli."],
+    [".map-rep-track", "Tor reputacji 0\u20134. Ka\u017Cda szko\u0142a ma tu sw\xF3j \u017Ceton; zaczynacie na polu 0."],
+    [".pb-up:not(.pb-up--lvl)", "Dotknij, by przesun\u0105\u0107 klocek atrybutu o 1 w g\xF3r\u0119 na Twojej planszetce."],
+    [".pb-up--lvl", "Dotknij, by awansowa\u0107 poziom wied\u017Amina (klocek poziomu o 1 w g\xF3r\u0119)."],
+    [".p3-step .tile-num", "Numer fazy tury."],
+    [".th-chip--to", "Pole docelowe ruchu i jego teren \u2014 od niego zale\u017Cy, jakich kart u\u017Cyjesz do zap\u0142aty."]
+  ];
+  var AUTO_SEL = AUTO_HINTS.map((h) => h[0]).join(", ");
+  var CARD_HINT_SEL = `[data-card-hint], .action-card-img, .action-cards, ${AUTO_SEL}`;
   var ACTION_HINT = "Karta akcji \u2014 z nich sk\u0142ada si\u0119 talia Twojej szko\u0142y. Co robi konkretna karta, sprawd\u017A na jej skanie (dotknij, by powi\u0119kszy\u0107).";
   function initCardHints() {
     let tip = null;
     let timer2 = 0;
     let watch = 0;
-    const textFor = (el) => el.getAttribute("data-card-hint") || (el.matches(".action-card-img, .action-cards") ? ACTION_HINT : "");
+    const textFor = (el) => {
+      const own = el.getAttribute("data-card-hint");
+      if (own) return own;
+      if (el.matches(".action-card-img, .action-cards")) return ACTION_HINT;
+      const hit = AUTO_HINTS.find(([sel]) => el.matches(sel));
+      return hit ? hit[1] : "";
+    };
     const hide = () => {
       clearTimeout(timer2);
       clearInterval(watch);
@@ -8747,7 +8763,7 @@
       p._prevSchoolId = p.schoolId;
     });
   }
-  function schoolById5(id) {
+  function schoolById4(id) {
     return SCHOOLS.find((s) => s.id === id) || SCHOOLS[0];
   }
   function activePlayer3() {
@@ -8763,8 +8779,11 @@
     saveState4();
     if (rerender) render4();
   }
+  var cameFromTurn = false;
   function go4(view, extras = {}, { direction = "forward", animate = true } = {}) {
     const apply = () => {
+      if (view === "turn") cameFromTurn = true;
+      else if (["home", "roster", "order", "deal", "setup", "playerboard"].includes(view)) cameFromTurn = false;
       state4.view = view;
       Object.assign(state4, extras);
       if (view !== "splash") state4.adventureStarted = true;
@@ -8820,9 +8839,9 @@
     ensureRoster2();
     if (state4.view === "home") renderHome();
     else if (state4.view === "roster") renderRoster();
-    else if (state4.view === "playerboard") SKIP_PLAYER_BOARD_PREP ? renderDeal() : renderPlayerBoard();
+    else if (state4.view === "playerboard") SKIP_PLAYER_BOARD_PREP ? finishPlayerBoardPrep() : renderPlayerBoard();
     else if (state4.view === "order") renderOrder();
-    else if (state4.view === "deal") renderDeal();
+    else if (state4.view === "deal") finishPlayerBoardPrep();
     else if (state4.view === "setup") renderSetup();
     else if (state4.view === "board") renderBoard();
     else if (state4.view === "turn") renderTurn();
@@ -8889,7 +8908,7 @@
       </div>
       <div class="top-actions">
         ${[
-      ["roster", "Gracze"],
+      ...state4.view !== "turn" && (cameFromTurn || state4.turnNumber > 1) && ["board", "ref", "icons", "lexicon", "sources"].includes(state4.view) ? [["turn", "Wr\xF3\u0107 do tury"]] : [],
       ["board", "St\xF3\u0142"]
     ].map(
       ([id, label]) => `<button class="btn btn-ghost ${state4.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
@@ -8928,7 +8947,7 @@
       });
     });
   }
-  function schoolArtSrc3(id) {
+  function schoolArtSrc2(id) {
     return `./img/schools/${id}.webp?v=11`;
   }
   function playerBoardStepIndex(steps, stepId) {
@@ -8964,7 +8983,7 @@
     const figureStep = Boolean(step.figurePrep);
     const active = activePlayer3();
     const schoolId = canonicalSchoolId(active?.schoolId);
-    const school = schoolById5(schoolId);
+    const school = schoolById4(schoolId);
     const trophySc = trophyStep ? schoolTrophyPrepScenario(state4.players) : null;
     shell3(`
     <section class="panel player-board-screen" data-pb-focus="${escapeAttr2(step.focus)}" data-pb-step="${escapeAttr2(step.id || "")}">
@@ -9105,14 +9124,14 @@
         img.draggable = false;
         if (img.dataset.schoolId !== sid) {
           img.dataset.schoolId = sid;
-          img.src = schoolArtSrc3(sid);
+          img.src = schoolArtSrc2(sid);
         }
       }
     }
     const nameEl = el.querySelector(".order-name");
     if (nameEl) nameEl.textContent = player.name || "";
     const schoolEl = el.querySelector(".order-school");
-    if (schoolEl) schoolEl.textContent = schoolById5(sid).short;
+    if (schoolEl) schoolEl.textContent = schoolById4(sid).short;
   }
   function applyOrderRoster(list, nextRoster) {
     const items = [...list.querySelectorAll(".order-item")];
@@ -9188,43 +9207,37 @@
   function renderOrder() {
     ensureRoster2();
     if (isSolo4()) {
-      go4(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
+      go4("playerboard");
       return;
     }
     shell3(`
-    <section class="panel order-screen">
-      <div class="order-stack">
-        <header class="order-head">
-          <div class="order-title-row">
-            <h1>Kto pierwszy?</h1>
-            <button type="button" class="btn btn-ghost btn-roster-dice" id="order-dice" title="Wylosuj kolejno\u015B\u0107" aria-label="Wylosuj kolejno\u015B\u0107">
-              ${ICO.dice()}
-            </button>
-          </div>
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-
-        <ul class="order-list" id="order-list" data-count="${state4.roster.length}" style="--order-cols:${state4.roster.length}">
+    <section class="turn-hud start-hud order-screen">
+      <div class="th-bar">
+        <div class="th-who"><strong>Kto pierwszy?</strong></div>
+        <button type="button" class="btn btn-secondary btn-roster-dice" id="order-dice" style="margin-left:auto" title="Wylosuj kolejno\u015B\u0107" aria-label="Wylosuj kolejno\u015B\u0107">${ICO.dice()} Losuj kolejno\u015B\u0107</button>
+      </div>
+      <p class="th-hint">Przeci\u0105gnij tarcz\u0119 szko\u0142y albo losuj. Pierwszy gracz wybiera teren drugiego potwora i przygotowuje si\u0119 ostatni.</p>
+      <div class="th-body sh-center">
+        <ul class="order-list sh-order" id="order-list" data-count="${state4.roster.length}" style="--order-cols:${state4.roster.length}">
           ${state4.roster.map((p, i) => {
       const res = startResourcesFor(state4.players, i);
       const sid = p.schoolId || SCHOOLS[0].id;
       return `
-              <li class="order-item" data-idx="${i}">
-                <span class="order-pos">${i + 1}</span>
-                <span class="splash-medal-disc splash-medal-disc--${sid} order-medal" data-school-id="${sid}" draggable="true" title="Przeci\u0105gnij, by zmieni\u0107 kolejno\u015B\u0107">
-                  <img class="school-art school-art--${sid}" data-school-id="${sid}" src="${schoolArtSrc3(sid)}" alt="" width="96" height="96" decoding="async" draggable="false" />
+              <li class="order-item sh-order-item" data-idx="${i}">
+                <span class="sh-order-pos">${i === 0 ? "Pierwszy" : i + 1}</span>
+                <span class="order-medal sh-big-medal" data-school-id="${sid}" draggable="true" title="Przeci\u0105gnij, by zmieni\u0107 kolejno\u015B\u0107">
+                  <img data-school-id="${sid}" src="${schoolArtSrc2(sid)}" alt="" decoding="async" draggable="false" />
                 </span>
                 <strong class="order-name">${escapeHtml6(p.name)}</strong>
-                <span class="order-school">${escapeHtml6(schoolById5(sid).short)}</span>
-                ${orderStartResourcesHtml(res.cards, res.gold)}
+                <span class="order-school">${escapeHtml6(schoolById4(sid).short)}</span>
+                ${orderStartResourcesHtml(res.cards, res.gold, { cardHeight: 90, coinSize: 44 })}
               </li>`;
     }).join("")}
         </ul>
-
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="back-roster">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="confirm-order">Dalej</button>
-        </div>
+      </div>
+      <div class="th-actions">
+        <button type="button" class="btn btn-secondary" id="back-roster">Wstecz</button>
+        <button type="button" class="btn btn-primary" id="confirm-order">Dalej</button>
       </div>
     </section>
   `);
@@ -9296,47 +9309,6 @@
       state4.activeIndex = 0;
       state4.playerBoardIndex = 0;
       state4.orderDice = [];
-      saveState4();
-      go4(SKIP_PLAYER_BOARD_PREP ? "deal" : "playerboard");
-    });
-  }
-  function renderDeal() {
-    ensureRoster2();
-    const intro = startResourcesDealIntro(isSolo4());
-    const steps = buildPlayerBoardSteps({ playerCount: state4.players, solo: isSolo4() });
-    const deckPbIndex = playerBoardStepIndex(steps, "deck");
-    const figurePbIndex = playerBoardStepIndex(steps, "figure-ring");
-    shell3(`
-    <section class="panel deal-screen order-screen">
-      <div class="order-stack deal-stack">
-        <header class="order-head">
-          <h1>${escapeHtml6(intro.title)}</h1>
-          ${intro.lead ? `<p class="deal-lead">${escapeHtml6(intro.lead)}</p>` : ""}
-          <div class="home-hero-rule" aria-hidden="true"></div>
-        </header>
-        ${startResourcesDealListHtml({ roster: state4.roster, playerCount: state4.players })}
-        <div class="actions flow-actions">
-          <button type="button" class="btn btn-secondary" id="deal-back">Wstecz</button>
-          <button type="button" class="btn btn-primary" id="deal-next">Dalej</button>
-        </div>
-      </div>
-    </section>
-  `);
-    appEl4.querySelector("#deal-back")?.addEventListener("click", () => {
-      if (SKIP_PLAYER_BOARD_PREP) {
-        goBack2(isSolo4() ? "roster" : "order");
-        return;
-      }
-      state4.playerBoardIndex = deckPbIndex;
-      saveState4();
-      goBack2("playerboard");
-    });
-    appEl4.querySelector("#deal-next")?.addEventListener("click", () => {
-      if (SKIP_PLAYER_BOARD_PREP) {
-        finishPlayerBoardPrep();
-        return;
-      }
-      state4.playerBoardIndex = figurePbIndex;
       saveState4();
       go4("playerboard");
     });
@@ -10231,7 +10203,7 @@
         <div class="setup-map-embed setup-map-embed--pawns">
           <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
             ${mapSvgHtml(state4.board || defaultBoard(), state4.roster, {
-      schoolById: schoolById5,
+      schoolById: schoolById4,
       setupPreview: true,
       setupMapPawns: true,
       setupCoachPhase: 9
@@ -10266,7 +10238,7 @@
     const boardPreview = showBoardMap || monstersStep ? `
       <div class="setup-board-preview${coachLike ? " setup-board-preview--coach" : ""}${dealActive ? " setup-board-preview--deal" : ""}${exploreActive ? " setup-board-preview--explore" : ""}${notchActive ? " setup-board-preview--elixir" : ""}${topActive ? " setup-board-preview--monsters" : ""}${monsterSpawnActive ? " setup-board-preview--spawn" : ""}${monstersStep ? " table-static" : ""}" ${coachLike ? "" : 'aria-hidden="true"'}>
         ${mapSvgHtml(state4.board || defaultBoard(), state4.roster, {
-      schoolById: schoolById5,
+      schoolById: schoolById4,
       setupCoachPhase: coachLike ? coachPhase : null,
       setupPreview: showBoardMap || monstersStep
     })}
@@ -10377,7 +10349,7 @@
     if (prev) {
       prev.addEventListener("click", () => {
         if (index === 0 && SKIP_PLAYER_BOARD_PREP) {
-          goBack2("deal");
+          goBack2(isSolo4() ? "roster" : "order");
           return;
         }
         if (index === 0) {
@@ -11660,7 +11632,7 @@
     ];
     const active = state4.turn.phase;
     const p = activePlayer3();
-    const school = schoolById5(p.schoolId);
+    const school = schoolById4(p.schoolId);
     shell3(`
     <section class="panel turn-hud">
       <header class="th-bar">
@@ -11671,8 +11643,8 @@
     ).join("")}
         </nav>
         <span class="th-res" aria-label="Zasoby">
-          <span class="th-res__i" title="Karty na r\u0119ce"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
-          <span class="th-res__i" title="Z\u0142oto"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
           ${isSolo4() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state4.turnNumber || 1}</b></span>` : ""}
         </span>
       </header>
@@ -11792,7 +11764,7 @@
     const stage = embed.querySelector(".map-stage");
     if (stage) {
       const doc = new DOMParser().parseFromString(
-        mapSvgHtml(state4.board, state4.roster, { schoolById: schoolById5, setupPreview: true, setupCoachPhase: 9 }),
+        mapSvgHtml(state4.board, state4.roster, { schoolById: schoolById4, setupPreview: true, setupCoachPhase: 9 }),
         "text/html"
       );
       [".map-nodes", ".map-num-badges"].forEach((sel) => {
@@ -12106,7 +12078,7 @@
   }
   function resourcesTable2(n) {
     const rows = START_RESOURCES[n].map((r, i) => {
-      const who = state4.roster[i] ? `${escapeHtml6(state4.roster[i].name)} (${schoolById5(state4.roster[i].schoolId).short})` : n === 1 ? "Ty (solo)" : PLAYER_LABELS[i];
+      const who = state4.roster[i] ? `${escapeHtml6(state4.roster[i].name)} (${schoolById4(state4.roster[i].schoolId).short})` : n === 1 ? "Ty (solo)" : PLAYER_LABELS[i];
       return `<tr><th>${who}</th><td>${r.cards} kart(y)</td><td>${r.gold} z\u0142ota</td></tr>`;
     }).join("");
     return `<table class="table"><thead><tr><th>Gracz</th><th>Karty</th><th>Z\u0142oto</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -12132,9 +12104,9 @@
       window.setTimeout(() => appEl4.querySelectorAll(".is-coach-target").forEach((e) => e.classList.remove("is-coach-target")), 600);
     });
   }
-  registerViewContext2({ tableOverlayHtml: tableOverlayHtml2, bindTableOverlay: bindTableOverlay2, activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById5, shell: shell3, state: state4 });
-  registerViewContext3({ activePlayer: activePlayer3, addTurnButtons: addTurnButtons2, appEl: appEl4, bindAttrAdjust: bindAttrAdjust2, bindChoices: bindChoices2, bindFieldChangeModal: bindFieldChangeModal2, bindMoveCostTurn: bindMoveCostTurn2, bindQuestForms: bindQuestForms2, bindResourceAdjust: bindResourceAdjust2, bindTrailForms: bindTrailForms2, escapeHtml: escapeHtml6, fightOptionsFor: fightOptionsFor2, go: go4, isSolo: isSolo4, nextPlayer: nextPlayer2, render: render4, resourcesTable: resourcesTable2, saveState: saveState4, schoolById: schoolById5, setTurn: setTurn2, state: state4, turnShell: turnShell2 });
-  registerViewContext({ appEl: appEl4, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml6, go: go4, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo4, loadUiScale: loadUiScale2, render: render4, saveState: saveState4, schoolArtSrc: schoolArtSrc3, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state4 });
+  registerViewContext2({ tableOverlayHtml: tableOverlayHtml2, bindTableOverlay: bindTableOverlay2, activePlayer: activePlayer3, appEl: appEl4, bindMonsterPanelControls: bindMonsterPanelControls2, finishMoveTo: finishMoveTo2, go: go4, isSolo: isSolo4, render: render4, saveState: saveState4, schoolById: schoolById4, shell: shell3, state: state4 });
+  registerViewContext3({ activePlayer: activePlayer3, addTurnButtons: addTurnButtons2, appEl: appEl4, bindAttrAdjust: bindAttrAdjust2, bindChoices: bindChoices2, bindFieldChangeModal: bindFieldChangeModal2, bindMoveCostTurn: bindMoveCostTurn2, bindQuestForms: bindQuestForms2, bindResourceAdjust: bindResourceAdjust2, bindTrailForms: bindTrailForms2, escapeHtml: escapeHtml6, fightOptionsFor: fightOptionsFor2, go: go4, isSolo: isSolo4, nextPlayer: nextPlayer2, render: render4, resourcesTable: resourcesTable2, saveState: saveState4, schoolById: schoolById4, setTurn: setTurn2, state: state4, turnShell: turnShell2 });
+  registerViewContext({ appEl: appEl4, applySchoolStarts: applySchoolStarts2, applyUiScale: applyUiScale2, continueAdventure: continueAdventure2, continueSummaryParts: continueSummaryParts2, ensureRoster: ensureRoster2, escapeAttr: escapeAttr2, escapeHtml: escapeHtml6, go: go4, goBack: goBack2, hasContinueSave: hasContinueSave2, isSolo: isSolo4, loadUiScale: loadUiScale2, render: render4, saveState: saveState4, schoolArtSrc: schoolArtSrc2, setPlayers: setPlayers2, shell: shell3, splashSchoolMedallionsHtml: splashSchoolMedallionsHtml2, startNewAdventure: startNewAdventure2, state: state4 });
   initScanZoom();
   initCardArtFallback();
   initCardHints();

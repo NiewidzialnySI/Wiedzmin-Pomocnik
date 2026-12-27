@@ -1,6 +1,8 @@
 /** Ekran „Układa: Gracz N” — stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33):
  *  planszetka poziomo, 5 znaczników, tarcza na „1”, trofea szkoły pod górną krawędzią,
- *  talia po lewej, ręka wachlarzem po prawej, złoto nad prawym górnym rogiem, karty pomocy za ręką.
+ *  talia po lewej, ręka wachlarzem po prawej, złoto nad prawym górnym rogiem.
+ *  Następny krok pokazuje animowany „duszek” (element zlatuje na swoje miejsce), a trofea po „Położone”
+ *  najpierw pojawiają się duże na środku i dopiero lecą pod planszetkę.
  *  Pozycje pól zmierzone na skanie każdej szkoły (1800 px szerokości). */
 import { LOCATIONS } from "./map-data.js";
 import { BOARD } from "./board-geometry.js";
@@ -76,7 +78,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
   const deckN = 10 - cards;
   const back = SCHOOL_BACKS[sid] || COMMON_BACK;
   const faces = SCHOOL_FACES[sid] || FALLBACK_FACES;
-  const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)}"></i>`;
+  const cubeAt = (p, i, lvl) => `<i class="pc-cube${lvl ? " pc-cube--lvl" : ""}" title="${lvl ? "poziom" : ATTR[i]} I" style="${at(p)};--k:${i}"></i>`;
   const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
   const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/trophy-cards/back-${sid}.webp" alt="" /></span>`).join("");
   const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
@@ -161,6 +163,7 @@ export function bindPlayerConsole(root) {
       const n = next();
       if (n) done.add(n);
       paint();
+      if (n === "trophies") flyTrophies(pc);
       return;
     }
     const el = e.target.closest("[data-pc-step]");
@@ -169,7 +172,57 @@ export function bindPlayerConsole(root) {
       if (done.has(id)) done.delete(id);
       else done.add(id);
       paint();
+      if (id === "trophies" && done.has(id)) flyTrophies(pc);
     }
   });
   paint();
+}
+
+/** Trofea szkoły: najpierw wszystkie, duże, na środku ekranu (zakryte — widać tył karty), potem lecą na swoje miejsce pod planszetką. */
+function flyTrophies(pc) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cards = [...pc.querySelectorAll(".pc-trophy")];
+  const stage = pc.querySelector(".pc-stage");
+  if (!cards.length || !stage || pc.dataset.view === "map") return;
+  pc.querySelector(".pc-showcase")?.remove();
+  const sr = stage.getBoundingClientRect();
+  const targets = cards.map((c) => c.getBoundingClientRect());
+  const h = Math.min(sr.height * 0.62, 420);
+  const w = h * (400 / 565);
+  const gap = w * 0.12;
+  const total = cards.length * w + (cards.length - 1) * gap;
+  const layer = document.createElement("div");
+  layer.className = "pc-showcase";
+  layer.innerHTML = `<p class="pc-showcase__cap">Trofea szkoły: ${cards.length} (zakryte)</p>`;
+  cards.forEach((c) => c.style.setProperty("visibility", "hidden"));
+  const clones = cards.map((c, i) => {
+    const el = c.cloneNode(true);
+    el.removeAttribute("style");
+    Object.assign(el.style, { position: "absolute", width: `${w}px`, left: `${(sr.width - total) / 2 + i * (w + gap)}px`, top: `${(sr.height - h) / 2}px`, opacity: 1, transform: "none", visibility: "visible", transition: "none" });
+    layer.appendChild(el);
+    return el;
+  });
+  stage.appendChild(layer);
+  const HOLD = 1300;
+  clones.forEach((el, i) => {
+    const t = targets[i];
+    const L = parseFloat(el.style.left), T = parseFloat(el.style.top);
+    const dx = t.left - sr.left - L, dy = t.top - sr.top - T, k = t.width / w;
+    el.style.transformOrigin = "0 0";
+    el.animate(
+      [{ transform: "translateY(14%)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 350, easing: "ease-out" }
+    );
+    const a = el.animate(
+      [{ transform: "translate(0,0) scale(1)"}, { transform: `translate(${dx}px,${dy}px) scale(${k})`}],
+      { duration: 750, delay: HOLD + i * 120, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" }
+    );
+    a.onfinish = () => {
+      cards[i].style.removeProperty("visibility");
+      el.remove();
+      if (!layer.querySelector(".pc-trophy")) layer.remove();
+    };
+  });
+  setTimeout(() => layer.querySelector(".pc-showcase__cap")?.remove(), HOLD);
+  setTimeout(() => layer.remove(), HOLD + 750 + cards.length * 120 + 200);
 }
