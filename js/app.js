@@ -334,6 +334,7 @@ function normalizeState(raw) {
     playerBoardIndex,
     turnNumber,
     adventureStarted,
+    fightsSeen: Boolean(raw.fightsSeen),
     savedAt,
     turn,
     board,

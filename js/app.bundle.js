@@ -1512,68 +1512,6 @@
 `;
   }
   var FIGHT_BRANCH = fightBranchHtml();
-  function fightMonster(isSolo5) {
-    return `
-  <div class="tip">
-    <strong>Bardzo prosto (jak dla dziecka):</strong>
-    <ol class="checklist">
-      <li><strong>Tarcza</strong> = zbroja. Jak spadnie do 0, dalej \u017Cyjesz. Po prostu nast\u0119pnym razem boli bardziej.</li>
-      <li><strong>Talia wytrzyma\u0142o\u015Bci</strong> = Twoje \u017Cycie (stos kart obok). Jak kto\u015B Ci\u0119 bije i nie masz tarczy, zdejmujesz karty z tego stosu.</li>
-      <li><strong>R\u0119ka</strong> = karty, kt\xF3rymi bijesz / bronisz w tej chwili.</li>
-      <li>Bijecie si\u0119 na zmian\u0119: Ty \u2192 potw\xF3r \u2192 Ty \u2192 potw\xF3r\u2026</li>
-      <li>Potw\xF3r \u201Eumiera\u201D, gdy sko\u0144cz\u0105 mu si\u0119 karty w jego stosie walki.</li>
-      <li>Ty \u201Epadasz\u201D, dopiero gdy <em> Tw\xF3j stos \u017Cycia jest pusty i nie masz ju\u017C kart na r\u0119ce</em>. Samo \u201Etarcza 0\u201D to NIE padni\u0119cie.</li>
-      <li>Jak padniesz, a potworowi zosta\u0142o ma\u0142o kart (&lt;2) = prawie wygra\u0142e\u015B \u2192 <strong>odp\u0119dzenie</strong> (dostajesz z\u0142oto).</li>
-      <li>Jak padniesz, a potworowi zosta\u0142o du\u017Co (\u22652) = <strong>przegrana</strong> (dostajesz trop + s\u0142absz\u0105 faz\u0119 III).</li>
-    </ol>
-  </div>
-
-  <p class="tip"><strong>Jeste\u015B tu\u017C po przygotowaniu?</strong> Tali\u0119 + odrzucone z\u0142o\u017Cy\u0142e\u015B w <em>tali\u0119 wytrzyma\u0142o\u015Bci</em>, r\u0119ka zosta\u0142a (nawet 1 karta) \u2014 <strong>OK, tak ma by\u0107</strong>. Dalej idzie naprzemienna walka.</p>
-
-  <h3>0. Start walki (checklist)</h3>
-  <ol class="checklist">
-    <li>Przeczytaj <strong>zdolno\u015B\u0107 specjaln\u0105</strong> na karcie potwora (czasem koszt wej\u015Bcia, np. odrzu\u0107 eliksir).</li>
-    <li>Twoja <strong>talia wytrzyma\u0142o\u015Bci</strong> = stara talia akcji + stos odrzuconych (tasowane). <strong>R\u0119ka nie wchodzi</strong> do tej talii.</li>
-    <li>Potw\xF3r: we\u017A z talii walki potwor\xF3w tyle kart, ile wynosi jego <strong>PW</strong> na karcie \u2014 to jego \u201E\u017Cycie\u201D (zakryta talia).</li>
-    <li><strong>Kto zaczyna?</strong> Masz <em>\u017Ceton tropu</em> tego potwora \u2192 <strong>Ty</strong>. Nie masz \u2192 <strong>potw\xF3r</strong>.</li>
-  </ol>
-
-  <h3>1. Twoja tura walki (gdy Ty grasz)</h3>
-  <ol class="checklist">
-    <li><strong>Opcjonalnie:</strong> wypij eliksir(y) \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; raz na walk\u0119 zdolno\u015B\u0107 szko\u0142y / efekty trofe\xF3w.</li>
-    <li><strong>Kombinacja (obowi\u0105zkowa, je\u015Bli masz karty na r\u0119ce):</strong> zagraj \u22651 kart\u0119 z r\u0119ki. Kolejne karty musz\u0105 pasowa\u0107 kolorami/przed\u0142u\u017Ceniami do poprzedniej (jak na karcie pomocy). Przy 1 karcie na r\u0119ce: grasz w\u0142a\u015Bnie t\u0119 jedn\u0105.</li>
-    <li><strong>Obra\u017Cenia:</strong> policz symbole obra\u017Ce\u0144 (miecze itp.) na zagranych kartach + efekty eliksir\xF3w.
-      <div>Potw\xF3r <strong>zrzuca z wierzchu swojej talii walki</strong> tyle kart (odkryte na bok). To \u201Erani\u201D potwora. Jak talia potwora spadnie do <strong>0</strong> \u2192 pokonany.</div>
-    </li>
-    <li>Inne symbole na kartach (tarcza, dob\xF3r \xB1, wr\xF3\u0107 kart\u0119 na r\u0119k\u0119\u2026) \u2014 rozpatrz wg ikon / karty pomocy.</li>
-    <li><strong>Dob\xF3r na koniec Twojej tury:</strong> dobierz z <em>talii wytrzyma\u0142o\u015Bci</em> tyle kart, ile wynosi Tw\xF3j <strong>Atak</strong> \xB1 modyfikatory z kombinacji. Trafiaj\u0105 na r\u0119k\u0119. Limit 7: przy 7 w walce nie dobierasz dalej. Wynik 0 albo mniej = nic nie dobierasz. <strong>Talia si\u0119 sko\u0144czy\u0142a? W walce jej nie tasujesz</strong> \u2014 po prostu ko\u0144czysz dobieranie. Zagrane karty \u2192 na Tw\xF3j stos odrzuconych.</li>
-  </ol>
-  <p class="warn"><strong>Przy 1 karcie na r\u0119ce:</strong> i tak musisz j\u0105 zagra\u0107 (masz karty = musisz zagra\u0107 kombinacj\u0119 \u22651). Potem dobierasz wg Ataku \u2014 r\u0119ka si\u0119 uzupe\u0142nia.</p>
-  <p class="warn"><strong>Karta tylko z tarczami (0 mieczy)?</strong> Te\u017C grasz j\u0105. <em>Nie zadajesz obra\u017Ce\u0144</em> w tym ataku \u2014 tylko podnosisz tarcz\u0119 o symbole na karcie (tarcza nigdy &gt; obrona). Potem normalnie dobierasz wg Ataku. To nie jest \u201Ez\u0142a\u201D tura: prze\u017Cywasz i dobierasz lepsze karty.</p>
-  <p class="tip"><strong>Bez \u017Cetonu tropu:</strong> <em>najpierw tura potwora</em>, dopiero potem Twoja. Przygotuj tarcz\u0119 / czytaj zdolno\u015B\u0107 potwora zanim odkryjecie jego kart\u0119 ataku.</p>
-
-  <h3>2. Tura potwora</h3>
-  <ol class="checklist">
-    <li>${isSolo5 ? `<strong>Solo:</strong> rzu\u0107 ko\u015Bci\u0105 \u2014 <strong>1\u20133 szar\u017Ca</strong>, <strong>4\u20136 ugryzienie</strong>.` : `W <em>pierwszej</em> turze potwora wybiera <strong>szar\u017C\u0119</strong> albo <strong>ugryzienie</strong> gracz po prawej od Ciebie (steruje potworem). W kolejnych turach wybieraj\u0105 po kolei pozostali gracze, przeciwnie do ruchu wskaz\xF3wek zegara \u2014 bez Ciebie.`}</li>
-    <li>Odkryj <strong>1 kart\u0119</strong> z wierzchu talii wytrzyma\u0142o\u015Bci potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
-    <li><strong>Obra\u017Cenia na Ciebie</strong> (typowo): najpierw obni\u017C <strong>tarcz\u0119</strong>; jak zabraknie \u2014 zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzyma\u0142o\u015Bci (czasem te\u017C r\u0119ka \u2014 czytaj kart\u0119).</li>
-  </ol>
-  <p class="warn"><strong>Tarcza spad\u0142a do 0?</strong> To jeszcze <em>nie</em> przegrana. Tarcza to tylko bufor. Walka trwa, dop\xF3ki masz karty w <strong>talii wytrzyma\u0142o\u015Bci</strong> albo na <strong>r\u0119ce</strong>. Jeste\u015B <em>powalony</em> dopiero gdy talia wytrzyma\u0142o\u015Bci jest pusta <strong>i</strong> nie masz kart na r\u0119ce (po rozpatrzeniu zagranych kart).</p>
-
-  <h3>3. Powtarzaj</h3>
-  <p class="lead">Ty \u2192 potw\xF3r \u2192 Ty \u2192 \u2026 a\u017C talia potwora = 0 (pokonany) albo Ty jeste\u015B powalony.</p>
-
-  <h3>4. Wynik \u2014 gdy jeste\u015B powalony / potw\xF3r pada</h3>
-  <ul class="checklist">
-    <li><strong>Pokonanie</strong> (Ty stoisz, talia potwora = 0): <strong>2 z\u0142ota</strong>, odwr\xF3\u0107 kart\u0119 potwora, +reputacja, zm\u0119czenie, trofeum.
-      ${isSolo5 ? ` <strong>Solo: NIE dobieraj nowego potwora</strong>.` : ` Potem zwykle nowy potw\xF3r (poziom +1; III\u2192III).`}
-    </li>
-    <li><strong>Odp\u0119dzenie</strong> (Ty powalony, a u potwora zosta\u0142o <strong>&lt; 2</strong> kart): +2 z\u0142ota; odrzu\u0107 kart\u0119 potwora / \u017Ceton na stos odp\u0119dzonych; we\u017A 1 kart\u0119 kosztu 0 z puli na swoje odrzucone; nowy potw\xF3r <strong>tego samego poziomu</strong>.</li>
-    <li><strong>Kl\u0119ska</strong> (Ty powalony, a u potwora zosta\u0142o <strong>\u2265 2</strong> kart): we\u017A \u017Ceton tropu terenu potwora (je\u015Bli go nie masz); we\u017A 1 kart\u0119 kosztu 0 z puli na odrzucone; w tej turze w fazie III dobierasz o 1 mniej. Potw\xF3r zostaje (przy nast\u0119pnej walce z nim b\u0119dzie mocniejszy wg instrukcji).</li>
-  </ul>
-  <p class="tip">Po ka\u017Cdej walce: tarcza z powrotem = obrona; zbierz <strong>wszystkie</strong> swoje karty akcji (talia wytrzyma\u0142o\u015Bci, odrzucone <em>i r\u0119ka</em>), potasuj i zr\xF3b z nich now\u0105 tali\u0119 akcji. Potem \u2192 <strong>Faza III</strong>.</p>
-`;
-  }
   var FIGHT_WITCHER = `
   <ol class="checklist">
     <li>Obaj zatrzymujecie karty z r\u0119ki i nic nie dobieracie. Ka\u017Cdy robi tali\u0119 wytrzyma\u0142o\u015Bci z talii akcji i odrzuconych (r\u0119ka zostaje).</li>
@@ -4874,15 +4812,15 @@
     appEl2.querySelectorAll("[data-move-to]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const toId = btn.getAttribute("data-move-to");
-        const pl = activePlayer();
-        if (!pl?.locationId || !toId) return;
-        const fromId = pl.locationId;
+        const pl2 = activePlayer();
+        if (!pl2?.locationId || !toId) return;
+        const fromId = pl2.locationId;
         if (!neighborsOf(fromId).includes(toId)) {
           window.alert("To nie jest s\u0105siad po \u015Bcie\u017Cce.");
           return;
         }
-        pl.locationId = toId;
-        pl.nowDoing = "faza1";
+        pl2.locationId = toId;
+        pl2.nowDoing = "faza1";
         state2.board.selectedLoc = toId;
         state2.board.highlightFrom = fromId;
         state2.board.movePrompt = {
@@ -4899,10 +4837,10 @@
       btn.addEventListener("click", () => {
         const mp = state2.board.movePrompt;
         if (!mp) return;
-        const pl = state2.roster[mp.playerIdx];
-        if (!pl) return;
+        const pl2 = state2.roster[mp.playerIdx];
+        if (!pl2) return;
         const costId = btn.getAttribute("data-move-cost");
-        const result = applyMoveCost(pl, costId);
+        const result = applyMoveCost(pl2, costId);
         if (!result.ok) {
           window.alert(result.reason);
           return;
@@ -4911,12 +4849,12 @@
         state2.board.movePrompt = null;
         state2.board.highlightFrom = null;
         state2.board.selectedLoc = mp.toId;
-        pl.locationId = mp.toId;
+        pl2.locationId = mp.toId;
         state2.activeIndex = mp.playerIdx;
-        pl.nowDoing = "faza1";
+        pl2.nowDoing = "faza1";
         saveState2();
         go2("turn");
-        finishMoveTo(pl, mp.toId, costId);
+        finishMoveTo(pl2, mp.toId, costId);
       });
     });
     appEl2.querySelectorAll("[data-rep]").forEach((btn) => {
@@ -5036,6 +4974,403 @@
       saveState2();
       render2();
     });
+  }
+
+  // js/lexicon.js
+  var ATTRIBUTES = [
+    {
+      id: "atak",
+      name: "Atak",
+      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart. Tor (poziomy I\u2013V): +1, +2, +3, +4, +4. Limit kart akcji na r\u0119ce: 7."
+    },
+    {
+      id: "obrona",
+      name: "Obrona",
+      body: "Najwy\u017Cszy poziom tarczy, jaki mo\u017Cesz osi\u0105gn\u0105\u0107. Tor (I\u2013V): 1, 2, 3, 4, 4 \u2014 tarcza ma wi\u0119c max 4 (tor tarczy na planszetce: 0\u20134). +1 obrona \u2192 natychmiast +1 tarcza. Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
+    },
+    {
+      id: "alchemia",
+      name: "Alchemia",
+      body: "Tor (I\u2013V): 1, 2, 3, 4, 4. +1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry (niezale\u017Cnie od poziomu alchemii \u2014 jest wydrukowany na planszetce)."
+    },
+    {
+      id: "zdolnosc",
+      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
+      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
+    }
+  ];
+  var SCHOOL_SPECIALTIES = [
+    {
+      id: "wilk",
+      hero: "Erim",
+      name: "Szko\u0142a Wilka \u2014 szermierka",
+      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty.",
+      levels: "Symbole obra\u017Ce\u0144 (kreski na planszetce) / dob\xF3r kart: I: 1/0 \xB7 II: 1/1 \xB7 III: 1/2 \xB7 IV\u2013V: 2/2."
+    },
+    {
+      id: "gryf",
+      hero: "Godryk",
+      name: "Szko\u0142a Gryfa \u2014 magia",
+      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119.",
+      levels: "I: we\u017A 1 kart\u0119 ze stosu i odrzu\u0107 2 z r\u0119ki \xB7 II: we\u017A 1 i odrzu\u0107 1 \xB7 III: we\u017A 1, nic nie odrzucasz \xB7 IV\u2013V: przejrzyj stos odrzuconych i we\u017A dowoln\u0105 kart\u0119."
+    },
+    {
+      id: "niedzwiedz",
+      hero: "Ryfar",
+      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
+      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119.",
+      levels: "I: dobierasz 1 kart\u0119 \xB7 II: 1 karta i tarcza +1 \xB7 III: 2 karty i tarcza +1 \xB7 IV\u2013V: 2 karty i tarcza +2."
+    },
+    {
+      id: "kot",
+      hero: "Kylar",
+      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
+      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce.",
+      levels: "Podgl\u0105dasz / bierzesz na r\u0119k\u0119: I: 1/1 \xB7 II: 3/1 \xB7 III: 3/2 \xB7 IV\u2013V: 3/3."
+    },
+    {
+      id: "zmija",
+      hero: "Jasper",
+      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
+      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107.",
+      levels: "Podgl\u0105dasz / odrzucasz: I: 3/0 \xB7 II: 2/1 \xB7 III: 4/1 \xB7 IV\u2013V: 4/2."
+    }
+  ];
+  function schoolBoardScanSrc(id) {
+    return `./img/planszetki/${id}.jpg`;
+  }
+  function schoolBoardScanHtml(s) {
+    return `<details class="school-board-scan"><summary>Poka\u017C planszetk\u0119${s.hero ? ` (${s.hero})` : ""}</summary><img src="${schoolBoardScanSrc(s.id)}" alt="Planszetka szko\u0142y \u2014 ${s.name}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></details>`;
+  }
+  var ATTRIBUTE_TROPHIES = [
+    { id: "atak", name: "Atak V", effect: "W ka\u017Cdej swojej turze walki: je\u015Bli nie masz kart w swojej talii wytrzyma\u0142o\u015Bci, zadaj 1 obra\u017Cenie." },
+    { id: "obrona", name: "Obrona V", effect: "Raz na walk\u0119: gdy odrzucasz 1 albo wi\u0119cej kart w wyniku ataku przeciwnika, podnie\u015B sw\xF3j poziom tarczy o 2." },
+    { id: "alchemia", name: "Alchemia V", effect: "Raz na walk\u0119: w swojej pierwszej turze walki dobierz 2 karty eliksir\xF3w." },
+    { id: "zdolnosc", name: "Zdolno\u015B\u0107 specjalna V", effect: "Po skorzystaniu ze swojej zdolno\u015Bci specjalnej wybierz: zadaj 1 obra\u017Cenie swojemu przeciwnikowi albo dobierz 2 karty ze swojej talii wytrzyma\u0142o\u015Bci." }
+  ];
+  var SCHOOL_TROPHIES = [
+    { id: "niedzwiedz", name: "Szko\u0142a Nied\u017Awiedzia", effect: "Raz na walk\u0119: je\u015Bli w Twojej turze walki Tw\xF3j poziom tarczy wynosi 0, podnie\u015B go o 1." },
+    { id: "wilk", name: "Szko\u0142a Wilka", effect: "Raz na walk\u0119: je\u015Bli zagrasz kombinacj\u0119 3 albo wi\u0119cej kart, zadaj 1 dodatkowe obra\u017Cenie." },
+    { id: "zmija", name: "Szko\u0142a \u017Bmii", effect: "Raz na walk\u0119: gdy Tw\xF3j przeciwnik odrzuca 1 albo wi\u0119cej kart w wyniku Twojego ataku, zadaj 1 obra\u017Cenie. Je\u015Bli to zrobisz, dobierz o 1 kart\u0119 mniej na koniec tej tury walki." },
+    { id: "kot", name: "Szko\u0142a Kota", effect: "Raz na walk\u0119: w swojej pierwszej turze walki dobierz 1 kart\u0119 ze swojej talii wytrzyma\u0142o\u015Bci." },
+    { id: "gryf", name: "Szko\u0142a Gryfa", effect: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu swojego stosu kart odrzuconych. Nast\u0119pnie odrzu\u0107 1 kart\u0119 ze swojej r\u0119ki." }
+  ];
+  function trophyCardHtml(t) {
+    return `<li><strong>${t.name}</strong><div>${t.effect}</div><details class="school-board-scan"><summary>Poka\u017C kart\u0119</summary><img src="./img/trophy-cards/${t.id}.jpg" alt="Karta trofeum: ${t.name}" loading="lazy" decoding="async" style="max-width:260px;width:100%;height:auto" /></details></li>`;
+  }
+  var TROPHIES_LEXICON = `
+  <h3>Karty trofe\xF3w \u2014 sk\u0105d si\u0119 bior\u0105 i co robi\u0105</h3>
+  <p>Trofeum to karta, za kt\xF3r\u0105 ro\u015Bnie reputacja (4. reputacji = wygrana). S\u0105 trzy sposoby, \u017Ceby je zdoby\u0107:</p>
+  <ul class="checklist">
+    <li><strong>Pokonany potw\xF3r</strong> \u2014 podstawowy spos\xF3b; dostajesz kart\u0119 trofeum potwora.</li>
+    <li><strong>Wygrana walka z wied\u017Aminem</strong>, kt\xF3r\u0105 Ty zacz\u0105\u0142e\u015B (jeste\u015B aktywnym graczem): bierzesz od niego trofeum jego <em>szko\u0142y</em>. Z ka\u017Cdej szko\u0142y mo\u017Cesz mie\u0107 tylko 1 takie trofeum \u2014 je\u015Bli ju\u017C je masz, nie bierzesz drugiego (i nie dostajesz reputacji ani zm\u0119czenia). Je\u015Bli wygra obro\u0144ca, nic nie zabiera.</li>
+    <li><strong>Medytacja</strong> w fazie II, gdy kt\xF3ry\u015B atrybut jest na <strong>V</strong> poziomie: bierzesz trofeum <em>tego atrybutu</em> (Atak, Obrona, Alchemia albo Zdolno\u015B\u0107 specjalna), o ile jeszcze go nie masz. Medytacja nigdy nie ko\u0144czy gry.</li>
+  </ul>
+  <p>Po zdobyciu karty: przeczytaj g\u0142o\u015Bno tekst u g\xF3ry, +1 reputacji, zm\u0119czenie (usuwasz z gry tyle kart akcji, ile wskazuje tor reputacji), na ko\u0144cu wsu\u0144 kart\u0119 pod planszetk\u0119 tak, by zdolno\u015B\u0107 by\u0142a widoczna \u2014 trofea szk\xF3\u0142 pod g\xF3rn\u0105 kraw\u0119d\u017A, trofea atrybut\xF3w pod doln\u0105. 4. i kolejne trofea nie kosztuj\u0105 ju\u017C \u017Cadnych kart akcji (FAQ). Opis na g\xF3rze karty to tylko fabu\u0142a, liczy si\u0119 ramka na dole.</p>
+  <h3>Trofea atrybut\xF3w (poziom V)</h3>
+  <ul class="checklist">${ATTRIBUTE_TROPHIES.map(trophyCardHtml).join("")}</ul>
+  <h3>Trofea szk\xF3\u0142 (za wygran\u0105 walk\u0119 z wied\u017Aminem)</h3>
+  <ul class="checklist">${SCHOOL_TROPHIES.map(trophyCardHtml).join("")}</ul>
+  <p class="note">Efekty \u201Eraz na walk\u0119\u201D s\u0105 zawsze opcjonalne (FAQ). Teksty przepisano z kart; zdj\u0119cia kart s\u0105 obci\u0119te przy kraw\u0119dzi skanu, a na karcie Alchemii ostatnia linijka jest uci\u0119ta \u2014 \u201Edobierz 2 karty eliksir\xF3w\u201D przeczytano z widocznego fragmentu i nie ma tego w instrukcji.</p>
+`;
+  var COMBAT_STEPS = `
+  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
+  <ol class="checklist">
+    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
+    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
+    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
+    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop. Wynik 0 lub mniej = nic nie dobierasz. Sko\u0144czy\u0142a si\u0119 talia? <strong>W walce jej nie tasujesz</strong> \u2014 po prostu przestajesz dobiera\u0107.</li>
+  </ol>
+  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
+  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
+  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
+`;
+  var LEVEL_UP = `
+  <h3>Awans poziomu wied\u017Amina</h3>
+  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
+  <ul class="checklist">
+    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
+    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
+    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
+    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
+  </ul>
+`;
+  var TRAIL_LEXICON = `
+  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
+  <ul class="checklist">
+    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
+    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
+    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
+    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
+  </ul>
+`;
+  var WHAT_WE_DONT_HAVE = `
+  <h3>Czego poradnik NIE zast\u0105pi</h3>
+  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
+  <ul class="checklist">
+    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (poradnik prowadzi procedur\u0119 walki).</li>
+    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
+    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
+    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (poradnik m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
+  </ul>
+  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
+`;
+  var FAQ_BASICS = `
+  <h3>Drobiazgi z FAQ, o kt\xF3re \u0142atwo si\u0119 potkn\u0105\u0107</h3>
+  <ul class="checklist">
+    <li><strong>Pusta talia akcji:</strong> kiedy musisz dobra\u0107 kart\u0119, a talia jest pusta, zawsze tasujesz swoje odrzucone i dobierasz dalej \u2014 nie tylko w fazie III. <em>Wyj\u0105tek: w walce nigdy nie tasujesz</em>, wtedy po prostu przestajesz dobiera\u0107.</li>
+    <li><strong>\u201EWe\u017A kart\u0119 z tym symbolem z powrotem na r\u0119k\u0119\u201D:</strong> je\u015Bli zagra\u0142e\u015B w kombinacji kilka takich kart, bierzesz z powrotem wszystkie.</li>
+    <li><strong>Kolejno\u015B\u0107 efekt\xF3w w kombinacji:</strong> mo\u017Cesz je rozpatrzy\u0107 w dowolnej kolejno\u015Bci.</li>
+    <li><strong>Gdzie odk\u0142ada\u0107 zu\u017Cyte karty:</strong> odrzucone eliksiry id\u0105 na stos odrzuconych eliksir\xF3w obok talii eliksir\xF3w. Odrzucone karty zdarze\u0144, eksploracji i potwor\xF3w odk\u0142adasz gdziekolwiek na st\xF3\u0142. Tylko Twoje karty akcji l\u0105duj\u0105 na Twoim stosie odrzuconych.</li>
+    <li><strong>Nagroda \u201Epodnie\u015B atrybut\u201D, a atrybut jest ju\u017C na V:</strong> po prostu nic si\u0119 nie dzieje. Ko\u015Bci\u0105 nie rzucasz drugi raz.</li>
+    <li><strong>Koszt karty z eksploracji:</strong> liczy si\u0119 koszt nadrukowany na karcie. Pola puli na planszy (dwa \u201E+1\u201D po lewej, jedno \u201E\u22121\u201D na ko\u0144cu po prawej) zmieniaj\u0105 koszt tylko przy kupowaniu w fazie III.</li>
+    <li><strong>Limit 7 kart na r\u0119ce:</strong> je\u015Bli dobranie ma Ci\u0119 przekroczy\u0107, najpierw odrzu\u0107 tyle kart, \u017Ceby\u015B si\u0119 zmie\u015Bci\u0142. W walce przy 7 kartach po prostu nie dobierasz.</li>
+    <li><strong>Karty \u201Eraz na walk\u0119\u201D:</strong> zawsze mo\u017Cesz z nich nie skorzysta\u0107.</li>
+  </ul>
+`;
+  function lexiconHtml() {
+    const attrs = ATTRIBUTES.map(
+      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
+    ).join("");
+    const schools = SCHOOL_SPECIALTIES.map(
+      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div><div><em>Wg poziom\xF3w:</em> ${s.levels}</div>${schoolBoardScanHtml(s)}</li>`
+    ).join("");
+    return `
+    ${WHAT_WE_DONT_HAVE}
+    <h3>Atrybuty (wszyscy)</h3>
+    <ul class="checklist">${attrs}</ul>
+    ${LEVEL_UP}
+    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
+    <ul class="checklist">${schools}</ul>
+    <p class="note">Liczby przy zdolno\u015Bciach szk\xF3\u0142 spisano ze skan\xF3w planszetek; przy ikonach na planszetce zawsze mo\u017Cesz je sprawdzi\u0107 (rozwi\u0144 podgl\u0105d planszetki).</p>
+    ${TROPHIES_LEXICON}
+    ${TRAIL_LEXICON}
+    ${COMBAT_STEPS}
+    ${FAQ_BASICS}
+  `;
+  }
+
+  // js/views/fight-ui.js
+  var esc3 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function pl(n, one, few, many) {
+    const m10 = n % 10;
+    const m100 = n % 100;
+    const form = n === 1 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many;
+    return `${n} ${form}`;
+  }
+  var ATTR_TROPHY_ID = { attack: "atak", defense: "obrona", alchemy: "alchemia", specialty: "zdolnosc" };
+  function fightGuideHtml({ open: open2 }) {
+    const cards = [
+      { ico: ICO.shield(), n: 1, t: "Cios zbija najpierw tarcz\u0119", s: "Potem zdejmuje karty z Twojej talii wytrzyma\u0142o\u015Bci (Twoje \u017Cycie)." },
+      { ico: `<span class="fx-zero">0</span>`, n: 2, t: "Tarcza 0 \u2014 to jeszcze nie koniec", s: "Walczysz dalej. Tylko kolejne ciosy bol\u0105 bardziej." },
+      { ico: ICO.move(), n: 3, t: "Bijecie si\u0119 na zmian\u0119", s: "Ty \u2192 potw\xF3r \u2192 Ty \u2192 potw\xF3r\u2026" },
+      { ico: ICO.monster(), n: 4, t: "Potw\xF3r pada, gdy sko\u0144czy mu si\u0119 talia walki", s: "Wygrywasz: z\u0142oto, trofeum, reputacja." },
+      { ico: ICO.hand(), n: 5, t: "Ty padasz, gdy nie masz kart w talii ani w r\u0119ce", s: "Dopiero wtedy walka jest przegrana." },
+      { ico: ICO.discard(), n: 6, t: "Zosta\u0142o potworowi 0\u20131 kart? Odp\u0119dzony", s: "2 karty lub wi\u0119cej: kl\u0119ska (trop + faza III tylko do 2 kart)." }
+    ];
+    return `
+    <details class="fx-more" id="fx-guide"${open2 ? " open" : ""}>
+      <summary>Jak dzia\u0142a walka?</summary>
+      <div class="fx-guide">${cards.map((c) => `<div class="fx-gcard"><span class="fx-gnum">${c.n}</span><span class="fx-gico">${c.ico}</span><strong>${c.t}</strong><span>${c.s}</span></div>`).join("")}</div>
+      <p class="fx-line"><span class="fx-line__ico">${ICO.trophy()}</span>Trofea zdobywasz: pokonuj\u0105c potwora, pokonuj\u0105c innego wied\u017Amina albo medytuj\u0105c przy atrybucie na V.</p>
+    </details>`;
+  }
+  function useItems(p, { hasTrail, terrainLabel, trailIco }) {
+    const items = [];
+    const sid = p.schoolId;
+    const spec = SCHOOL_SPECIALTIES.find((s) => s.id === sid);
+    if (spec) {
+      items.push({
+        art: SCHOOL_ICON[sid] ? SCHOOL_ICON[sid]() : ICO.shield(),
+        title: "Zdolno\u015B\u0107 szko\u0142y",
+        cap: "raz na walk\u0119",
+        tip: `<strong>${esc3(spec.name)}.</strong> ${esc3(spec.body)}${spec.levels ? `<br><span class="fx-sub">${esc3(spec.levels)}</span>` : ""}`
+      });
+    }
+    for (const id of p.schoolTrophies || []) {
+      const t = SCHOOL_TROPHIES.find((x) => x.id === id);
+      if (!t) continue;
+      items.push({
+        art: `<img src="./img/trophy-cards/back-${id}.webp" alt="" decoding="async" />`,
+        title: `Trofeum: ${esc3(t.name.replace("Szko\u0142a ", ""))}`,
+        cap: t.effect.startsWith("Raz") ? "raz na walk\u0119" : "w ka\u017Cdej turze",
+        tip: esc3(t.effect)
+      });
+    }
+    for (const id of p.attrTrophies || []) {
+      const key = ATTR_TROPHY_ID[id] || id;
+      const t = ATTRIBUTE_TROPHIES.find((x) => x.id === key);
+      if (!t) continue;
+      items.push({
+        art: `<img src="./img/trophy-cards/${key}.jpg" alt="" decoding="async" />`,
+        title: `Trofeum: ${esc3(t.name)}`,
+        cap: t.effect.startsWith("Raz") ? "raz na walk\u0119" : t.effect.startsWith("W ka\u017Cdej") ? "w ka\u017Cdej turze" : "po zdolno\u015Bci",
+        tip: esc3(t.effect)
+      });
+    }
+    const el = p.elixirs || 0;
+    items.push({
+      art: ICO.elixir(),
+      title: el ? pl(el, "eliksir", "eliksiry", "eliksir\xF3w") : "Eliksiry",
+      cap: `\u0142\u0105cznie najwy\u017Cej ${p.attrs?.alchemy || 1} w walce`,
+      tip: `Wypijasz je przed zagraniem kart. W ca\u0142ej walce zu\u017Cyjesz najwy\u017Cej tyle eliksir\xF3w, ile wynosi Twoja alchemia (${p.attrs?.alchemy || 1}). Liczba kart eliksir\xF3w w r\u0119ce: ${el || "sprawd\u017A przy planszetce"}.`,
+      dim: !el
+    });
+    items.push({
+      art: trailIco || ICO.wild(),
+      title: hasTrail ? "\u017Beton tropu" : "Brak tropu",
+      cap: hasTrail ? "zaczynasz Ty" : "zaczyna potw\xF3r",
+      tip: hasTrail ? `Masz trop terenu \u201E${esc3(terrainLabel)}\u201D \u2014 pierwsz\u0105 tur\u0119 walki masz Ty.` : `Bez \u017Cetonu tropu tego terenu (${esc3(terrainLabel)}) najpierw tura potwora.`,
+      dim: !hasTrail
+    });
+    return items;
+  }
+  function fightUseHtml(p, ctx2) {
+    const items = useItems(p, ctx2);
+    return `
+    <section class="fx-use" aria-label="Co mo\u017Cesz u\u017Cy\u0107">
+      <h3 class="fx-h">Co mo\u017Cesz u\u017Cy\u0107</h3>
+      <div class="fx-use__row">${items.map(
+      (it, i) => `<button type="button" class="fx-use__i${it.dim ? " is-dim" : ""}" data-fx-tip="${i}" aria-expanded="false">
+            <span class="fx-use__art">${it.art}</span>
+            <strong>${it.title}</strong><span class="fx-use__cap">${it.cap}</span></button>`
+    ).join("")}</div>
+      <p class="fx-use__tip" id="fx-tip" hidden></p>
+    </section>
+    <template id="fx-tips">${items.map((it) => `<i>${it.tip}</i>`).join("")}</template>`;
+  }
+  function bindFightUse(root2) {
+    const tipEl = root2.querySelector("#fx-tip");
+    const tips = [...root2.querySelector("#fx-tips")?.content.querySelectorAll("i") || []];
+    root2.querySelectorAll("[data-fx-tip]").forEach(
+      (b) => b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-expanded") === "true";
+        root2.querySelectorAll("[data-fx-tip]").forEach((x) => x.setAttribute("aria-expanded", "false"));
+        if (on) {
+          tipEl.hidden = true;
+          return;
+        }
+        b.setAttribute("aria-expanded", "true");
+        tipEl.innerHTML = tips[Number(b.getAttribute("data-fx-tip"))]?.innerHTML || "";
+        tipEl.hidden = false;
+      })
+    );
+  }
+  function gainTile({ ico, big, cap, done, name }) {
+    return `<div class="fx-gain${done === false ? " is-off" : ""}">
+    <span class="fx-gain__ico">${ico}</span>
+    <strong>${big}</strong>
+    <span class="fx-gain__cap">${cap}${name ? ` \xB7 ${esc3(name)}` : ""}</span>
+    ${done == null ? "" : `<span class="fx-gain__ok">${done ? "dopisane \u2713" : "cofni\u0119te"}</span>`}
+  </div>`;
+  }
+  function ledgerTilesHtml(l, roster) {
+    if (!l) return "";
+    const tiles = [];
+    if (l.gold) {
+      tiles.push(gainTile({ ico: ICO.gold(), big: `+${l.gold.amount} z\u0142ota`, cap: "z banku", done: l.applied, name: roster[l.gold.idx]?.name }));
+    }
+    if (l.rep) {
+      tiles.push(gainTile({ ico: ICO.reputation(), big: `Reputacja ${l.rep.before} \u2192 ${l.rep.after}`, cap: "tor reputacji", done: l.applied, name: roster[l.rep.idx]?.name }));
+    }
+    if (!tiles.length) return "";
+    const won = l.applied && l.rep && l.rep.after >= 4;
+    return `<div class="fx-gains">${tiles.join("")}</div>
+    ${won ? `<p class="fx-win">4. reputacja \u2014 wygrana! Koniec rozgrywki.</p>` : ""}
+    <p class="fx-undo"><button type="button" class="btn btn-secondary" id="ledger-toggle">${l.applied ? "Cofnij" : "Dopisz ponownie"}</button></p>`;
+  }
+  function fatigueStep(l) {
+    if (!l?.rep || !l.applied) return null;
+    const n = fatigueForReputation(l.rep.after);
+    if (!n) return null;
+    return { id: "fatigue", ico: ICO.fatigue(), text: `Zm\u0119czenie: usu\u0144 z gry ${pl(n, "kart\u0119", "karty", "kart")} akcji.` };
+  }
+  function stepsHtml(steps, done = {}) {
+    return `<ol class="fx-steps">${steps.map(
+      (s) => `<li class="fx-step${done[s.id] ? " is-done" : ""}">
+        <label><input type="checkbox" data-fx-step="${s.id}"${done[s.id] ? " checked" : ""} />
+        <span class="fx-step__ico">${s.ico}</span><span class="fx-step__txt">${s.text}</span></label></li>`
+    ).join("")}</ol>`;
+  }
+  function bindSteps(root2, doneObj, save) {
+    root2.querySelectorAll("[data-fx-step]").forEach(
+      (cb) => cb.addEventListener("change", () => {
+        doneObj[cb.getAttribute("data-fx-step")] = cb.checked;
+        cb.closest(".fx-step")?.classList.toggle("is-done", cb.checked);
+        save();
+      })
+    );
+  }
+  function sectionHtml(title, inner) {
+    return `<section class="fx-sec"><h3 class="fx-h">${title}</h3>${inner}</section>`;
+  }
+  function monsterResultHtml(plan, { roster, locName, terrainIco: terrainIco2, spawnPickerHtml, spawnReady, exception45 }) {
+    const done = plan.done = plan.done || {};
+    const steps = [];
+    if (plan.kind === "defeat") {
+      steps.push({ id: "tok", ico: ICO.monster(), text: `Zdejmij \u017Ceton potwora z pola <strong>${esc3(locName)}</strong> i od\u0142\xF3\u017C do pude\u0142ka.` });
+      if (!plan.solo) steps.push({ id: "card", ico: ICO.trophy(), text: "Kart\u0119 potwora wsu\u0144 pod planszetk\u0119 jako trofeum." });
+      else steps.push({ id: "card", ico: ICO.trophy(), text: "We\u017A trofeum (solo)." });
+      steps.push({ id: "area", ico: terrainIco2, text: "Jego \u017Ceton obszaru, tropy i zadania tropienia wracaj\u0105 zakryte do stos\xF3w \u2014 przetasuj je." });
+    } else if (plan.kind === "drive") {
+      steps.push({ id: "tok", ico: ICO.monster(), text: `Zdejmij \u017Ceton z pola <strong>${esc3(locName)}</strong> na stos odp\u0119dzonych.` });
+      steps.push({ id: "card", ico: ICO.discard(), text: "Kart\u0119 potwora po\u0142\xF3\u017C na wsp\xF3lny stos odrzuconych potwor\xF3w." });
+      steps.push({ id: "cost0", ico: ICO.cardBlue(), text: "We\u017A 1 kart\u0119 kosztu 0 z puli na sw\xF3j stos odrzuconych." });
+    } else {
+      steps.push({ id: "stay", ico: ICO.monster(), text: `Potw\xF3r zostaje na polu <strong>${esc3(locName)}</strong> z pe\u0142n\u0105 tali\u0105 walki.` });
+      steps.push({ id: "trail", ico: terrainIco2, text: `We\u017A \u017Ceton tropu terenu \u201E${esc3(plan.terrainLabel || "")}\u201D, je\u015Bli go nie masz.` });
+      steps.push({ id: "cost0", ico: ICO.cardBlue(), text: "We\u017A 1 kart\u0119 kosztu 0 na sw\xF3j stos odrzuconych." });
+      steps.push({ id: "p3", ico: ICO.hand(), text: "W fazie III dobierzesz tylko do 2 kart (zamiast 3)." });
+    }
+    const fat = fatigueStep(plan.ledger);
+    if (fat) steps.push(fat);
+    const head = { defeat: "Pokonanie", drive: "Odp\u0119dzenie", loss: "Kl\u0119ska" }[plan.kind];
+    const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
+    const gains = ledgerTilesHtml(plan.ledger, roster);
+    const spawn = plan.needsSpawn ? sectionHtml(
+      "Nowy potw\xF3r",
+      `<div class="fx-spawn">
+          <div class="fx-spawn__lv"><span>poziom</span><b>${esc3(plan.spawnLevel)}</b></div>
+          <div class="fx-spawn__ter"><span class="fx-spawn__ico">${terrainIco2}</span><span>${esc3(plan.terrainLabel || "")}</span></div>
+          <div class="fx-spawn__pick">${spawnPickerHtml}</div>
+        </div>
+        <p class="fx-line">Dobierz \u017Ceton obszaru tego terenu i wpisz numer z \u017Cetonu.${exception45 ? " Gdy na dodatkowym stosie le\u017Cy \u017Ceton poziomu I, wchodzi on zamiast poziomu II." : ""}</p>
+        ${!spawnReady ? `<p class="fx-warn">Ustaw numer obszaru, potem przejd\u017A dalej.</p>` : ""}`
+    ) : "";
+    return `
+    <div class="fx-result fx-result--${tone}">
+      <div class="fx-result__head"><span class="fx-badge">${head}</span></div>
+      ${gains ? sectionHtml("Zyski", gains) : ""}
+      ${sectionHtml("Co zrobi\u0107 na planszy", stepsHtml(steps, done))}
+      ${spawn}
+    </div>`;
+  }
+  function witcherResultHtml(plan, { roster, oppSchoolName }) {
+    const done = plan.done = plan.done || {};
+    const win = plan.kind === "win";
+    const steps = [];
+    if (win) {
+      if (plan.trophy === "duplicate") {
+        steps.push({ id: "tro", ico: ICO.trophy(), text: `Trofeum szko\u0142y <strong>${esc3(oppSchoolName)}</strong> ju\u017C masz \u2014 nie bierzesz drugiego, bez reputacji i zm\u0119czenia.` });
+      } else {
+        steps.push({ id: "tro", ico: ICO.trophy(), text: `We\u017A trofeum szko\u0142y <strong>${esc3(oppSchoolName)}</strong>, przeczytaj je g\u0142o\u015Bno i wsu\u0144 pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` });
+      }
+      steps.push({ id: "def", ico: ICO.cardBlue(), text: `${esc3(plan.loserName)} (obro\u0144ca): karta kosztu 0, przetasuj tali\u0119 akcji i dobierz 3 karty.` });
+    } else {
+      steps.push({ id: "win", ico: ICO.hand(), text: `${esc3(plan.winnerName)} (obro\u0144ca): przetasuj tali\u0119 akcji i dobierz 4 karty.` });
+      steps.push({ id: "los", ico: ICO.cardBlue(), text: `${esc3(plan.loserName)} (atakuj\u0105cy): we\u017A kart\u0119 kosztu 0; w fazie III dobierzesz tylko do 2 kart.` });
+    }
+    const fat = fatigueStep(plan.ledger);
+    if (fat) steps.push(fat);
+    steps.push({ id: "bets", ico: ICO.gold(), text: "Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca." });
+    steps.push({ id: "both", ico: ICO.shield(), text: "Obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy." });
+    const gains = ledgerTilesHtml(plan.ledger, roster);
+    return `
+    <div class="fx-result fx-result--${win ? "good" : "mid"}">
+      <div class="fx-result__head"><span class="fx-badge">${win ? `${esc3(plan.winnerName)} wygrywa (atakuj\u0105cy)` : `${esc3(plan.winnerName)} wygrywa (obro\u0144ca)`}</span></div>
+      ${gains ? sectionHtml("Zyski", gains) : ""}
+      ${sectionHtml("Co zrobi\u0107", stepsHtml(steps, done))}
+    </div>`;
   }
 
   // js/views/phase3.js
@@ -5408,7 +5743,7 @@
   var series = { you: 0, bot: 0, rounds: 0, best: null };
   var timer = 0;
   var NO_MASK = () => [false, false, false, false, false];
-  var esc3 = (s) => esc(s);
+  var esc4 = (s) => esc(s);
   var zlotych = (n) => `${n} ${n === 1 ? "z\u0142oto" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "z\u0142ota" : "z\u0142otych"}`;
   var root = null;
   function overlay(inner) {
@@ -5569,7 +5904,7 @@
   function seatHtml({ name, dice, pick, show, who, badge, hand, win, lose }) {
     const h = dice ? evaluateHand(dice) : null;
     return `<div class="pk-seat ${pick ? "is-turn" : ""} ${win ? "is-win" : ""} ${lose ? "is-lose" : ""}">
-    <div class="pk-who"><strong>${esc3(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
+    <div class="pk-who"><strong>${esc4(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
       ${dice && hand !== false ? handBadge(h, dice) : ""}
       ${win ? '<span class="pk-crown" aria-label="Zwyci\u0119zca">\u265B</span>' : ""}</div>
     ${dice ? diceRow(dice, { who, pick, show }) : `<div class="pk-dice pk-dice--empty">${'<span class="pk-die-ghost"></span>'.repeat(5)}</div>`}
@@ -5876,27 +6211,6 @@
       tp.schoolTrophies = tp.schoolTrophies.filter((x) => x !== l.trophy.school);
     }
     l.applied = false;
-  }
-  function ledgerBoxHtml(l, escapeHtml7) {
-    if (!l) return "";
-    const parts = [];
-    if (l.gold) parts.push(`+${l.gold.amount} z\u0142ota`);
-    if (l.rep) {
-      const who = state3.roster[l.rep.idx]?.name || "";
-      parts.push(`reputacja ${escapeHtml7(who)}: ${l.rep.before} \u2192 ${l.rep.after}`);
-    }
-    if (!parts.length) return "";
-    const goldWho = l.gold ? state3.roster[l.gold.idx]?.name || "" : "";
-    const fat = l.rep ? fatigueForReputation(l.rep.after) : 0;
-    const won = l.applied && l.rep && l.rep.after >= 4;
-    return `
-    <div class="guide-box" id="ledger-box" style="margin-top:0.7rem">
-      <p class="step-kicker" style="margin:0">Tracker</p>
-      <p class="lead" style="margin:0.25rem 0 0">${l.applied ? `<strong>Dopisano:</strong> ${l.gold ? `${escapeHtml7(goldWho)} ${parts[0]}` : ""}${l.gold && l.rep ? "; " : ""}${l.rep ? parts[parts.length - 1] : ""}.` : `<strong>Cofni\u0119to</strong> \u2014 tracker bez zmian. Dopisz sam albo u\u017Cyj przycisku poni\u017Cej.`}</p>
-      ${l.applied && fat ? `<p class="note" style="margin:0.3rem 0 0">Zm\u0119czenie: usu\u0144 z gry ${fat} kart(y) akcji (tracker ich nie zdejmuje).</p>` : ""}
-      ${won ? `<p class="tip" style="margin:0.5rem 0 0"><strong>4. reputacja \u2014 wygrana! Koniec gry.</strong></p>` : ""}
-      <p style="margin:0.5rem 0 0"><button type="button" class="btn btn-secondary" id="ledger-toggle">${l.applied ? "Cofnij dopisanie" : "Dopisz ponownie"}</button></p>
-    </div>`;
   }
   function bindLedger(ledger) {
     appEl3.querySelector("#ledger-toggle")?.addEventListener("click", () => {
@@ -6397,8 +6711,8 @@
           <div class="th-split__main">
             ${fightRoundHtml(p, { hasTrail, solo })}
             ${questArrivalHtml(p, p.locationId)}
-            <p class="th-trail ${hasTrail ? "is-ok" : "is-warn"}"><strong>${hasTrail ? "Masz trop \u2014 zaczynasz Ty" : "Brak tropu \u2014 zaczyna potw\xF3r"}</strong><span>${hasTrail ? `Trop terenu tego pola (${here?.terrain || "?"}).` : "Bez tropu tego terenu najpierw tura potwora."}</span></p>
-            ${moreHtml("Walka krok po kroku", fightMonster(solo))}
+            ${fightUseHtml(p, { hasTrail, terrainLabel: TERRAIN[here?.terrain]?.label || here?.terrain || "?", trailIco: ICO[here?.terrain] ? ICO[here.terrain]() : "" })}
+            ${fightGuideHtml({ open: !state3.fightsSeen })}
             ${moreHtml("Tracker: atrybuty, tropy, karty i z\u0142oto", `${attrsAdjustHtml(p)}${trailsHtml(p, { editable: true, board: state3.board })}${resourceAdjustHtml(p, { title: "Karty / z\u0142oto / eliksiry w walce" })}`)}
           </div>
           <aside class="th-split__side" id="fight-result">
@@ -6420,6 +6734,7 @@
       bindResourceAdjust(p);
       bindAttrAdjust(p);
       bindTrailForms(p);
+      bindFightUse(appEl3);
       appEl3.querySelectorAll("[data-fr-pick]").forEach(
         (b) => b.addEventListener("click", () => {
           p.fightRound.pick = b.getAttribute("data-fr-pick");
@@ -6443,6 +6758,7 @@
         btn.addEventListener("click", () => {
           const kind = btn.getAttribute("data-fight-outcome");
           delete p.fightRound;
+          state3.fightsSeen = true;
           if (kind === "loss") p.phase3Target = 2;
           const plan = monsterFightOutcomePlan({
             kind,
@@ -6498,24 +6814,22 @@
           return locById(id)?.terrain === plan.terrain;
         })
       );
+      const terrainIco2 = ICO[plan.terrain] ? ICO[plan.terrain]() : ICO.wild();
       turnShell(
         `Po walce \u2014 ${plan.title}`,
-        `
-        <div class="guide-box">
-          <p class="lead" style="margin:0">${plan.summary}</p>
-          ${plan.spawnHint ? `<p class="tip" style="margin:0.55rem 0 0">${plan.spawnHint}</p>` : ""}
-          <p class="note" style="margin:0.55rem 0 0">Dalej: <strong>faza III</strong> (dob\xF3r / kupno). Eksploracja to osobny wyb\xF3r fazy II \u2014 nie robisz jej po walce w tej turze.</p>
-        </div>
-        ${ledgerBoxHtml(plan.ledger, escapeHtml5)}
-        ${plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state3.board, {
-          terrain: plan.terrain,
-          level: plan.spawnLevel
-        }) : ""}
-        ${plan.needsSpawn && !spawnReady ? `<p class="warn" style="margin-top:0.6rem">Ustaw numer obszaru strza\u0142kami (teren \u201E${escapeHtml5(
-          plan.terrainLabel || ""
-        )}\u201D), potem przejd\u017A do fazy III.</p>` : ""}
-      `
+        monsterResultHtml(
+          { ...plan, solo },
+          {
+            roster: state3.roster,
+            locName: locById(p.locationId)?.name || "?",
+            terrainIco: terrainIco2,
+            spawnPickerHtml: plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state3.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
+            spawnReady,
+            exception45: state3.roster.length >= 4 && plan.kind === "defeat" && plan.oldLevel === "I"
+          }
+        )
       );
+      bindSteps(appEl3, plan.done || (plan.done = {}), saveState3);
       bindLedger(plan.ledger || {});
       if (plan.needsSpawn) {
         appEl3.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
@@ -6555,7 +6869,7 @@
       addTurnButtons([
         {
           id: "to3",
-          label: spawnReady ? "Dalej \u2192 faza III" : "Pomi\u0144 spawn \u2192 faza III",
+          label: spawnReady ? "Dalej do fazy III" : "Pomi\u0144 nowego potwora \u2192 faza III",
           primary: true,
           onClick: () => {
             p.nowDoing = "faza3";
@@ -6643,39 +6957,13 @@
         return;
       }
       const oppSchool = schoolById2(plan.opponentSchool);
-      const attackerWins = plan.kind === "win";
-      let body;
-      if (attackerWins) {
-        const trophyText = plan.trophy === "duplicate" ? `Trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> ju\u017C masz \u2014 z ka\u017Cdej szko\u0142y tylko 1, wi\u0119c nie bierzesz drugiego i <strong>nie dostajesz reputacji ani zm\u0119czenia</strong>.` : `Bierzesz trofeum szko\u0142y <strong>${escapeHtml5(oppSchool.name || "")}</strong> (przeczytaj je g\u0142o\u015Bno, wsu\u0144 pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki). <strong>+1 reputacji</strong> i zm\u0119czenie wg toru (szczeg\xF3\u0142y w ramce \u201ETracker\u201D ni\u017Cej).`;
-        body = `
-        <div class="guide-box">
-          <p class="lead" style="margin:0"><strong>${escapeHtml5(plan.winnerName)} wygrywa jako atakuj\u0105cy.</strong></p>
-          <ul class="checklist">
-            <li>${trophyText}</li>
-            <li>Z\u0142oto z banku: <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze).</li>
-            <li>${escapeHtml5(plan.loserName)} (obro\u0144ca): bierze kart\u0119 kosztu 0, tasuje tali\u0119 akcji i dobiera 3 karty.</li>
-            <li>Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca.</li>
-            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
-          </ul>
-        </div>`;
-      } else {
-        body = `
-        <div class="guide-box">
-          <p class="lead" style="margin:0"><strong>${escapeHtml5(plan.winnerName)} wygrywa jako obro\u0144ca.</strong> Nikt nie zabiera trofeum.</p>
-          <ul class="checklist">
-            <li>${escapeHtml5(plan.winnerName)}: z\u0142oto z banku <strong>+${plan.gold}</strong> (wg reputacji przegranego na torze), tasuje tali\u0119 akcji i dobiera 4 karty.</li>
-            <li>${escapeHtml5(plan.loserName)} (atakuj\u0105cy): bierze kart\u0119 kosztu 0 i w fazie III dobiera tylko do 2 kart.</li>
-            <li>Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca.</li>
-            <li>Po walce obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy.</li>
-          </ul>
-        </div>`;
-      }
-      turnShell("Po walce z wied\u017Aminem", body + ledgerBoxHtml(plan.ledger, escapeHtml5));
+      turnShell("Po walce z wied\u017Aminem", witcherResultHtml(plan, { roster: state3.roster, oppSchoolName: oppSchool.name || "" }));
+      bindSteps(appEl3, plan.done || (plan.done = {}), saveState3);
       bindLedger(plan.ledger || {});
       addTurnButtons([
         {
           id: "to3",
-          label: "Dalej \u2192 faza III",
+          label: "Dalej do fazy III",
           primary: true,
           onClick: () => setTurn("III", "phase3", { witcherResult: null })
         }
@@ -6859,180 +7147,6 @@
     if (screen === "turn-summary") {
       renderTurnSummary({ p, solo, state: state3, schoolById: schoolById2, escapeHtml: escapeHtml5, turnShell, addTurnButtons, setTurn, nextPlayer, ICO });
     }
-  }
-
-  // js/lexicon.js
-  var ATTRIBUTES = [
-    {
-      id: "atak",
-      name: "Atak",
-      body: "Ile kart dobierasz na koniec swojej tury walki (po kombinacji), \xB1 modyfikatory z kart. Tor (poziomy I\u2013V): +1, +2, +3, +4, +4. Limit kart akcji na r\u0119ce: 7."
-    },
-    {
-      id: "obrona",
-      name: "Obrona",
-      body: "Najwy\u017Cszy poziom tarczy, jaki mo\u017Cesz osi\u0105gn\u0105\u0107. Tor (I\u2013V): 1, 2, 3, 4, 4 \u2014 tarcza ma wi\u0119c max 4 (tor tarczy na planszetce: 0\u20134). +1 obrona \u2192 natychmiast +1 tarcza. Tarcza nigdy > obrona. Po walce ustaw tarcz\u0119 = obrona."
-    },
-    {
-      id: "alchemia",
-      name: "Alchemia",
-      body: "Tor (I\u2013V): 1, 2, 3, 4, 4. +1 alchemia \u2192 dobierz 1 eliksir. W ca\u0142ej walce mo\u017Cesz zu\u017Cy\u0107 \u0142\u0105cznie tyle eliksir\xF3w, ile wynosi alchemia. Limit posiadania: 4 eliksiry (niezale\u017Cnie od poziomu alchemii \u2014 jest wydrukowany na planszetce)."
-    },
-    {
-      id: "zdolnosc",
-      name: "Zdolno\u015B\u0107 specjalna (szko\u0142a)",
-      body: "Unikalna dla szko\u0142y. Raz na walk\u0119 (chyba \u017Ce inaczej). Po podniesieniu poziomu nie u\u017Cywasz efekt\xF3w ni\u017Cszych poziom\xF3w. Trening tylko w swojej szkole."
-    }
-  ];
-  var SCHOOL_SPECIALTIES = [
-    {
-      id: "wilk",
-      hero: "Erim",
-      name: "Szko\u0142a Wilka \u2014 szermierka",
-      body: "Raz na walk\u0119, gdy zagrasz kombinacj\u0119 3+ kart: mo\u017Cesz zada\u0107 dodatkowe obra\u017Cenia; od II poziomu tak\u017Ce dobra\u0107 dodatkowe karty.",
-      levels: "Symbole obra\u017Ce\u0144 (kreski na planszetce) / dob\xF3r kart: I: 1/0 \xB7 II: 1/1 \xB7 III: 1/2 \xB7 IV\u2013V: 2/2."
-    },
-    {
-      id: "gryf",
-      hero: "Godryk",
-      name: "Szko\u0142a Gryfa \u2014 magia",
-      body: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu stosu odrzuconych, potem mo\u017Cesz odrzuci\u0107 cz\u0119\u015B\u0107 kart z r\u0119ki. Na IV\u2013V: przejrzyj ca\u0142y stos odrzuconych i we\u017A dowoln\u0105 1 na r\u0119k\u0119.",
-      levels: "I: we\u017A 1 kart\u0119 ze stosu i odrzu\u0107 2 z r\u0119ki \xB7 II: we\u017A 1 i odrzu\u0107 1 \xB7 III: we\u017A 1, nic nie odrzucasz \xB7 IV\u2013V: przejrzyj stos odrzuconych i we\u017A dowoln\u0105 kart\u0119."
-    },
-    {
-      id: "niedzwiedz",
-      hero: "Ryfar",
-      name: "Szko\u0142a Nied\u017Awiedzia \u2014 zbroja",
-      body: "Raz na walk\u0119, w Twojej turze walki, gdy tarcza = 0: natychmiast dobierz z talii wytrzyma\u0142o\u015Bci; od II tak\u017Ce podnie\u015B tarcz\u0119.",
-      levels: "I: dobierasz 1 kart\u0119 \xB7 II: 1 karta i tarcza +1 \xB7 III: 2 karty i tarcza +1 \xB7 IV\u2013V: 2 karty i tarcza +2."
-    },
-    {
-      id: "kot",
-      hero: "Kylar",
-      name: "Szko\u0142a Kota \u2014 szybko\u015B\u0107",
-      body: "Raz na walk\u0119, w pierwszej turze walki: podejrzyj wierzchnie karty talii wytrzyma\u0142o\u015Bci; cz\u0119\u015B\u0107 od\u0142\xF3\u017C na wierzch w wybranej kolejno\u015Bci, reszt\u0119 we\u017A na r\u0119k\u0119. Na I, IV i V: wszystkie podejrzane zostaj\u0105 na r\u0119ce.",
-      levels: "Podgl\u0105dasz / bierzesz na r\u0119k\u0119: I: 1/1 \xB7 II: 3/1 \xB7 III: 3/2 \xB7 IV\u2013V: 3/3."
-    },
-    {
-      id: "zmija",
-      hero: "Jasper",
-      name: "Szko\u0142a \u017Bmii \u2014 zatruta stal",
-      body: "Raz na walk\u0119, gdy przeciwnik odrzuca karty w wyniku Twojego ataku: podejrzyj/przestaw wierzchnie karty jego talii (liczba z toru); od II mo\u017Cesz te\u017C odrzuci\u0107 wskazan\u0105 liczb\u0119 \u2014 wtedy musisz to zrobi\u0107.",
-      levels: "Podgl\u0105dasz / odrzucasz: I: 3/0 \xB7 II: 2/1 \xB7 III: 4/1 \xB7 IV\u2013V: 4/2."
-    }
-  ];
-  function schoolBoardScanSrc(id) {
-    return `./img/planszetki/${id}.jpg`;
-  }
-  function schoolBoardScanHtml(s) {
-    return `<details class="school-board-scan"><summary>Poka\u017C planszetk\u0119${s.hero ? ` (${s.hero})` : ""}</summary><img src="${schoolBoardScanSrc(s.id)}" alt="Planszetka szko\u0142y \u2014 ${s.name}" loading="lazy" decoding="async" style="max-width:100%;height:auto" /></details>`;
-  }
-  var ATTRIBUTE_TROPHIES = [
-    { id: "atak", name: "Atak V", effect: "W ka\u017Cdej swojej turze walki: je\u015Bli nie masz kart w swojej talii wytrzyma\u0142o\u015Bci, zadaj 1 obra\u017Cenie." },
-    { id: "obrona", name: "Obrona V", effect: "Raz na walk\u0119: gdy odrzucasz 1 albo wi\u0119cej kart w wyniku ataku przeciwnika, podnie\u015B sw\xF3j poziom tarczy o 2." },
-    { id: "alchemia", name: "Alchemia V", effect: "Raz na walk\u0119: w swojej pierwszej turze walki dobierz 2 karty eliksir\xF3w." },
-    { id: "zdolnosc", name: "Zdolno\u015B\u0107 specjalna V", effect: "Po skorzystaniu ze swojej zdolno\u015Bci specjalnej wybierz: zadaj 1 obra\u017Cenie swojemu przeciwnikowi albo dobierz 2 karty ze swojej talii wytrzyma\u0142o\u015Bci." }
-  ];
-  var SCHOOL_TROPHIES = [
-    { id: "niedzwiedz", name: "Szko\u0142a Nied\u017Awiedzia", effect: "Raz na walk\u0119: je\u015Bli w Twojej turze walki Tw\xF3j poziom tarczy wynosi 0, podnie\u015B go o 1." },
-    { id: "wilk", name: "Szko\u0142a Wilka", effect: "Raz na walk\u0119: je\u015Bli zagrasz kombinacj\u0119 3 albo wi\u0119cej kart, zadaj 1 dodatkowe obra\u017Cenie." },
-    { id: "zmija", name: "Szko\u0142a \u017Bmii", effect: "Raz na walk\u0119: gdy Tw\xF3j przeciwnik odrzuca 1 albo wi\u0119cej kart w wyniku Twojego ataku, zadaj 1 obra\u017Cenie. Je\u015Bli to zrobisz, dobierz o 1 kart\u0119 mniej na koniec tej tury walki." },
-    { id: "kot", name: "Szko\u0142a Kota", effect: "Raz na walk\u0119: w swojej pierwszej turze walki dobierz 1 kart\u0119 ze swojej talii wytrzyma\u0142o\u015Bci." },
-    { id: "gryf", name: "Szko\u0142a Gryfa", effect: "Raz na walk\u0119: dobierz 1 kart\u0119 z wierzchu swojego stosu kart odrzuconych. Nast\u0119pnie odrzu\u0107 1 kart\u0119 ze swojej r\u0119ki." }
-  ];
-  function trophyCardHtml(t) {
-    return `<li><strong>${t.name}</strong><div>${t.effect}</div><details class="school-board-scan"><summary>Poka\u017C kart\u0119</summary><img src="./img/trophy-cards/${t.id}.jpg" alt="Karta trofeum: ${t.name}" loading="lazy" decoding="async" style="max-width:260px;width:100%;height:auto" /></details></li>`;
-  }
-  var TROPHIES_LEXICON = `
-  <h3>Karty trofe\xF3w \u2014 sk\u0105d si\u0119 bior\u0105 i co robi\u0105</h3>
-  <p>Trofeum to karta, za kt\xF3r\u0105 ro\u015Bnie reputacja (4. reputacji = wygrana). S\u0105 trzy sposoby, \u017Ceby je zdoby\u0107:</p>
-  <ul class="checklist">
-    <li><strong>Pokonany potw\xF3r</strong> \u2014 podstawowy spos\xF3b; dostajesz kart\u0119 trofeum potwora.</li>
-    <li><strong>Wygrana walka z wied\u017Aminem</strong>, kt\xF3r\u0105 Ty zacz\u0105\u0142e\u015B (jeste\u015B aktywnym graczem): bierzesz od niego trofeum jego <em>szko\u0142y</em>. Z ka\u017Cdej szko\u0142y mo\u017Cesz mie\u0107 tylko 1 takie trofeum \u2014 je\u015Bli ju\u017C je masz, nie bierzesz drugiego (i nie dostajesz reputacji ani zm\u0119czenia). Je\u015Bli wygra obro\u0144ca, nic nie zabiera.</li>
-    <li><strong>Medytacja</strong> w fazie II, gdy kt\xF3ry\u015B atrybut jest na <strong>V</strong> poziomie: bierzesz trofeum <em>tego atrybutu</em> (Atak, Obrona, Alchemia albo Zdolno\u015B\u0107 specjalna), o ile jeszcze go nie masz. Medytacja nigdy nie ko\u0144czy gry.</li>
-  </ul>
-  <p>Po zdobyciu karty: przeczytaj g\u0142o\u015Bno tekst u g\xF3ry, +1 reputacji, zm\u0119czenie (usuwasz z gry tyle kart akcji, ile wskazuje tor reputacji), na ko\u0144cu wsu\u0144 kart\u0119 pod planszetk\u0119 tak, by zdolno\u015B\u0107 by\u0142a widoczna \u2014 trofea szk\xF3\u0142 pod g\xF3rn\u0105 kraw\u0119d\u017A, trofea atrybut\xF3w pod doln\u0105. 4. i kolejne trofea nie kosztuj\u0105 ju\u017C \u017Cadnych kart akcji (FAQ). Opis na g\xF3rze karty to tylko fabu\u0142a, liczy si\u0119 ramka na dole.</p>
-  <h3>Trofea atrybut\xF3w (poziom V)</h3>
-  <ul class="checklist">${ATTRIBUTE_TROPHIES.map(trophyCardHtml).join("")}</ul>
-  <h3>Trofea szk\xF3\u0142 (za wygran\u0105 walk\u0119 z wied\u017Aminem)</h3>
-  <ul class="checklist">${SCHOOL_TROPHIES.map(trophyCardHtml).join("")}</ul>
-  <p class="note">Efekty \u201Eraz na walk\u0119\u201D s\u0105 zawsze opcjonalne (FAQ). Teksty przepisano z kart; zdj\u0119cia kart s\u0105 obci\u0119te przy kraw\u0119dzi skanu, a na karcie Alchemii ostatnia linijka jest uci\u0119ta \u2014 \u201Edobierz 2 karty eliksir\xF3w\u201D przeczytano z widocznego fragmentu i nie ma tego w instrukcji.</p>
-`;
-  var COMBAT_STEPS = `
-  <h3>Tura walki wied\u017Amina (4 kroki)</h3>
-  <ol class="checklist">
-    <li><strong>1. Eliksiry / zdolno\u015B\u0107 / ekwipunek i trofea</strong> \u2014 eliksiry \u0142\u0105cznie \u2264 alchemii w ca\u0142ej walce; zdolno\u015B\u0107 raz na walk\u0119; efekty \u201Eraz na walk\u0119\u201D opcjonalne.</li>
-    <li><strong>2. Kombinacja</strong> \u2014 zagraj \u22651 kart\u0119 z r\u0119ki (obowi\u0105zkowe, je\u015Bli masz karty). Kolejne musz\u0105 pasowa\u0107 przed\u0142u\u017Ceniami. 1 karta na r\u0119ce = grasz t\u0119 jedn\u0105.</li>
-    <li><strong>3. Rozpatrzenie</strong> \u2014 suma symboli obra\u017Ce\u0144: potw\xF3r zrzuca tyle kart ze swojej talii walki. Inne symbole (tarcza, \xB1dob\xF3r\u2026) wg ikon.</li>
-    <li><strong>4. Dob\xF3r</strong> \u2014 z talii wytrzyma\u0142o\u015Bci dobierz = poziom <strong>Ataku</strong> \xB1 modyfikatory. Na r\u0119k\u0119. Limit 7 w walce = stop. Wynik 0 lub mniej = nic nie dobierasz. Sko\u0144czy\u0142a si\u0119 talia? <strong>W walce jej nie tasujesz</strong> \u2014 po prostu przestajesz dobiera\u0107.</li>
-  </ol>
-  <p class="tip"><strong>Co liczy\u0107?</strong> Obra\u017Cenia = liczba mieczy/symboli obra\u017Ce\u0144 na zagranych kartach (i eliksirach). Atak na planszetce = ile kart dobierasz po swoim ataku. Talia potwora = jego \u017Cycie.</p>
-  <p class="tip">Potw\xF3r: szar\u017Ca albo ugryzienie \u2192 odkryj 1 kart\u0119 walki \u2192 efekty. Solo: ko\u015B\u0107 1\u20133 szar\u017Ca / 4\u20136 ugryzienie.</p>
-  <p class="warn">Obra\u017Cenia na Ciebie: najpierw tarcza, potem wierzch Twojej talii wytrzyma\u0142o\u015Bci, potem r\u0119ka (typowo; wyj\u0105tki na karcie potwora).</p>
-`;
-  var LEVEL_UP = `
-  <h3>Awans poziomu wied\u017Amina</h3>
-  <p>Gdy <strong>wszystkie 4</strong> znaczniki atrybut\xF3w s\u0105 <em>powy\u017Cej</em> aktualnego poziomu wied\u017Amina \u2192 awans natychmiast.</p>
-  <ul class="checklist">
-    <li>Na poziom II lub III: dobierz <strong>1</strong> kart\u0119 z talii akcji.</li>
-    <li>Na poziom IV lub V: dobierz <strong>2</strong> karty.</li>
-    <li>Poziom wied\u017Amina nie spada, nawet gdy atrybuty spadn\u0105.</li>
-    <li>Atrybut na V nie mo\u017Ce by\u0107 obni\u017Cony.</li>
-  </ul>
-`;
-  var TRAIL_LEXICON = `
-  <h3>\u017Beton obszaru vs \u017Ceton tropu</h3>
-  <ul class="checklist">
-    <li><strong>\u017Beton obszaru</strong> \u2014 \u017Ceton z puli las/g\xF3ry/woda obok planszy. Jedna strona: nazwa lokacji, druga: symbol terenu.</li>
-    <li><strong>Zadanie tropienia</strong> \u2014 \u017Ceton le\u017Cy u Ciebie <em>nazw\u0105 do g\xF3ry</em> + 1 z\u0142oto na nim. Cel: doj\u015B\u0107 ruchem na t\u0119 lokacj\u0119.</li>
-    <li><strong>\u017Beton tropu</strong> \u2014 po doj\u015Bciu zbierasz z\u0142oto i odwracasz \u017Ceton na symbol terenu. Oznacza, \u017Ce tropisz potwora z tego terenu \u2192 w walce z nim cz\u0119sto <strong>zaczynasz pierwszy</strong>.</li>
-    <li>Max <strong>1 trop na rodzaj terenu</strong>. Konflikt (nowy tego samego) \u2192 stare zadanie/trop znika bez z\u0142ota z \u017Cetonu (FAQ #10).</li>
-  </ul>
-`;
-  var WHAT_WE_DONT_HAVE = `
-  <h3>Czego poradnik NIE zast\u0105pi</h3>
-  <p class="lead">Nie mam dost\u0119pu do pe\u0142nej bazy ilustracji ani pe\u0142nych tekst\xF3w wszystkich kart z pude\u0142ka.</p>
-  <ul class="checklist">
-    <li><strong>28 kart potwor\xF3w</strong> \u2014 PW i zdolno\u015B\u0107 czytaj z karty na stole (poradnik prowadzi procedur\u0119 walki).</li>
-    <li><strong>90 kart akcji + startowe</strong> \u2014 teksty i symbole z kart fizycznych.</li>
-    <li><strong>28 eliksir\xF3w, ekwipunek, towarzysze</strong> \u2014 efekty z karty / zdarzenia.</li>
-    <li><strong>72 eksploracji + 56 zdarze\u0144</strong> \u2014 fabularne teksty zawsze z karty (poradnik m\xF3wi tylko <em>jak</em> czyta\u0107 A/B).</li>
-  </ul>
-  <p class="tip">Tak ma by\u0107: przy stole karty = tre\u015B\u0107, telefon/laptop = kto kiedy co robi i FAQ. Pe\u0142ne skopiowanie wszystkich kart do sieci \u0142ama\u0142oby prawa CDPR/Go On Board.</p>
-`;
-  var FAQ_BASICS = `
-  <h3>Drobiazgi z FAQ, o kt\xF3re \u0142atwo si\u0119 potkn\u0105\u0107</h3>
-  <ul class="checklist">
-    <li><strong>Pusta talia akcji:</strong> kiedy musisz dobra\u0107 kart\u0119, a talia jest pusta, zawsze tasujesz swoje odrzucone i dobierasz dalej \u2014 nie tylko w fazie III. <em>Wyj\u0105tek: w walce nigdy nie tasujesz</em>, wtedy po prostu przestajesz dobiera\u0107.</li>
-    <li><strong>\u201EWe\u017A kart\u0119 z tym symbolem z powrotem na r\u0119k\u0119\u201D:</strong> je\u015Bli zagra\u0142e\u015B w kombinacji kilka takich kart, bierzesz z powrotem wszystkie.</li>
-    <li><strong>Kolejno\u015B\u0107 efekt\xF3w w kombinacji:</strong> mo\u017Cesz je rozpatrzy\u0107 w dowolnej kolejno\u015Bci.</li>
-    <li><strong>Gdzie odk\u0142ada\u0107 zu\u017Cyte karty:</strong> odrzucone eliksiry id\u0105 na stos odrzuconych eliksir\xF3w obok talii eliksir\xF3w. Odrzucone karty zdarze\u0144, eksploracji i potwor\xF3w odk\u0142adasz gdziekolwiek na st\xF3\u0142. Tylko Twoje karty akcji l\u0105duj\u0105 na Twoim stosie odrzuconych.</li>
-    <li><strong>Nagroda \u201Epodnie\u015B atrybut\u201D, a atrybut jest ju\u017C na V:</strong> po prostu nic si\u0119 nie dzieje. Ko\u015Bci\u0105 nie rzucasz drugi raz.</li>
-    <li><strong>Koszt karty z eksploracji:</strong> liczy si\u0119 koszt nadrukowany na karcie. Pola puli na planszy (dwa \u201E+1\u201D po lewej, jedno \u201E\u22121\u201D na ko\u0144cu po prawej) zmieniaj\u0105 koszt tylko przy kupowaniu w fazie III.</li>
-    <li><strong>Limit 7 kart na r\u0119ce:</strong> je\u015Bli dobranie ma Ci\u0119 przekroczy\u0107, najpierw odrzu\u0107 tyle kart, \u017Ceby\u015B si\u0119 zmie\u015Bci\u0142. W walce przy 7 kartach po prostu nie dobierasz.</li>
-    <li><strong>Karty \u201Eraz na walk\u0119\u201D:</strong> zawsze mo\u017Cesz z nich nie skorzysta\u0107.</li>
-  </ul>
-`;
-  function lexiconHtml() {
-    const attrs = ATTRIBUTES.map(
-      (a) => `<li><strong>${a.name}</strong><div>${a.body}</div></li>`
-    ).join("");
-    const schools = SCHOOL_SPECIALTIES.map(
-      (s) => `<li><strong>${s.name}</strong><div>${s.body}</div><div><em>Wg poziom\xF3w:</em> ${s.levels}</div>${schoolBoardScanHtml(s)}</li>`
-    ).join("");
-    return `
-    ${WHAT_WE_DONT_HAVE}
-    <h3>Atrybuty (wszyscy)</h3>
-    <ul class="checklist">${attrs}</ul>
-    ${LEVEL_UP}
-    <h3>Zdolno\u015Bci szk\xF3\u0142 (podstawka)</h3>
-    <ul class="checklist">${schools}</ul>
-    <p class="note">Liczby przy zdolno\u015Bciach szk\xF3\u0142 spisano ze skan\xF3w planszetek; przy ikonach na planszetce zawsze mo\u017Cesz je sprawdzi\u0107 (rozwi\u0144 podgl\u0105d planszetki).</p>
-    ${TROPHIES_LEXICON}
-    ${TRAIL_LEXICON}
-    ${COMBAT_STEPS}
-    ${FAQ_BASICS}
-  `;
   }
 
   // js/views/reference.js
@@ -8015,7 +8129,7 @@
   }
   function setupPotionTrophyDecksHtml({ settled = false, elixirArt, trophyArt, elixirHint, trophyHint } = {}) {
     const done = settled ? " is-dealt is-revealed is-settled is-slot-horizontal" : "";
-    const esc4 = (t) => String(t || "").replace(/"/g, "&quot;");
+    const esc5 = (t) => String(t || "").replace(/"/g, "&quot;");
     const decks = [
       { deal: 0, id: "elixir", slot: "elixir", name: "Eliksiry", art: elixirArt, hint: elixirHint },
       { deal: 1, id: "trophy", slot: "trophy", name: "Trofea", art: trophyArt, hint: trophyHint }
@@ -8024,7 +8138,7 @@
     <div class="setup-deal setup-deal--explore setup-deal--potions${settled ? " is-ready is-settled-layer is-positioned" : ""}" id="setup-deal-potions" aria-hidden="true">
       ${decks.map(
       (d) => `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc4(d.hint)}">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${esc5(d.hint)}">
           <div class="setup-deal-explore-unit">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${Array.from(
         { length: COMMON_ACTION_DECK_STACK_SIZE },
@@ -8370,6 +8484,7 @@
       playerBoardIndex,
       turnNumber,
       adventureStarted,
+      fightsSeen: Boolean(raw.fightsSeen),
       savedAt,
       turn,
       board,
