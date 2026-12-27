@@ -6,7 +6,7 @@ import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questAr
 import { ICO, actionIconHtml } from "../icons.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
-import { tileGridHtml, moreHtml } from "../tiles.js";
+import { tileGridHtml, tileHtml, moreHtml } from "../tiles.js";
 import { playerBoardHtml, bindPlayerBoard, PB_MODES } from "../player-board.js";
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation, LOCATIONS, TERRAIN } from "../map-data.js";
@@ -514,27 +514,48 @@ export function renderTurn() {
     const isSchool = key === "schoolTrain";
     const isLevelFree = /Level$/.test(key);
     const monLvl = mon ? normalizeMonsterLevel(mon.level) : "";
+    const others = state.roster.filter((r) => r && r !== p && r.locationId === p.locationId);
+    const attrIcon = { attackLevel: ICO.attack, defenseLevel: ICO.defense, alchemyLevel: ICO.alchemy, specialtyLevel: ICO.specialty }[key];
     const tiles = [];
-    if (isSchool) tiles.push({ goto: "attrs-school", title: "Trening w szkole", cap: "Opcjonalnie · za złoto +1 atrybut", icon: actionIconHtml(key) });
-    else if (isLevelFree) tiles.push({ goto: "attrs-free", title: "Darmowy trening", cap: "Opcjonalnie · +1 atrybut", icon: actionIconHtml(key) });
-    else if (key === "trailGold") tiles.push({ goto: "tracking", title: "Tropienie", cap: "Opcjonalnie · żeton obszaru i 1 złoto", icon: actionIconHtml(key) });
-    else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Opcjonalnie · raz na turę", icon: actionIconHtml(key) });
-    if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: "Opcjonalnie · można zagrać tutaj", icon: dieFaceSvgHtml(5) });
-    tiles.push({ goto: "move", title: "Ruszam się znowu", cap: "Opcjonalnie · nowy cel i koszt", img: "./img/pawns/witcher-figure.png" });
-    tiles.push({ goto: "phase2", title: "Dalej do fazy II", cap: "Walka, medytacja albo eksploracja", icon: skipIcon(), ready: true });
+    if (isSchool) tiles.push({ goto: "attrs-school", title: "Trening w szkole", cap: "Za złoto +1 atrybut", icon: ICO.trophy(), opt: true });
+    else if (isLevelFree) tiles.push({ goto: "attrs-free", title: "Darmowy trening", cap: "+1 atrybut do poziomu", icon: attrIcon ? attrIcon() : ICO.attack(), opt: true });
+    else if (key === "trailGold") tiles.push({ goto: "tracking", title: "Tropienie", cap: "Żeton obszaru i 1 złoto", icon: ICO.monster(), opt: true });
+    else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Raz na turę", icon: key === "gainElixir" || key === "cintraElixir" ? ICO.elixir() : ICO.quest(), opt: true });
+    if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: others.length ? `Z: ${others.map((o) => escapeHtml(o.name)).join(", ")}` : "Z miejscowymi", icon: dieFaceSvgHtml(5), opt: true });
+    const tileHtmlList = tiles.map((t) => ({ ...t, cap: `<em class="th-opt">opcjonalne</em> ${t.cap}`, ready: false }));
+    const crop = (() => {
+      if (!here) return "";
+      let svg = mapSvgHtml(state.board, state.roster, { schoolById });
+      svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${Math.max(here.x - 17, -2).toFixed(1)} ${Math.max(here.y - 11, 0).toFixed(1)} 34 22"`);
+      const m = svg.match(/<svg[\s\S]*<\/svg>/);
+      return m ? m[0].replace(/<svg /, '<svg preserveAspectRatio="xMidYMid slice" ') : "";
+    })();
+    const sch = schoolById(p.schoolId);
     turnShell(
       "Faza I — po ruchu",
       `
-        <div class="th-here">
-          <span class="th-chip">Jesteś na: <strong>${here ? escapeHtml(here.name) : "—"}</strong>${here ? ` (#${here.number})` : ""}</span>
-          ${mon ? `<span class="th-chip th-chip--mon"><img src="./img/cards/monster-back.webp" alt="" /> Potwór · poziom <strong>${escapeHtml(monLvl)}</strong> · walka dopiero w fazie II</span>` : ""}
+        <div class="th-where">
+          <div class="th-where__map">${crop}</div>
+          <div class="th-where__info">
+            <p class="th-where__kicker">Jesteś na polu</p>
+            <h3 class="th-where__name">${here ? escapeHtml(here.name) : "—"}${here ? ` <small>#${here.number}</small>` : ""}</h3>
+            <div class="th-where__who">
+              <span class="th-who th-who--me"><img src="./img/pawns/witcher-figure.png" alt="" /><b>${escapeHtml(p.name)}</b></span>
+              ${others.map((o) => `<span class="th-who">${ICO[`school${(o.schoolId || "wilk").charAt(0).toUpperCase()}${(o.schoolId || "wilk").slice(1)}`]?.() || ""}<b>${escapeHtml(o.name)}</b></span>`).join("")}
+              ${mon ? `<span class="th-who th-who--mon"><img src="./img/cards/monster-back.webp" alt="" /><b>Potwór · poziom ${escapeHtml(monLvl)}</b></span>` : ""}
+            </div>
+          </div>
         </div>
         ${questArrivalHtml(p, p.locationId)}
-        ${tileGridHtml(tiles)}
+        <div class="th-aftergrid th-aftergrid--${Math.min(tileHtmlList.length, 3)}">
+          ${tileHtmlList.map(tileHtml).join("")}
+          <div class="th-go">
+            <button type="button" class="choice th-go__main" data-goto="phase2"><span class="tile-art tile-art--icon">${skipIcon()}</span><strong class="tile-title">Dalej do fazy II</strong></button>
+            <button type="button" class="choice th-go__again" data-goto="move">Ruszam się dalej</button>
+          </div>
+        </div>
         <div class="th-mores">
-          ${moreHtml("Co jeszcze mogę w fazie I?", phase1AfterMove(solo))}
-          ${mon && here ? moreHtml("Potwór na polu — co to znaczy", monsterEncounterHtml(here, mon)) : ""}
-          ${moreHtml("Ściąga akcji obszarów", LOCATION_ACTIONS)}
+          ${moreHtml("Zasady", `${phase1AfterMove(solo)}${mon && here ? monsterEncounterHtml(here, mon) : ""}${LOCATION_ACTIONS}`)}
         </div>
       `
     );
