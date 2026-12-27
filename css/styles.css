@@ -9552,3 +9552,13 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
 .pawn-chip__head .pawn-chip__who strong { font-size: 1.05rem; }
 .pawn-chip__rep { width: 2.1rem; height: 2.1rem; } .pawn-chip__fig { width: 2.1rem; height: 2.5rem; } .pawn-chip__fig img { height: 2.3rem; bottom: .25rem; } .pawn-chip__fig i { height: .8rem; }
 .pawn-chip__medal { width: 2.2rem; height: 2.2rem; }
+
+/* Powiększona mapa: okno dopasowane do ekranu, przybliżanie i przesuwanie */
+.wp-zoom--map .wp-zoom__bar { display: flex; align-items: center; gap: .6rem; padding: .3rem .6rem; flex: none; }
+.wp-zoom--map .wp-zoom__bar .wp-zoom__hint { flex: 1; padding: 0; text-align: left; }
+.wp-zoom--map .wp-zoom__close { margin: 0; min-height: 2.4rem; }
+.wp-zoom__view { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; background: #0b100c; }
+.wp-zoom__stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.wp-zoom__ctl { position: absolute; right: .8rem; bottom: .8rem; z-index: 2; display: flex; gap: .4rem; }
+.wp-zoom__ctl button { min-width: 3rem; min-height: 3rem; padding: 0 .8rem; border-radius: 999px; border: 1px solid rgba(212,176,90,.6); background: rgba(10,16,12,.85); color: #f3e6c3; font-size: 1.3rem; cursor: pointer; }
+@media (max-height: 520px) { .wp-zoom--map .wp-zoom__bar .wp-zoom__hint { font-size: .75rem; } .wp-zoom__ctl button { min-width: 2.6rem; min-height: 2.6rem; } }
