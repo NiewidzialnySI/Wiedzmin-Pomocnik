@@ -456,11 +456,13 @@ export function applyFieldChange(player, actionId) {
   return { ok: false, reason: "Nieznana akcja." };
 }
 
+const COIN_IMG = `<img class="fm-coin" src="./img/gold/coin-gold.png" alt="" />`;
+
 const FIELD_ROW_ICON = {
   attr: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
   school: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",
   elixir: () => ICO.elixir(),
-  gold: () => ICO.gold(),
+  gold: () => COIN_IMG,
   level: () => ICO.trophy(),
 };
 
@@ -468,7 +470,7 @@ export function fieldChangeModalHtml(player, loc) {
   const prompt = fieldChangePrompt(player, loc);
   const a = prompt.attrs;
   const stat = (ico, val, tip) =>
-    `<span class="fm-stat" data-card-hint="${escapeHtmlLite(tip)}">${ico}<b>${val}</b></span>`;
+    `<span class="fm-stat" data-card-hint="${escapeHtmlLite(tip)}" title="${escapeHtmlLite(tip)}"><span class="fm-stat__ico">${ico}</span><b>${val}</b></span>`;
   const lvl = prompt.actions.find((x) => x.kind === "level");
   const rows = prompt.actions.filter((x) => x.kind !== "level");
   const row = (act) => `
@@ -490,11 +492,11 @@ export function fieldChangeModalHtml(player, loc) {
             ${stat(ICO.attrDefensePng(), a.defense, "Obrona")}
             ${stat(ICO.attrAlchemyPng(), a.alchemy, "Alchemia")}
             ${stat(ICO.attrSpecialtyPng(), a.specialty, "Specjalność")}
-            ${stat(ICO.gold(), prompt.gold, "Złoto")}
+            ${stat(COIN_IMG, prompt.gold, "Złoto")}
             ${stat(ICO.elixir(), prompt.elixirs, "Eliksiry (max 4)")}
           </div>
         </header>
-        ${loc?.actionKey ? `<div class="fm-sign">${actionIconHtml(loc.actionKey)}<span>${escapeHtmlLite(prompt.hint || "Brak znaku — nic tu nie zmieniasz.")}</span></div>` : ""}
+        ${loc?.actionKey ? `<div class="fm-sign"><span class="fm-sign__tab">${actionIconHtml(loc.actionKey)}</span><span>${escapeHtmlLite(prompt.hint || "Brak znaku — nic tu nie zmieniasz.")}</span></div>` : ""}
         <div class="fm-rows">${rows.length ? rows.map(row).join("") : `<p class="fm-empty">Na tym polu nic nie zmieniasz na planszetce.</p>`}</div>
         ${lvl ? `<div class="fm-level ${lvl.enabled ? "is-ready" : ""}" data-card-hint="Poziom rośnie, gdy wszystkie atrybuty są wyższe niż aktualny poziom wiedźmina.">
           ${row(lvl)}
