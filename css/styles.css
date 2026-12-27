@@ -9243,3 +9243,12 @@ html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
   .player-board-stack--action-deck .player-board-action-compose .player-board-scan__stack--action-deck { width: auto !important; height: 100% !important; max-width: 100%; aspect-ratio: 1024 / 425; }
   .player-board-stack--action-deck .player-board-action-compose .player-board-scan__img { height: 100%; width: 100%; }
 }
+
+/* Stół na komputerze (okno szerokie): mapa po lewej, przyklejona, status i przyciski po prawej */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 521px) {
+  .board-panel { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+  .board-panel > * { grid-column: 2; min-width: 0; }
+  .board-panel > .table-static { grid-column: 1; grid-row: 1 / span 40; position: sticky !important; top: 0.3rem; width: 100%; align-self: start; }
+  .board-panel > .lead, .board-panel > h2:first-of-type { display: none; }
+  .board-panel .btn, .board-panel button { white-space: normal; text-align: center; }
+}
