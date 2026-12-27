@@ -388,3 +388,9 @@
 @media (min-width: 900px) { .pb { grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); } }
 .pb-panel { position: relative; }
 .pb-undo { position: absolute; top: .4rem; right: .5rem; align-self: auto; padding: .15rem .6rem; font-size: .85rem; }
+/* ekran planszetki: bez paska tury, jak największa plansza */
+.turn-hud:has(.pb) .solo-turn-counter, .panel:has(.turn-hud .pb) > .solo-turn-counter { display: none; }
+.turn-hud:has(.pb) .th-title { font-size: 1.15rem; }
+.turn-hud:has(.pb) .pb-note { font-size: .9rem; }
+.turn-hud:has(.pb) .th-body > .tile-more summary { padding: .3rem .8rem; font-size: .9rem; }
+.turn-hud:has(.pb) .th-note, .turn-hud:has(.pb) .pb-note { margin: 0; }
