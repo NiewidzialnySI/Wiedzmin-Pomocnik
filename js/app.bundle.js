@@ -2626,10 +2626,10 @@
     const activeRoman = active === "III" || active === "3" ? "III" : active === "II" || active === "2" ? "II" : "I";
     const flags = monsterFlagLayout();
     const { yTop, w, h, notch } = MAP_FLAG;
-    const cloth = (roman, x) => `
-    <g class="map-round-flag${roman === activeRoman ? " map-round-flag--active" : ""}" transform="translate(${x}, ${yTop})" aria-label="Poziom ${roman}">
+    const cloth = (roman2, x) => `
+    <g class="map-round-flag${roman2 === activeRoman ? " map-round-flag--active" : ""}" transform="translate(${x}, ${yTop})" aria-label="Poziom ${roman2}">
       <path class="map-round-flag-cloth" d="M0,0 L${w},0 L${w},${h - notch} L${w / 2},${h} L0,${h - notch} Z"/>
-      <text class="map-round-flag-num" x="${w / 2}" y="${h * 0.52}" text-anchor="middle" dominant-baseline="middle">${roman}</text>
+      <text class="map-round-flag-num" x="${w / 2}" y="${h * 0.52}" text-anchor="middle" dominant-baseline="middle">${roman2}</text>
     </g>`;
     return `<g class="map-round-flags" data-map-layer="round-flags">${flags.map((f) => cloth(f.roman, f.x)).join("")}</g>`;
   }
@@ -5154,6 +5154,42 @@
     }
     return best.mask;
   }
+  var ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
+  var roman = (n) => ROMAN[n] || String(n);
+  var pipSum = (dice) => dice.reduce((a, b) => a + b, 0);
+  var ladderStep = (hand) => hand.rank;
+  function handDetail(hand) {
+    const f = hand.key.slice(1);
+    switch (hand.id) {
+      case "pair":
+      case "three":
+      case "four":
+      case "poker":
+        return roman(f[0]);
+      case "twoPairs":
+        return `${roman(f[0])} i ${roman(f[1])}`;
+      case "full":
+        return `${roman(f[0])} na ${roman(f[1])}`;
+      case "none":
+        return `najwy\u017Csza ${roman(f[0])}`;
+      default:
+        return "";
+    }
+  }
+  function explainDuel(activeDice, inactiveDice, names = { active: "aktywny", inactive: "nieaktywny" }) {
+    const a = evaluateHand(activeDice), b = evaluateHand(inactiveDice);
+    const c = compareHands(a, b);
+    if (c === 0) return "Pe\u0142ny remis uk\u0142ad\xF3w \u2014 wygrywa gracz aktywny.";
+    const [w, l] = c > 0 ? [a, b] : [b, a];
+    if (a.rank !== b.rank) return `\u201E${w.name}\u201D jest wy\u017Cszym uk\u0142adem ni\u017C \u201E${l.name}\u201D.`;
+    for (let i = 1; i < w.key.length; i++) {
+      if (w.key[i] !== l.key[i]) {
+        const kind = i === 1 ? "wy\u017Csza warto\u015B\u0107 uk\u0142adu" : "wy\u017Csza ko\u015B\u0107 dodatkowa";
+        return `Ten sam uk\u0142ad \u201E${w.name}\u201D \u2014 decyduje ${kind}: ${roman(w.key[i])} przeciw ${roman(l.key[i])}.`;
+      }
+    }
+    return "";
+  }
 
   // js/views/poker.js
   var ctx = {};
@@ -5161,6 +5197,7 @@
     ctx = c;
   }
   var S = null;
+  var series = { you: 0, bot: 0, rounds: 0, best: null };
   var timer = 0;
   var NO_MASK = () => [false, false, false, false, false];
   var esc3 = (s) => esc(s);
@@ -5275,6 +5312,12 @@
       }
     }
     S.result = res;
+    if (S.mode === "practice") {
+      series.rounds++;
+      if (res.winner === "active") series.you++;
+      else series.bot++;
+      if (!series.best || compareHands(ha, series.best) > 0) series.best = ha;
+    }
     if (S.mode === "witcher") {
       const me = ctx.activePlayer();
       if (me) me.pokerWithTurn = [.../* @__PURE__ */ new Set([...me.pokerWithTurn || [], S.opp])];
@@ -5306,11 +5349,20 @@
       (d, i) => `<button type="button" class="pk-die ${S.fresh[i] && (S.freshWho === "both" || S.freshWho === who) ? "is-new" : ""} ${(pick || show) && S.mask[i] ? "is-picked" : ""}" data-die="${i}" ${pick ? "" : "disabled"} aria-label="Ko\u015B\u0107 ${d}${pick && S.mask[i] ? ", do przerzutu" : ""}" style="--i:${i}">${dieFaceSvgHtml(d)}${(pick || show) && S.mask[i] ? '<span class="pk-die-tag">\u21BB</span>' : ""}</button>`
     ).join("")}</div>`;
   }
+  function handBadge(h, dice) {
+    const detail = handDetail(h);
+    const step = ladderStep(h);
+    const bars = Array.from({ length: 8 }, (_, i) => `<i class="${i < step ? "on" : ""}"></i>`).join("");
+    return `<span class="pk-hand pk-hand--${h.id}" title="Uk\u0142ad ${step} z 8. Suma oczek (${pipSum(dice)}) jest tylko ciekawostk\u0105 \u2014 o wygranej decyduje uk\u0142ad.">
+    <span class="pk-hand-top"><b>${h.name}</b>${detail ? `<span class="pk-hand-detail">${detail}</span>` : ""}</span>
+    <span class="pk-ladder" aria-label="Uk\u0142ad ${step} z 8">${bars}</span>
+    <small class="pk-sum">suma oczek ${pipSum(dice)}</small></span>`;
+  }
   function seatHtml({ name, dice, pick, show, who, badge, hand, win, lose }) {
     const h = dice ? evaluateHand(dice) : null;
     return `<div class="pk-seat ${pick ? "is-turn" : ""} ${win ? "is-win" : ""} ${lose ? "is-lose" : ""}">
     <div class="pk-who"><strong>${esc3(name)}</strong>${badge ? `<span class="pk-badge">${badge}</span>` : ""}
-      ${dice && hand !== false ? `<span class="pk-hand pk-hand--${h.id}">${h.name}</span>` : ""}
+      ${dice && hand !== false ? handBadge(h, dice) : ""}
       ${win ? '<span class="pk-crown" aria-label="Zwyci\u0119zca">\u265B</span>' : ""}</div>
     ${dice ? diceRow(dice, { who, pick, show }) : `<div class="pk-dice pk-dice--empty">${'<span class="pk-die-ghost"></span>'.repeat(5)}</div>`}
   </div>`;
@@ -5319,7 +5371,12 @@
     const bank = S.mode === "locals" ? 2 : S.mode === "witcher" ? 1 : 0;
     const you = S.mode === "solo" ? 1 : 1;
     const coin = (k, n, lab) => `<span class="pk-coins" title="${lab}">${Array.from({ length: n }, (_, i) => `<img src="./img/gold/coin-${k}.png" alt="" style="--i:${i}">`).join("")}</span>`;
-    if (S.mode === "practice") return `<div class="pk-pot"><span class="pk-pot-n">trening</span><small>bez z\u0142ota</small></div>`;
+    if (S.mode === "practice") {
+      const best = series.best ? `${series.best.name} ${handDetail(series.best)}`.trim() : "\u2014";
+      return `<div class="pk-pot pk-series"><span class="pk-pot-n">Trening \xB7 bez z\u0142ota</span>
+      <span class="pk-score" aria-label="Wynik serii"><b>Ty ${series.you}</b> : <b>${series.bot} Bot</b></span>
+      <small>rund: ${series.rounds} \xB7 Tw\xF3j najlepszy uk\u0142ad: ${best}</small></div>`;
+    }
     if (S.mode === "solo") return `<div class="pk-pot">${coin("gold", 1, "Twoje 1 z\u0142oto")}<small>wp\u0142ata 1 \xB7 nagroda z tabeli</small></div>`;
     const opp = S.mode === "witcher" ? 1 : 0;
     return `<div class="pk-pot">${coin("gold", you + opp, "wp\u0142aty graczy")}${coin("silver", bank, "bank dok\u0142ada")}<span class="pk-pot-n">pula 3</span><small>wygrany bierze wszystko</small></div>`;
@@ -5337,8 +5394,10 @@
       banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywaj\u0105" : "Wygrywa"} <strong>${escapeHtml7(winName)}</strong>${r.tie ? " \u2014 pe\u0142ny remis, wygrywa aktywny gracz" : ""}`;
       if (S.mode === "locals" && r.winner !== "active") banner += " \xB7 pula wraca do banku";
     }
+    const why = S.mode === "solo" ? `Uk\u0142ad \u201E${r.ha.name}\u201D daje ${zlotych(r.reward)} z banku.` : explainDuel(S.a, S.b);
     return `<div class="pk-result ${S.mode !== "solo" && r.winner === "inactive" ? "is-lost" : "is-won"}">
     <p class="pk-banner">${banner}</p>
+    <p class="pk-why">${why}</p>
     ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofni\u0119to \u2014 z\u0142oto bez zmian"}</p>` : ""}
   </div>`;
   }
@@ -5386,7 +5445,7 @@
       <button type="button" class="btn btn-secondary" id="pk-keep">Zostaw</button>`;
     else if (st === "result")
       actions = `${res.changes.length ? `<button type="button" class="btn btn-secondary" id="pk-undo">${res.applied ? "Cofnij z\u0142oto" : "Dopisz z\u0142oto"}</button>` : ""}
-      ${S.mode === "practice" ? `<button type="button" class="btn btn-secondary" id="pk-again">Jeszcze raz</button>` : ""}
+      ${S.mode === "practice" ? `<button type="button" class="btn btn-secondary" id="pk-again">Jeszcze raz</button><button type="button" class="btn btn-secondary" id="pk-reset">Wyzeruj wynik</button>` : ""}
       <button type="button" class="btn btn-primary pk-go" id="pk-done">Wr\xF3\u0107 do tury</button>`;
     const topSeat = solo ? "" : seatHtml({
       name: oppName(),
@@ -5394,7 +5453,7 @@
       pick: oppTurn && !oppIsBot(),
       show: st === "opp-show",
       who: "b",
-      badge: oppIsBot() ? "bot" : "rywal",
+      badge: S.mode === "practice" ? "" : oppIsBot() ? "bot" : "rywal",
       win: res && res.winner === "inactive",
       lose: res && res.winner === "active"
     });
@@ -5439,6 +5498,10 @@
     });
     $("#pk-again")?.addEventListener("click", () => {
       startSession("practice");
+      ctx.render();
+    });
+    $("#pk-reset")?.addEventListener("click", () => {
+      series = { you: 0, bot: 0, rounds: 0, best: null };
       ctx.render();
     });
     $("#pk-done")?.addEventListener("click", () => leave());
