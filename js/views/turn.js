@@ -3,10 +3,11 @@ import { phase1AfterMove, phase2Choices, fightBranchHtml, fightMonster, FIGHT_WI
 import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locById, neighborsOf, placeAtSchool, monsterAt, monsterEncounterHtml, monsterSpawnSlotHtml, monsterFightOutcomePlan, normalizeMonsterLevel, cycleMonsterTerrain, setMonsterTerrainByNumber, setMonsterTerrainLevel } from "../board.js";
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
-import { ICO } from "../icons.js";
+import { ICO, actionIconHtml } from "../icons.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
 import { tileGridHtml, moreHtml } from "../tiles.js";
+import { playerBoardHtml, bindPlayerBoard, PB_MODES } from "../player-board.js";
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation } from "../map-data.js";
 import { ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
@@ -138,6 +139,10 @@ export function registerViewContext(ctx) {
 
 function stayIcon() {
   return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 54L32 10l26 44z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M32 54V36l-9 18M32 36l9 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+}
+
+function backIcon() {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 10L16 24l24 14zM12 10v28" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
 
 function skipIcon() {
@@ -406,25 +411,42 @@ export function renderTurn() {
     return;
   }
 
+  if (screen === "area-action") {
+    const here = locById(p.locationId);
+    turnShell("Akcja pola", locationActionGuideHtml(here));
+    addTurnButtons([{ id: "back", label: "Wróć", onClick: () => setTurn("I", "after-move") }]);
+    return;
+  }
+
   if (screen === "after-move") {
     const here = locById(p.locationId);
     const mon = monsterAt(state.board, p.locationId);
     const pokerHere = pokerOptions().some((o) => o.mode !== "practice");
+    const key = here?.actionKey || "";
+    const isSchool = key === "schoolTrain";
+    const isLevelFree = /Level$/.test(key);
+    const monLvl = mon ? normalizeMonsterLevel(mon.level) : "";
+    const tiles = [];
+    if (isSchool) tiles.push({ goto: "attrs-school", title: "Trening w szkole", cap: "Opcjonalnie · za złoto +1 atrybut", icon: actionIconHtml(key) });
+    else if (isLevelFree) tiles.push({ goto: "attrs-free", title: "Darmowy trening", cap: "Opcjonalnie · +1 atrybut", icon: actionIconHtml(key) });
+    else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Opcjonalnie · raz na turę", icon: actionIconHtml(key) });
+    if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: "Opcjonalnie · można zagrać tutaj", icon: dieFaceSvgHtml(5) });
+    tiles.push({ goto: "move", title: "Ruszam się znowu", cap: "Opcjonalnie · nowy cel i koszt", img: "./img/pawns/witcher-figure.png" });
+    tiles.push({ goto: "phase2", title: "Dalej do fazy II", cap: "Walka, medytacja albo eksploracja", icon: skipIcon(), ready: true });
     turnShell(
       "Faza I — po ruchu",
       `
+        <div class="th-here">
+          <span class="th-chip">Jesteś na: <strong>${here ? escapeHtml(here.name) : "—"}</strong>${here ? ` (#${here.number})` : ""}</span>
+          ${mon ? `<span class="th-chip th-chip--mon"><img src="./img/cards/monster-back.webp" alt="" /> Potwór · poziom <strong>${escapeHtml(monLvl)}</strong> · walka dopiero w fazie II</span>` : ""}
+        </div>
         ${questArrivalHtml(p, p.locationId)}
-        ${mon && here ? monsterEncounterHtml(here, mon) : ""}
-        <p class="tile-lead">Jesteś na: <strong>${here ? escapeHtml(here.name) : "—"}</strong></p>
-        ${locationActionGuideHtml(here)}
-        ${tileGridHtml([
-          { goto: "move", title: "Ruszam się znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
-          ...(pokerHere ? [{ goto: "poker", title: "Kościany poker", cap: "Można zagrać tutaj!", icon: dieFaceSvgHtml(5) }] : []),
-          { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() },
-        ])}
-        ${pokerHere ? "" : `<button type="button" class="choice th-train" data-goto="poker">🎲 Trening kościanego pokera (bez złota)</button>`}
-        ${moreHtml("Co jeszcze mogę w fazie I?", phase1AfterMove(solo))}
-        ${moreHtml("Ściąga wszystkich akcji obszarów", LOCATION_ACTIONS)}
+        ${tileGridHtml(tiles)}
+        <div class="th-mores">
+          ${moreHtml("Co jeszcze mogę w fazie I?", phase1AfterMove(solo))}
+          ${mon && here ? moreHtml("Potwór na polu — co to znaczy", monsterEncounterHtml(here, mon)) : ""}
+          ${moreHtml("Ściąga akcji obszarów", LOCATION_ACTIONS)}
+        </div>
       `
     );
     bindChoices();
@@ -817,7 +839,10 @@ export function renderTurn() {
           }. Potem faza III.</p>
         `
       );
-      addTurnButtons([{ id: "to3", label: "Dalej → faza III", primary: true, onClick: () => setTurn("III", "phase3") }]);
+      addTurnButtons([
+        { id: "attrs", label: "Planszetka (atrybuty)", onClick: () => setTurn("II", "attrs", { attrs: { mode: "manual", back: { phase: "II", screen: "meditate" } } }) },
+        { id: "to3", label: "Dalej → faza III", primary: true, onClick: () => setTurn("III", "phase3") },
+      ]);
       return;
     }
     if (!med.can) {
@@ -911,6 +936,11 @@ export function renderTurn() {
     bindTrailForms(p);
     addTurnButtons([
       {
+        id: "attrs",
+        label: "Planszetka: nagroda +1 atrybut",
+        onClick: () => setTurn("II", "attrs", { attrs: { mode: "reward", back: { phase: "II", screen: "explore-resolve" } } }),
+      },
+      {
         id: "to3",
         label: "Dalej → faza III",
         primary: true,
@@ -925,13 +955,45 @@ export function renderTurn() {
     return;
   }
 
+  if (screen === "attrs") {
+    const cfg = state.turn.attrs || {};
+    const mode = cfg.mode || "manual";
+    const back = cfg.back || { phase: "I", screen: "after-move" };
+    const here = locById(p.locationId);
+    ensureCombatTrack(p);
+    turnShell(
+      `Planszetka — ${(PB_MODES[mode] || PB_MODES.manual).title}`,
+      `${playerBoardHtml(p, { mode, ownSchool: !here?.school || here.school === p.schoolId })}
+       <p class="pb-msg warn" id="pb-msg" hidden></p>
+       ${moreHtml("Popraw ręcznie (bez kosztu)", attrsAdjustHtml(p))}`
+    );
+    bindAttrAdjust(p);
+    bindPlayerBoard(appEl, p, {
+      mode,
+      ownSchool: !here?.school || here.school === p.schoolId,
+      onChange: () => {
+        saveState();
+        render();
+      },
+      onMessage: (m) => {
+        const el = appEl.querySelector("#pb-msg");
+        if (el) {
+          el.textContent = m;
+          el.hidden = false;
+        }
+      },
+    });
+    addTurnButtons([{ id: "back", label: "Gotowe", onClick: () => setTurn(back.phase, back.screen) }]);
+    return;
+  }
+
   if (screen === "skip-confirm") {
     turnShell(
       "Pominąć fazę II?",
       `<p class="tile-lead">Faza II (walka, medytacja <em>albo</em> eksploracja) jest częścią każdej tury. Pomiń ją tylko wtedy, gdy naprawdę nic z tego nie robisz.</p>
        ${tileGridHtml(
          [
-           { goto: "phase2", title: "Wracam do fazy II", cap: "Wybiorę walkę, medytację lub eksplorację", icon: ICO.phase2() },
+           { goto: "phase2", title: "Wracam do fazy II", cap: "Wybiorę walkę, medytację lub eksplorację", icon: backIcon() },
            { goto: "phase3", title: "Pomijam fazę II", cap: "Przechodzę do dobierania kart", icon: skipIcon() },
          ],
          { dataChoices: "skip" }

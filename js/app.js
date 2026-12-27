@@ -4103,6 +4103,7 @@ function setTurn(phase, screen, extra = {}) {
     extra.witcherResult !== undefined ? extra.witcherResult : state.turn?.witcherResult || null;
   state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
   if (extra.skipFrom) state.turn.skipFrom = extra.skipFrom;
+  if (extra.attrs) state.turn.attrs = extra.attrs;
   const p = activePlayer();
   if (p) {
     if (phase === "I") p.nowDoing = "faza1";
@@ -4304,6 +4305,9 @@ function bindChoices() {
         setTurn("I", "move-pick", { clearMove: true });
       }
       else if (goto === "poker") setTurn("I", "poker");
+      else if (goto === "area-action") setTurn("I", "area-action");
+      else if (goto === "attrs-school") setTurn("I", "attrs", { attrs: { mode: "school", back: { phase: "I", screen: "after-move" } } });
+      else if (goto === "attrs-free") setTurn("I", "attrs", { attrs: { mode: "free", back: { phase: "I", screen: "after-move" } } });
       else if (goto === "fight") setTurn("II", "fight");
       else if (goto === "meditate") setTurn("II", "meditate");
       else if (goto === "explore") setTurn("II", "explore");

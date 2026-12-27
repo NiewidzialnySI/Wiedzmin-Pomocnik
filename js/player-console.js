@@ -3,6 +3,7 @@
  *  talia po lewej, ręka wachlarzem po prawej, złoto nad prawym górnym rogiem, karty pomocy za ręką.
  *  Pozycje pól zmierzone na skanie każdej szkoły (1800 px szerokości). */
 import { LOCATIONS } from "./map-data.js";
+import { BOARD } from "./board-geometry.js";
 
 const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
 const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
@@ -10,16 +11,9 @@ const FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "kos
 const COMMON_BACK = "./img/cards/action/common-back.png";
 
 /** Kolory drewnianych elementów = kolor szkoły z nadruku na planszetce (rombów). */
-const SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
+export const SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
 
-/** Pola na skanie (po przycięciu białych pasków; środki zmierzone kodem, dopasowanie wzorca do pola): rząd I czterech atrybutów, poziom (romb), tarcza „1”. */
-const BOARD = {
-  wilk: { w: 1797, h: 761, slots: [[759,587],[925,588],[1093,587],[1262,586]], level: [655,588], shield: [84,588] },
-  gryf: { w: 1776, h: 755, slots: [[748,584],[912,584],[1078,584],[1244,584]], level: [647,585], shield: [81,583] },
-  kot: { w: 1784, h: 744, slots: [[739,586],[902,586],[1067,587],[1231,586]], level: [639,586], shield: [79,585] },
-  zmija: { w: 1790, h: 755, slots: [[753,584],[918,583],[1085,583],[1252,582]], level: [651,584], shield: [82,585] },
-  niedzwiedz: { w: 1797, h: 761, slots: [[751,595],[918,595],[1086,595],[1254,595]], level: [649,594], shield: [76,594] },
-};
+
 const ATTR = ["atak", "obrona", "alchemia", "specjalność"];
 
 /** Obszar szkoły na mapie (jednostki mapy, plansza 100×85) i tor reputacji (x=4,4; y=80,6−5,05·n). */

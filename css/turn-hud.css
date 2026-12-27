@@ -214,3 +214,49 @@
   .th-cost-q { display: none; }
   .th-mores .tile-more summary { padding: .25rem .6rem; font-size: .8rem; }
 }
+
+/* karta ruchu: duży znak terenu na karcie */
+.tcard { display: inline-grid; height: 100%; max-height: 8.5rem; min-height: 3.5rem; aspect-ratio: 5/7; border-radius: 8px; border: 2px solid #e7cf88; background: linear-gradient(160deg, #efe2bd, #cdb683); box-shadow: 0 3px 8px rgba(0,0,0,.55); place-items: center; padding: 8%; }
+.tcard--3 { grid-template-rows: repeat(3, 1fr); gap: 2%; padding: 6%; }
+.tcard__ico { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
+.tcard__ico .ico, .tcard__ico img, .tcard__ico svg { width: auto !important; height: 100% !important; max-width: 100%; min-height: 0 !important; max-height: 100% !important; aspect-ratio: 1; }
+.th-body > .tile-grid .tile-art--icon .tcard { height: 100%; }
+/* po ruchu */
+.th-here { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.th-chip--mon { display: inline-flex; align-items: center; gap: .4rem; border-color: #e0894a; }
+.th-chip--mon img { height: 1.6rem; width: auto; border-radius: 3px; }
+.th-body > .tile-grid .tile-art--icon img[class*="ico-action"] { width: auto; max-width: 90%; height: auto; max-height: 100%; }
+/* planszetka w turze */
+.pb { display: flex; flex-direction: column; gap: .4rem; flex: 1 1 0; min-height: 0; }
+.pb-note { margin: 0; color: #efe5cf; font-size: 1rem; }
+.pb-wrap { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+.pb-board { position: relative; width: min(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio); border-radius: 6px; box-shadow: 0 6px 16px #000c; }
+.pb-board > img { display: block; width: 100%; height: 100%; border-radius: 6px; }
+.pb .pc-cube { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.pb .pc-cube--lvl { transform: translate(-50%, -50%) rotate(45deg); }
+.pb .pc-shield { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.pb-up { position: absolute; transform: translate(-50%, -50%); width: 3.2%; aspect-ratio: 1; min-width: 1.5rem; border-radius: 12%; border: 2px dashed var(--brass-bright); background: rgba(212,176,90,.25); color: #fff3c4; font-family: var(--font-display); font-size: max(1rem, 2.4cqh); cursor: pointer; animation: pc-pulse 1.4s infinite; padding: 0; }
+.pb-up--lvl { border-radius: 50%; }
+.pb-up.is-off { border-color: rgba(255,255,255,.25); background: rgba(0,0,0,.25); color: rgba(255,255,255,.4); animation: none; }
+.pb-chips { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.pb-chip { flex: 1 1 8rem; display: grid; text-align: left; gap: .1rem; background: rgba(0,0,0,.35); border: 2px solid var(--brass-bright); border-radius: 10px; padding: .3rem .6rem; color: #f3e6c3; cursor: pointer; }
+.pb-chip b { font-family: var(--font-display); font-size: 1rem; }
+.pb-chip span { font-size: .85rem; color: #cdbf9d; }
+.pb-chip.is-off { border-color: rgba(212,176,90,.25); opacity: .7; }
+@media (min-aspect-ratio: 13/10) {
+  .pb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(11rem, 17rem); grid-template-rows: auto minmax(0, 1fr); gap: .4rem .7rem; }
+  .pb-note { grid-column: 1 / -1; }
+  .pb-chips { flex-direction: column; flex-wrap: nowrap; justify-content: center; }
+  .pb-chip { flex: 0 1 auto; }
+}
+@media (max-height: 520px) { .pb-note { font-size: .8rem; } .pb-chip { padding: .15rem .5rem; } .pb-chip b { font-size: .85rem; } .pb-chip span { font-size: .7rem; } }
+.pb-chips { min-height: 0; overflow: auto; justify-content: flex-start !important; }
+.th-body > .tile-grid .tile-art--icon img[class*="ico-action"], .tile-art--icon img[class*="ico-action"] { width: min(100%, 16rem) !important; height: auto !important; max-height: 100%; }
+@media (max-height: 520px) {
+  .pb-note { display: none; }
+  .pb { grid-template-rows: minmax(0, 1fr); gap: .3rem .5rem; }
+  .pb-chips { display: grid !important; grid-template-columns: 1fr 1fr; align-content: start; gap: .25rem; }
+  .pb-chip b { font-size: .8rem; }
+  .pb-chip span { font-size: .65rem; line-height: 1.1; }
+  .th-body > .tile-more summary { padding: .25rem .7rem; font-size: .85rem; }
+}

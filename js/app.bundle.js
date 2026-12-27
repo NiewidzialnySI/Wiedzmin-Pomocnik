@@ -837,12 +837,7 @@
     return FATIGUE_ON_REP[rep] ?? 0;
   }
 
-  // js/player-console.js
-  var SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
-  var SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
-  var FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.png`);
-  var COMMON_BACK = "./img/cards/action/common-back.png";
-  var SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
+  // js/board-geometry.js
   var BOARD = {
     wilk: { w: 1797, h: 761, slots: [[759, 587], [925, 588], [1093, 587], [1262, 586]], level: [655, 588], shield: [84, 588] },
     gryf: { w: 1776, h: 755, slots: [[748, 584], [912, 584], [1078, 584], [1244, 584]], level: [647, 585], shield: [81, 583] },
@@ -850,6 +845,31 @@
     zmija: { w: 1790, h: 755, slots: [[753, 584], [918, 583], [1085, 583], [1252, 582]], level: [651, 584], shield: [82, 585] },
     niedzwiedz: { w: 1797, h: 761, slots: [[751, 595], [918, 595], [1086, 595], [1254, 595]], level: [649, 594], shield: [76, 594] }
   };
+  var ROW_STEP = 96.6;
+  var SHIELD_ZERO_DY = 81;
+  var ATTR_ORDER = ["attack", "defense", "alchemy", "specialty"];
+  function attrPos(sid, attrId, value) {
+    const g = BOARD[sid] || BOARD.niedzwiedz;
+    const i = Math.max(0, ATTR_ORDER.indexOf(attrId));
+    const [x, y] = g.slots[i];
+    return [x, y - (Math.max(1, Math.min(5, value)) - 1) * ROW_STEP];
+  }
+  function levelPos(sid, value) {
+    const g = BOARD[sid] || BOARD.niedzwiedz;
+    return [g.level[0], g.level[1] - (Math.max(1, Math.min(5, value)) - 1) * ROW_STEP];
+  }
+  function shieldPos(sid, n) {
+    const g = BOARD[sid] || BOARD.niedzwiedz;
+    const [x, y] = g.shield;
+    return [x, n <= 0 ? y + SHIELD_ZERO_DY : y - (n - 1) * ROW_STEP];
+  }
+
+  // js/player-console.js
+  var SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
+  var SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
+  var FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.png`);
+  var COMMON_BACK = "./img/cards/action/common-back.png";
+  var SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
   var ATTR = ["atak", "obrona", "alchemia", "specjalno\u015B\u0107"];
   var schoolLoc = (sid) => LOCATIONS.find((l) => l.school === sid) || LOCATIONS.find((l) => l.school === "wilk");
   var MAP_IMG = "./img/map/mapa-komputer.webp";
@@ -888,8 +908,8 @@
   function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
     const g = BOARD[sid] || BOARD.niedzwiedz;
     const col = SCHOOL_COLOR[sid] || "#b8923e";
-    const pct = (v, t) => `${(v / t * 100).toFixed(2)}%`;
-    const at = ([x, y]) => `left:${pct(x, g.w)};top:${pct(y, g.h)}`;
+    const pct2 = (v, t) => `${(v / t * 100).toFixed(2)}%`;
+    const at = ([x, y]) => `left:${pct2(x, g.w)};top:${pct2(y, g.h)}`;
     const steps = [
       { id: "board", label: "Planszetka", hint: "Po\u0142\xF3\u017C planszetk\u0119 swojej szko\u0142y poziomo przed sob\u0105." },
       { id: "rep", label: "Reputacja", hint: "Na planszy g\u0142\xF3wnej: \u017Ceton reputacji szko\u0142y na najni\u017Csze pole toru (0), na dole po lewej." },
@@ -1743,6 +1763,12 @@
   function escapeHtml(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
+  function terrainIco(id) {
+    return id === "forest" ? ICO.forest() : id === "mountain" ? ICO.mountain() : id === "water" ? ICO.water() : ICO.wild();
+  }
+  function tcardHtml(icons, triple = false) {
+    return `<span class="tcard${triple ? " tcard--3" : ""}">${icons.map((i) => `<span class="tcard__ico">${i}</span>`).join("")}</span>`;
+  }
   function terrainChip(terrainId) {
     const t = TERRAIN[terrainId];
     if (!t) return "";
@@ -1769,7 +1795,7 @@
         cap: escapeHtml(lack(c) || c.short),
         disabled: !!lack(c),
         active: selectedCostId === c.id,
-        icon: c.id === "match" ? to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild() : c.id === "wild" ? ICO.wild() : c.id === "two" ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />` : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`
+        icon: c.id === "match" ? tcardHtml(to ? [terrainIco(to.terrain)] : [ICO.wild()]) : c.id === "wild" ? tcardHtml([ICO.forest(), ICO.mountain(), ICO.water()], true) : c.id === "two" ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />` : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`
       })
     ).join("")}
       </div>`;
@@ -3940,7 +3966,7 @@
       readyAttrs,
       available,
       owned: [...owned],
-      reason: can ? `Mo\u017Cesz medytowa\u0107: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V. Sprawd\u017A jeszcze, czy trofeum tego atrybutu nadal le\u017Cy na stole.` : readyAttrs.length ? `Medytacja zablokowana: masz V w atrybucie (${readyAttrs.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")}), ale trofeum tego atrybutu ju\u017C masz.` : "Medytacja zablokowana: \u017Caden atrybut nie ma poziomu V (potrzebujesz V w atrybucie, kt\xF3rego trofeum jeszcze nie masz).",
+      reason: can ? `Mo\u017Cesz medytowa\u0107: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V. Sprawd\u017A jeszcze, czy trofeum tego atrybutu nadal le\u017Cy na stole.` : readyAttrs.length ? `Medytacja zablokowana: masz V w atrybucie (${readyAttrs.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")}), ale trofeum tego atrybutu ju\u017C masz.` : "\u017Baden atrybut nie jest na V",
       soloNote: isSolo5 ? "Solo: we\u017A odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora." : "Multi: trofeum ze stosu atrybut\xF3w. Przy 3 reputacjach medytacja nie daje reputacji ani zm\u0119czenia i nie ko\u0144czy gry."
     };
   }
@@ -5464,6 +5490,86 @@
   ${solo ? SOLO_POKER_TABLE : ""}`;
   }
 
+  // js/player-board.js
+  var PB_MODES = {
+    school: { title: "Trening w szkole", note: (v) => `P\u0142acisz z\u0142oto r\xF3wne poziomowi docelowemu (${v + 1} z\u0142 \u2192 poziom ${v + 1}).` },
+    free: { title: "Darmowy trening", note: () => "Podnie\u015B atrybut o 1, je\u015Bli nie jest wy\u017Cszy ni\u017C poziom wied\u017Amina." },
+    reward: { title: "Nagroda: +1 atrybut", note: () => "Podnie\u015B wybrany atrybut o 1 (bez kosztu)." },
+    manual: { title: "Twoja planszetka", note: () => "Przesu\u0144 klocek o 1 (bez kosztu)." }
+  };
+  function pct(v, t) {
+    return `${(v / t * 100).toFixed(2)}%`;
+  }
+  function canRaise(p, id, mode, ownSchool) {
+    const cur = p.attrs[id] || 1;
+    if (cur >= 5) return { ok: false, why: "ju\u017C na V" };
+    const level = p.attrs.level || 1;
+    if (mode === "school") {
+      if (id === "specialty" && !ownSchool) return { ok: false, why: "specjalno\u015B\u0107 tylko w swojej szkole" };
+      const cost = cur + 1;
+      if ((p.gold || 0) < cost) return { ok: false, why: `brak z\u0142ota (${p.gold || 0}/${cost})` };
+      return { ok: true, cost };
+    }
+    if (mode === "free" && cur > level) return { ok: false, why: `atrybut ${cur} > poziom ${level}` };
+    return { ok: true, cost: 0 };
+  }
+  function playerBoardHtml(p, { mode = "manual", ownSchool = true } = {}) {
+    ensureCombatTrack(p);
+    const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
+    const g = BOARD[sid];
+    const col = SCHOOL_COLOR[sid] || "#b8923e";
+    const at = ([x, y]) => `left:${pct(x, g.w)};top:${pct(y, g.h)}`;
+    const cubes = ATTR_ORDER.map((id) => `<i class="pc-cube" style="${at(attrPos(sid, id, p.attrs[id] || 1))}"></i>`).join("");
+    const level = `<i class="pc-cube pc-cube--lvl" style="${at(levelPos(sid, p.attrs.level || 1))}"></i>`;
+    const shield = `<i class="pc-shield" style="${at(shieldPos(sid, Math.min(4, p.shield ?? p.attrs.defense)))}"></i>`;
+    const ghosts = ATTR_KEYS.map((a) => {
+      const cur = p.attrs[a.id] || 1;
+      const r = canRaise(p, a.id, mode, ownSchool);
+      if (cur >= 5) return "";
+      return `<button type="button" class="pb-up${r.ok ? "" : " is-off"}" data-pb-up="${a.id}" style="${at(attrPos(sid, a.id, cur + 1))}" aria-label="+1 ${a.label}">+</button>`;
+    }).join("");
+    const lv = levelUpStatus(p);
+    const lvGhost = (p.attrs.level || 1) < 5 ? `<button type="button" class="pb-up pb-up--lvl${lv.can ? "" : " is-off"}" data-pb-level style="${at(levelPos(sid, (p.attrs.level || 1) + 1))}" aria-label="Awans">+</button>` : "";
+    const chips = ATTR_KEYS.map((a) => {
+      const cur = p.attrs[a.id] || 1;
+      const r = canRaise(p, a.id, mode, ownSchool);
+      const cap = cur >= 5 ? "V \u2014 maks." : r.ok ? mode === "school" ? `\u2212${r.cost} z\u0142` : "+1" : r.why;
+      return `<button type="button" class="pb-chip${r.ok ? "" : " is-off"}" data-pb-up="${a.id}"><b>${a.label} ${["", "I", "II", "III", "IV", "V"][cur]}</b><span>${r.ok ? "\u2192 " + ["", "I", "II", "III", "IV", "V"][cur + 1] + " \xB7 " + cap : cap}</span></button>`;
+    }).join("");
+    const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${["", "I", "II", "III", "IV", "V"][p.attrs.level || 1]}</b><span>${lv.can ? "\u2192 awans" : "awans zablokowany"}</span></button>`;
+    const m = PB_MODES[mode] || PB_MODES.manual;
+    return `
+  <div class="pb" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
+    <p class="pb-note">${m.note(Math.min(...ATTR_KEYS.map((a) => p.attrs[a.id] || 1)))} Z\u0142oto: <strong>${p.gold ?? 0}</strong>. Tarcza: <strong>${p.shield ?? p.attrs.defense}</strong> (ro\u015Bnie z obron\u0105).</p>
+    <div class="pb-wrap"><div class="pb-board"><img src="./img/planszetki/${sid}.jpg" alt="Planszetka" />${cubes}${level}${shield}${ghosts}${lvGhost}</div></div>
+    <div class="pb-chips">${chips}${lvChip}</div>
+  </div>`;
+  }
+  function bindPlayerBoard(root2, p, { mode = "manual", ownSchool = true, onChange, onMessage } = {}) {
+    const raise = (id) => {
+      const r = canRaise(p, id, mode, ownSchool);
+      if (!r.ok) return onMessage?.(r.why);
+      let res;
+      if (mode === "school") res = applyFieldChange(p, `school:${id}`);
+      else if (mode === "free") res = applyFieldChange(p, `attr:${id}`);
+      else {
+        p.attrs[id] = Math.min(5, (p.attrs[id] || 1) + 1);
+        if (id === "defense") p.shield = Math.max(p.shield || 0, p.attrs.defense);
+        res = { ok: true };
+      }
+      if (!res.ok) return onMessage?.(res.reason);
+      onChange?.();
+    };
+    root2.querySelectorAll("[data-pb-up]").forEach((b) => b.addEventListener("click", () => raise(b.getAttribute("data-pb-up"))));
+    root2.querySelectorAll("[data-pb-level]").forEach(
+      (b) => b.addEventListener("click", () => {
+        const res = applyFieldChange(p, "level:up");
+        if (!res.ok) return onMessage?.(res.reason);
+        onChange?.();
+      })
+    );
+  }
+
   // js/views/turn.js
   function buildLedger({ goldIdx, gold, repIdx, trophyIdx, trophySchool }) {
     const ledger = { applied: false };
@@ -5594,6 +5700,9 @@
   }
   function stayIcon() {
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 54L32 10l26 44z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M32 54V36l-9 18M32 36l9 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+  }
+  function backIcon() {
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 10L16 24l24 14zM12 10v28" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`;
   }
   function skipIcon() {
     return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10l16 14L8 38zM26 10l16 14-16 14z" fill="currentColor"/></svg>`;
@@ -5834,25 +5943,41 @@
       bindFieldChangeModal(p);
       return;
     }
+    if (screen === "area-action") {
+      const here = locById(p.locationId);
+      turnShell("Akcja pola", locationActionGuideHtml(here));
+      addTurnButtons([{ id: "back", label: "Wr\xF3\u0107", onClick: () => setTurn("I", "after-move") }]);
+      return;
+    }
     if (screen === "after-move") {
       const here = locById(p.locationId);
       const mon = monsterAt(state3.board, p.locationId);
       const pokerHere = pokerOptions().some((o) => o.mode !== "practice");
+      const key = here?.actionKey || "";
+      const isSchool = key === "schoolTrain";
+      const isLevelFree = /Level$/.test(key);
+      const monLvl = mon ? normalizeMonsterLevel(mon.level) : "";
+      const tiles = [];
+      if (isSchool) tiles.push({ goto: "attrs-school", title: "Trening w szkole", cap: "Opcjonalnie \xB7 za z\u0142oto +1 atrybut", icon: actionIconHtml(key) });
+      else if (isLevelFree) tiles.push({ goto: "attrs-free", title: "Darmowy trening", cap: "Opcjonalnie \xB7 +1 atrybut", icon: actionIconHtml(key) });
+      else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Opcjonalnie \xB7 raz na tur\u0119", icon: actionIconHtml(key) });
+      if (pokerHere) tiles.push({ goto: "poker", title: "Ko\u015Bciany poker", cap: "Opcjonalnie \xB7 mo\u017Cna zagra\u0107 tutaj", icon: dieFaceSvgHtml(5) });
+      tiles.push({ goto: "move", title: "Ruszam si\u0119 znowu", cap: "Opcjonalnie \xB7 nowy cel i koszt", img: "./img/pawns/witcher-figure.png" });
+      tiles.push({ goto: "phase2", title: "Dalej do fazy II", cap: "Walka, medytacja albo eksploracja", icon: skipIcon(), ready: true });
       turnShell(
         "Faza I \u2014 po ruchu",
         `
+        <div class="th-here">
+          <span class="th-chip">Jeste\u015B na: <strong>${here ? escapeHtml5(here.name) : "\u2014"}</strong>${here ? ` (#${here.number})` : ""}</span>
+          ${mon ? `<span class="th-chip th-chip--mon"><img src="./img/cards/monster-back.webp" alt="" /> Potw\xF3r \xB7 poziom <strong>${escapeHtml5(monLvl)}</strong> \xB7 walka dopiero w fazie II</span>` : ""}
+        </div>
         ${questArrivalHtml(p, p.locationId)}
-        ${mon && here ? monsterEncounterHtml(here, mon) : ""}
-        <p class="tile-lead">Jeste\u015B na: <strong>${here ? escapeHtml5(here.name) : "\u2014"}</strong></p>
-        ${locationActionGuideHtml(here)}
-        ${tileGridHtml([
-          { goto: "move", title: "Ruszam si\u0119 znowu", cap: "Nowy cel i koszt", img: "./img/pawns/witcher-figure.png" },
-          ...pokerHere ? [{ goto: "poker", title: "Ko\u015Bciany poker", cap: "Mo\u017Cna zagra\u0107 tutaj!", icon: dieFaceSvgHtml(5) }] : [],
-          { goto: "phase2", title: "Faza II", cap: "Walka, medytacja albo eksploracja", icon: ICO.phase2() }
-        ])}
-        ${pokerHere ? "" : `<button type="button" class="choice th-train" data-goto="poker">\u{1F3B2} Trening ko\u015Bcianego pokera (bez z\u0142ota)</button>`}
-        ${moreHtml("Co jeszcze mog\u0119 w fazie I?", phase1AfterMove(solo))}
-        ${moreHtml("\u015Aci\u0105ga wszystkich akcji obszar\xF3w", LOCATION_ACTIONS)}
+        ${tileGridHtml(tiles)}
+        <div class="th-mores">
+          ${moreHtml("Co jeszcze mog\u0119 w fazie I?", phase1AfterMove(solo))}
+          ${mon && here ? moreHtml("Potw\xF3r na polu \u2014 co to znaczy", monsterEncounterHtml(here, mon)) : ""}
+          ${moreHtml("\u015Aci\u0105ga akcji obszar\xF3w", LOCATION_ACTIONS)}
+        </div>
       `
       );
       bindChoices();
@@ -6206,7 +6331,10 @@
           <p class="tip"><strong>Trofeum wzi\u0119te.</strong> Wsu\u0144 kart\u0119 odkryt\u0105 pod doln\u0105 kraw\u0119d\u017A planszetki${(p.reputation || 0) < 3 ? ", zaznacz +1 reputacji i we\u017A zm\u0119czenie wg toru reputacji" : ""}. Potem faza III.</p>
         `
         );
-        addTurnButtons([{ id: "to3", label: "Dalej \u2192 faza III", primary: true, onClick: () => setTurn("III", "phase3") }]);
+        addTurnButtons([
+          { id: "attrs", label: "Planszetka (atrybuty)", onClick: () => setTurn("II", "attrs", { attrs: { mode: "manual", back: { phase: "II", screen: "meditate" } } }) },
+          { id: "to3", label: "Dalej \u2192 faza III", primary: true, onClick: () => setTurn("III", "phase3") }
+        ]);
         return;
       }
       if (!med.can) {
@@ -6293,6 +6421,11 @@
       bindTrailForms(p);
       addTurnButtons([
         {
+          id: "attrs",
+          label: "Planszetka: nagroda +1 atrybut",
+          onClick: () => setTurn("II", "attrs", { attrs: { mode: "reward", back: { phase: "II", screen: "explore-resolve" } } })
+        },
+        {
           id: "to3",
           label: "Dalej \u2192 faza III",
           primary: true,
@@ -6306,13 +6439,44 @@
       ]);
       return;
     }
+    if (screen === "attrs") {
+      const cfg = state3.turn.attrs || {};
+      const mode = cfg.mode || "manual";
+      const back = cfg.back || { phase: "I", screen: "after-move" };
+      const here = locById(p.locationId);
+      ensureCombatTrack(p);
+      turnShell(
+        `Planszetka \u2014 ${(PB_MODES[mode] || PB_MODES.manual).title}`,
+        `${playerBoardHtml(p, { mode, ownSchool: !here?.school || here.school === p.schoolId })}
+       <p class="pb-msg warn" id="pb-msg" hidden></p>
+       ${moreHtml("Popraw r\u0119cznie (bez kosztu)", attrsAdjustHtml(p))}`
+      );
+      bindAttrAdjust(p);
+      bindPlayerBoard(appEl3, p, {
+        mode,
+        ownSchool: !here?.school || here.school === p.schoolId,
+        onChange: () => {
+          saveState3();
+          render3();
+        },
+        onMessage: (m) => {
+          const el = appEl3.querySelector("#pb-msg");
+          if (el) {
+            el.textContent = m;
+            el.hidden = false;
+          }
+        }
+      });
+      addTurnButtons([{ id: "back", label: "Gotowe", onClick: () => setTurn(back.phase, back.screen) }]);
+      return;
+    }
     if (screen === "skip-confirm") {
       turnShell(
         "Pomin\u0105\u0107 faz\u0119 II?",
         `<p class="tile-lead">Faza II (walka, medytacja <em>albo</em> eksploracja) jest cz\u0119\u015Bci\u0105 ka\u017Cdej tury. Pomi\u0144 j\u0105 tylko wtedy, gdy naprawd\u0119 nic z tego nie robisz.</p>
        ${tileGridHtml(
           [
-            { goto: "phase2", title: "Wracam do fazy II", cap: "Wybior\u0119 walk\u0119, medytacj\u0119 lub eksploracj\u0119", icon: ICO.phase2() },
+            { goto: "phase2", title: "Wracam do fazy II", cap: "Wybior\u0119 walk\u0119, medytacj\u0119 lub eksploracj\u0119", icon: backIcon() },
             { goto: "phase3", title: "Pomijam faz\u0119 II", cap: "Przechodz\u0119 do dobierania kart", icon: skipIcon() }
           ],
           { dataChoices: "skip" }
@@ -9516,7 +9680,7 @@
     const steps = buildSetupSteps(state4.players, state4.roster);
     const index = Math.min(state4.setupIndex, steps.length - 1);
     const step = steps[index];
-    const pct = Math.round((index + 1) / steps.length * 100);
+    const pct2 = Math.round((index + 1) / steps.length * 100);
     if (String(step.id || "").startsWith("player") || step.id === "player-solo") {
       applyStartResources(state4.roster, state4.players, { force: false });
       const m = String(step.id).match(/player-(\d+)/);
@@ -9664,7 +9828,7 @@
       <div class="setup-stack">
         <header class="setup-head${isPrepBeforeMonsters ? " setup-head--prep-hero" : ""}">
           ${isPrepBeforeMonsters ? "" : `<div class="progress setup-progress">
-            <div class="progress-bar"><span style="width:${pct}%"></span></div>
+            <div class="progress-bar"><span style="width:${pct2}%"></span></div>
           </div>`}
           <h1>${coachTitle}</h1>
           <div class="home-hero-rule" aria-hidden="true"></div>
@@ -11024,6 +11188,7 @@
     const witcherResult = extra.witcherResult !== void 0 ? extra.witcherResult : state4.turn?.witcherResult || null;
     state4.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
     if (extra.skipFrom) state4.turn.skipFrom = extra.skipFrom;
+    if (extra.attrs) state4.turn.attrs = extra.attrs;
     const p = activePlayer3();
     if (p) {
       if (phase === "I") p.nowDoing = "faza1";
@@ -11207,6 +11372,9 @@
           state4.board.highlightFrom = ap?.locationId || null;
           setTurn2("I", "move-pick", { clearMove: true });
         } else if (goto === "poker") setTurn2("I", "poker");
+        else if (goto === "area-action") setTurn2("I", "area-action");
+        else if (goto === "attrs-school") setTurn2("I", "attrs", { attrs: { mode: "school", back: { phase: "I", screen: "after-move" } } });
+        else if (goto === "attrs-free") setTurn2("I", "attrs", { attrs: { mode: "free", back: { phase: "I", screen: "after-move" } } });
         else if (goto === "fight") setTurn2("II", "fight");
         else if (goto === "meditate") setTurn2("II", "meditate");
         else if (goto === "explore") setTurn2("II", "explore");

@@ -74,6 +74,15 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;");
 }
 
+function terrainIco(id) {
+  return id === "forest" ? ICO.forest() : id === "mountain" ? ICO.mountain() : id === "water" ? ICO.water() : ICO.wild();
+}
+
+/** Karta ruchu z dużym znakiem terenu (jeden teren albo wszystkie trzy). */
+function tcardHtml(icons, triple = false) {
+  return `<span class="tcard${triple ? " tcard--3" : ""}">${icons.map((i) => `<span class="tcard__ico">${i}</span>`).join("")}</span>`;
+}
+
 function terrainChip(terrainId) {
   const t = TERRAIN[terrainId];
   if (!t) return "";
@@ -116,9 +125,9 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
             active: selectedCostId === c.id,
             icon:
               c.id === "match"
-                ? (to ? terrainChip(to.terrain).split(" <strong>")[0] : ICO.wild())
+                ? tcardHtml(to ? [terrainIco(to.terrain)] : [ICO.wild()])
                 : c.id === "wild"
-                  ? ICO.wild()
+                  ? tcardHtml([ICO.forest(), ICO.mountain(), ICO.water()], true)
                   : c.id === "two"
                     ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />`
                     : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`,
