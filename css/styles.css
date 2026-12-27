@@ -9296,3 +9296,24 @@ html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
   .box-tile--spare .box-logo--sm { width: 2.2rem; height: 2.2rem; }
   .box-tiles { gap: 0.45rem; margin-bottom: 0.3rem; padding-bottom: 0.4rem !important; }
 }
+
+/* Wachlarze kart w „Kto pierwszy?” i „Dobierz karty i złoto”: wysokość z wysokości okna, nie z szerokości */
+@media (min-width: 900px) {
+  .deal-screen .order-res__cards .action-card-img, .order-screen .order-res__cards .action-card-img { height: clamp(4.5rem, 15dvh, 9.75rem) !important; }
+  .deal-screen .order-res__cards.action-cards--fan, .order-screen .order-res__cards.action-cards--fan { min-height: clamp(5rem, 16dvh, 10.5rem); }
+  .deal-screen .gold-coins--stack .gold-coin-img, .order-screen .gold-coins--stack .gold-coin-img { width: clamp(1.8rem, 5dvh, 3rem) !important; }
+  .deal-screen .order-head h1, .order-screen .order-head h1 { font-size: clamp(1.6rem, 5dvh, 3rem); }
+  .deal-screen .order-medal, .order-screen .order-medal { max-height: 12dvh; }
+}
+/* Planszetka z talią: nie wchodzi na przyciski także w wysokich oknach */
+@media (min-width: 900px) {
+  .player-board-stack--action-deck .player-board-action-compose .player-board-scan__stack--action-deck { width: auto !important; height: 100% !important; max-width: 100%; aspect-ratio: 1024 / 425; }
+  .player-board-stack--action-deck .player-board-action-compose .player-board-scan__img { height: 100%; width: 100%; }
+}
+.player-board-stack--coach .player-board-step { position: relative; z-index: 8; }
+@media (min-width: 900px) {
+  .deal-screen .order-res__cards .action-card-img, .order-screen .order-res__cards .action-card-img { height: clamp(4rem, 11dvh, 9.75rem) !important; }
+  .deal-screen .order-res__cards.action-cards--fan, .order-screen .order-res__cards.action-cards--fan { min-height: clamp(4.2rem, 12dvh, 10.5rem); }
+  .deal-screen .order-medal, .order-screen .order-medal { max-height: 9dvh; }
+}
+.player-board-stack--coach .player-board-step { z-index: 80 !important; }
