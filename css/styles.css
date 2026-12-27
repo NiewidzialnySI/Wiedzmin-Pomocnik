@@ -9198,6 +9198,10 @@ body.pk-open { overflow: hidden; }
 .box-spare { display: inline-flex; align-items: center; gap: 0.3rem; }
 .box-spare .box-fan { width: 3rem; height: 3.2rem; } .box-spare .box-fan img { height: 2.7rem; left: calc(var(--i) * 0.4rem); }
 @media (orientation: landscape) and (max-height: 520px) {
+  .box-school { padding: 0.2rem 0.4rem; gap: 0.4rem; }
+  .box-school__logo { width: 3rem; } .box-school__logo img { width: 2rem; height: 2rem; }
+  .box-piece__art, .box-figure { height: 1.8rem; } .box-pc { height: 1.8rem; } .box-pc--trophy { height: 1.5rem; } .box-pc--board { height: 1.6rem; }
+  .box-figure img { height: 1.6rem; } .box-school__arrow { display: none; }
   .box-tiles { grid-template-columns: 1fr 1fr; gap: 0.35rem; }
   .box-tile { padding: 0.3rem 0.4rem 0.4rem; gap: 0.25rem; }
   .box-logo { width: 2rem; height: 2rem; } .box-tile__head strong { font-size: 0.85rem; }

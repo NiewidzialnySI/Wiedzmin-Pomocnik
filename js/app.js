@@ -4076,7 +4076,12 @@ function turnShell(title, body) {
       if (id === "hub") setTurn("hub", "hub");
       else if (id === "I") setTurn("I", "phase1-start");
       else if (id === "II") setTurn("II", "phase2");
-      else if (id === "III") setTurn("III", "phase3");
+      else if (id === "III") {
+        const cur = state.turn?.phase;
+        if (cur === "III") return;
+        /* Faza II jest obowiązkowa — pominięcie to świadomy wybór. */
+        setTurn(cur === "I" || cur === "II" ? cur : "II", "skip-confirm", { skipFrom: cur });
+      }
     });
   });
 }
@@ -4097,6 +4102,7 @@ function setTurn(phase, screen, extra = {}) {
   const witcherResult =
     extra.witcherResult !== undefined ? extra.witcherResult : state.turn?.witcherResult || null;
   state.turn = { phase, screen, moveTo, moveCost, exploreDeck, fightResult, witcherResult };
+  if (extra.skipFrom) state.turn.skipFrom = extra.skipFrom;
   const p = activePlayer();
   if (p) {
     if (phase === "I") p.nowDoing = "faza1";
@@ -4120,7 +4126,7 @@ function setTurn(phase, screen, extra = {}) {
 
 function nextPlayer() {
   const finished = activePlayer();
-  if (finished) delete finished.phase3Target;
+  if (finished) { delete finished.phase3Target; delete finished.pokerWithTurn; }
   state.pokerLog = [];
   if (isSolo()) {
     state.activeIndex = 0;

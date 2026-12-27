@@ -37,7 +37,7 @@
 
 .pc-stage { flex: 1 1 0; min-height: 0; container-type: size; position: relative; }
 /* wymiary liczone z planszetki: --bw szerokość, --bh wysokość; pas nad planszetką na trofea i złoto */
-.pc-table, .pc-mapview { --sh: 100cqh; --bw: min(54cqw, calc(var(--sh) * 1.93)); --bh: calc(var(--bw) / var(--ratio, 2.356)); }
+.pc-table, .pc-mapview { --sh: calc(100cqh - 2.2rem); --bw: min(54cqw, calc(var(--sh) * 1.93)); --bh: calc(var(--bw) / var(--ratio, 2.356)); }
 .pc-table { position: absolute; left: 0; right: 0; top: 0; height: var(--sh); display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--bw) * .03); padding-bottom: calc((var(--sh) - var(--bh) - var(--bw) * .09) / 2); }
 .pc[data-view="map"] .pc-table { visibility: hidden; }
 .pc[data-view="table"] .pc-mapview { display: none; }
@@ -97,7 +97,7 @@
 .pc-right { position: relative; width: calc(var(--bw) * .33); height: calc(var(--bh) * .95); margin-left: calc(var(--bw) * .01); flex: none; z-index: 3; align-self: flex-end; }
 .pc-hand { position: absolute; left: 0; bottom: 0; right: 0; height: 80%; z-index: 1; opacity: 0; transition: opacity .3s; }
 .pc--has-cards .pc-hand { opacity: 1; }
-.pc-hand img { position: absolute; bottom: 0; left: calc(4% + var(--i) * (58% / max(var(--n), 1))); height: 68%; aspect-ratio: 763/1174; object-fit: cover; border-radius: 4px; box-shadow: -1px 2px 4px #000b; transform-origin: 50% 120%; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg)); }
+.pc-hand img { position: absolute; bottom: 0; left: calc(2% + var(--i) * (46% / max(var(--n), 1))); height: 68%; aspect-ratio: 763/1174; object-fit: cover; border-radius: 4px; box-shadow: -1px 2px 4px #000b; transform-origin: 50% 120%; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg)); }
 .pc-hand b { position: absolute; right: 0; top: 0; font-family: var(--font-display); color: #f3e6c3; font-size: max(.95rem, 2.4cqh); }
 .pc--has-cards .pc:not(.pc--has-deck) .pc-pile--deck .pc-deck { opacity: .15; filter: grayscale(1); }
 .pc:not(.pc--has-deck) .pc-pile--deck { border: 2px dashed rgba(212,176,90,.45); border-radius: 6px; }
@@ -141,11 +141,4 @@
 }
 
 .setup-screen--console .flow-actions .btn.pc-wait { background: transparent; color: #9d9276; border: 1px solid rgba(212,176,90,.3); box-shadow: none; opacity: .55; }
-/* duży ekran: stół u góry, kadry planszy głównej pod nim (zamiast przełącznika) */
-@media (min-height: 800px) and (min-aspect-ratio: 8/5) {
-  .pc-table { --sh: 68cqh; }
-  .pc[data-view="map"] .pc-table { visibility: visible; }
-  .pc[data-view="table"] .pc-mapview, .pc[data-view="map"] .pc-mapview { display: flex; top: 70cqh; --mh: calc(30cqh - 2.4rem); }
-  .pc-viewbtn { display: none; }
-}
-.pc-hand b { top: auto; bottom: -1.1em; }
+.pc-pile--discard .pc-pile__cap { font-size: max(.75rem, 1.7cqh); padding: 0 .1rem; }

@@ -105,17 +105,29 @@ export function phase2FightOptions(player, { board, roster = [], isSolo = false 
   const locId = player?.locationId || null;
   const m = locId ? board?.monsters?.[locId] : null;
   const canMonster = Boolean(locId && m && m.count > 0);
-  const others = (roster || []).filter(
+  const sameField = (roster || []).filter(
     (r) => r && r !== player && r.locationId && locId && r.locationId === locId
   );
+  const pokered = new Set(player?.pokerWithTurn || []);
+  const closedTavern = Boolean(locId && board?.closedTaverns?.[locId]);
+  const others = sameField.filter((r) => !pokered.has((roster || []).indexOf(r)));
+  const pokeredNames = sameField.filter((r) => pokered.has((roster || []).indexOf(r))).map((r) => r.name);
   const onSchool = Boolean(locId && isSchoolLocationId(locId));
-  const canWitcher = !isSolo && others.length > 0 && !onSchool;
+  const canWitcher = !isSolo && others.length > 0 && !onSchool && !closedTavern;
+  let witcherReason = "";
+  if (!isSolo && sameField.length > 0) {
+    if (onSchool) witcherReason = "Nie na szkole wiedźminów";
+    else if (closedTavern) witcherReason = "Zamknięta karczma na tym polu";
+    else if (others.length === 0 && pokeredNames.length) witcherReason = `Grałeś z nim w pokera w tej turze (${pokeredNames.join(", ")})`;
+  } else if (!isSolo) witcherReason = "Brak wiedźmina na polu";
   const can = canMonster || canWitcher;
   let reason;
   if (!locId) {
     reason = "Walka zablokowana: brak lokacji (wybierz szkołę w Graczach).";
   } else if (canMonster && canWitcher) {
     reason = `Możesz walczyć z potworem albo z: ${others.map((o) => o.name).join(", ")}.`;
+  } else if (witcherReason && !canMonster && sameField.length > 0) {
+    reason = `Z wiedźminem nie walczysz: ${witcherReason.charAt(0).toLowerCase()}${witcherReason.slice(1)}.`;
   } else if (onSchool && others.length > 0 && !canMonster) {
     reason = "Na szkole wiedźminów nie walczysz z wiedźminem.";
   } else if (canMonster) {
@@ -131,6 +143,8 @@ export function phase2FightOptions(player, { board, roster = [], isSolo = false 
     canWitcher,
     others,
     onSchool,
+    witcherReason,
+    closedTavern,
     monster: canMonster ? m : null,
     reason,
   };

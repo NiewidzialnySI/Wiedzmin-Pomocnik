@@ -494,8 +494,8 @@ export function phase2Choices(
     fightHint = "",
   } = {}
 ) {
-  const fightCap = fightEnabled ? "Masz z kim" : fightHint || "Nie ma z kim";
-  const medCap = meditateEnabled ? "Atrybut na V — weź trofeum" : "Żaden atrybut nie jest na V";
+  const fightCap = fightEnabled ? fightHint || "Masz z kim" : fightHint || "Nie ma z kim";
+  const medCap = meditateEnabled ? "Atrybut na V — weź trofeum" : meditateHint || "Żaden atrybut nie jest na V";
   return `
     <p class="tile-lead">Wybierz <strong>jedno</strong>:</p>
     ${tileGridHtml(
@@ -515,12 +515,12 @@ export function phase2Choices(
   `;
 }
 
-export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false } = {}) {
+export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, hint = "", onSchool = false, witcherReason = "" } = {}) {
   return `
   ${tileGridHtml(
     [
       { goto: "fight-monster", title: "Potwór", cap: monsterEnabled ? "Żeton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
-      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Nie możesz walczyć, jeśli: zamknięta karczma albo poker z nim w tej turze" : onSchool ? "Nie na szkole wiedźminów" : "Brak wiedźmina tu", img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled },
+      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Wiedźmin stoi na Twoim polu" : witcherReason || (onSchool ? "Nie na szkole wiedźminów" : "Brak wiedźmina tu"), img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled },
     ],
     { dataChoices: "fight-type" }
   )}
