@@ -275,6 +275,8 @@ export function renderTurn() {
               schoolById,
               highlightFromId: fromId,
               popupHtml: popupInner,
+              mapOnly: true,
+              activeIdx: state.roster.indexOf(p),
             })}
           </div>
           <aside class="th-split__side">
@@ -283,8 +285,7 @@ export function renderTurn() {
             <div id="move-pick-footer">
               ${
                 destOk
-                  ? `<p class="th-chosen">Wybrano: <strong>${escapeHtml(locById(state.turn.moveTo)?.name || "?")}</strong></p>
-                     <button type="button" class="btn btn-primary th-go" id="confirm-dest">Idę tutaj</button>`
+                  ? `<button type="button" class="btn btn-primary th-go" id="confirm-dest">Idę tutaj</button>`
                   : `<p class="th-chosen th-chosen--none">Nie wybrano pola</p>`
               }
             </div>
@@ -336,9 +337,7 @@ export function renderTurn() {
 
       const footer = appEl.querySelector("#move-pick-footer");
       if (footer) {
-        const name = locById(toId)?.name || "?";
         footer.innerHTML = `
-          <p class="th-chosen">Wybrano: <strong>${escapeHtml(name)}</strong></p>
           <button type="button" class="btn btn-primary th-go" id="confirm-dest">Idę tutaj</button>`;
         footer.querySelector("#confirm-dest")?.addEventListener("click", () => {
           if (!state.turn.moveTo) return;

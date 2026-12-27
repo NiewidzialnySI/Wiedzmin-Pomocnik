@@ -634,6 +634,8 @@ export function mapSvgHtml(
     setupCoachPhase = null,
     setupPreview = false,
     setupMapPawns = false,
+    mapOnly = false,
+    activeIdx = null,
   } = {}
 ) {
   const setupLite = (setupPreview || setupCoachPhase != null) && !setupMapPawns;
@@ -737,7 +739,7 @@ export function mapSvgHtml(
     const witchBadges =
       setupSchoolPawns
         ? setupSchoolPawns
-        : setupLite || loc.school
+        : mapOnly || setupLite || loc.school
           ? ""
           : witches
               .map(({ i }, idx) => {
@@ -784,9 +786,9 @@ export function mapSvgHtml(
   return `
     ${mapStageOpen({ setupFill, hasPopup: Boolean(popupHtml) })}
       ${mapWrapOpen({ setupFill, rot })}
-      ${mapSvgOpen({ setupFill, uid })}
+      ${mapSvgOpen({ setupFill, uid, mapOnly })}
           ${mapSvgDefsHtml(uid)}
-          <g class="map-board-united" clip-path="url(#${uid}-shell)">
+          <g class="map-board-united"${mapOnly ? "" : ` clip-path="url(#${uid}-shell)"`}>
             <g class="map-land" data-map-layer="land">
               <rect class="map-board-face" x="0.6" y="0.6" width="99.4" height="83.8" fill="#2d4a2e"/>
               <image class="map-board-art" href="${mapArtHref()}" x="0" y="0" width="100" height="85" preserveAspectRatio="none" pointer-events="none"/>
@@ -797,15 +799,14 @@ export function mapSvgHtml(
               <g class="map-num-badges" pointer-events="none">${numBadges}</g>
               ${setupLite && !setupMapPawns ? "" : reputationTrackSvg(roster, board, { useTokenArt: setupMapPawns })}
             </g>
-            ${woodCardPanelSvg(uid)}
-            ${woodCardSlotsSvg()}
-            ${roundFlagSvg(board)}
+            ${mapOnly ? "" : `${woodCardPanelSvg(uid)}${woodCardSlotsSvg()}${roundFlagSvg(board)}`}
           </g>
+          ${mapOnly ? mapPawnsLayerSvg(roster, activeIdx) : ""}
           ${/* Stosy potworów i żetony leżą NAD planszą (y < 0) — poza maską kształtu planszy, inaczej są ucięte. */ ""}
           ${setupCoachPhase != null && setupCoachPhase >= 6 ? monsterLevelStacksSvg() : ""}
           ${setupCoachPhase != null && setupCoachPhase >= 7 ? locationTokensAndFightDeckSvg() : ""}
           ${setupCoachPhase != null && setupCoachPhase >= 8 ? goldBankAndDiceSvg() : ""}
-      ${mapSvgClose()}
+      ${mapSvgClose({ mapOnly })}
       ${mapStageClose({ popupHtml })}
     ${
       showDisclaimer
@@ -813,6 +814,40 @@ export function mapSvgHtml(
         : ""
     }
   `;
+}
+
+/** Figurki wszystkich wiedźminów na mapie (ekran ruchu): aktywny gracz ma złotą poświatę i znacznik „TY”. */
+function mapPawnsLayerSvg(roster, activeIdx) {
+  const byLoc = {};
+  (roster || []).forEach((p, i) => {
+    const id = p.locationId || schoolStartId(p.schoolId);
+    if (!id) return;
+    (byLoc[id] = byLoc[id] || []).push(i);
+  });
+  const out = [];
+  Object.entries(byLoc).forEach(([id, list]) => {
+    const loc = LOCATIONS.find((l) => l.id === id);
+    if (!loc) return;
+    /* aktywny na wierzch (rysowany ostatni) */
+    list.sort((a, b) => (a === activeIdx) - (b === activeIdx));
+    const n = list.length;
+    list.forEach((i, k) => {
+      const p = roster[i];
+      const sid = p.schoolId || "wilk";
+      const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
+      const dx = (k - (n - 1) / 2) * 5.4;
+      const x = Math.min(95, Math.max(5, loc.x + dx));
+      const y = Math.min(81.5, loc.y + 5.6);
+      const me = i === activeIdx;
+      out.push(`<g class="map-pawn${me ? " map-pawn--me" : ""}" data-player="${i}" transform="translate(${x},${y}) scale(1.25)" pointer-events="none">
+        ${me ? `<ellipse cx="0" cy="0.3" rx="4.6" ry="2" fill="none" stroke="#f3d57a" stroke-width="0.5" class="map-pawn-glow"/>` : ""}
+        ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
+        <image href="${schoolFigureSrc(sid)}" x="-2.4" y="-5.6" width="4.8" height="5.75" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"/>
+        ${me ? `<g transform="translate(0,-7.2)" class="map-pawn-you"><path d="M-2.6 -1.9 H2.6 L0 0.9 Z" fill="#f3d57a" stroke="#1a1408" stroke-width="0.25"/></g>` : ""}
+      </g>`);
+    });
+  });
+  return `<g class="map-pawns">${out.join("")}</g>`;
 }
 
 /** Kolory cech na torze reputacji (jak medaliony). */

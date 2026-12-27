@@ -12,14 +12,17 @@ export function mapWrapOpen({ setupFill = false, rot = 0 } = {}) {
 }
 
 /** @param {{ setupFill?: boolean, uid?: string }} opts */
-export function mapSvgOpen({ setupFill = false, uid = "m" } = {}) {
+export function mapSvgOpen({ setupFill = false, uid = "m", mapOnly = false } = {}) {
+  if (mapOnly)
+    return `
+        <svg class="map-svg map-svg--only" viewBox="-1 -1 102 87" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa obszarów" data-map-layer="board">`;
   return `
         <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="${setupFill ? -17 : -13} ${setupFill ? -16 : -12.5} ${MAP_FLAG.viewW + (setupFill ? 17 : 13)} ${setupFill ? (typeof window !== "undefined" && window.innerWidth <= 760 ? 124.5 : 110) : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszarów" data-map-layer="board">`;
 }
 
-export function mapSvgClose() {
+export function mapSvgClose({ mapOnly = false } = {}) {
   return `
-          <path class="map-board-outline" d="${boardShellPath()}" fill="none" stroke="#5a4530" stroke-width="0.55"/>
+          ${mapOnly ? "" : `<path class="map-board-outline" d="${boardShellPath()}" fill="none" stroke="#5a4530" stroke-width="0.55"/>`}
         </svg>
         </div>
         <div class="map-layer map-layer--overlay" data-map-layer="overlay" aria-hidden="true"></div>
