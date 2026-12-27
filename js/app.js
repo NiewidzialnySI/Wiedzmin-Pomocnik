@@ -4258,7 +4258,7 @@ function refreshSetupMonstersDom() {
 
 function afterMonsterBoardChange() {
   /* Poziomy wynikają z liczby graczy (instrukcja): tu tylko je pilnujemy po każdej zmianie numeru. */
-  normalizeMonsterLevels(state.board, state.players || 1);
+  if (state.view !== "board") normalizeMonsterLevels(state.board, state.players || 1);
   saveState();
   if (setupMonstersStepActive()) refreshSetupMonstersDom();
   else render();
@@ -4315,7 +4315,7 @@ function bindMonsterPanelControls() {
     btn.addEventListener("click", () => {
       const terrain = btn.getAttribute("data-monster-terrain-level");
       const level = btn.getAttribute("data-level") || "I";
-      const result = chooseMonsterLevel(state.board, terrain, level, state.players || 1);
+      const result = state.view === "board" ? setMonsterTerrainLevel(state.board, terrain, level) : chooseMonsterLevel(state.board, terrain, level, state.players || 1);
       if (!result.ok) state.board.placeError = result.reason;
       else state.board.placeError = null;
       afterMonsterBoardChange();

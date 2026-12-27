@@ -52,8 +52,8 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/sources.js` | 176 | Skróty i „transkrypcje” źródeł — tylko podstawka (bez dodatków). |
 | `js/start-resources-screen.js` | 56 |  |
 | `js/tiles.js` | 44 | Duże kafelki do klikania w turze: obrazek + krótki podpis, zasady pod „?”. |
-| `js/views/board.js` | 286 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
-| `js/views/phase3.js` | 256 | Faza III (Odrzuć → Dobierz → Kup) i podsumowanie tury — ekrany w ciemnym stylu tur. |
+| `js/views/board.js` | 303 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
+| `js/views/phase3.js` | 263 | Faza III (Odrzuć → Dobierz → Kup) i podsumowanie tury — ekrany w ciemnym stylu tur. |
 | `js/views/poker.js` | 368 | Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. |
 | `js/views/reference.js` | 85 | Ekrany pomocnicze (ściąga, ikony, leksykon, źródła). Zależności z app.js przez `c` (patrz registerViewContext). |
 | `js/views/splash-home.js` | 309 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
@@ -84,6 +84,9 @@ locById:345, schoolStartId:349, isSchoolLocationId:353, placeAtSchool:359, neigh
 ### js/player-state.js
 ensureCombatTrack:17, applyStartResources:60, startResourcesFor:73, meditationStatus:77, phase2FightOptions:104, trailsHtml:159, attrsAdjustHtml:222, hasTrailForMonster:258, monstersForTrails:267, levelUpStatus:285, fieldChangePrompt:313, applyFieldChange:415, fieldChangeModalHtml:459, escapeHtmlLite:497
 
+### js/views/board.js
+registerViewContext:11, stolMonstersHtml:18, stolPlayersHtml:30, renderBoard:40
+
 ### js/views/poker.js
 registerPokerContext:9, overlay:24, closePokerOverlay:35, pokerOptions:43, logKey:71, startSession:80, oppIsBot:85, oppName:88, doRoll:95, finishReroll:109, finish:121, applyLedger:154, next:167, diceRow:172, seatHtml:180, potHtml:190, resultHtml:200, renderPoker:221, leave:344, pokerSessionActive:351, rulesHtml:355
 
@@ -93,7 +96,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:19, ledgerApply:33, ledgerUndo:48, ledgerBoxHtml:66, bindLedger:92, handFaces:106, fanHtml:110, deckHtml:116, p3SceneDiscard:119, p3SceneDraw:124, p3SceneBuy:128, registerViewContext:137, stayIcon:142, backIcon:146, skipIcon:150, monsterController:157, fightRoundHtml:165, renderTurn:191
 
-## css/styles.css (9424 linii) — sekcje
+## css/styles.css (9495 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -195,6 +198,8 @@ buildLedger:19, ledgerApply:33, ledgerUndo:48, ledgerBoxHtml:66, bindLedger:92, 
 - 9329: Ponowne rysowanie tego samego ekranu: bez replay animacji wejścia
 - 9332: ===== Faza III (Odrzuć / Dobierz / Kup) i podsumowanie tury — ciemny styl =====
 - 9376: podsumowanie
+- 9424: przyciski główne wyśrodkowane, większe podsumowanie
+- 9442: ===== Stół: ciemny styl, duża mapa po lewej, stan gry po prawej =====
 
 ## Inne
 

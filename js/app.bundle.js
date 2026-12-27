@@ -2299,7 +2299,7 @@
   }
   function mapSvgOpen({ setupFill = false, uid = "m" } = {}) {
     return `
-        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="${setupFill ? -17 : -13} -12.5 ${MAP_FLAG.viewW + (setupFill ? 17 : 13)} ${setupFill ? typeof window !== "undefined" && window.innerWidth <= 760 ? 121 : 114 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
+        <svg class="map-svg${setupFill ? " map-svg--setup-fill" : ""}" viewBox="${setupFill ? -17 : -13} ${setupFill ? -16 : -12.5} ${MAP_FLAG.viewW + (setupFill ? 17 : 13)} ${setupFill ? typeof window !== "undefined" && window.innerWidth <= 760 ? 124.5 : 117.5 : 105.5}"${setupFill ? ' preserveAspectRatio="xMidYMin meet"' : ""} role="img" aria-label="Mapa obszar\xF3w" data-map-layer="board">`;
   }
   function mapSvgClose() {
     return `
@@ -3396,9 +3396,9 @@
     </div>
   `;
   }
-  function monstersPanelHtml(board, players = 1, firstName = "") {
+  function monstersPanelHtml(board, players = 1, firstName = "", { live = false } = {}) {
     const rule = monsterLevelRule(players, firstName);
-    const levels = rule.kind === "solo" ? ["I", "II", "III"] : rule.kind === "two" ? ["I", "II"] : [];
+    const levels = live ? ["I", "II", "III"] : rule.kind === "solo" ? ["I", "II", "III"] : rule.kind === "two" ? ["I", "II"] : [];
     const slots = MONSTER_TERRAINS.map((terrain) => {
       const t = TERRAIN[terrain];
       const opts = locationsForTerrain(terrain);
@@ -3431,11 +3431,11 @@
     return `
     <div class="monsters-panel">
       <h3>${ICO.monster()} Potwory na mapie</h3>
-      <p class="lead" style="margin:0"><strong>${escapeHtml2(rule.text)}</strong></p>
-      <p class="lead" style="margin:0.35rem 0 0">Trzy \u017Cetony obszar\xF3w = <strong>3 r\xF3\u017Cne tereny</strong>. Podaj <strong>numer</strong> z \u017Cetonu (strza\u0142ki albo wpisz) \u2014 drugi potw\xF3r na ten sam teren jest niemo\u017Cliwy. Szko\u0142a (np. Kaer Seren) jest OK, je\u015Bli tak wysz\u0142o na \u017Cetonie; <strong>Behelt Nar (0)</strong> nie ma \u017Cetonu.</p>
+      ${live ? `<p class="note" style="margin:0">Podaj numer obszaru z \u017Cetonu (strza\u0142ki albo wpisz) i prawdziwy poziom potwora.</p>` : `<p class="lead" style="margin:0"><strong>${escapeHtml2(rule.text)}</strong></p>
+      <p class="lead" style="margin:0.35rem 0 0">Trzy \u017Cetony obszar\xF3w = <strong>3 r\xF3\u017Cne tereny</strong>. Podaj <strong>numer</strong> z \u017Cetonu (strza\u0142ki albo wpisz) \u2014 drugi potw\xF3r na ten sam teren jest niemo\u017Cliwy. Szko\u0142a (np. Kaer Seren) jest OK, je\u015Bli tak wysz\u0142o na \u017Cetonie; <strong>Behelt Nar (0)</strong> nie ma \u017Cetonu.</p>`}
       ${board.placeError ? `<p class="warn" style="margin:0.45rem 0 0" role="alert">${escapeHtml2(board.placeError)}</p>` : ""}
       <div class="monster-terrain-grid">${slots}</div>
-      <p class="note" style="margin:0.45rem 0 0">Walka w fazie II jest <strong>opcjonalna</strong> \u2014 tylko gdy \u017Ceton stoi na Twoim polu.</p>
+      ${live ? "" : `<p class="note" style="margin:0.45rem 0 0">Walka w fazie II jest <strong>opcjonalna</strong> \u2014 tylko gdy \u017Ceton stoi na Twoim polu.</p>`}
     </div>
   `;
   }
@@ -4491,11 +4491,11 @@
       if (select) select.value = schoolId;
       const hintStrong = card.querySelector(".school-start-hint strong");
       if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "\u2014";
-      const medal2 = card.querySelector("[data-medal]");
-      const img = medal2?.querySelector("img");
-      if (medal2) {
-        medal2.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
-        medal2.setAttribute("data-medal", "");
+      const medal3 = card.querySelector("[data-medal]");
+      const img = medal3?.querySelector("img");
+      if (medal3) {
+        medal3.className = `splash-medal-disc splash-medal-disc--${schoolId} roster-medal`;
+        medal3.setAttribute("data-medal", "");
       }
       if (img) {
         img.className = `school-art school-art--${schoolId}`;
@@ -4786,55 +4786,63 @@
   function registerViewContext2(ctx2) {
     ({ tableOverlayHtml, bindTableOverlay, activePlayer, appEl: appEl2, bindMonsterPanelControls, finishMoveTo, go: go2, isSolo: isSolo2, render: render2, saveState: saveState2, schoolById, shell: shell2, state: state2 } = ctx2);
   }
+  var MON_ART = { I: "monster-barghest", II: "monster-bies", III: "monster-strzyga" };
+  var medal = (id) => `./img/schools/${id}.webp?v=11`;
+  function stolMonstersHtml(board) {
+    return `<div class="stol-mons">${MONSTER_TERRAINS.map((terrain) => {
+      const cur = monsterOccupyingTerrain(board, terrain);
+      const lv = cur?.level || "I";
+      const ico = ICO[terrain] ? ICO[terrain]() : "";
+      return cur ? `<div class="stol-mon"><img class="stol-mon__art" src="./img/cards/${MON_ART[lv] || MON_ART.I}.webp" alt="" /><span class="stol-mon__ter">${ico}</span><b class="stol-mon__lv">${lv}</b><span class="stol-mon__txt"><strong>#${cur.loc.number}</strong> ${escapeHtmlLite2(cur.loc.name)}</span></div>` : `<div class="stol-mon is-empty"><span class="stol-mon__ter">${ico}</span><span class="stol-mon__txt">brak potwora</span></div>`;
+    }).join("")}</div>`;
+  }
+  var escapeHtmlLite2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function stolPlayersHtml(roster, activeIndex) {
+    return `<div class="stol-pls">${roster.map((p, i) => {
+      const rep = p.reputation || 0;
+      const pips = [0, 1, 2, 3].map((n) => `<i class="${n < rep ? "is-on" : ""}"></i>`).join("");
+      return `<div class="stol-pl ${i === activeIndex ? "is-active" : ""}"><img class="stol-pl__logo" src="${medal(p.schoolId)}" alt="" /><span class="stol-pl__who"><strong>${escapeHtmlLite2(p.name)}</strong><small>${i === activeIndex ? "teraz gra" : "czeka"}</small></span><span class="stol-pl__n" title="Z\u0142oto"><img src="./img/gold/coin-gold.png" alt="" />${p.gold ?? 0}</span><span class="stol-pl__n" title="Karty na r\u0119ce"><img src="./img/cards/action/common-back.png" alt="" />${p.cards ?? 0}</span><span class="stol-pl__n" title="Eliksiry">${ICO.elixir()}${p.elixirs ?? 0}</span><span class="stol-pl__rep" title="Reputacja ${rep}/4"><span class="stol-pips">${pips}</span><b>${rep}/4</b></span></div>`;
+    }).join("")}</div>`;
+  }
   function renderBoard() {
     const board = state2.board;
     shell2(`
-    <section class="panel board-panel">
-      <p class="step-kicker">Przy stole \xB7 mapa i status</p>
-      <h1>St\xF3\u0142</h1>
-      <p class="lead">Schemat mapy do oznaczania potwor\xF3w i wied\u017Amin\xF3w (mo\u017Cesz obraca\u0107). Jak przesuniesz wied\u017Amina na s\u0105siada \u2014 wyskoczy wyb\xF3r kosztu ruchu (1 karta / 2 karty / 1+z\u0142oto). Przyciski \u201Eco robi teraz\u201D prowadz\u0105 za r\u0119k\u0119 (m.in. eksploracja wg znak\xF3w pola).</p>
-
-      <h2>Mapa (schemat)</h2>
-      ${mapToolbarHtml(board, state2.roster)}
-      <p style="margin:0.3rem 0"><button type="button" class="btn btn-secondary" data-zoom-map>\u{1F50D} Powi\u0119ksz map\u0119</button></p>
-      <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
-        ${mapSvgHtml(board, state2.roster, {
+    <section class="panel stol-hud">
+      <div class="stol-table">
+        <div class="setup-board-preview setup-board-preview--coach setup-board-preview--deal setup-board-preview--explore setup-board-preview--elixir setup-board-preview--monsters table-static setup-screen--deal-pool setup-screen--explore-decks setup-screen--elixir-deck setup-screen--monster-stacks setup-screen--main-deck-settled">
+          ${mapSvgHtml(board, state2.roster, {
       schoolById,
       setupPreview: true,
       setupMapPawns: true,
       setupCoachPhase: 9,
       highlightFromId: board.highlightFrom || board.movePrompt?.fromId || (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null)
     })}
-        ${tableOverlayHtml()}
+          ${tableOverlayHtml()}
+        </div>
       </div>
-      <div id="stol-loc-panel">${selectedLocPanel(board, state2.roster)}</div>
-      ${(board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, {
-      player: activePlayer(),
-      monsters: board.monsters
-    }) : ""}
-      ${movePromptHtml(board, state2.roster)}
-      ${board.movePrompt ? `<div class="actions" style="margin:0.5rem 0 1rem">
-              <button type="button" class="btn btn-secondary" id="dismiss-move-prompt">Anuluj ten ruch (cofnij pionek)</button>
-            </div>` : ""}
-
-      ${monstersPanelHtml(board, state2.players || 1, state2.roster?.[0]?.name || "")}
-
-      <h2>Gracze \u2014 reputacja i karty</h2>
-      <div class="tracker-list">
-        ${playerTrackerHtml(state2.roster, {
-      schoolById,
-      isSolo: isSolo2(),
-      activeIndex: state2.activeIndex,
-      START_RESOURCES,
-      players: state2.players
-    })}
-      </div>
-
-      <div class="actions">
-        <button class="btn btn-primary" id="to-turn">Prowad\u017A tur\u0119</button>
-        <button class="btn btn-secondary" id="to-icons">Co oznaczaj\u0105 symbole?</button>
-        <button class="btn btn-secondary" id="reset-board">Wyczy\u015B\u0107 tylko map\u0119</button>
-      </div>
+      <aside class="stol-side">
+        <header class="stol-head"><h1>St\xF3\u0142</h1><button type="button" class="btn btn-secondary" data-zoom-map>\u{1F50D} Powi\u0119ksz</button></header>
+        <section class="stol-box"><h2>Gracze</h2>${stolPlayersHtml(state2.roster, state2.activeIndex)}
+          <details class="stol-edit"><summary>Popraw liczby graczy</summary><div class="stol-edit__body">
+            ${mapToolbarHtml(board, state2.roster)}
+            <div class="tracker-list">${playerTrackerHtml(state2.roster, { schoolById, isSolo: isSolo2(), activeIndex: state2.activeIndex, START_RESOURCES, players: state2.players })}</div>
+          </div></details>
+        </section>
+        <section class="stol-box"><h2>Potwory na mapie</h2>${stolMonstersHtml(board)}
+          <details class="stol-edit"><summary>Zmie\u0144 numer lub poziom</summary><div class="stol-edit__body">${monstersPanelHtml(board, state2.players || 1, state2.roster?.[0]?.name || "", { live: true })}</div></details>
+        </section>
+        <section class="stol-box"><h2>Wybrany obszar</h2>
+          <div id="stol-loc-panel">${selectedLocPanel(board, state2.roster)}</div>
+          ${(board.highlightFrom || activePlayer()?.nowDoing === "faza1") && activePlayer()?.locationId ? neighborPickerHtml(board.highlightFrom || activePlayer().locationId, { player: activePlayer(), monsters: board.monsters }) : ""}
+          ${movePromptHtml(board, state2.roster)}
+          ${board.movePrompt ? `<div class="actions"><button type="button" class="btn btn-secondary" id="dismiss-move-prompt">Anuluj ten ruch (cofnij pionek)</button></div>` : ""}
+        </section>
+        <div class="stol-actions">
+          <button class="btn btn-primary" id="to-turn">Prowad\u017A tur\u0119</button>
+          <button class="btn btn-secondary" id="to-icons">Symbole</button>
+          <button class="btn btn-secondary" id="reset-board">Wyczy\u015B\u0107 map\u0119</button>
+        </div>
+      </aside>
     </section>
   `);
     bindMonsterPanelControls();
@@ -5044,7 +5052,7 @@
   }
   var plKart = (n) => `${n} ${kartWord(n)}`;
   var BUY = { place: null, cost: null };
-  var medal = (id) => `./img/schools/${id}.webp?v=11`;
+  var medal2 = (id) => `./img/schools/${id}.webp?v=11`;
   function faces(sid, n) {
     const src = SCHOOL_FACES2[sid] || POOL;
     return Array.from({ length: n }, (_, i) => src[i % src.length]);
@@ -5243,12 +5251,12 @@
     turnShell3(
       "Podsumowanie tury",
       `<div class="p3s">
-      <header class="p3s-who"><img src="${medal(p.schoolId)}" alt="" /><span><strong>${escapeHtml7(p.name)}</strong><small>${school.name}${solo ? ` \xB7 tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
+      <header class="p3s-who"><img src="${medal2(p.schoolId)}" alt="" /><span><strong>${escapeHtml7(p.name)}</strong><small>${school.name}${solo ? ` \xB7 tura ${turnNo}` : ""}</small></span><span class="p3s-kick">Koniec tury</span></header>
       <div class="p3s-mid">
         ${tiles.length ? `<ul class="p3s-tiles">${tiles.join("")}</ul>` : `<p class="p3s-none">W tej turze nic si\u0119 nie zmieni\u0142o.</p>`}
         ${route}
       </div>
-      ${solo ? "" : `<div class="p3s-next">${nxt ? `<img src="${medal(nxt.schoolId)}" alt="" />` : ""}<span>Nast\u0119pny gracz<strong>${nxt ? escapeHtml7(nxt.name) : ""}</strong></span></div>`}
+      ${solo ? "" : `<div class="p3s-next">${nxt ? `<img src="${medal2(nxt.schoolId)}" alt="" />` : ""}<span>Nast\u0119pny gracz<strong>${nxt ? escapeHtml7(nxt.name) : ""}</strong></span></div>`}
     </div>`
     );
     addTurnButtons3([
@@ -8030,7 +8038,7 @@
         openMap();
         return;
       }
-      if (e.target instanceof Element && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches && e.target.closest(".setup-board-preview--coach .map-svg") && !e.target.closest(".board-panel, .setup-screen--monsters .map-node, [data-card-hint], .setup-deal, button, input, a, .wp-zoom")) {
+      if (e.target instanceof Element && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches && e.target.closest(".setup-board-preview--coach .map-svg") && !e.target.closest(".board-panel, .stol-hud, .setup-screen--monsters .map-node, [data-card-hint], .setup-deal, button, input, a, .wp-zoom")) {
         openMap();
         return;
       }
@@ -8817,12 +8825,12 @@
   }
   function paintOrderItem(el, player) {
     const sid = player.schoolId || SCHOOLS[0].id;
-    const medal2 = el.querySelector(".order-medal");
-    if (medal2 && medal2.dataset.schoolId !== sid) {
-      medal2.dataset.schoolId = sid;
-      medal2.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
-      medal2.setAttribute("draggable", "true");
-      const img = medal2.querySelector("img");
+    const medal3 = el.querySelector(".order-medal");
+    if (medal3 && medal3.dataset.schoolId !== sid) {
+      medal3.dataset.schoolId = sid;
+      medal3.className = `splash-medal-disc splash-medal-disc--${sid} order-medal`;
+      medal3.setAttribute("draggable", "true");
+      const img = medal3.querySelector("img");
       if (img) {
         img.className = `school-art school-art--${sid}`;
         img.draggable = false;
@@ -8864,15 +8872,15 @@
       return { el, player, medal: el.querySelector(".order-medal") };
     });
     saveState4();
-    const reveal = (el, medal2) => {
+    const reveal = (el, medal3) => {
       el.classList.remove("is-settling");
-      if (medal2) {
-        medal2.style.zIndex = "";
-        medal2.style.willChange = "";
+      if (medal3) {
+        medal3.style.zIndex = "";
+        medal3.style.willChange = "";
       }
     };
     if (reduce) {
-      painted.forEach(({ el, medal: medal2 }) => reveal(el, medal2));
+      painted.forEach(({ el, medal: medal3 }) => reveal(el, medal3));
       return;
     }
     requestAnimationFrame(() => {
@@ -8953,9 +8961,9 @@
   `);
     const list = appEl4.querySelector("#order-list");
     let dragFrom = null;
-    list.querySelectorAll(".order-medal").forEach((medal2) => {
-      medal2.addEventListener("dragstart", (e) => {
-        const item = medal2.closest(".order-item");
+    list.querySelectorAll(".order-medal").forEach((medal3) => {
+      medal3.addEventListener("dragstart", (e) => {
+        const item = medal3.closest(".order-item");
         if (!item) return;
         dragFrom = Number(item.dataset.idx);
         item.classList.add("dragging");
@@ -8965,8 +8973,8 @@
         } catch (_) {
         }
       });
-      medal2.addEventListener("dragend", () => {
-        const item = medal2.closest(".order-item");
+      medal3.addEventListener("dragend", () => {
+        const item = medal3.closest(".order-item");
         item?.classList.remove("dragging");
         list.querySelectorAll(".order-item.is-drop-target").forEach((el) => {
           el.classList.remove("is-drop-target");
@@ -11537,7 +11545,7 @@
     bindMonsterPanelControls2();
   }
   function afterMonsterBoardChange() {
-    normalizeMonsterLevels(state4.board, state4.players || 1);
+    if (state4.view !== "board") normalizeMonsterLevels(state4.board, state4.players || 1);
     saveState4();
     if (setupMonstersStepActive()) refreshSetupMonstersDom();
     else render4();
@@ -11592,7 +11600,7 @@
       btn.addEventListener("click", () => {
         const terrain = btn.getAttribute("data-monster-terrain-level");
         const level = btn.getAttribute("data-level") || "I";
-        const result = chooseMonsterLevel(state4.board, terrain, level, state4.players || 1);
+        const result = state4.view === "board" ? setMonsterTerrainLevel(state4.board, terrain, level) : chooseMonsterLevel(state4.board, terrain, level, state4.players || 1);
         if (!result.ok) state4.board.placeError = result.reason;
         else state4.board.placeError = null;
         afterMonsterBoardChange();
