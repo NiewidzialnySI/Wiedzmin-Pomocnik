@@ -243,6 +243,7 @@ function normalizeState(raw) {
           moveTo: raw.turn.moveTo ? String(raw.turn.moveTo) : null,
           moveCost: raw.turn.moveCost ? String(raw.turn.moveCost) : null,
           exploreDeck: raw.turn.exploreDeck ? String(raw.turn.exploreDeck) : null,
+          attrs: raw.turn.attrs && typeof raw.turn.attrs === "object" ? raw.turn.attrs : undefined,
           witcherResult: raw.turn.witcherResult && typeof raw.turn.witcherResult === "object"
             ? raw.turn.witcherResult
             : null,
