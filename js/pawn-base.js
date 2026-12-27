@@ -18,6 +18,15 @@ export function schoolFigureSrc(schoolId) {
   return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
 }
 
+/** Figurka stojąca na środku podstawki (środek podstawki w (0,0), stopy na środku wgłębienia).
+ *  Obrazki figur mają stopy wyśrodkowane w poziomie, a dół obrazka = stopy. */
+export function pawnFigureSvg(schoolId, rx = 3, extra = "") {
+  const h = rx * 2.25;
+  const w = h * 1.4;
+  const feet = rx * 0.4 * 0.12;
+  return `<image href="${schoolFigureSrc(schoolId)}" x="${(-w / 2).toFixed(2)}" y="${(feet - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
+}
+
 let uid = 0;
 /** Fragment SVG (bez <svg>) — podstawka o środku (0,0); kolor w #rrggbb. Ciemny, mosiężny cokół
  *  z emaliowanym pierścieniem w kolorze szkoły; opcjonalnie numer gracza w monecie z przodu. */

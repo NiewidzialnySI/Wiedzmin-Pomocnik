@@ -168,5 +168,5 @@
   .pc[data-pc-next="cards"] .pc-hand { opacity: 1; }
   .pc[data-pc-next="cards"] .pc-gold { opacity: 1; animation: pc-from-top 2.6s ease-in-out infinite; }
   .pc[data-pc-next="board"] .pc-board__img { animation: pc-from-low 2.6s ease-in-out infinite; }
-  .pc[data-pc-next="rep"] .pc-piece--rep, .pc[data-pc-next="fig"] .pc-piece--fig { animation: pc-svg-drop 2.6s ease-in-out infinite; }
+  .pc[data-pc-next="rep"] .pc-piece--rep, .pc[data-pc-next="rep"] .pc-piece--fig { animation: pc-svg-drop 2.6s ease-in-out infinite; }
 }

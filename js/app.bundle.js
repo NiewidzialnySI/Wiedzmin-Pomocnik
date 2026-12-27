@@ -485,6 +485,12 @@
   function schoolFigureSrc(schoolId) {
     return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
   }
+  function pawnFigureSvg(schoolId, rx = 3, extra = "") {
+    const h = rx * 2.25;
+    const w = h * 1.4;
+    const feet = rx * 0.4 * 0.12;
+    return `<image href="${schoolFigureSrc(schoolId)}" x="${(-w / 2).toFixed(2)}" y="${(feet - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
+  }
   var uid = 0;
   function pawnBaseSvg(color, rx = 3, label = "") {
     const ry = rx * 0.4;
@@ -950,7 +956,7 @@
       [vx, vy, w, h],
       `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
      <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc2(label)}</text></g>
-     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="${schoolFigureSrc(sid)}" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
+     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}${pawnFigureSvg(sid, W * 0.4)}</g></g>`
     );
   }
   function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCount, isFirst, gold, cards, schoolTrophies, solo = false }) {
@@ -960,8 +966,7 @@
     const at = ([x, y]) => `left:${pct2(x, g.w)};top:${pct2(y, g.h)}`;
     const steps = [
       { id: "board", label: "Planszetka", hint: "Po\u0142\xF3\u017C planszetk\u0119 swojej szko\u0142y poziomo przed sob\u0105." },
-      { id: "rep", label: "Reputacja", hint: "Na planszy g\u0142\xF3wnej: \u017Ceton reputacji szko\u0142y na najni\u017Csze pole toru (0), na dole po lewej." },
-      { id: "fig", label: "Figurka", hint: "Figurk\u0119 z podstawk\u0105 w kolorze szko\u0142y postaw na obszarze swojej szko\u0142y." },
+      { id: "rep", label: "Figurka i reputacja", hint: "Na planszy g\u0142\xF3wnej: \u017Ceton reputacji szko\u0142y na najni\u017Csze pole toru (0, na dole po lewej) i figurk\u0119 na podstawce w kolorze szko\u0142y na obszarze swojej szko\u0142y." },
       { id: "cubes", label: "Znaczniki", hint: "Znaczniki w kolorze szko\u0142y: 5 sze\u015Bcianik\xF3w po 1 na najni\u017Cszym polu (I) ka\u017Cdego atrybutu i poziomu, a drewnian\u0105 tarcz\u0119 na \u201E1\u201D przy portrecie (jedno pole nad 0)." },
       ...schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szko\u0142y: ${schoolTrophies} (tylu masz przeciwnik\xF3w), zakryte, wsuni\u0119te pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` }] : [],
       { id: "deck", label: "Talia", hint: `Potasuj 10 kart szko\u0142y, ${cards} we\u017A na r\u0119k\u0119, reszt\u0119 (${10 - cards}) po\u0142\xF3\u017C zakryt\u0105 po lewej planszetki.` },
@@ -1009,7 +1014,7 @@
       </div>
       <div class="pc-mapview">
         <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--rep">${repCropHtml(sid)}</div><figcaption>Tor reputacji: \u017Ceton na <b>0</b></figcaption></figure>
-        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szko\u0142y: figurka na podstawce w kolorze szko\u0142y</figcaption></figure>
+        <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szko\u0142y: figurka na podstawce w kolorze szko\u0142y</figcaption></figure>
       </div>
     </div>
     <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Po\u0142o\u017Cone \u2713</button></footer>
@@ -1025,6 +1030,7 @@
     const hint = pc.querySelector(".pc-hint");
     let manual = null;
     const next2 = () => ids.find((id) => !done.has(id));
+    let trophyShown = false;
     const paint = () => {
       const n = next2();
       pc.classList.toggle("pc--ready", !n);
@@ -1036,12 +1042,17 @@
       ids.forEach((id) => pc.classList.toggle(`pc--has-${id}`, done.has(id)));
       pc.dataset.pcNext = n || "";
       pc.querySelectorAll("[data-pc-piece]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcPiece === n));
-      pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
+      pc.dataset.view = manual || (n === "rep" ? "map" : "table");
       hint.textContent = n ? hints[n] : "Wszystko le\u017Cy na swoim miejscu \u2014 mo\u017Cesz i\u015B\u0107 dalej.";
       pc.querySelector("[data-pc-ok]").hidden = !n;
       const nb = root2.querySelector("#next, #to-turn");
       nb?.classList.toggle("pc-go", !n);
       nb?.classList.toggle("pc-wait", !!n);
+      if (n === "trophies" && !trophyShown && pc.dataset.view !== "map") {
+        trophyShown = true;
+        requestAnimationFrame(() => flyTrophies(pc));
+      }
+      if (n !== "trophies") trophyShown = false;
     };
     pc.addEventListener("click", (e) => {
       if (e.target.closest("[data-pc-view]")) {
@@ -1054,7 +1065,6 @@
         const n = next2();
         if (n) done.add(n);
         paint();
-        if (n === "trophies") flyTrophies(pc);
         return;
       }
       const el = e.target.closest("[data-pc-step]");
@@ -1063,7 +1073,6 @@
         if (done.has(id)) done.delete(id);
         else done.add(id);
         paint();
-        if (id === "trophies" && done.has(id)) flyTrophies(pc);
       }
     });
     paint();
@@ -1075,6 +1084,7 @@
     if (!cards.length || !stage || pc.dataset.view === "map") return;
     pc.querySelector(".pc-showcase")?.remove();
     const sr = stage.getBoundingClientRect();
+    cards.forEach((c) => c.style.animation = "none");
     const targets = cards.map((c) => c.getBoundingClientRect());
     const h = Math.min(sr.height * 0.62, 420);
     const w = h * (400 / 565);
@@ -1108,6 +1118,7 @@
       );
       a.onfinish = () => {
         cards[i].style.removeProperty("visibility");
+        cards[i].style.removeProperty("animation");
         el.remove();
         if (!layer.querySelector(".pc-trophy")) layer.remove();
       };
@@ -3577,7 +3588,7 @@
           const num = (String(p.name || "").match(/(\d+)\s*$/) || [])[1] || String(i + 1);
           return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.9},${Math.min(loc.y + 10.2, 79.6)}) scale(1.5)">
             ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
-            <image href="${schoolFigureSrc(sid)}" x="-2.4" y="-5.6" width="4.8" height="5.75" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"/>
+            ${pawnFigureSvg(sid, 2.7, 'style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"')}
           </g>`;
         }).join("");
       })() : "";
@@ -6448,7 +6459,7 @@
         "Faza I \u2014 ruch",
         `
         ${tileGridHtml([
-          { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: "./img/pawns/witcher-figure.png" },
+          { goto: "move", title: "Ruszam si\u0119", cap: "Wybierz s\u0105siednie pole", img: schoolFigureSrc(p.schoolId) },
           { goto: "phase2", title: "Zostaj\u0119", cap: "Bez ruchu, id\u0119 do fazy II", icon: stayIcon() }
         ])}
         ${moreHtml("Jak si\u0119 ruszy\u0107 i zasady", `<p>Ruch jest obowi\u0105zkowy albo od razu faza II. Nie zaczynasz akcj\u0105 na polu, na kt\xF3rym ju\u017C stoisz. Do fazy II mo\u017Cesz przej\u015B\u0107 w ka\u017Cdej chwili; bez kart na r\u0119ce musisz.</p>${MOVE_HELP}`)}
@@ -6721,7 +6732,7 @@
             <p class="th-where__kicker">Jeste\u015B na polu</p>
             <h3 class="th-where__name">${here ? escapeHtml5(here.name) : "\u2014"}${here ? ` <small>#${here.number}</small>` : ""}</h3>
             <div class="th-where__who">
-              <span class="th-who th-who--me"><img src="./img/pawns/witcher-figure.png" alt="" /><b>${escapeHtml5(p.name)}</b></span>
+              <span class="th-who th-who--me"><img src="${schoolFigureSrc(p.schoolId)}" alt="" /><b>${escapeHtml5(p.name)}</b></span>
               ${others.map((o) => `<span class="th-who">${ICO[`school${(o.schoolId || "wilk").charAt(0).toUpperCase()}${(o.schoolId || "wilk").slice(1)}`]?.() || ""}<b>${escapeHtml5(o.name)}</b></span>`).join("")}
               ${mon ? `<span class="th-who th-who--mon"><img src="./img/cards/monster-back.webp" alt="" /><b>Potw\xF3r \xB7 poziom ${escapeHtml5(monLvl)}</b></span>` : ""}
             </div>

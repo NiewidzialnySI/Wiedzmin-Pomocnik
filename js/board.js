@@ -16,7 +16,7 @@ import {
   placeAtSchool,
 } from "./map-data.js";
 import { ICO, SCHOOL_ICON, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
-import { pawnBaseSvg, schoolFigureSrc } from "./pawn-base.js";
+import { pawnBaseSvg, pawnFigureSvg } from "./pawn-base.js";
 import { SCHOOL_COLOR } from "./player-console.js";
 import { schoolRepTokenSrc, MAP_PREP_PAWN_ASSET_V } from "./map-prep-pawns.js";
 import { nowDoingGuideHtml, moveCostChooserHtml } from "./guide.js";
@@ -726,7 +726,7 @@ export function mapSvgHtml(
                 /* figurka na ciemnym cokole z pierścieniem w kolorze szkoły; numer gracza w monecie z przodu */
                 return `<g class="map-setup-school-pawn" data-player="${i}" transform="translate(${loc.x + dx * 1.9},${Math.min(loc.y + 10.2, 79.6)}) scale(1.5)">
             ${pawnBaseSvg(SCHOOL_COLOR[sid] || "#888888", 2.7, escapeXml(num))}
-            <image href="${schoolFigureSrc(sid)}" x="-2.4" y="-5.6" width="4.8" height="5.75" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"/>
+            ${pawnFigureSvg(sid, 2.7, 'style="filter:drop-shadow(0 0 0.18px #000) drop-shadow(0 0.15px 0.2px rgba(0,0,0,.7))"')}
           </g>`;
               })
               .join("");
