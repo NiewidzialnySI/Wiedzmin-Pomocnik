@@ -5,7 +5,7 @@
  *  najpierw pojawiają się duże na środku i dopiero lecą pod planszetkę.
  *  Pozycje pól zmierzone na skanie każdej szkoły (1800 px szerokości). */
 import { LOCATIONS } from "./map-data.js";
-import { pawnBaseSvg, schoolFigureSrc } from "./pawn-base.js";
+import { pawnBaseSvg, pawnFigureSvg } from "./pawn-base.js";
 import { BOARD } from "./board-geometry.js";
 
 const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
@@ -57,7 +57,7 @@ function areaCropHtml(sid) {
     [vx, vy, w, h],
     `<circle cx="${x}" cy="${y}" r="3.3" class="pc-area"/>
      <g transform="translate(${Math.min(vx + w - lw - 0.4, Math.max(vx + 0.4, x - lw / 2))} ${Math.min(vy + h - 3.7, y + 4.4)})"><rect width="${lw}" height="3.3" rx="1.6" fill="rgba(20,14,6,.88)" stroke="#e7cf88" stroke-width=".2"/><image href="${logo(sid)}" x=".35" y=".25" width="2.8" height="2.8"/><text x="3.6" y="2.3" class="pc-area-t">${esc(label)}</text></g>
-     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}</g><image href="${schoolFigureSrc(sid)}" x="${(x - W * 0.58).toFixed(2)}" y="${(y - W * 1.072 + 0.35).toFixed(2)}" width="${W}" height="${(W * 1.072).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/></g>`
+     <g class="pc-piece pc-piece--fig"><g transform="translate(${x} ${y + 0.4})">${pawnBaseSvg(col, W * 0.4)}${pawnFigureSvg(sid, W * 0.4)}</g></g>`
   );
 }
 
@@ -68,8 +68,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
   const at = ([x, y]) => `left:${pct(x, g.w)};top:${pct(y, g.h)}`;
   const steps = [
     { id: "board", label: "Planszetka", hint: "Połóż planszetkę swojej szkoły poziomo przed sobą." },
-    { id: "rep", label: "Reputacja", hint: "Na planszy głównej: żeton reputacji szkoły na najniższe pole toru (0), na dole po lewej." },
-    { id: "fig", label: "Figurka", hint: "Figurkę z podstawką w kolorze szkoły postaw na obszarze swojej szkoły." },
+    { id: "rep", label: "Figurka i reputacja", hint: "Na planszy głównej: żeton reputacji szkoły na najniższe pole toru (0, na dole po lewej) i figurkę na podstawce w kolorze szkoły na obszarze swojej szkoły." },
     { id: "cubes", label: "Znaczniki", hint: "Znaczniki w kolorze szkoły: 5 sześcianików po 1 na najniższym polu (I) każdego atrybutu i poziomu, a drewnianą tarczę na „1” przy portrecie (jedno pole nad 0)." },
     ...(schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szkoły: ${schoolTrophies} (tylu masz przeciwników), zakryte, wsunięte pod górną krawędź planszetki.` }] : []),
     { id: "deck", label: "Talia", hint: `Potasuj 10 kart szkoły, ${cards} weź na rękę, resztę (${10 - cards}) połóż zakrytą po lewej planszetki.` },
@@ -117,7 +116,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
       </div>
       <div class="pc-mapview">
         <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--rep">${repCropHtml(sid)}</div><figcaption>Tor reputacji: żeton na <b>0</b></figcaption></figure>
-        <figure class="pc-mapfig" data-pc-piece="fig"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szkoły: figurka na podstawce w kolorze szkoły</figcaption></figure>
+        <figure class="pc-mapfig" data-pc-piece="rep"><div class="pc-mapfig__map pc-mapfig__map--area">${areaCropHtml(sid)}</div><figcaption>Obszar szkoły: figurka na podstawce w kolorze szkoły</figcaption></figure>
       </div>
     </div>
     <footer class="pc-foot"><p class="pc-hint" aria-live="polite"></p><button type="button" class="pc-ok" data-pc-ok>Położone ✓</button></footer>
@@ -134,6 +133,7 @@ export function bindPlayerConsole(root) {
   const hint = pc.querySelector(".pc-hint");
   let manual = null;
   const next = () => ids.find((id) => !done.has(id));
+  let trophyShown = false;
   const paint = () => {
     const n = next();
     pc.classList.toggle("pc--ready", !n);
@@ -145,12 +145,18 @@ export function bindPlayerConsole(root) {
     ids.forEach((id) => pc.classList.toggle(`pc--has-${id}`, done.has(id)));
     pc.dataset.pcNext = n || "";
     pc.querySelectorAll("[data-pc-piece]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcPiece === n));
-    pc.dataset.view = manual || (n === "rep" || n === "fig" ? "map" : "table");
+    pc.dataset.view = manual || (n === "rep" ? "map" : "table");
     hint.textContent = n ? hints[n] : "Wszystko leży na swoim miejscu — możesz iść dalej.";
     pc.querySelector("[data-pc-ok]").hidden = !n;
     const nb = root.querySelector("#next, #to-turn");
     nb?.classList.toggle("pc-go", !n);
     nb?.classList.toggle("pc-wait", !!n);
+    /* Trofea: pokaz startuje od razu, gdy pojawia się podpowiedź tego kroku (nie dopiero po „Położone”) */
+    if (n === "trophies" && !trophyShown && pc.dataset.view !== "map") {
+      trophyShown = true;
+      requestAnimationFrame(() => flyTrophies(pc));
+    }
+    if (n !== "trophies") trophyShown = false;
   };
   pc.addEventListener("click", (e) => {
     if (e.target.closest("[data-pc-view]")) {
@@ -163,7 +169,6 @@ export function bindPlayerConsole(root) {
       const n = next();
       if (n) done.add(n);
       paint();
-      if (n === "trophies") flyTrophies(pc);
       return;
     }
     const el = e.target.closest("[data-pc-step]");
@@ -172,7 +177,6 @@ export function bindPlayerConsole(root) {
       if (done.has(id)) done.delete(id);
       else done.add(id);
       paint();
-      if (id === "trophies" && done.has(id)) flyTrophies(pc);
     }
   });
   paint();
@@ -186,6 +190,7 @@ function flyTrophies(pc) {
   if (!cards.length || !stage || pc.dataset.view === "map") return;
   pc.querySelector(".pc-showcase")?.remove();
   const sr = stage.getBoundingClientRect();
+  cards.forEach((c) => (c.style.animation = "none"));
   const targets = cards.map((c) => c.getBoundingClientRect());
   const h = Math.min(sr.height * 0.62, 420);
   const w = h * (400 / 565);
@@ -219,6 +224,7 @@ function flyTrophies(pc) {
     );
     a.onfinish = () => {
       cards[i].style.removeProperty("visibility");
+      cards[i].style.removeProperty("animation");
       el.remove();
       if (!layer.querySelector(".pc-trophy")) layer.remove();
     };

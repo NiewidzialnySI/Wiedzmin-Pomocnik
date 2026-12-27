@@ -9,6 +9,7 @@ import { renderPhase3, renderTurnSummary } from "./phase3.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
 import { tileGridHtml, tileHtml, moreHtml } from "../tiles.js";
+import { schoolFigureSrc } from "../pawn-base.js";
 import { playerBoardHtml, bindPlayerBoard, PB_MODES, snapshotAttrs } from "../player-board.js";
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation, LOCATIONS, TERRAIN } from "../map-data.js";
@@ -237,7 +238,7 @@ export function renderTurn() {
       "Faza I — ruch",
       `
         ${tileGridHtml([
-          { goto: "move", title: "Ruszam się", cap: "Wybierz sąsiednie pole", img: "./img/pawns/witcher-figure.png" },
+          { goto: "move", title: "Ruszam się", cap: "Wybierz sąsiednie pole", img: schoolFigureSrc(p.schoolId) },
           { goto: "phase2", title: "Zostaję", cap: "Bez ruchu, idę do fazy II", icon: stayIcon() },
         ])}
         ${moreHtml("Jak się ruszyć i zasady", `<p>Ruch jest obowiązkowy albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz. Do fazy II możesz przejść w każdej chwili; bez kart na ręce musisz.</p>${MOVE_HELP}`)}
@@ -526,7 +527,7 @@ export function renderTurn() {
             <p class="th-where__kicker">Jesteś na polu</p>
             <h3 class="th-where__name">${here ? escapeHtml(here.name) : "—"}${here ? ` <small>#${here.number}</small>` : ""}</h3>
             <div class="th-where__who">
-              <span class="th-who th-who--me"><img src="./img/pawns/witcher-figure.png" alt="" /><b>${escapeHtml(p.name)}</b></span>
+              <span class="th-who th-who--me"><img src="${schoolFigureSrc(p.schoolId)}" alt="" /><b>${escapeHtml(p.name)}</b></span>
               ${others.map((o) => `<span class="th-who">${ICO[`school${(o.schoolId || "wilk").charAt(0).toUpperCase()}${(o.schoolId || "wilk").slice(1)}`]?.() || ""}<b>${escapeHtml(o.name)}</b></span>`).join("")}
               ${mon ? `<span class="th-who th-who--mon"><img src="./img/cards/monster-back.webp" alt="" /><b>Potwór · poziom ${escapeHtml(monLvl)}</b></span>` : ""}
             </div>
