@@ -844,11 +844,11 @@
   var COMMON_BACK = "./img/cards/action/common-back.png";
   var SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
   var BOARD = {
-    wilk: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 594], shield: [84, 592] },
-    gryf: { h: 755, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 603], shield: [84, 583] },
-    kot: { h: 747, slots: [[758, 580], [926, 580], [1093, 580], [1259, 580]], level: [655, 590], shield: [84, 580] },
-    niedzwiedz: { h: 764, slots: [[758, 586], [926, 586], [1093, 586], [1259, 586]], level: [655, 598], shield: [84, 592] },
-    zmija: { h: 758, slots: [[758, 584], [926, 584], [1093, 584], [1259, 584]], level: [655, 596], shield: [84, 586] }
+    wilk: { w: 1797, h: 761, slots: [[759, 587], [925, 588], [1093, 587], [1262, 586]], level: [655, 588], shield: [84, 588] },
+    gryf: { w: 1776, h: 755, slots: [[748, 584], [912, 584], [1078, 584], [1244, 584]], level: [647, 585], shield: [81, 583] },
+    kot: { w: 1784, h: 744, slots: [[739, 586], [902, 586], [1067, 587], [1231, 586]], level: [639, 586], shield: [79, 585] },
+    zmija: { w: 1790, h: 755, slots: [[753, 584], [918, 583], [1085, 583], [1252, 582]], level: [651, 584], shield: [82, 585] },
+    niedzwiedz: { w: 1797, h: 761, slots: [[751, 595], [918, 595], [1086, 595], [1254, 595]], level: [649, 594], shield: [76, 594] }
   };
   var ATTR = ["atak", "obrona", "alchemia", "specjalno\u015B\u0107"];
   var schoolLoc = (sid) => LOCATIONS.find((l) => l.school === sid) || LOCATIONS.find((l) => l.school === "wilk");
@@ -889,7 +889,7 @@
     const g = BOARD[sid] || BOARD.niedzwiedz;
     const col = SCHOOL_COLOR[sid] || "#b8923e";
     const pct = (v, t) => `${(v / t * 100).toFixed(2)}%`;
-    const at = ([x, y]) => `left:${pct(x, 1800)};top:${pct(y, g.h)}`;
+    const at = ([x, y]) => `left:${pct(x, g.w)};top:${pct(y, g.h)}`;
     const steps = [
       { id: "board", label: "Planszetka", hint: "Po\u0142\xF3\u017C planszetk\u0119 swojej szko\u0142y poziomo przed sob\u0105." },
       { id: "rep", label: "Reputacja", hint: "Na planszy g\u0142\xF3wnej: \u017Ceton reputacji szko\u0142y na najni\u017Csze pole toru (0), na dole po lewej." },
@@ -910,7 +910,7 @@
     const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
     const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc2(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
     return `
-  <div class="pc" style="--pc-col:${col};--ratio:${(1800 / g.h).toFixed(4)}" data-pc-steps="${steps.map((s) => s.id).join(",")}" data-view="table">
+  <div class="pc" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}" data-pc-steps="${steps.map((s) => s.id).join(",")}" data-view="table">
     <header class="pc-head">
       <img class="pc-head__medal" src="${logo(sid)}" alt="" />
       <div class="pc-head__who"><strong>Uk\u0142ada: ${who}</strong><span>${esc2(schoolName)}${solo ? " \xB7 solo" : ` \xB7 ${prepNumber}. z ${playerCount}${isFirst ? " (pierwszy gracz ostatni)" : ""}`}</span></div>
