@@ -11,7 +11,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/board-geometry.js` | 32 | Geometria planszetek szkół: środki pól zmierzone kodem na przyciętych skanach (px na skanie). |
 | `js/board.js` | 1187 |  |
 | `js/content.js` | 764 | Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). |
-| `js/dice-poker.js` | 112 | Kościany poker — czysta logika (bez DOM): układy, porównanie, nagrody, bot. Zasady: instrukcja s. 13–15, 33, 35. |
+| `js/dice-poker.js` | 147 | Kościany poker — czysta logika (bez DOM): układy, porównanie, nagrody, bot. Zasady: instrukcja s. 13–15, 33, 35. |
 | `js/die-faces.js` | 28 | Kostki z gry: czarny sześcian, kremowe ściany z grawerowanym symbolem i cyfrą rzymską (I–VI). |
 | `js/explore-deck-prep.js` | 109 |  |
 | `js/guide.js` | 528 |  |
@@ -53,7 +53,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/start-resources-screen.js` | 56 |  |
 | `js/tiles.js` | 44 | Duże kafelki do klikania w turze: obrazek + krótki podpis, zasady pod „?”. |
 | `js/views/board.js` | 282 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
-| `js/views/poker.js` | 368 | Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. |
+| `js/views/poker.js` | 396 | Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. |
 | `js/views/reference.js` | 85 | Ekrany pomocnicze (ściąga, ikony, leksykon, źródła). Zależności z app.js przez `c` (patrz registerViewContext). |
 | `js/views/splash-home.js` | 309 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
 | `js/views/turn.js` | 1188 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
@@ -84,7 +84,7 @@ locById:345, schoolStartId:349, isSchoolLocationId:353, placeAtSchool:359, neigh
 ensureCombatTrack:17, applyStartResources:60, startResourcesFor:73, meditationStatus:77, phase2FightOptions:104, trailsHtml:159, attrsAdjustHtml:222, hasTrailForMonster:258, monstersForTrails:267, levelUpStatus:285, fieldChangePrompt:313, applyFieldChange:415, fieldChangeModalHtml:459, escapeHtmlLite:497
 
 ### js/views/poker.js
-registerPokerContext:9, overlay:24, closePokerOverlay:35, pokerOptions:43, logKey:71, startSession:80, oppIsBot:85, oppName:88, doRoll:95, finishReroll:109, finish:121, applyLedger:154, next:167, diceRow:172, seatHtml:180, potHtml:190, resultHtml:200, renderPoker:221, leave:344, pokerSessionActive:351, rulesHtml:355
+registerPokerContext:9, overlay:26, closePokerOverlay:37, pokerOptions:45, logKey:73, startSession:82, oppIsBot:87, oppName:90, doRoll:97, finishReroll:111, finish:123, applyLedger:162, next:175, diceRow:180, handBadge:188, seatHtml:198, potHtml:208, resultHtml:223, renderPoker:248, leave:372, pokerSessionActive:379, rulesHtml:383
 
 ### js/views/splash-home.js
 registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
@@ -92,7 +92,7 @@ registerViewContext:10, renderSplash:14, renderHome:73, renderRoster:125
 ### js/views/turn.js
 buildLedger:18, ledgerApply:32, ledgerUndo:47, ledgerBoxHtml:65, bindLedger:91, handFaces:105, fanHtml:109, deckHtml:115, p3SceneDiscard:118, p3SceneDraw:123, p3SceneBuy:127, registerViewContext:136, stayIcon:141, backIcon:145, skipIcon:149, monsterController:156, fightRoundHtml:164, renderTurn:190
 
-## css/styles.css (9328 linii) — sekcje
+## css/styles.css (9365 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -191,6 +191,8 @@ buildLedger:18, ledgerApply:32, ledgerUndo:47, ledgerBoxHtml:65, bindLedger:91, 
 - 9305: Planszetka z talią: nie wchodzi na przyciski także w wysokich oknach
 - 9318: Ikony: kolumny dość szerokie, słowa nie łamią się literami
 - 9324: Stół: długie etykiety przycisków zawijają się w przycisku
+- 9329: Poker: wynik układu (drabinka 8 stopni, szczegół, suma oczek) i wynik serii treningowej
+- 9348: Przyciski zawsze widoczne na dole stołu, nawet gdy zawartość jest wyższa niż ekran
 
 ## Inne
 
