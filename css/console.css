@@ -84,10 +84,10 @@
 .pc-cube--lvl { width: 2.6%; }
 .pc--has-cubes .pc-cube { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .pc--has-cubes .pc-cube--lvl { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
-.pc-shield { position: absolute; width: 3.5%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0); opacity: 0; filter: drop-shadow(2px 3px 2px rgba(0,0,0,.7)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
-.pc-shield::before, .pc-shield::after { content: ""; position: absolute; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+.pc-shield { position: absolute; width: 3.5%; aspect-ratio: .92; transform: translate(-50%, -50%) scale(0); opacity: 0; filter: drop-shadow(2px 3px 2px rgba(0,0,0,.7)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.pc-shield::before, .pc-shield::after { content: ""; position: absolute; clip-path: polygon(10% 2%, 90% 2%, 100% 12%, 100% 56%, 50% 100%, 0 56%, 0 12%); }
 .pc-shield::before { inset: 0; background: color-mix(in srgb, var(--pc-col) 45%, #000); }
-.pc-shield::after { inset: 6% 6% 10% 6%; background: repeating-linear-gradient(100deg, rgba(0,0,0,.07) 0 1.5px, rgba(255,255,255,.05) 1.5px 3.5px), linear-gradient(150deg, color-mix(in srgb, var(--pc-col) 62%, #fff), var(--pc-col) 50%, color-mix(in srgb, var(--pc-col) 70%, #000)); }
+.pc-shield::after { inset: 9% 9% 11% 9%; background: repeating-linear-gradient(100deg, rgba(0,0,0,.07) 0 1.5px, rgba(255,255,255,.05) 1.5px 3.5px), linear-gradient(150deg, color-mix(in srgb, var(--pc-col) 62%, #fff), var(--pc-col) 50%, color-mix(in srgb, var(--pc-col) 70%, #000)); }
 .pc--has-shield .pc-shield { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .pc:not(.pc--has-cubes) .pc-cubes.is-next, .pc:not(.pc--has-shield) .pc-shield.is-next { }
 .pc .is-next { animation: pc-pulse 1.3s infinite; }

@@ -69,7 +69,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
     { id: "fig", label: "Figurka", hint: "Figurkę z podstawką w kolorze szkoły postaw na obszarze swojej szkoły." },
     { id: "cubes", label: "Znaczniki", hint: "5 sześcianików w kolorze szkoły: po 1 na najniższym polu (I) każdego atrybutu i poziomu wiedźmina." },
     ...(schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szkoły: ${schoolTrophies} (tylu masz przeciwników), zakryte, wsunięte pod górną krawędź planszetki.` }] : []),
-    { id: "shield", label: "Tarcza", hint: "Sześciokątny znacznik tarczy połóż na „1” przy portrecie (jedno pole nad 0)." },
+    { id: "shield", label: "Tarcza", hint: "Drewniany znacznik tarczy połóż na „1” przy portrecie (jedno pole nad 0)." },
     { id: "deck", label: "Talia", hint: `Potasuj 10 kart szkoły, ${cards} weź na rękę, resztę (${10 - cards}) połóż zakrytą po lewej planszetki.` },
     { id: "cards", label: "Złoto i ręka", hint: `Weź ${gold} złota (nad prawym rogiem planszetki) i ${cards} kart na rękę (wachlarz po prawej).` },
   ];

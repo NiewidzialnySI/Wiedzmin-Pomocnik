@@ -916,7 +916,7 @@
       { id: "fig", label: "Figurka", hint: "Figurk\u0119 z podstawk\u0105 w kolorze szko\u0142y postaw na obszarze swojej szko\u0142y." },
       { id: "cubes", label: "Znaczniki", hint: "5 sze\u015Bcianik\xF3w w kolorze szko\u0142y: po 1 na najni\u017Cszym polu (I) ka\u017Cdego atrybutu i poziomu wied\u017Amina." },
       ...schoolTrophies > 0 ? [{ id: "trophies", label: "Trofea", hint: `Trofea szko\u0142y: ${schoolTrophies} (tylu masz przeciwnik\xF3w), zakryte, wsuni\u0119te pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` }] : [],
-      { id: "shield", label: "Tarcza", hint: "Sze\u015Bciok\u0105tny znacznik tarczy po\u0142\xF3\u017C na \u201E1\u201D przy portrecie (jedno pole nad 0)." },
+      { id: "shield", label: "Tarcza", hint: "Drewniany znacznik tarczy po\u0142\xF3\u017C na \u201E1\u201D przy portrecie (jedno pole nad 0)." },
       { id: "deck", label: "Talia", hint: `Potasuj 10 kart szko\u0142y, ${cards} we\u017A na r\u0119k\u0119, reszt\u0119 (${10 - cards}) po\u0142\xF3\u017C zakryt\u0105 po lewej planszetki.` },
       { id: "cards", label: "Z\u0142oto i r\u0119ka", hint: `We\u017A ${gold} z\u0142ota (nad prawym rogiem planszetki) i ${cards} kart na r\u0119k\u0119 (wachlarz po prawej).` }
     ];
