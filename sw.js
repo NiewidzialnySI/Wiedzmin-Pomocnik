@@ -2,7 +2,7 @@
 // - strona (index.html), manifest i sam sw: najpierw sieć → zawsze świeża wersja po scaleniu; bez sieci kopia z pamięci,
 // - JS/CSS z numerem ?v=…: z pamięci od razu (numer zmienia się przy każdej zmianie, więc stara kopia się nie zawiesi),
 // - obrazy i czcionki: z pamięci od razu + ciche odświeżenie w tle (następne otwarcie ma już nową wersję).
-const CACHE = "wiedzmin-pomocnik-v23";
+const CACHE = "wiedzmin-pomocnik-v24";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 const IMG = /\.(?:webp|png|jpe?g|svg|gif|woff2?)$/i;
 
