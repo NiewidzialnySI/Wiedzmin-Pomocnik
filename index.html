@@ -50,6 +50,25 @@
             navigator.serviceWorker.register("./sw.js").catch(function () {});
           });
         }
+        // Wersja w tytule okna + samoczynne odświeżenie, gdy na stronie jest nowsza wersja (okno aplikacji bywa otwarte całymi dniami).
+        var cur = null;
+        function getCur() { var e = document.querySelector('script[src*="app.bundle.js"]'); cur = e ? (e.src.match(/v=(\d+)/) || [])[1] : null; return cur; }
+        function stamp() { getCur(); if (cur && document.title.indexOf("· v") < 0) document.title = document.title + " · v" + cur; }
+        window.addEventListener("DOMContentLoaded", stamp); window.addEventListener("load", stamp); setTimeout(stamp, 1500);
+        function checkNew() {
+          if (!getCur() || location.protocol === "file:" || !navigator.onLine) return;
+          fetch("./index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+            var m = t.match(/app\.bundle\.js\?v=(\d+)/);
+            if (m && m[1] !== cur && sessionStorage.getItem("wiedzmin-reloaded") !== m[1]) {
+              sessionStorage.setItem("wiedzmin-reloaded", m[1]);
+              location.reload();
+            }
+          }).catch(function () {});
+        }
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) checkNew(); });
+        window.addEventListener("focus", checkNew);
+        setInterval(checkNew, 300000);
+        setTimeout(checkNew, 3000);
         var standalone =
           matchMedia("(display-mode: standalone)").matches || navigator.standalone;
         var dismissed = false;
@@ -83,6 +102,6 @@
         });
       })();
     </script>
-    <script src="./js/app.bundle.js?v=358"></script>
+    <script src="./js/app.bundle.js?v=359"></script>
   </body>
 </html>
