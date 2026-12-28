@@ -9560,7 +9560,9 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
     display: flex; gap: 0.6rem;
   }
   /* Plansza dosunięta do lewej (przyciski są po prawej); z lewej zostaje miejsce na stos kart */
-  .setup-screen--prep .map-wrap--setup-fill { justify-content: flex-start; padding-left: 9rem; box-sizing: border-box; }
+  .setup-screen--prep .map-wrap--setup-fill { justify-content: flex-start; padding-left: 4rem; box-sizing: border-box; }
+  /* Tytuł powtarza nagłówek dymka — w krokach z dymkiem chowamy go, żeby nie zasłaniał stosów nad planszą */
+  .setup-screen--prep.setup-screen--coach-flow .setup-head { display: none; }
   .setup-screen--prep .map-svg--setup-fill { width: auto; flex: 0 0 auto; aspect-ratio: 176.1 / 110; max-width: 100%; }
   .setup-screen--prep .flow-actions .btn { min-height: 3.2rem; min-width: 8rem; padding: 0.4rem 1.2rem; font-size: 1.1rem; }
   .setup-screen--prep .setup-main.setup-main--board { padding-top: 0.2rem; }
