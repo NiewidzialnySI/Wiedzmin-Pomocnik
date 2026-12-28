@@ -73,6 +73,8 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
     ? `<div class="pb-gain pb-gain--lvl"><div><b>Awans: poziom ${ROMAN[gx.level.to]}!</b><span>Wszystkie atrybuty są wyżej niż poziom — awansujesz od razu (s. 10). Dobierz ${gx.level.draw} ${gx.level.draw === 1 ? "kartę" : "karty"} z talii akcji.</span></div></div>`
     : "") + (gx.elixir
     ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksirów</span></div></div>`
+    : "") + (gx.shield != null
+    ? `<div class="pb-gain"><div><b>Tarcza +1</b><span>Przesuń klocek tarczy na ${gx.shield} (nie wyżej niż obrona ${p.attrs.defense}).</span></div></div>`
     : "");
   let panel;
   if (focus) {
@@ -88,7 +90,14 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
     panel = `<div class="pb-panel"><h3>${lab} ${ROMAN[cur]}</h3>${undoBtn}${gainHtml}${cond}${extra}${btn}</div>`;
   } else {
     const coins = mode === "school" ? `<p class="pb-hint pb-hint--coins">Koszt: ${[1, 2, 3, 4].map((n) => `<span class="pb-coin">${n}</span>`).join("")} = złoto równe nowemu poziomowi atrybutu. Masz: <b>${p.gold ?? 0} zł</b></p>` : "";
-    panel = `<div class="pb-panel"><h3>${m.title}</h3>${undoBtn}${gainHtml}${coins}<div class="pb-chips">${chips}${lvChip}</div></div>`;
+    const legend = `<details class="pb-legend"><summary>Co dają znaki na planszetce?</summary><ul>
+      <li><b>Atak</b> (+1…+4): ile kart dobierasz na koniec swojej tury walki. Przy awansie atrybutu nie dostajesz nic od razu.</li>
+      <li><b>Obrona</b> (1…4) i znak <b>↑ tarcza</b>: podnosząc obronę na II, III, IV lub V od razu podnosisz tarczę o 1.</li>
+      <li><b>Alchemia</b> (1…4) i znak <b>↑ + eliksir</b>: podnosząc alchemię na II–V od razu dobierasz 1 kartę eliksiru (limit 4). Liczba to ile eliksirów zużyjesz w walce.</li>
+      <li><b>Zdolność szkoły</b>: znaki w ostatniej kolumnie opisują zdolność na danym poziomie — działa tylko ten, na którym stoisz. Nic nie dostajesz od razu.</li>
+      <li><b>Poziom</b> (lewa kolumna, znak ↑ + karta): awans na II i III — dobierz 1 kartę z talii akcji, na IV i V — 2 karty.</li>
+    </ul></details>`;
+    panel = `<div class="pb-panel"><h3>${m.title}</h3>${undoBtn}${gainHtml}${coins}<div class="pb-chips">${chips}${lvChip}</div>${legend}</div>`;
   }
   return `
   <div class="pb${focus ? " pb--focus" : ""}" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}">
@@ -110,7 +119,7 @@ export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, on
     else if (mode === "free") res = applyFieldChange(p, `attr:${id}`);
     else {
       p.attrs[id] = Math.min(5, (p.attrs[id] || 1) + 1);
-      if (id === "defense") p.shield = Math.max(p.shield || 0, p.attrs.defense);
+      if (id === "defense") p.shield = Math.min(p.attrs.defense, (p.shield ?? p.attrs.defense - 1) + 1);
       res = { ok: true };
       if (mode === "reward") res.level = autoLevelUp(p);
     }
@@ -119,9 +128,10 @@ export function bindPlayerBoard(root, p, { mode = "manual", ownSchool = true, on
     // Podniesienie alchemii: zawsze 1 eliksir (szkoła robi to już w applyFieldChange); ręczna poprawka nie daje eliksiru.
     if (id === "alchemy" && mode !== "manual" && mode !== "school" && (p.elixirs || 0) < 4) p.elixirs = (p.elixirs || 0) + 1;
     const gained = id === "alchemy" && mode !== "manual" && (p.elixirs || 0) > elBefore;
+    const shieldGain = id === "defense" && mode !== "manual" ? p.shield : null;
     onBefore?.(before);
     onRaised?.();
-    onGain?.(gained || lvl ? { elixir: gained, level: lvl } : null);
+    onGain?.(gained || lvl || shieldGain != null ? { elixir: gained, level: lvl, shield: shieldGain } : null);
     // klocek przesuwa się o jedno pole, potem odświeżamy ekran
     const sid = p.schoolId && BOARD[p.schoolId] ? p.schoolId : "niedzwiedz";
     const g = BOARD[sid];

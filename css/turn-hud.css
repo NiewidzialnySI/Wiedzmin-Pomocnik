@@ -1156,3 +1156,7 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
   .pb-chip { padding: .25rem .5rem; }
   .pb-chip b { font-size: .95rem; } .pb-chip span { font-size: .8rem; }
 }
+
+.pb-legend { margin: .6rem 0 0; color: #cdbf9d; font-size: .9rem; }
+.pb-legend summary { cursor: pointer; font-weight: 700; color: #e6d3a0; }
+.pb-legend ul { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .3rem; }
