@@ -717,7 +717,9 @@ function exitDoorHtml() {
   </button>`;
 }
 
+let lastShellView = null;
 function shell(inner) {
+  if (state.view === "turn") cameFromTurn = true;
   const scale = loadUiScale();
   appEl.innerHTML = `
     <header class="topbar">
@@ -729,15 +731,22 @@ function shell(inner) {
         ${exitDoorHtml()}
       </div>
       <div class="top-actions">
-        ${[
-          ...(state.view !== "turn" && (cameFromTurn || state.turnNumber > 1) && ["board", "ref", "icons", "lexicon", "sources"].includes(state.view) ? [["turn", "Wróć do tury"]] : []),
-          ["board", "Stół"],
-        ]
-          .map(
-            ([id, label]) =>
-              `<button class="btn btn-ghost ${state.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
-          )
-          .join("")}
+        ${(() => {
+          const canBack = state.view !== "turn" && (cameFromTurn || state.turnNumber > 1) && ["board", "ref", "icons", "lexicon", "sources"].includes(state.view);
+          // W widoku Stół przycisk „Stół” zamienia się w „Wróć do tury” (to samo miejsce, krótka animacja).
+          const swapped = state.view === "board" && canBack;
+          const flip = swapped && lastShellView !== "board" ? " nav-flip" : "";
+          lastShellView = state.view;
+          const items = swapped
+            ? [["turn", "Wróć do tury", flip]]
+            : [...(canBack ? [["turn", "Wróć do tury", ""]] : []), ["board", "Stół", ""]];
+          return items
+            .map(
+              ([id, label, extra]) =>
+                `<button class="btn btn-ghost ${state.view === id || swapped ? "nav-active" : ""}${extra}" data-nav="${id}">${label}</button>`
+            )
+            .join("");
+        })()}
         ${musicButtonHtml()}
         <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
           ${[
