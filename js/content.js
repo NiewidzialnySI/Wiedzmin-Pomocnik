@@ -122,14 +122,6 @@ function buildSoloSetupSteps(player) {
       `,
     },
     {
-      id: "solo-help",
-      title: "Karta pomocy solo",
-      body: `
-        <p>Weź <strong>kartę pomocy do wariantu solo</strong> i połóż obok planszetki. Przyda się do kościanego pokera.</p>
-        <p>Weź też zwykłe karty pomocy (przebieg tury itd.), jeśli chcesz mieć ściągę przy ręce.</p>
-      `,
-    },
-    {
       id: "player-solo",
       title: player ? `Twój wiedźmin (${escapeLite(player.name)})` : "Twój wiedźmin",
       console: true,
