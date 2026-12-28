@@ -46,7 +46,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/player-board-trophies.js` | 226 |  |
 | `js/player-board.js` | 150 | Planszetka gracza w turze: klocki na prawdziwym skanie stoją tam, gdzie wskazują wartości, |
 | `js/player-console.js` | 236 | Ekran „Układa: Gracz N” — stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33): |
-| `js/player-state.js` | 555 |  |
+| `js/player-state.js` | 546 |  |
 | `js/quests.js` | 294 |  |
 | `js/school-action-deck-prep.js` | 103 |  |
 | `js/school-trophy-prep.js` | 65 |  |
@@ -59,7 +59,7 @@ Mapa kodu poradnika do gry planszowej (to poradnik, nie gra). Czytaj ją zamiast
 | `js/views/poker.js` | 396 | Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. |
 | `js/views/reference.js` | 86 | Ekrany pomocnicze (ściąga, ikony, leksykon, źródła). Zależności z app.js przez `c` (patrz registerViewContext). |
 | `js/views/splash-home.js` | 290 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
-| `js/views/turn.js` | 1128 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
+| `js/views/turn.js` | 1132 | Widoki wydzielone z app.js. Zależności przez registerViewContext(). |
 | `js/zoom.js` | 302 | Powiększanie skanów (planszetki, karty trofeów) dotknięciem — czytelne na telefonie. |
 | `src/main.js` | 6 |  |
 
@@ -84,7 +84,7 @@ svg:5, terrainPng:10, schoolPng:15, actionPng:21, goldCoinsHtml:52, actionCardsH
 locById:345, schoolStartId:349, isSchoolLocationId:353, placeAtSchool:359, neighborsOf:374, actionHintFor:383, fatigueForReputation:402
 
 ### js/player-state.js
-ensureCombatTrack:17, applyStartResources:60, startResourcesFor:73, meditationStatus:77, phase2FightOptions:104, trailsHtml:159, attrsAdjustHtml:222, hasTrailForMonster:258, monstersForTrails:267, levelUpStatus:285, trainDone:310, markTrain:313, unmarkTrain:317, autoLevelUp:326, fieldChangePrompt:341, applyFieldChange:453, fieldChangeModalHtml:507, escapeHtmlLite:548
+ensureCombatTrack:17, applyStartResources:60, startResourcesFor:73, meditationStatus:77, phase2FightOptions:104, trailsHtml:159, attrsAdjustHtml:222, hasTrailForMonster:258, monstersForTrails:267, levelUpStatus:285, trainDone:310, markTrain:313, unmarkTrain:317, autoLevelUp:326, fieldChangePrompt:341, applyFieldChange:444, fieldChangeModalHtml:498, escapeHtmlLite:539
 
 ### js/views/board.js
 registerViewContext:11, stolMonstersHtml:18, stolPlayersHtml:30, renderBoard:40

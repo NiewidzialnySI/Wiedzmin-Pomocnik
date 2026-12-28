@@ -703,7 +703,7 @@ export const LOCATION_ACTIONS = `
     <li>${actionIconHtml("dicePoker")} <strong>Poker:</strong> Novigrad (6), Loc Ichaer (14).</li>
     <li>${actionIconHtml("cleanPool")} <strong>Wyzima (7):</strong> 0 złota → +1 złoto; możesz spalić karty z puli na polach z płomieniem.</li>
     <li>${actionIconHtml("trashDraw")} <strong>Vengerberg (8):</strong> usuń 1 kartę z ręki → kup 1 z puli (koszt ≤+1).</li>
-    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13) — +1 złoto, opcja zadania tropienia.</li>
+    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13) — akcja: +1 złoto z banku, potwór, żeton obszaru z 1 złotem z banku.</li>
   </ul>
   <h3>Tereny na planszy (ruch)</h3>
   <ul class="checklist">

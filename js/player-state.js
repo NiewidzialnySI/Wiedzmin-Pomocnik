@@ -408,15 +408,6 @@ export function fieldChangePrompt(player, loc) {
       enabled: ok,
       defaultOn: ok,
     });
-  } else if (key === "trailGold") {
-    actions.push({
-      id: "gold:1",
-      kind: "gold",
-      label: "+1 złoto (znak pola)",
-      detail: "Weź 1 złoto z banku. Opcja tropienia — osobno w żetonach tropu.",
-      enabled: true,
-      defaultOn: true,
-    });
   }
 
   // Akcja obszaru (trening w szkole / darmowy trening) to JEDNO podniesienie na turę (s. 35–36).

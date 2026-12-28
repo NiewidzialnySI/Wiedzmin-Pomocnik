@@ -24,7 +24,7 @@ export const LOCATION_ACTION_HINTS = {
   schoolTrain:
     "Szkoła: zapłać złoto = poziom docelowy (aktualny+1, zwykle 2–5) → +1 atak / obrona / alchemia. Specjalność tylko we własnej szkole.",
   trailGold:
-    "+1 złoto z banku. Opcja: zapłać 1 złoto → zadanie tropienia (żeton terenu wybranego potwora + 1 złoto na żetonie).",
+    "Akcja tropienia (opcjonalna): bierzesz +1 złoto z banku, wybierasz potwora i kładziesz żeton obszaru jego terenu z 1 złotem z banku. Samo wejście nie daje złota.",
   dicePoker: "Kościany poker z miejscowymi: 1 złoto do puli (+2 z banku); gracz po prawej rzuca za miejscowych.",
   cleanPool: "Jeśli masz 0 złota → weź +1 złoto. Możesz też spalić (usunąć z gry) 1–2 karty z puli na polach z płomieniem.",
   trashDraw:

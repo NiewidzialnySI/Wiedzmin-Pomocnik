@@ -435,11 +435,11 @@ export function renderTurn() {
       turnShell(
         "Tropienie — wybierz potwora",
         `${stepsBar(2)}
-         <p class="tile-lead">Weź <strong>1 złoto z banku</strong> i odłóż obok. Teraz wskaż potwora, na którego tropisz:</p>
+         <p class="tile-lead">Pierwszy krok akcji: <strong>+1 złoto z banku</strong> (dopiszę je po wyborze potwora). Wskaż potwora, na którego tropisz:</p>
          ${tiles.length ? tileGridHtml(tiles) : `<p class="warn">Na stole nie ma potwora, którego można tropić (zaznacz potwory na planszy).</p>`}`
       );
       appEl.querySelectorAll("[data-track-pick]").forEach((b) =>
-        b.addEventListener("click", () => setTurn("I", "tracking", { tracking: { step: 3, terrain: b.getAttribute("data-track-pick"), monsterLocId: b.getAttribute("data-monster") } }))
+        b.addEventListener("click", () => { if (!p.done?.trackGold) { p.gold = (p.gold || 0) + 1; p.done = { ...(p.done || {}), trackGold: true }; saveState(); } setTurn("I", "tracking", { tracking: { step: 3, terrain: b.getAttribute("data-track-pick"), monsterLocId: b.getAttribute("data-monster") } }); })
       );
       addTurnButtons([{ id: "back", label: "Wróć", onClick: () => setTurn("I", "after-move") }]);
       return;
@@ -470,7 +470,7 @@ export function renderTurn() {
     turnShell(
       "Tropienie — gotowe",
       `${`<ol class="th-steps"><li class="done"><b>1</b> Złoto z banku</li><li class="done"><b>2</b> Potwór</li><li class="done"><b>3</b> Żeton obszaru</li><li class="now"><b>4</b> Połóż złoto</li></ol>`}
-       <p class="tile-lead">Połóż żeton <strong>nazwą do góry</strong> z <strong>1 złotem</strong> na nim${area ? ` (obszar <strong>${escapeHtml(area.name)}</strong>)` : ""}. Gdy tam dojdziesz, poradnik przypomni, żeby wziąć złoto i odwrócić żeton w trop.</p>
+       <p class="tile-lead">Połóż żeton <strong>nazwą do góry</strong> z <strong>1 złotem z banku</strong> na nim${area ? ` (obszar <strong>${escapeHtml(area.name)}</strong>)` : ""}. Gdy tam dojdziesz, poradnik przypomni, żeby wziąć złoto i odwrócić żeton w trop.</p>
        ${tileGridHtml([{ goto: "phase2", title: "Dalej do fazy II", cap: "Tropienie zapisane", icon: skipIcon(), ready: true }])}`
     );
     bindChoices();
@@ -918,7 +918,9 @@ export function renderTurn() {
         "Medytacja — gotowe",
         `
           <p class="tip"><strong>Trofeum wzięte.</strong> Wsuń kartę odkrytą pod dolną krawędź planszetki${
-            (p.reputation || 0) < 3 ? ", zaznacz +1 reputacji i weź zmęczenie wg toru reputacji" : ""
+            state.turn?.medGain
+              ? `, przesuń żeton reputacji na ${state.turn.medGain.rep} i usuń z gry ${pl(state.turn.medGain.fat, "kartę", "karty", "kart")} (zmęczenie z toru reputacji)`
+              : ". Masz już 3 reputacji: bez +reputacji i bez zmęczenia, gra trwa dalej"
           }. Potem faza III.</p>
         `
       );
@@ -971,9 +973,11 @@ export function renderTurn() {
         ensureCombatTrack(p);
         if (!p.attrTrophies.includes(id)) p.attrTrophies.push(id);
         if (state.turn) state.turn.meditated = true;
+        if (state.turn) state.turn.medGain = null;
         if ((p.reputation || 0) < 3) {
           p.reputation = Math.min(4, (p.reputation || 0) + 1);
           noteReputationClaim(state.board, p.schoolId, p.reputation);
+          if (state.turn) state.turn.medGain = { rep: p.reputation, fat: fatigueForReputation(p.reputation) };
         }
         saveState();
         render();
