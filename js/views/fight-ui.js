@@ -190,7 +190,7 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
   const steps = [];
   if (plan.kind === "defeat") {
     steps.push({ id: "tok", ico: ICO.monster(), text: `Zdejmij żeton potwora z pola <strong>${esc(locName)}</strong> i odłóż do pudełka.` });
-    if (!plan.solo) steps.push({ id: "card", ico: ICO.trophy(), text: "Kartę potwora wsuń pod planszetkę jako trofeum." });
+    if (!plan.solo) steps.push({ id: "card", ico: ICO.trophy(), text: "Odwróć kartę potwora, przeczytaj opis i wsuń pod planszetkę jako trofeum." });
     else steps.push({ id: "card", ico: ICO.trophy(), text: "Weź trofeum (solo)." });
     steps.push({ id: "area", ico: terrainIco, text: "Jego żeton obszaru, tropy i zadania tropienia wracają zakryte do stosów — przetasuj je." });
   } else if (plan.kind === "drive") {
@@ -205,7 +205,8 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
   }
   const fat = fatigueStep(plan.ledger);
   if (fat) steps.push(fat);
-    const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
+  steps.push({ id: "after", ico: ICO.shield(), text: "Przetasuj karty walki potworów; talia + odrzucone + <strong>ręka</strong> = nowa talia akcji; tarcza = obrona." });
+  const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
   const gains = ledgerTilesHtml(plan.ledger, roster);
   const spawn = plan.needsSpawn
     ? sectionHtml(
@@ -215,7 +216,7 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
           <div class="fx-spawn__ter"><span class="fx-spawn__ico">${terrainIco}</span><span>${esc(plan.terrainLabel || "")}</span></div>
           <div class="fx-spawn__pick">${spawnPickerHtml}</div>
         </div>
-        <p class="fx-line">Dobierz żeton obszaru tego terenu i wpisz numer z żetonu. Gdy stos tego poziomu jest pusty, zrób nowy z żetonów odpędzonych.${exception45 ? " Dodatkowy żeton I z boku planszy wchodzi zamiast poziomu II — weź go ze stosu obok planszy." : ""}</p>
+        <p class="fx-line">Dobierz żeton obszaru tego terenu i wpisz jego numer. Pusty stos → nowy z odpędzonych.${exception45 ? " Dodatkowy żeton I z boku planszy wchodzi zamiast poziomu II — weź go ze stosu obok planszy." : ""}</p>
         <p class="fx-line">${!spawnReady ? "Wpisz numer, żeby przejść dalej. " : ""}<button type="button" class="fx-skip" data-fx-skip>Pomiń nowego potwora</button></p>`
       )
     : "";

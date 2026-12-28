@@ -49,7 +49,7 @@ export const PLAYER_LABELS = [
 
 export const SOLO_POKER_TABLE = `
   <table class="table">
-    <thead><tr><th>Układ</th><th>Nagroda ze banku</th></tr></thead>
+    <thead><tr><th>Układ</th><th>Nagroda z banku</th></tr></thead>
     <tbody>
       <tr><td>Para</td><td>0 złota</td></tr>
       <tr><td>Dwie pary</td><td>1 złoto</td></tr>

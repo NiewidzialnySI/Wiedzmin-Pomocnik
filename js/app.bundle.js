@@ -1213,7 +1213,7 @@
   ];
   var SOLO_POKER_TABLE = `
   <table class="table">
-    <thead><tr><th>Uk\u0142ad</th><th>Nagroda ze banku</th></tr></thead>
+    <thead><tr><th>Uk\u0142ad</th><th>Nagroda z banku</th></tr></thead>
     <tbody>
       <tr><td>Para</td><td>0 z\u0142ota</td></tr>
       <tr><td>Dwie pary</td><td>1 z\u0142oto</td></tr>
@@ -5506,7 +5506,7 @@
     const steps = [];
     if (plan.kind === "defeat") {
       steps.push({ id: "tok", ico: ICO.monster(), text: `Zdejmij \u017Ceton potwora z pola <strong>${esc3(locName)}</strong> i od\u0142\xF3\u017C do pude\u0142ka.` });
-      if (!plan.solo) steps.push({ id: "card", ico: ICO.trophy(), text: "Kart\u0119 potwora wsu\u0144 pod planszetk\u0119 jako trofeum." });
+      if (!plan.solo) steps.push({ id: "card", ico: ICO.trophy(), text: "Odwr\xF3\u0107 kart\u0119 potwora, przeczytaj opis i wsu\u0144 pod planszetk\u0119 jako trofeum." });
       else steps.push({ id: "card", ico: ICO.trophy(), text: "We\u017A trofeum (solo)." });
       steps.push({ id: "area", ico: terrainIco2, text: "Jego \u017Ceton obszaru, tropy i zadania tropienia wracaj\u0105 zakryte do stos\xF3w \u2014 przetasuj je." });
     } else if (plan.kind === "drive") {
@@ -5521,6 +5521,7 @@
     }
     const fat = fatigueStep(plan.ledger);
     if (fat) steps.push(fat);
+    steps.push({ id: "after", ico: ICO.shield(), text: "Przetasuj karty walki potwor\xF3w; talia + odrzucone + <strong>r\u0119ka</strong> = nowa talia akcji; tarcza = obrona." });
     const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
     const gains = ledgerTilesHtml(plan.ledger, roster);
     const spawn = plan.needsSpawn ? sectionHtml(
@@ -5530,7 +5531,7 @@
           <div class="fx-spawn__ter"><span class="fx-spawn__ico">${terrainIco2}</span><span>${esc3(plan.terrainLabel || "")}</span></div>
           <div class="fx-spawn__pick">${spawnPickerHtml}</div>
         </div>
-        <p class="fx-line">Dobierz \u017Ceton obszaru tego terenu i wpisz numer z \u017Cetonu. Gdy stos tego poziomu jest pusty, zr\xF3b nowy z \u017Ceton\xF3w odp\u0119dzonych.${exception45 ? " Dodatkowy \u017Ceton I z boku planszy wchodzi zamiast poziomu II \u2014 we\u017A go ze stosu obok planszy." : ""}</p>
+        <p class="fx-line">Dobierz \u017Ceton obszaru tego terenu i wpisz jego numer. Pusty stos \u2192 nowy z odp\u0119dzonych.${exception45 ? " Dodatkowy \u017Ceton I z boku planszy wchodzi zamiast poziomu II \u2014 we\u017A go ze stosu obok planszy." : ""}</p>
         <p class="fx-line">${!spawnReady ? "Wpisz numer, \u017Ceby przej\u015B\u0107 dalej. " : ""}<button type="button" class="fx-skip" data-fx-skip>Pomi\u0144 nowego potwora</button></p>`
     ) : "";
     return `
