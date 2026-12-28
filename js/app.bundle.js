@@ -3722,13 +3722,20 @@
       const leadPlayer = present.find((p) => p.schoolId === leadSchool) || present[0] || null;
       if (leadPlayer) leadSchool = leadPlayer.schoolId;
       const others = leadPlayer ? present.filter((p) => p.i !== leadPlayer.i) : present;
-      const lead = leadSchool && useTokenArt ? `<image class="map-rep-token-art map-rep-lead" href="${schoolRepTokenSrc(leadSchool)}?v=${MAP_PREP_PAWN_ASSET_V}" x="${cx - 1.95}" y="${cy - 1.95}" width="3.9" height="3.9" preserveAspectRatio="xMidYMid meet"/>` : leadSchool ? `<circle class="map-rep-lead map-rep-pawn-disc" cx="${cx}" cy="${cy}" r="1.9" fill="${schoolRepFill(leadSchool)}"/>` : "";
-      const othersHtml = others.map(({ i, schoolId }, idx) => {
-        const ox = 3.55 + idx * 2.85;
-        const oy = -idx * 0.55;
+      const tipOf = (pl2) => {
+        const nm = roster[pl2.i] && roster[pl2.i].name || `Gracz ${pl2.i + 1}`;
+        const sc = SCHOOLS.find((x) => x.id === pl2.schoolId);
+        return escapeHtml2(`${nm} \xB7 ${sc ? sc.name : pl2.schoolId} \xB7 reputacja ${n}`);
+      };
+      const disc = (schoolId, r) => useTokenArt ? `<image class="map-rep-token-art" href="${schoolRepTokenSrc(schoolId)}?v=${MAP_PREP_PAWN_ASSET_V}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid meet"/>` : `<circle class="map-rep-pawn-disc" r="${r - 0.05}" fill="${schoolRepFill(schoolId)}" cx="0" cy="0"/>`;
+      const tokens = (leadPlayer ? [leadPlayer, ...others] : others).map((pl2, idx) => {
+        const ox = idx === 0 ? 0 : 3.9 + (idx - 1) * 3.3;
+        const r = idx === 0 ? 1.95 : 1.65;
         return `
-        <g class="map-rep-other" style="--i:${idx}" transform="translate(${cx + ox}, ${cy + oy})" data-player="${i}">
-          ${useTokenArt ? `<image class="map-rep-token-art" href="${schoolRepTokenSrc(schoolId)}?v=${MAP_PREP_PAWN_ASSET_V}" x="-1.35" y="-1.35" width="2.7" height="2.7" preserveAspectRatio="xMidYMid meet"/>` : `<circle class="map-rep-pawn-disc" r="1.35" fill="${schoolRepFill(schoolId)}" cx="0" cy="0"/>`}
+        <g class="map-rep-tok${idx === 0 ? " map-rep-lead" : " map-rep-other"}" transform="translate(${cx + ox}, ${cy})" data-player="${pl2.i}" data-card-hint="${tipOf(pl2)}" tabindex="0">
+          <circle class="map-rep-tok-hit" r="${r + 0.5}"/>
+          ${disc(pl2.schoolId, r)}
+          <title>${tipOf(pl2)}</title>
         </g>`;
       }).join("");
       const hasMore = others.length > 0;
@@ -3737,8 +3744,7 @@
         <circle class="map-rep-hit" cx="${cx}" cy="${cy}" r="3.1"/>
         <circle class="map-rep-ring" cx="${cx}" cy="${cy}" r="2.35"/>
         <text x="${cx}" y="${cy + 0.9}" text-anchor="middle" class="map-rep-num">${n}</text>
-        ${lead}
-        <g class="map-rep-others">${othersHtml}</g>
+        ${tokens}
       </g>`;
     }).join("");
     return `
@@ -8615,7 +8621,7 @@
     [".th-phase[data-phase='I']", "Faza I \u2014 ruch: p\u0142acisz kartami, idziesz na s\u0105siednie pole, potem opcjonalnie tropienie."],
     [".th-phase[data-phase='II']", "Faza II \u2014 akcja: dok\u0142adnie jedna z trzech: walka, medytacja albo eksploracja."],
     [".th-phase[data-phase='III']", "Faza III \u2014 karty: odrzu\u0107, dobierz do 3 i kup 1 kart\u0119 z puli."],
-    [".map-rep-track", "Tor reputacji 0\u20134. Ka\u017Cda szko\u0142a ma tu sw\xF3j \u017Ceton; zaczynacie na polu 0."],
+    [".map-rep-track", "Tor reputacji 0\u20134. Ka\u017Cda szko\u0142a ma tu sw\xF3j \u017Ceton; zaczynacie na polu 0. Najed\u017A na \u017Ceton (dotknij), by zobaczy\u0107, czyj to."],
     [".pb-up:not(.pb-up--lvl)", "Dotknij, by przesun\u0105\u0107 klocek atrybutu o 1 w g\xF3r\u0119 na Twojej planszetce."],
     [".pb-up--lvl", "Dotknij, by awansowa\u0107 poziom wied\u017Amina (klocek poziomu o 1 w g\xF3r\u0119)."],
     [".p3-step .tile-num", "Numer fazy tury."],

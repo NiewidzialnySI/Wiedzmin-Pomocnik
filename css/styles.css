@@ -2343,7 +2343,7 @@ h3 {
 }
 
 .map-rep-slot--claimed .map-rep-num {
-  opacity: 0.2;
+  opacity: 0;
 }
 
 .map-rep-lead,
@@ -2353,42 +2353,25 @@ h3 {
   pointer-events: none;
 }
 
-.map-rep-lead {
-  transition: transform 0.28s ease, opacity 0.2s ease;
-  transform-box: fill-box;
-  transform-origin: center;
+.map-rep-tok {
+  pointer-events: all;
+  cursor: help;
+  outline: none;
 }
 
-.map-rep-slot:hover .map-rep-lead,
-.map-rep-slot:focus-visible .map-rep-lead {
-  transform: scale(0.92);
+.map-rep-tok-hit {
+  fill: transparent;
+  pointer-events: all;
 }
 
-.map-rep-other {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s ease;
-  transition-delay: 0s;
+.map-rep-tok:hover .map-rep-pawn-disc,
+.map-rep-tok:focus-visible .map-rep-pawn-disc {
+  stroke: #f3d27a;
 }
 
-.map-rep-other .map-rep-pawn-disc {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.35);
-  transition: transform 0.34s cubic-bezier(0.22, 1.15, 0.36, 1);
-  transition-delay: 0s;
-}
-
-.map-rep-slot:hover .map-rep-other,
-.map-rep-slot:focus-visible .map-rep-other {
-  opacity: 1;
-  transition-delay: calc(var(--i, 0) * 48ms);
-}
-
-.map-rep-slot:hover .map-rep-other .map-rep-pawn-disc,
-.map-rep-slot:focus-visible .map-rep-other .map-rep-pawn-disc {
-  transform: scale(1);
-  transition-delay: calc(var(--i, 0) * 48ms);
+.map-rep-tok:hover .map-rep-token-art,
+.map-rep-tok:focus-visible .map-rep-token-art {
+  filter: drop-shadow(0 0 0.5px #f3d27a);
 }
 
 .map-rep-pawn-text {
@@ -9072,8 +9055,8 @@ body.pk-open { overflow: hidden; }
 .map-monster-token .map-monster-token-num { font-size: 1.9px; }
 
 /* Krok „Żetony i figurki”: wszystkie żetony szkół leżą na polu 0 toru reputacji (bez najechania myszą) */
-.setup-screen--map-pawns .map-rep-other { opacity: 1 !important; }
-.setup-screen--map-pawns .map-rep-other .map-rep-pawn-disc { transform: none !important; }
+
+
 .setup-map-embed--pawns .setup-board-preview.table-static { height: 100% !important; width: auto !important; max-width: 100%; aspect-ratio: 175.1 / 117.5; margin: 0 auto; position: relative; }
 .setup-map-embed--pawns .setup-board-preview.table-static .map-stage { height: 100% !important; }
 @media (min-width: 900px) and (orientation: landscape) {
