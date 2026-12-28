@@ -1100,6 +1100,13 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
   .th-body > .choice-grid .choice { padding-inline: .3rem; }
 }
 
+/* Licznik tur (solo) w górnym pasku fazy: − Tura N + */
+.th-res__turn { gap: .3rem; }
+.th-res__turn .tt-lbl { font-size: .8em; text-transform: uppercase; letter-spacing: .08em; color: #cdbf9d; }
+.th-res__turn b { min-width: 1.2em; text-align: center; }
+.th-res__turn .tt-btn { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; border: 1px solid rgba(212,176,90,.55); background: rgba(0,0,0,.35); color: #f3e6c3; font-size: 1.15rem; line-height: 1; cursor: pointer; display: inline-grid; place-items: center; }
+.th-res__turn .tt-btn:disabled { opacity: .35; cursor: default; }
+@media (max-height: 520px) { .th-res__turn .tt-btn { width: 1.5rem; height: 1.5rem; font-size: 1rem; } .th-res__turn .tt-lbl { display: none; } }
 /* Animacja z efektami (gryf: Aard): większy kadr, fala może wyjść poza kafelek, ale nie łapie kliknięć */
 .th-body > .tile-grid .tile--fx { position: relative; z-index: 2; overflow: visible; }
 .th-body > .tile-grid .tile--fx .tile-art { overflow: visible; }
