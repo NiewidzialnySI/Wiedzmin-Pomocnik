@@ -13,10 +13,10 @@ from scipy import ndimage as ndi
 
 ap = argparse.ArgumentParser()
 ap.add_argument("id"); ap.add_argument("video")
-ap.add_argument("--cell"); ap.add_argument("--fps", type=int, default=10)
-ap.add_argument("--height", type=int, default=250); ap.add_argument("--fade", type=float, default=0.5)
+ap.add_argument("--cell"); ap.add_argument("--fps", type=int, default=12)
+ap.add_argument("--height", type=int, default=340); ap.add_argument("--fade", type=float, default=0.5)
 ap.add_argument("--soft", action="store_true", help="film z jedną figurką: tło ze zmiennym cieniem podłogi i rozmyciem ruchu miecza")
-ap.add_argument("--quality", type=int, default=50)
+ap.add_argument("--quality", type=int, default=70)
 A = ap.parse_args()
 
 W, H = 1280, 720
@@ -95,6 +95,6 @@ for col, al in out:
     im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
     imgs.append(im)
 dst = os.path.join(os.path.dirname(__file__), "..", "img", "pawns", "anim", A.id + ".webp")
-imgs[0].save(dst, save_all=True, append_images=imgs[1:], duration=round(1000 / A.fps), loop=0,
+imgs[0].save(dst, save_all=True, append_images=imgs[1:], duration=round(1000 * step / 24), loop=0,
              lossless=False, quality=A.quality, alpha_quality=80, method=4)
 print(A.id, len(imgs), "klatek", imgs[0].size, os.path.getsize(dst) // 1024, "KB")
