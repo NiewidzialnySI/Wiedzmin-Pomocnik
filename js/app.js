@@ -1785,6 +1785,16 @@ function syncCoachScreenMods(phase) {
   preview.classList.toggle("setup-board-preview--monsters", phase >= 6);
   preview.classList.toggle("setup-board-preview--spawn", phase >= 10);
   preview.dataset.coachPhase = String(phase);
+  /* iPad poziomo: na krokach bez kart/żetonów nad planszą przytnij puste pole u góry — plansza rośnie. */
+  const tabletLandscape = window.matchMedia?.("(orientation: landscape) and (min-width: 900px) and (max-width: 1400px) and (max-height: 1250px)").matches;
+  const fillSvg = preview.querySelector("svg.map-svg--setup-fill");
+  if (fillSvg) {
+    const vb = fillSvg.getAttribute("data-vb-full") || fillSvg.getAttribute("viewBox");
+    fillSvg.setAttribute("data-vb-full", vb);
+    const [x, y, w, h] = vb.split(/\s+/).map(Number);
+    const crop = tabletLandscape && phase <= 5 ? 10 : 0;
+    fillSvg.setAttribute("viewBox", `${x} ${y + crop} ${w} ${h - crop}`);
+  }
 }
 
 function applyCoachPhaseDom(phase) {
