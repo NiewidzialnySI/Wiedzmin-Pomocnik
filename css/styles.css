@@ -9585,3 +9585,15 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
 .map-monster-badge--forest path:first-of-type { stroke: #8fc47a; }
 .map-monster-badge--mountain path:first-of-type { stroke: #c9c4b8; }
 .map-monster-badge--water path:first-of-type { stroke: #7fb8e0; }
+
+/* Przycisk muzyki w górnym pasku */
+.music-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.music-btn .music-ico { width: 1.35rem; height: 1.35rem; flex: none; color: var(--gold, #e0b95a); }
+.music-btn .music-slash { display: none; }
+.music-btn.is-off { opacity: 0.8; }
+.music-btn.is-off .music-ico { color: inherit; }
+.music-btn.is-off .music-slash { display: block; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .music-btn .music-label { display: none; }
+  .music-btn { padding-inline: 0.45rem !important; }
+}
