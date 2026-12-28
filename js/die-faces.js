@@ -2,9 +2,11 @@
 const STAR = "50.0,15.0 72.3,83.7 13.9,41.3 86.1,41.3 27.7,83.7 50.0,15.0";
 
 const SYMBOLS = {
-  1: `<circle cx="50" cy="50" r="30"/><text x="50" y="60" text-anchor="middle" class="d-num">I</text>`,
-  2: `<circle cx="42" cy="50" r="26"/><circle cx="58" cy="50" r="26"/><circle cx="50" cy="50" r="19"/><text x="50" y="60" text-anchor="middle" class="d-num">II</text>`,
-  3: `<polygon points="50,16 85,80 15,80"/><text x="50" y="72" text-anchor="middle" class="d-num">III</text>`,
+  /* Według instrukcji (s. 5): I — koło z jedną pionową kreską, II — dwa koła współśrodkowe z dwiema kreskami,
+     III — trójkąt z trzema kreskami; cyfra rzymska jest też na ścianie (pod symbolem). */
+  1: `<circle cx="50" cy="43" r="27"/><path d="M50 30 V56" stroke-width="5"/><text x="50" y="88" text-anchor="middle" class="d-num d-num--sm">I</text>`,
+  2: `<circle cx="50" cy="43" r="30"/><circle cx="50" cy="43" r="19"/><path d="M44 33 V53 M56 33 V53" stroke-width="5"/><text x="50" y="88" text-anchor="middle" class="d-num d-num--sm">II</text>`,
+  3: `<polygon points="50,12 85,72 15,72"/><path d="M40 46 V64 M50 46 V64 M60 46 V64" stroke-width="5"/><text x="50" y="90" text-anchor="middle" class="d-num d-num--sm">III</text>`,
   4: `<rect x="18" y="18" width="64" height="64" rx="3"/><rect x="28" y="28" width="44" height="44" rx="2"/><text x="50" y="62" text-anchor="middle" class="d-num">IV</text>`,
   5: `<polygon points="${STAR}"/><text x="50" y="63" text-anchor="middle" class="d-num d-num--sm">V</text>`,
   /* VI — sześcioramienna gwiazda (dwa trójkąty) */
