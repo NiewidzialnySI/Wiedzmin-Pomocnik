@@ -9,7 +9,7 @@ import { renderPhase3, renderTurnSummary } from "./phase3.js";
 import { renderPoker, registerPokerContext, pokerOptions, closePokerOverlay } from "./poker.js";
 import { dieFaceSvgHtml } from "../die-faces.js";
 import { tileGridHtml, tileHtml, moreHtml, startTileAnims } from "../tiles.js";
-import { schoolFigureSrc, schoolFigureAnimSrc } from "../pawn-base.js";
+import { schoolFigureSrc, schoolFigureAnimSrc, SCHOOL_FIGURE_ANIMS_FX } from "../pawn-base.js";
 import { playerBoardHtml, bindPlayerBoard, PB_MODES, snapshotAttrs } from "../player-board.js";
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation, LOCATIONS, TERRAIN } from "../map-data.js";
@@ -237,7 +237,7 @@ export function renderTurn() {
       "Faza I — ruch",
       `
         ${tileGridHtml([
-          { goto: "move", title: "Ruszam się", cap: "Wybierz sąsiednie pole", img: schoolFigureSrc(p.schoolId), anim: schoolFigureAnimSrc(p.schoolId), hero: true },
+          { goto: "move", title: "Ruszam się", cap: "Wybierz sąsiednie pole", img: schoolFigureSrc(p.schoolId), anim: schoolFigureAnimSrc(p.schoolId), hero: true, fx: SCHOOL_FIGURE_ANIMS_FX.includes(p.schoolId) },
           { goto: "phase2", title: "Zostaję", cap: "Bez ruchu, idę do fazy II", icon: stayIcon() },
         ])}
         ${moreHtml("Jak się ruszyć i zasady", `<p>Ruch jest obowiązkowy albo od razu faza II. Nie zaczynasz akcją na polu, na którym już stoisz. Do fazy II możesz przejść w każdej chwili; bez kart na ręce musisz.</p>${MOVE_HELP}`)}

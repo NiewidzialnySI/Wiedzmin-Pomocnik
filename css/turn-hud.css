@@ -1099,3 +1099,17 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
   .th-body > .choice-grid:has(> .choice:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .th-body > .choice-grid .choice { padding-inline: .3rem; }
 }
+
+/* Animacja z efektami (gryf: Aard): większy kadr, fala może wyjść poza kafelek, ale nie łapie kliknięć */
+.th-body > .tile-grid .tile--fx { position: relative; z-index: 2; overflow: visible; }
+.th-body > .tile-grid .tile--fx .tile-art { overflow: visible; }
+.th-body > .tile-grid .tile--fx .tile-art img.is-anim { inset: auto; top: 0; left: 50%; width: auto; max-width: none; height: 100%; aspect-ratio: 16 / 9; object-fit: fill; transform: translateX(-50%) scale(1.15); pointer-events: none; }
+@media (min-width: 1500px) { .th-body > .tile-grid .tile--fx .tile-art img.is-anim { transform: translateX(-50%) scale(1.35); } }
+/* miękkie krawędzie kadru (efekt dociera do brzegu filmu) i napisy nad animacją */
+.th-body > .tile-grid .tile--fx .tile-art img.is-anim {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+}
+.th-body > .tile-grid .tile--fx .tile-title, .th-body > .tile-grid .tile--fx .tile-cap { position: relative; z-index: 3; }

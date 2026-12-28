@@ -16,8 +16,10 @@ ap.add_argument("id"); ap.add_argument("video")
 ap.add_argument("--cell"); ap.add_argument("--fps", type=int, default=12)
 ap.add_argument("--height", type=int, default=340); ap.add_argument("--fade", type=float, default=0.5)
 ap.add_argument("--soft", action="store_true", help="film z jedną figurką: tło ze zmiennym cieniem podłogi i rozmyciem ruchu miecza")
+ap.add_argument("--fx", action="store_true", help="z efektami (dym, fala uderzeniowa): bez przycinania kadru, tło z klatki 0, półprzezroczystość zachowana")
 ap.add_argument("--quality", type=int, default=70)
 A = ap.parse_args()
+if A.fx: A.soft = True
 
 W, H = 1280, 720
 raw = subprocess.run(["ffmpeg","-v","error","-i",A.video,"-an","-vf",f"scale={W}:{H}","-pix_fmt","rgb24","-f","rawvideo","-"],
@@ -30,21 +32,34 @@ if A.cell:
     fr = fr[:, YS[r][0]:YS[r][1], XS[c][0]:XS[c][1]]
 step = max(1, round(24 / A.fps))
 fr = fr[::step]
+FR0 = fr[0]
 bg = np.median(fr[0][:8, :8].reshape(-1, 3), axis=0)  # kolor tła z rogu
 
+BGREF = None
+
 def key_soft(f):
+    global BGREF
     # tło szacowane osobno dla każdego wiersza z lewego/prawego brzegu; rozmyty miecz = mieszanka szarości z zielenią
     f = f.astype(np.float32)
     edge = np.concatenate([f[:, :40], f[:, -40:]], axis=1)
-    bgc = np.median(edge, axis=1)                       # (H,3)
-    bgc = ndi.uniform_filter1d(bgc, 15, axis=0)[:, None, :]
+    if A.fx:                                            # efekty dotykają brzegów kadru: tło z klatki 0
+        if BGREF is None:
+            e0 = np.concatenate([FR0[:, :40], FR0[:, -40:]], axis=1).astype(np.float32)
+            BGREF = ndi.uniform_filter1d(np.median(e0, axis=1), 15, axis=0)[:, None, :]
+        bgc = BGREF
+    else:
+        bgc = np.median(edge, axis=1)                   # (H,3)
+        bgc = ndi.uniform_filter1d(bgc, 15, axis=0)[:, None, :]
     dbg = np.maximum(bgc[..., 1] - np.maximum(bgc[..., 0], bgc[..., 2]), 20)
     d = f[..., 1] - np.maximum(f[..., 0], f[..., 2])
     a = np.clip(1 - d / dbg, 0, 1)                      # udział figury w pikselu
     fg = (f - (1 - a[..., None]) * bgc) / np.maximum(a[..., None], 0.15)
     fg = np.clip(fg, 0, 255)
-    g = np.minimum(fg[..., 1], np.maximum(fg[..., 0], fg[..., 2]) + 4)
+    g = np.minimum(fg[..., 1], np.maximum(fg[..., 0], fg[..., 2]) + (0 if A.fx else 4))
     fg = np.stack([fg[..., 0], g, fg[..., 2]], -1)
+    if A.fx:
+        al = np.clip((a - 0.06) / 0.5, 0, 1)            # delikatny dym zostaje półprzezroczysty
+        return fg.astype(np.float32), al.astype(np.float32)
     al = np.clip((a - 0.25) / 0.55, 0, 1)               # cień podłogi (a<0.25) znika
     m = ndi.binary_dilation(al > 0.3, iterations=6)
     lab, n = ndi.label(m)
@@ -87,6 +102,8 @@ for i in range(L):
 amax = np.max([o[1] for o in out], axis=0) > 0.1
 ys, xs = np.where(amax); pad = 4
 y0, y1, x0, x1 = max(0, ys.min()-pad), ys.max()+pad, max(0, xs.min()-pad), xs.max()+pad
+if A.fx:
+    y0, y1, x0, x1 = 0, fr.shape[1], 0, fr.shape[2]   # pełny kadr, nic nie ucinamy
 sc = A.height / (y1 - y0)
 imgs = []
 for col, al in out:
@@ -96,5 +113,5 @@ for col, al in out:
     imgs.append(im)
 dst = os.path.join(os.path.dirname(__file__), "..", "img", "pawns", "anim", A.id + ".webp")
 imgs[0].save(dst, save_all=True, append_images=imgs[1:], duration=round(1000 * step / 24), loop=0,
-             lossless=False, quality=A.quality, alpha_quality=80, method=4)
+             lossless=False, quality=A.quality, alpha_quality=(40 if A.fx else 80), method=4)
 print(A.id, len(imgs), "klatek", imgs[0].size, os.path.getsize(dst) // 1024, "KB")
