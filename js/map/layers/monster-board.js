@@ -29,7 +29,7 @@ export function monsterBoardSlotsSvg(monsterRows, uid) {
     const ty = y + slotH / 2;
     const r = tokenR - 0.45;
     const clip = `${uid}-mtok-${terrain}`;
-    const title = `${art.name} (poziom ${row.level}) — ${TERRAIN_LABEL[terrain]}, obszar #${row.loc.number} ${row.loc.name}`;
+    const title = `${art.name} (poziom ${row.level}), ${TERRAIN_LABEL[terrain]}, obszar #${row.loc.number} ${row.loc.name}`;
     return `
       <g class="map-board-monster" data-terrain="${terrain}" data-loc="${row.id}">
         <title>${title}</title>

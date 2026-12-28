@@ -12,7 +12,7 @@ export const ROW_STEP = 96.6;
 export const SHIELD_ZERO_DY = 81;
 export const ATTR_ORDER = ["attack", "defense", "alchemy", "specialty"];
 
-/** Środek klocka atrybutu (value 1–5) na skanie szkoły. */
+/** Środek klocka atrybutu (value 1-5) na skanie szkoły. */
 export function attrPos(sid, attrId, value) {
   const g = BOARD[sid] || BOARD.niedzwiedz;
   const i = Math.max(0, ATTR_ORDER.indexOf(attrId));
@@ -23,7 +23,7 @@ export function levelPos(sid, value) {
   const g = BOARD[sid] || BOARD.niedzwiedz;
   return [g.level[0], g.level[1] - (Math.max(1, Math.min(5, value)) - 1) * ROW_STEP];
 }
-/** Tarcza 0–4: „1” to zmierzone pole, 0 jest niżej. */
+/** Tarcza 0-4: „1” to zmierzone pole, 0 jest niżej. */
 export function shieldPos(sid, n) {
   const g = BOARD[sid] || BOARD.niedzwiedz;
   const [x, y] = g.shield;

@@ -1,4 +1,4 @@
-/** Walka z potworem i wyniki walk — obrazki + krótkie podpisy (ciemna ramka, css/turn-hud.css, klasy fx-*). */
+/** Walka z potworem i wyniki walk, obrazki + krótkie podpisy (ciemna ramka, css/turn-hud.css, klasy fx-*). */
 import { ICO, SCHOOL_ICON } from "../icons.js";
 import { SCHOOL_SPECIALTIES, SCHOOL_TROPHIES, ATTRIBUTE_TROPHIES } from "../lexicon.js";
 import { fatigueForReputation } from "../map-data.js";
@@ -15,15 +15,15 @@ export function pl(n, one, few, many) {
 
 const ATTR_TROPHY_ID = { attack: "atak", defense: "obrona", alchemy: "alchemia", specialty: "zdolnosc" };
 
-/* ---------- „Jak działa walka?” — 6 obrazków ---------- */
+/* ---------- „Jak działa walka?”, 6 obrazków ---------- */
 export function fightGuideHtml({ open }) {
   const cards = [
     { ico: ICO.shield(), n: 1, t: "Cios zbija najpierw tarczę", s: "Potem zdejmuje karty z Twojej talii wytrzymałości (Twoje życie)." },
-    { ico: `<span class="fx-zero">0</span>`, n: 2, t: "Tarcza 0 — to jeszcze nie koniec", s: "Walczysz dalej. Tylko kolejne ciosy bolą bardziej." },
+    { ico: `<span class="fx-zero">0</span>`, n: 2, t: "Tarcza 0, to jeszcze nie koniec", s: "Walczysz dalej. Tylko kolejne ciosy bolą bardziej." },
     { ico: ICO.move(), n: 3, t: "Bijecie się na zmianę", s: "Ty → potwór → Ty → potwór…" },
     { ico: ICO.monster(), n: 4, t: "Potwór pada, gdy skończy mu się talia walki", s: "Wygrywasz: złoto, trofeum, reputacja." },
     { ico: ICO.hand(), n: 5, t: "Ty padasz, gdy nie masz kart w talii ani w ręce", s: "Dopiero wtedy walka jest przegrana." },
-    { ico: ICO.discard(), n: 6, t: "Zostało potworowi 0–1 kart? Odpędzony", s: "2 karty lub więcej: klęska (trop + faza III tylko do 2 kart)." },
+    { ico: ICO.discard(), n: 6, t: "Zostało potworowi 0-1 kart? Odpędzony", s: "2 karty lub więcej: klęska (trop + faza III tylko do 2 kart)." },
   ];
   return `
     <details class="fx-more" id="fx-guide"${open ? " open" : ""}>
@@ -83,7 +83,7 @@ function useItems(p, { hasTrail, terrainLabel, trailIco }) {
     title: hasTrail ? "Żeton tropu" : "Brak tropu",
     cap: hasTrail ? "zaczynasz Ty" : "zaczyna potwór",
     tip: hasTrail
-      ? `Masz trop terenu „${esc(terrainLabel)}” — pierwszą turę walki masz Ty.`
+      ? `Masz trop terenu „${esc(terrainLabel)}”, pierwszą turę walki masz Ty.`
       : `Bez żetonu tropu tego terenu (${esc(terrainLabel)}) najpierw tura potwora.`,
     dim: !hasTrail,
   });
@@ -148,7 +148,7 @@ export function ledgerTilesHtml(l, roster) {
   if (!tiles.length) return "";
   const won = l.applied && l.rep && l.rep.after >= 4;
   return `<div class="fx-gains">${tiles.join("")}</div>
-    ${won ? `<p class="fx-win">4. reputacja — wygrana! Koniec rozgrywki.</p>` : ""}
+    ${won ? `<p class="fx-win">4. reputacja, wygrana! Koniec rozgrywki.</p>` : ""}
     <p class="fx-undo"><button type="button" class="btn btn-secondary" id="ledger-toggle">${l.applied ? "Cofnij" : "Dopisz ponownie"}</button></p>`;
 }
 
@@ -193,7 +193,7 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
     steps.push({ id: "tok", ico: ICO.monster(), text: `Zdejmij żeton potwora z pola <strong>${esc(locName)}</strong> i odłóż do pudełka.` });
     if (!plan.solo) steps.push({ id: "card", ico: ICO.trophy(), text: "Odwróć kartę potwora, przeczytaj opis i wsuń pod planszetkę jako trofeum." });
     else steps.push({ id: "card", ico: ICO.trophy(), text: "Weź trofeum (solo)." });
-    steps.push({ id: "area", ico: terrainIco, text: "Jego żeton obszaru, tropy i zadania tropienia wracają zakryte do stosów — przetasuj je." });
+    steps.push({ id: "area", ico: terrainIco, text: "Jego żeton obszaru, tropy i zadania tropienia wracają zakryte do stosów, przetasuj je." });
   } else if (plan.kind === "drive") {
     steps.push({ id: "tok", ico: ICO.monster(), text: `Zdejmij żeton z pola <strong>${esc(locName)}</strong> na stos odpędzonych.` });
     steps.push({ id: "card", ico: ICO.discard(), text: "Kartę potwora połóż na wspólny stos odrzuconych potworów." });
@@ -217,7 +217,7 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
           <div class="fx-spawn__ter"><span class="fx-spawn__ico">${terrainIco}</span><span>${esc(plan.terrainLabel || "")}</span></div>
           <div class="fx-spawn__pick">${spawnPickerHtml}</div>
         </div>
-        <p class="fx-line">Dobierz żeton obszaru tego terenu i wpisz jego numer. Pusty stos → nowy z odpędzonych.${exception45 ? " Dodatkowy żeton I z boku planszy wchodzi zamiast poziomu II — weź go ze stosu obok planszy." : ""}</p>
+        <p class="fx-line">Dobierz żeton obszaru tego terenu i wpisz jego numer. Pusty stos → nowy z odpędzonych.${exception45 ? " Dodatkowy żeton I z boku planszy wchodzi zamiast poziomu II, weź go ze stosu obok planszy." : ""}</p>
         <p class="fx-line">${!spawnReady ? "Wpisz numer, żeby przejść dalej. " : ""}<button type="button" class="fx-skip" data-fx-skip>Pomiń nowego potwora</button></p>`
       )
     : "";
@@ -236,7 +236,7 @@ export function witcherResultHtml(plan, { roster, oppSchoolName }) {
   const steps = [];
   if (win) {
     if (plan.trophy === "duplicate") {
-      steps.push({ id: "tro", ico: ICO.trophy(), text: `Trofeum „<strong>${esc(oppSchoolName)}</strong>” już masz — nie bierzesz drugiego, bez reputacji i zmęczenia.` });
+      steps.push({ id: "tro", ico: ICO.trophy(), text: `Trofeum „<strong>${esc(oppSchoolName)}</strong>” już masz, nie bierzesz drugiego, bez reputacji i zmęczenia.` });
     } else {
       steps.push({ id: "tro", ico: ICO.trophy(), text: `Weź trofeum: <strong>${esc(oppSchoolName)}</strong>, przeczytaj je głośno i wsuń pod górną krawędź planszetki.` });
     }

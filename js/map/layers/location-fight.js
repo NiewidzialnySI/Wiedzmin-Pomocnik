@@ -30,7 +30,7 @@ export function locationTokensAndFightDeckSvg() {
   const tokens = terrains
     .map(
       (t, i) => `
-      <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="Żetony obszarów — ${t.label}">
+      <g class="map-loc-token-stack" style="--i:${i}" data-slot="loc-token-${t.id}" data-terrain="${t.id}" aria-label="Żetony obszarów, ${t.label}">
         <ellipse class="map-loc-token-shadow" cx="${t.x}" cy="${cy + 0.55}" rx="${r}" ry="${r * 0.92}"/>
         ${Array.from({ length: layers }, (_, k) => {
           const y = cy - k * step;

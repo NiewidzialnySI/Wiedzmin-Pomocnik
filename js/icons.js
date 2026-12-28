@@ -6,18 +6,18 @@ function svg(inner, { size = 28, className = "", view = "0 0 24 24" } = {}) {
   return `<span class="ico ${className}" aria-hidden="true"><svg ${NS} width="${size}" height="${size}" viewBox="${view}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></span>`;
 }
 
-/** Żetony terenu / uniwersalny — gotowe PNG (jedna ikona, bez tła). */
+/** Żetony terenu / uniwersalny, gotowe PNG (jedna ikona, bez tła). */
 function terrainPng(file, className, size = 28) {
   return `<span class="ico ico-terrain ${className}" aria-hidden="true"><img class="ico-img" src="./img/terrain/${file}.webp" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
 }
 
-/** Medale szkół — PNG z Gemini (bez tła). */
+/** Medale szkół, PNG z Gemini (bez tła). */
 function schoolPng(file, className, size = 28) {
   const src = `./img/schools/${file}.webp?v=11`;
   return `<span class="ico ico-school-img ${className}" aria-hidden="true"><img class="ico-img" src="${src}" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
 }
 
-/** Znaki pod nazwami miejscowości — PNG z Gemini (bez tła). */
+/** Znaki pod nazwami miejscowości, PNG z Gemini (bez tła). */
 function actionPng(file, className = "", { width = 72, height = 28 } = {}) {
   return `<span class="ico ico-action ${className}" aria-hidden="true"><img class="ico-img ico-action-img" src="./img/actions/${file}.webp" alt="" width="${width}" height="${height}" decoding="async" /></span>`;
 }
@@ -89,7 +89,7 @@ export function actionCardsHtml(
   const w = Math.round(height * CARD_ASPECT);
   const mid = (n - 1) / 2;
   const fan = layout === "fan" ? " action-cards--fan" : "";
-  /* Kąt między kartami — wachlarz jak rotateHand (selfthinker/CSS-Playing-Cards) */
+  /* Kąt między kartami, wachlarz jak rotateHand (selfthinker/CSS-Playing-Cards) */
   const stepDeg = n === 1 ? 0 : n === 2 ? 24 : n === 3 ? 21 : n === 4 ? 18 : 15;
   const spreadPx = n === 1 ? 0 : n === 2 ? 10 : n === 3 ? 9 : 8;
   const fanStyle =
@@ -114,7 +114,7 @@ export function actionCardsHtml(
   return `<span class="action-cards${fan} ${className}"${fanStyle}${aria}>${imgs}${more}</span>`;
 }
 
-/** Kafel „Kto pierwszy?” — wachlarz kart + stos monet (wzorzec deck fan / stack). */
+/** Kafel „Kto pierwszy?”, wachlarz kart + stos monet (wzorzec deck fan / stack). */
 export function orderStartResourcesHtml(cards, gold, opts = {}) {
   const cardHeight = opts.cardHeight ?? 148;
   const coinSize = opts.coinSize ?? 56;
@@ -141,11 +141,11 @@ export function actionIconHtml(actionKey, opts = {}) {
 }
 
 export const ICO = {
-  /** Żeton las — asset Gemini (3 świerki). */
+  /** Żeton las, asset Gemini (3 świerki). */
   forest: () => terrainPng("forest", "ico-forest"),
-  /** Żeton góry — asset Gemini (szczyty ze śniegiem). */
+  /** Żeton góry, asset Gemini (szczyty ze śniegiem). */
   mountain: () => terrainPng("mountain", "ico-mountain"),
-  /** Żeton woda — asset Gemini (fale). */
+  /** Żeton woda, asset Gemini (fale). */
   water: () => terrainPng("water", "ico-water"),
   /** Symbol na karcie: las + góry + woda w jednym okręgu (asset Gemini). */
   wild: () => terrainPng("wild", "ico-wild"),
@@ -332,7 +332,7 @@ export function iconsLegendHtml() {
     )}
 
     <h3>Znaki lokacji</h3>
-    <p class="note">Akcje fazy I — opcjonalne, raz na turę. Walka z potworem to osobny wybór w fazie II.</p>
+    <p class="note">Akcje fazy I, opcjonalne, raz na turę. Walka z potworem to osobny wybór w fazie II.</p>
     ${row([
       [() => `<span class="ico-school-sign">+<img src="./img/actions/attr-attack.webp" alt=""><img src="./img/actions/attr-defense.webp" alt=""><img src="./img/actions/attr-alchemy.webp" alt=""></span>`, "Szkoła", "Złoto = poziom docelowy → +1 atak / obrona / alchemia; specjalność tylko we własnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak ≤ poziom → +1 atak (Ard Modron)."],

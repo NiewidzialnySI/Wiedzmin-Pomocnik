@@ -53,7 +53,7 @@ export function startTileAnims(root) {
   });
 }
 
-/** Zasady schowane pod kliknięciem — krótki napis zamiast ściany tekstu. */
+/** Zasady schowane pod kliknięciem, krótki napis zamiast ściany tekstu. */
 export function moreHtml(summary, inner) {
   return `<details class="tile-more"><summary>${summary}</summary><div class="tile-more-body">${inner}</div></details>`;
 }

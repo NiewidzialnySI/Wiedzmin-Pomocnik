@@ -1,4 +1,4 @@
-/** Treść przewodnika — Wiedźmin: Stary Świat, sama podstawka (PL). */
+/** Treść przewodnika, Wiedźmin: Stary Świat, sama podstawka (PL). */
 import { ICO, chip, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
 import { SCHOOLS } from "./sources.js";
 import { schoolFigureSrc } from "./pawn-base.js";
@@ -10,7 +10,7 @@ import { schoolTrophyPrepScenario } from "./school-trophy-prep.js";
 export const PLAYER_BOARD_SCAN_SRC = "./img/setup/planszetka-gracza.webp";
 /** Plansza bez oznaczeń pól (warstwa bazowa). */
 export const PLAYER_BOARD_MAT_SRC = "./img/setup/planszetka-mat.webp";
-/** Warstwa z Photoshopa — kształty pól (nakładka, przezroczyste tło). */
+/** Warstwa z Photoshopa, kształty pól (nakładka, przezroczyste tło). */
 export const PLAYER_BOARD_POLA_SRC = "./img/setup/planszetka-pola.webp";
 
 export const START_RESOURCES = {
@@ -68,9 +68,9 @@ export const SOLO_SCORE_TABLE = `
     <thead><tr><th>Liczba tur</th><th>Wynik</th></tr></thead>
     <tbody>
       <tr><td>13+</td><td>Nieźle jak na żółtodzioba…</td></tr>
-      <tr><td>11–12</td><td>Można na Tobie polegać.</td></tr>
-      <tr><td>9–10</td><td>Profesjonalista — świat Cię potrzebuje.</td></tr>
-      <tr><td>7–8</td><td>Na drodze do legendy.</td></tr>
+      <tr><td>11-12</td><td>Można na Tobie polegać.</td></tr>
+      <tr><td>9-10</td><td>Profesjonalista, świat Cię potrzebuje.</td></tr>
+      <tr><td>7-8</td><td>Na drodze do legendy.</td></tr>
       <tr><td>6 i mniej</td><td>Żywa legenda!</td></tr>
     </tbody>
   </table>
@@ -88,9 +88,9 @@ function buildSoloSetupSteps(player) {
   return [
     {
       id: "intro",
-      title: "Solo — zaczynamy",
+      title: "Solo, zaczynamy",
       body: `
-        <p class="lead">Wariant <strong>solo</strong> (1 osoba). Przygotowanie jak dla 2–3 graczy, z kilku ważnymi zmianami z instrukcji (str. 33).</p>
+        <p class="lead">Wariant <strong>solo</strong> (1 osoba). Przygotowanie jak dla 2-3 graczy, z kilku ważnymi zmianami z instrukcji (str. 33).</p>
         <div class="badge-row">
           <span class="badge">Solo</span>
           <span class="badge">Tylko podstawka</span>
@@ -116,7 +116,7 @@ function buildSoloSetupSteps(player) {
         <ol class="checklist">
           <li><strong>Zamiast 3× poziom I:</strong> dobierz <strong>po 1 żetonie</strong> z wierzchu stosów <strong>I, II i III</strong>.</li>
           <li>Odkryj żetony → przenieś na obszary z żetonów obszarów → dopasuj karty potworów.</li>
-          <li><strong>W poradniku:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z żetonu (strzałki albo wpisz) i ustaw poziom — potem w fazie II walka opcjonalna po wejściu.</li>
+          <li><strong>W poradniku:</strong> przy 3 ikonach terenu podaj <strong>numer obszaru</strong> z żetonu (strzałki albo wpisz) i ustaw poziom, potem w fazie II walka opcjonalna po wejściu.</li>
         </ol>
         <p class="note">Jeden potwór na teren (las / góry / woda).</p>
       `,
@@ -154,14 +154,14 @@ function buildSoloSetupSteps(player) {
           <li>Zdobyć <strong>3 trofea za pokonane potwory</strong> (nie odpędzone).</li>
           <li>Zdobyć <strong>odkryte trofeum atrybutu</strong> z przygotowania (medytacja przy V).</li>
         </ol>
-        <p class="warn">Trofeum atrybutu <strong>nie może być ostatnim</strong> — najpierw medytacja, potem 3. potwór. Po wygranej wynik liczysz wg tabeli (zależnie od liczby tur z poradnika).</p>
+        <p class="warn">Trofeum atrybutu <strong>nie może być ostatnim</strong>, najpierw medytacja, potem 3. potwór. Po wygranej wynik liczysz wg tabeli (zależnie od liczby tur z poradnika).</p>
         <h3>Tabela wyniku po wygranej</h3>
         ${SOLO_SCORE_TABLE}
       `,
     },
     {
       id: "ready",
-      title: "Gotowy — ruszamy",
+      title: "Gotowy, ruszamy",
       body: `
         <p class="lead">Plansza gotowa. Prowadzę Cię turę po turze w trybie solo.</p>
         <p>Pamiętaj o różnicach: poker vs tabela, atak potwora z kości, bez nowego potwora po zabiciu, specjalna faza III.</p>
@@ -205,10 +205,10 @@ function buildMultiSetupSteps(n, roster = []) {
   if (n >= 4) {
     steps.push({
       id: "extra-4-5",
-      title: "Dodatki dla 4–5 graczy",
+      title: "Dodatki dla 4-5 graczy",
       body: `
         <ol class="checklist">
-          <li><strong>Dodatkowy stos I:</strong> ${n === 4 ? "1 żeton" : "2 żetony"} z poziomu I — przed poziomem II.</li>
+          <li><strong>Dodatkowy stos I:</strong> ${n === 4 ? "1 żeton" : "2 żetony"} z poziomu I, przed poziomem II.</li>
           <li><strong>Atrybut +1:</strong> każdy podnosi 1 atrybut o 1 (od pierwszego, zgodnie z zegarem).</li>
         </ol>
       `,
@@ -227,7 +227,7 @@ function buildMultiSetupSteps(n, roster = []) {
     body: `
       ${boxSchoolsHtml(roster.map((r) => r.schoolId || ""), n, n <= 3 ? 4 : 0)}
       <details class="prep-more"><summary>Cel gry</summary>
-        <p><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry — wygrywa tylko trofeum z walki.</p>
+        <p><strong>Cel:</strong> 4 reputacji. Trofea: potwór / walka z wiedźminem / medytacja. Przy 3 reputacjach medytacja nie daje reputacji i <em>nie kończy</em> gry, wygrywa tylko trofeum z walki.</p>
       </details>
     `,
   });
@@ -256,15 +256,15 @@ function buildMonsterSetupHtml(n, firstName = "") {
   /* Zasady (instrukcja podstawowa, s. 6 krok 8, s. 8, s. 26, s. 33). */
   let tokens;
   if (n === 1) {
-    tokens = `<li><strong>3.</strong> Solo: weź <strong>1 żeton z wierzchu każdego stosu — I, II i III</strong>. Po pokonaniu potwora nie dobiera się nowego.</li>`;
+    tokens = `<li><strong>3.</strong> Solo: weź <strong>1 żeton z wierzchu każdego stosu, I, II i III</strong>. Po pokonaniu potwora nie dobiera się nowego.</li>`;
   } else if (n === 2) {
-    tokens = `<li><strong>3.</strong> <strong>2 żetony poziomu I</strong> i <strong>1 żeton poziomu II</strong>, zakryte. ${firstName ? `Pierwszy gracz (<strong>${escapeLite(firstName)}</strong>)` : "Pierwszy gracz"} wybiera, przy którym żetonie obszaru leży II — przy pozostałych dwóch leżą I.</li>`;
+    tokens = `<li><strong>3.</strong> <strong>2 żetony poziomu I</strong> i <strong>1 żeton poziomu II</strong>, zakryte. ${firstName ? `Pierwszy gracz (<strong>${escapeLite(firstName)}</strong>)` : "Pierwszy gracz"} wybiera, przy którym żetonie obszaru leży II, przy pozostałych dwóch leżą I.</li>`;
   } else {
     const extra =
       n === 4
-        ? " Dodatkowy żeton poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4–5 graczy”)."
+        ? " Dodatkowy żeton poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4-5 graczy”)."
         : n === 5
-          ? " Dwa dodatkowe żetony poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4–5 graczy”)."
+          ? " Dwa dodatkowe żetony poziomu I odłóż na osobny stos obok planszy (krok „Dodatki dla 4-5 graczy”)."
           : "";
     tokens = `<li><strong>3.</strong> <strong>3 żetony poziomu I</strong>, zakryte, losowo po 1 przy każdym z trzech żetonów obszaru (las, góry, woda).${extra}</li>`;
   }
@@ -273,7 +273,7 @@ function buildMonsterSetupHtml(n, firstName = "") {
       <li><strong>1.</strong> Karty potworów: stosy I / II / III (odkryte).</li>
       <li><strong>2.</strong> Żetony: stosy I / II / III (zakryte, pomieszane).</li>
       ${tokens}
-      <li><strong>4–6.</strong> Odkryj → przenieś na obszary → dopasuj karty.</li>
+      <li><strong>4-6.</strong> Odkryj → przenieś na obszary → dopasuj karty.</li>
       <li><strong>W poradniku:</strong> 3 ikony terenu → numer obszaru z żetonu + poziom (<strong>max 1 na teren</strong>).</li>
       <li><strong>7.</strong> Potasuj karty walki potworów.</li>
     </ol>
@@ -288,7 +288,7 @@ function schoolMedalSrc(id) {
 const BOX_SCHOOL_BG = { wilk: "#5b5b5b", gryf: "#d19a2a", niedzwiedz: "#b8362d", kot: "#2f4a8a", zmija: "#4f8a49" };
 const BOX_SCHOOL_NAME = { wilk: "Wilk", gryf: "Gryf", niedzwiedz: "Niedźwiedź", kot: "Kot", zmija: "Żmija" };
 
-/** „Do pudełka”: duży kafelek na każdą szkołę, której nikt nie gra; grające szkoły — jeden mały kafelek z nadmiarowymi trofeami. */
+/** „Do pudełka”: duży kafelek na każdą szkołę, której nikt nie gra; grające szkoły, jeden mały kafelek z nadmiarowymi trofeami. */
 function boxSchoolsHtml(playedIds, playerCount, attr = null) {
   const all = ["wilk", "gryf", "kot", "niedzwiedz", "zmija"];
   const played = all.filter((id) => playedIds.includes(id));
@@ -368,7 +368,7 @@ function schoolShortName(id) {
 }
 const SCHOOLS_LITE = { wilk: "Wilk", gryf: "Gryf", kot: "Kot", niedzwiedz: "Niedźwiedź", zmija: "Żmija", mantikora: "Mantikora" };
 
-/** Kroki ustawiania planszetki — podgląd grafiki + krótka wskazówka (fizyczna gra). */
+/** Kroki ustawiania planszetki, podgląd grafiki + krótka wskazówka (fizyczna gra). */
 export function buildPlayerBoardSteps({ playerCount, solo }) {
   const n = Math.max(1, Number(playerCount) || 1);
   const trophies = Math.max(0, n - 1);
@@ -433,27 +433,27 @@ export function phase1AfterMove(isSolo) {
   return `
   <h3>Po ruchu możesz (w dowolnej kolejności)</h3>
   <ul class="checklist">
-    <li><strong>Akcja obszaru</strong> — każdą konkretną akcję obszaru najwyżej raz na turę (nawet po wyjściu i powrocie). Tropienie = zobacz ściągę „Żeton tropu”.</li>
-    <li><strong>Poker</strong> — ${
+    <li><strong>Akcja obszaru</strong>, każdą konkretną akcję obszaru najwyżej raz na turę (nawet po wyjściu i powrocie). Tropienie = zobacz ściągę „Żeton tropu”.</li>
+    <li><strong>Poker</strong>, ${
       isSolo
         ? "z miejscowymi (solo: vs tabela na karcie pomocy)"
         : "z wiedźminem na tym samym obszarze (raz z każdym; oboje ≥1 złoto)"
     }.</li>
     <li><strong>Zadanie tropienia:</strong> jeśli weszłeś na obszar z nazwy na żetonie → zbierz złoto i odwróć żeton (masz trop). Zapisz dojście jako <em>zadanie u góry</em>.</li>
-    <li><strong>Zadanie z eksploracji</strong> (Event #): opcjonalnie w fazie I — przeczytaj kartę zdarzenia o danym numerze.</li>
+    <li><strong>Zadanie z eksploracji</strong> (Event #): opcjonalnie w fazie I, przeczytaj kartę zdarzenia o danym numerze.</li>
     <li><strong>Potwór na polu:</strong> wejście <em>nie</em> wymusza walki. W fazie II wybierasz 1 z: walka (opcjonalna) / medytacja / eksploracja.</li>
   </ul>
   ${
     isSolo
-      ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo — jak grać</strong></summary>
+      ? `<details style="margin-top:0.8rem"><summary><strong>Poker solo, jak grać</strong></summary>
         <ol class="checklist">
           <li>Wpłać <strong>1 złoto</strong> do puli.</li>
           <li>Rzuć 5 kośćmi, raz przerzuć wybrane (opcjonalnie).</li>
-          <li>Porównaj układ z kartą pomocy solo / tabelą poniżej — weź nagrodę z banku.</li>
+          <li>Porównaj układ z kartą pomocy solo / tabelą poniżej, weź nagrodę z banku.</li>
         </ol>
         ${SOLO_POKER_TABLE}
       </details>`
-      : `<p class="warn">Poker z kimś = <strong>nie walczysz</strong> z nim w fazie II tej tury. Obaj dajecie po 1 złoto i bank dokłada 1 — pula to 3 złota.</p>`
+      : `<p class="warn">Poker z kimś = <strong>nie walczysz</strong> z nim w fazie II tej tury. Obaj dajecie po 1 złoto i bank dokłada 1, pula to 3 złota.</p>`
   }
 `;
 }
@@ -468,7 +468,7 @@ export function phase2Choices(
   } = {}
 ) {
   const fightCap = fightEnabled ? fightHint || "Masz z kim" : fightHint || "Nie ma z kim";
-  const medCap = meditateEnabled ? "Atrybut na V — weź trofeum" : meditateHint || "Żaden atrybut nie jest na V";
+  const medCap = meditateEnabled ? "Atrybut na V, weź trofeum" : meditateHint || "Żaden atrybut nie jest na V";
   return `
     <p class="tile-lead">Wybierz <strong>jedno</strong>:</p>
     ${tileGridHtml(
@@ -481,7 +481,7 @@ export function phase2Choices(
     )}
     ${moreHtml(
       "Zasady fazy II",
-      `<p>Wybierasz <strong>dokładnie 1</strong> opcję i nie wracasz już do ruchu. Walka jest <strong>opcjonalna</strong> — nawet z potworem na polu możesz medytować albo eksplorować. ${
+      `<p>Wybierasz <strong>dokładnie 1</strong> opcję i nie wracasz już do ruchu. Walka jest <strong>opcjonalna</strong>, nawet z potworem na polu możesz medytować albo eksplorować. ${
         isSolo ? "W solo nie ma walki z innymi wiedźminami." : ""
       } Bez celu walki i bez medytacji przechodzisz do eksploracji.</p>`
     )}
@@ -504,7 +504,7 @@ export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, 
 `;
 }
 
-/** @deprecated użyj fightBranchHtml — zostawione pod stare importy */
+/** @deprecated użyj fightBranchHtml, zostawione pod stare importy */
 export const FIGHT_BRANCH = fightBranchHtml();
 
 export function fightMonster(isSolo) {
@@ -523,13 +523,13 @@ export function fightMonster(isSolo) {
     </ol>
   </div>
 
-  <p class="tip"><strong>Jesteś tuż po przygotowaniu?</strong> Talię + odrzucone złożyłeś w <em>talię wytrzymałości</em>, ręka została (nawet 1 karta) — <strong>OK, tak ma być</strong>. Dalej idzie naprzemienna walka.</p>
+  <p class="tip"><strong>Jesteś tuż po przygotowaniu?</strong> Talię + odrzucone złożyłeś w <em>talię wytrzymałości</em>, ręka została (nawet 1 karta), <strong>OK, tak ma być</strong>. Dalej idzie naprzemienna walka.</p>
 
   <h3>0. Start walki (checklist)</h3>
   <ol class="checklist">
     <li>Przeczytaj <strong>zdolność specjalną</strong> na karcie potwora (czasem koszt wejścia, np. odrzuć eliksir).</li>
     <li>Twoja <strong>talia wytrzymałości</strong> = stara talia akcji + stos odrzuconych (tasowane). <strong>Ręka nie wchodzi</strong> do tej talii.</li>
-    <li>Potwór: weź z talii walki potworów tyle kart, ile wynosi jego <strong>PW</strong> na karcie — to jego „życie” (zakryta talia).</li>
+    <li>Potwór: weź z talii walki potworów tyle kart, ile wynosi jego <strong>PW</strong> na karcie, to jego „życie” (zakryta talia).</li>
     <li><strong>Kto zaczyna?</strong> Masz <em>żeton tropu</em> tego potwora → <strong>Ty</strong>. Nie masz → <strong>potwór</strong>.</li>
   </ol>
 
@@ -540,29 +540,29 @@ export function fightMonster(isSolo) {
     <li><strong>Obrażenia:</strong> policz symbole obrażeń (miecze itp.) na zagranych kartach + efekty eliksirów.
       <div>Potwór <strong>zrzuca z wierzchu swojej talii walki</strong> tyle kart (odkryte na bok). To „rani” potwora. Jak talia potwora spadnie do <strong>0</strong> → pokonany.</div>
     </li>
-    <li>Inne symbole na kartach (tarcza, dobór ±, wróć kartę na rękę…) — rozpatrz wg ikon / karty pomocy.</li>
-    <li><strong>Dobór na koniec Twojej tury:</strong> dobierz z <em>talii wytrzymałości</em> tyle kart, ile wynosi Twój <strong>Atak</strong> ± modyfikatory z kombinacji. Trafiają na rękę. Limit 7: przy 7 w walce nie dobierasz dalej. Wynik 0 albo mniej = nic nie dobierasz. <strong>Talia się skończyła? W walce jej nie tasujesz</strong> — po prostu kończysz dobieranie. Zagrane karty → na Twój stos odrzuconych.</li>
+    <li>Inne symbole na kartach (tarcza, dobór ±, wróć kartę na rękę…), rozpatrz wg ikon / karty pomocy.</li>
+    <li><strong>Dobór na koniec Twojej tury:</strong> dobierz z <em>talii wytrzymałości</em> tyle kart, ile wynosi Twój <strong>Atak</strong> ± modyfikatory z kombinacji. Trafiają na rękę. Limit 7: przy 7 w walce nie dobierasz dalej. Wynik 0 albo mniej = nic nie dobierasz. <strong>Talia się skończyła? W walce jej nie tasujesz</strong>, po prostu kończysz dobieranie. Zagrane karty → na Twój stos odrzuconych.</li>
   </ol>
-  <p class="warn"><strong>Przy 1 karcie na ręce:</strong> i tak musisz ją zagrać (masz karty = musisz zagrać kombinację ≥1). Potem dobierasz wg Ataku — ręka się uzupełnia.</p>
-  <p class="warn"><strong>Karta tylko z tarczami (0 mieczy)?</strong> Też grasz ją. <em>Nie zadajesz obrażeń</em> w tym ataku — tylko podnosisz tarczę o symbole na karcie (tarcza nigdy &gt; obrona). Potem normalnie dobierasz wg Ataku. To nie jest „zła” tura: przeżywasz i dobierasz lepsze karty.</p>
+  <p class="warn"><strong>Przy 1 karcie na ręce:</strong> i tak musisz ją zagrać (masz karty = musisz zagrać kombinację ≥1). Potem dobierasz wg Ataku, ręka się uzupełnia.</p>
+  <p class="warn"><strong>Karta tylko z tarczami (0 mieczy)?</strong> Też grasz ją. <em>Nie zadajesz obrażeń</em> w tym ataku, tylko podnosisz tarczę o symbole na karcie (tarcza nigdy &gt; obrona). Potem normalnie dobierasz wg Ataku. To nie jest „zła” tura: przeżywasz i dobierasz lepsze karty.</p>
   <p class="tip"><strong>Bez żetonu tropu:</strong> <em>najpierw tura potwora</em>, dopiero potem Twoja. Przygotuj tarczę / czytaj zdolność potwora zanim odkryjecie jego kartę ataku.</p>
 
   <h3>2. Tura potwora</h3>
   <ol class="checklist">
     <li>${
       isSolo
-        ? `<strong>Solo:</strong> rzuć kością — <strong>1–3 szarża</strong>, <strong>4–6 ugryzienie</strong>.`
-        : `W <em>pierwszej</em> turze potwora wybiera <strong>szarżę</strong> albo <strong>ugryzienie</strong> gracz po prawej od Ciebie (steruje potworem). W kolejnych turach wybierają po kolei pozostali gracze, przeciwnie do ruchu wskazówek zegara — bez Ciebie.`
+        ? `<strong>Solo:</strong> rzuć kością, <strong>1-3 szarża</strong>, <strong>4-6 ugryzienie</strong>.`
+        : `W <em>pierwszej</em> turze potwora wybiera <strong>szarżę</strong> albo <strong>ugryzienie</strong> gracz po prawej od Ciebie (steruje potworem). W kolejnych turach wybierają po kolei pozostali gracze, przeciwnie do ruchu wskazówek zegara, bez Ciebie.`
     }</li>
     <li>Odkryj <strong>1 kartę</strong> z wierzchu talii wytrzymałości potwora (jego talii walki) i rozpatrz efekt wybranego ataku + tekst karty.</li>
-    <li><strong>Obrażenia na Ciebie</strong> (typowo): najpierw obniż <strong>tarczę</strong>; jak zabraknie — zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzymałości (czasem też ręka — czytaj kartę).</li>
+    <li><strong>Obrażenia na Ciebie</strong> (typowo): najpierw obniż <strong>tarczę</strong>; jak zabraknie, zrzucaj karty z wierzchu <em>Twojej</em> talii wytrzymałości (czasem też ręka, czytaj kartę).</li>
   </ol>
   <p class="warn"><strong>Tarcza spadła do 0?</strong> To jeszcze <em>nie</em> przegrana. Tarcza to tylko bufor. Walka trwa, dopóki masz karty w <strong>talii wytrzymałości</strong> albo na <strong>ręce</strong>. Jesteś <em>powalony</em> dopiero gdy talia wytrzymałości jest pusta <strong>i</strong> nie masz kart na ręce (po rozpatrzeniu zagranych kart).</p>
 
   <h3>3. Powtarzaj</h3>
   <p class="lead">Ty → potwór → Ty → … aż talia potwora = 0 (pokonany) albo Ty jesteś powalony.</p>
 
-  <h3>4. Wynik — gdy jesteś powalony / potwór pada</h3>
+  <h3>4. Wynik, gdy jesteś powalony / potwór pada</h3>
   <ul class="checklist">
     <li><strong>Pokonanie</strong> (Ty stoisz, talia potwora = 0): <strong>2 złota</strong>, odwróć kartę potwora, +reputacja, zmęczenie, trofeum.
       ${
@@ -607,7 +607,7 @@ export function meditate(isSolo) {
   <p class="warn">${
     isSolo
       ? "W solo musisz wziąć trofeum atrybutu <strong>zanim</strong> pokonasz 3. potwora. Medytacja i tak nie domyka wygranej jako ostatnie trofeum."
-      : "Jeśli masz już 3 reputacji — bierzesz kartę i jej zdolność, ale bez +reputacji i bez zmęczenia, a gra się <strong>nie kończy</strong> (wygrać może tylko trofeum z walki)."
+      : "Jeśli masz już 3 reputacji, bierzesz kartę i jej zdolność, ale bez +reputacji i bez zmęczenia, a gra się <strong>nie kończy</strong> (wygrać może tylko trofeum z walki)."
   }</p>
 `;
 }
@@ -618,7 +618,7 @@ export function explore(isSolo) {
       <ol class="checklist">
         <li>Wybierz: <strong>miasto</strong> albo <strong>dzikie ostępy</strong>.</li>
         <li>Dobierz kartę sam.</li>
-        <li><strong>Zakryj rezultaty</strong> (ręką / kartką) — przeczytaj tylko wprowadzenie i 2 opcje.</li>
+        <li><strong>Zakryj rezultaty</strong> (ręką / kartką), przeczytaj tylko wprowadzenie i 2 opcje.</li>
         <li>Wybierz opcję; odczytaj <strong>tylko jej</strong> rezultat (staraj się nie widzieć drugiej).</li>
         <li>Karta do pudełka albo zostaje jako <strong>zadanie</strong>.</li>
       </ol>
@@ -639,63 +639,63 @@ export function phase3(isSolo) {
   return `
   <ol class="checklist">
     <li>Odrzuć karty z ręki, aż zostanie <strong>najwyżej 3</strong>. Możesz też odrzucić więcej, żeby wymienić karty (karta pomocy solo, s. 33).</li>
-    <li>Dobierz karty, aż będziesz mieć <strong>3 na ręce</strong> łącznie (nie „3 karty”: z 1 kartą dobierasz 2, z 3 — nic; nie mylić z limitem 7). Pusta talia → potasuj odrzucone w nową talię i dobieraj dalej.</li>
-    <li>Kup <strong>1 kartę</strong> z puli. <strong>Koszt = odrzucenie tylu kart z ręki</strong>, ile wynosi koszt nadrukowany ± pole puli — <em>nie płacisz złotem</em>. Na planszy są trzy znaczniki: <strong>+1</strong> przy dwóch skrajnych lewych polach (kosztuje o 1 więcej) i <strong>−1</strong> przy skrajnym prawym (o 1 mniej, ale nie poniżej 0). Weź kartę na rękę, przesuń pulę w prawo, odkryj nową na skrajne lewe.</li>
+    <li>Dobierz karty, aż będziesz mieć <strong>3 na ręce</strong> łącznie (nie „3 karty”: z 1 kartą dobierasz 2, z 3, nic; nie mylić z limitem 7). Pusta talia → potasuj odrzucone w nową talię i dobieraj dalej.</li>
+    <li>Kup <strong>1 kartę</strong> z puli. <strong>Koszt = odrzucenie tylu kart z ręki</strong>, ile wynosi koszt nadrukowany ± pole puli, <em>nie płacisz złotem</em>. Na planszy są trzy znaczniki: <strong>+1</strong> przy dwóch skrajnych lewych polach (kosztuje o 1 więcej) i <strong>−1</strong> przy skrajnym prawym (o 1 mniej, ale nie poniżej 0). Weź kartę na rękę, przesuń pulę w prawo, odkryj nową na skrajne lewe.</li>
     ${
       isSolo
-        ? `<li><strong>Solo:</strong> jeśli kupiłeś kartę <em>nie</em> ze skrajnie prawego pola — na koniec fazy <strong>odrzuć kartę ze skrajnie prawego pola</strong> na wspólny stos odrzuconych.</li>`
+        ? `<li><strong>Solo:</strong> jeśli kupiłeś kartę <em>nie</em> ze skrajnie prawego pola, na koniec fazy <strong>odrzuć kartę ze skrajnie prawego pola</strong> na wspólny stos odrzuconych.</li>`
         : ""
     }
   </ol>
-  <p class="tip">Limit ręki: <strong>7</strong>. Kupno jest standardowo obowiązkowe — <em>FAQ Rebel:</em> jeśli obiektywnie nie możesz kupić, pomijasz.</p>
+  <p class="tip">Limit ręki: <strong>7</strong>. Kupno jest standardowo obowiązkowe, <em>FAQ Rebel:</em> jeśli obiektywnie nie możesz kupić, pomijasz.</p>
   ${
     isSolo
-      ? `<p class="lead">Koniec tury — zaznacz +1 turę, potem znów Faza I.</p>
+      ? `<p class="lead">Koniec tury, zaznacz +1 turę, potem znów Faza I.</p>
          <p class="tip">Wygrana: 3 pokonane potwory + trofeum atrybutu → tabela wyniku (Źródła / Ściąga).</p>`
-      : `<p class="lead">Koniec tury — następny gracz zgodnie z zegarem.</p>`
+      : `<p class="lead">Koniec tury, następny gracz zgodnie z zegarem.</p>`
   }
 `;
 }
 
-/** Żeton obszaru / zadanie tropienia / żeton tropu — często mylone przy stole. */
+/** Żeton obszaru / zadanie tropienia / żeton tropu, często mylone przy stole. */
 export const TRAIL_HELP = `
-  <h3>${ICO.monster()}${ICO.quest()} Żeton tropu — co to jest?</h3>
-  <p class="lead">To <strong>ten sam drewniany/kartonowy żeton obszaru</strong> (las / góry / woda), tylko w innej roli. Masz trzy stosy żetonów obszarów obok planszy — z nich bierzesz tropy.</p>
+  <h3>${ICO.monster()}${ICO.quest()} Żeton tropu, co to jest?</h3>
+  <p class="lead">To <strong>ten sam drewniany/kartonowy żeton obszaru</strong> (las / góry / woda), tylko w innej roli. Masz trzy stosy żetonów obszarów obok planszy, z nich bierzesz tropy.</p>
   <ol class="checklist">
     <li><strong>Akcja tropienia (faza I, na obszarze z taką akcją):</strong>
       <div>
         1) Weź <strong>1 złoto</strong> z banku do swojej kieszeni.<br>
         2) Wybierz <strong>1 potwora</strong> na mapie, którego chcesz tropić.<br>
         3) Dobierz <strong>wierzchni żeton</strong> ze stosu terenu, na którym <em>teraz stoi ten potwór</em> (np. potwór w górach → stos gór).<br>
-        4) Połóż żeton <strong>odkryty nazwą obszaru do góry</strong> na swojej planszetce i połóż na nim <strong>1 złoto z banku</strong> — to jest <em>zadanie tropienia</em>.<br>
-        5) Nazwa na żetonie <strong>nie może</strong> być Twoją obecną lokacją — wtedy dobierz kolejny i wtasuj zły z powrotem.
+        4) Połóż żeton <strong>odkryty nazwą obszaru do góry</strong> na swojej planszetce i połóż na nim <strong>1 złoto z banku</strong>, to jest <em>zadanie tropienia</em>.<br>
+        5) Nazwa na żetonie <strong>nie może</strong> być Twoją obecną lokacją, wtedy dobierz kolejny i wtasuj zły z powrotem.
       </div>
     </li>
     <li><strong>Wykonanie zadania:</strong> w którejś kolejnej turze <strong>wejdź ruchem</strong> na obszar z nazwy na żetonie.
       <div>
         → Zabierz złoto z żetonu do siebie.<br>
-        → <strong>Odwróć</strong> żeton na stronę z symbolem terenu — od tej chwili to już <strong>żeton tropu</strong> tego potwora (leży przy Twojej planszetce).
+        → <strong>Odwróć</strong> żeton na stronę z symbolem terenu, od tej chwili to już <strong>żeton tropu</strong> tego potwora (leży przy Twojej planszetce).
       </div>
     </li>
-    <li><strong>Po co żeton tropu?</strong> Gdy walczysz z potworem, do którego masz trop (ten sam rodzaj terenu / ten trop) — <strong>Ty zaczynasz walkę</strong> (zamiast potwora). To duża przewaga.</li>
+    <li><strong>Po co żeton tropu?</strong> Gdy walczysz z potworem, do którego masz trop (ten sam rodzaj terenu / ten trop), <strong>Ty zaczynasz walkę</strong> (zamiast potwora). To duża przewaga.</li>
     <li><strong>Limit:</strong> możesz mieć najwyżej <strong>1 żeton tropu na każdy rodzaj terenu</strong> (1 las, 1 góry, 1 woda). FAQ: nowy trop tego samego terenu → odrzucasz stare zadanie/trop <em>bez</em> zbierania złota z żetonu.</li>
     <li><strong>Pusty stos:</strong> brak żetonów danego terenu = nie startujesz zadania tropienia na ten teren.</li>
-    <li><strong>„Weź dowolny żeton tropu” na karcie:</strong> bierzesz żeton obszaru (jako trop) wg tekstu karty — zwykle zakryty / wg instrukcji efektu; nie myl z zadaniem tropienia z akcji obszaru.</li>
+    <li><strong>„Weź dowolny żeton tropu” na karcie:</strong> bierzesz żeton obszaru (jako trop) wg tekstu karty, zwykle zakryty / wg instrukcji efektu; nie myl z zadaniem tropienia z akcji obszaru.</li>
   </ol>
   <p class="tip"><strong>Przykład (instrukcja):</strong> harpie w Doldeth (góry) → bierzesz żeton górski → wypada „Ard Modron” + 1 złoto na żetonie. Gdy dojdziesz do Ard Modron: bierzesz złoto, odwracasz żeton → masz trop harpii.</p>
 `;
 
 export const LOCATION_ACTIONS = `
   <h3>Szybka ściąga akcji obszarów</h3>
-  <p class="note">Znaki Gemini pod nazwą miejscowości. Akcja fazy I — opcjonalna, raz na turę.</p>
+  <p class="note">Znaki Gemini pod nazwą miejscowości. Akcja fazy I, opcjonalna, raz na turę.</p>
   <ul class="checklist">
     <li>${actionIconHtml("schoolTrain")} <strong>Szkoły (0, 1, 3, 10, 15, 17):</strong> koszt ${ICO.gold()} = poziom docelowy → +1 atak/obrona/alchemia; specjalność tylko we własnej szkole.</li>
-    <li>${actionIconHtml("defenseLevel")} Cidaris · ${actionIconHtml("alchemyLevel")} Ban Ard · ${actionIconHtml("specialtyLevel")} Glenmore · ${actionIconHtml("attackLevel")} Ard Modron — darmowy trening gdy atrybut ≤ poziom wiedźmina (alchemia przy awansie daje też eliksir).</li>
+    <li>${actionIconHtml("defenseLevel")} Cidaris · ${actionIconHtml("alchemyLevel")} Ban Ard · ${actionIconHtml("specialtyLevel")} Glenmore · ${actionIconHtml("attackLevel")} Ard Modron, darmowy trening gdy atrybut ≤ poziom wiedźmina (alchemia przy awansie daje też eliksir).</li>
     <li>${actionIconHtml("gainElixir")} <strong>Eliksir:</strong> Beauclair, Dhuwod, Cintra (limit 4).</li>
     <li>${actionIconHtml("dicePoker")} <strong>Poker:</strong> Novigrad (6), Loc Ichaer (14).</li>
     <li>${actionIconHtml("cleanPool")} <strong>Wyzima (7):</strong> 0 złota → +1 złoto; możesz spalić karty z puli na polach z płomieniem.</li>
     <li>${actionIconHtml("trashDraw")} <strong>Vengerberg (8):</strong> usuń 1 kartę z ręki → kup 1 z puli (koszt ≤+1).</li>
-    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13) — akcja: +1 złoto z banku, potwór, żeton obszaru z 1 złotem z banku.</li>
+    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13), akcja: +1 złoto z banku, potwór, żeton obszaru z 1 złotem z banku.</li>
   </ul>
   <h3>Tereny na planszy (ruch)</h3>
   <ul class="checklist">
@@ -714,11 +714,11 @@ export function quickRef(isSolo) {
   <p><strong>I</strong> ruch i akcje → <strong>II</strong> walka / medytacja / eksploracja → <strong>III</strong> dobór i obowiązkowy zakup.</p>
   ${
     isSolo
-      ? `<h3>Solo — skrót różnic</h3>
+      ? `<h3>Solo, skrót różnic</h3>
          <ul class="checklist">
            <li>Start: 3 złota, 5 kart; potwory I+II+III; 1 odkryte trofeum atrybutu.</li>
            <li>Poker: vs tabela nagród.</li>
-           <li>Atak potwora: kość 1–3 szarża / 4–6 ugryzienie.</li>
+           <li>Atak potwora: kość 1-3 szarża / 4-6 ugryzienie.</li>
            <li>Po zabiciu: bez nowego potwora; po odpędzeniu: nowy tego poziomu.</li>
            <li>Faza III: kupno nie z prawego skraju → odrzuć prawą kartę puli.</li>
            <li>Wygrana: 3 pokonane + trofeum atrybutu; poradnik liczy tury.</li>

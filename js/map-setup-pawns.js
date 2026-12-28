@@ -1,5 +1,5 @@
 /**
- * Krok przygotowania stołu — żetony reputacji (0) i figurki na obszarach szkół.
+ * Krok przygotowania stołu, żetony reputacji (0) i figurki na obszarach szkół.
  */
 
 import { locById } from "./map-data.js";
@@ -17,7 +17,7 @@ function schoolById(id) {
 export function mapPawnsPrepCopy() {
   return {
     title: "Żetony i figurki na mapie",
-    lead: "Połóż żeton szkoły na polu <strong>0</strong> toru reputacji (lewy dolny róg mapy). Figurki wiedźminów ustaw na obszarach startowych szkół — jak na podglądzie.",
+    lead: "Połóż żeton szkoły na polu <strong>0</strong> toru reputacji (lewy dolny róg mapy). Figurki wiedźminów ustaw na obszarach startowych szkół, jak na podglądzie.",
   };
 }
 
@@ -27,7 +27,7 @@ export function mapPawnsRosterHintHtml(roster) {
       const sid = p.schoolId || SCHOOLS[0].id;
       const school = schoolById(sid);
       const start = locById(schoolStartId(sid));
-      const where = start?.name || "—";
+      const where = start?.name || "-";
       return `<li><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong> · ${escapeHtmlLite(school.short)} → ${escapeHtmlLite(where)}</li>`;
     })
     .join("");
@@ -49,7 +49,7 @@ export function mapPawnsPrepPanelHtml({ roster }) {
           <span class="pawn-chip__head"><img class="pawn-chip__medal" src="${medalSrc(sid)}" alt="" width="44" height="44" decoding="async" />
           <span class="pawn-chip__who"><strong>${escapeHtmlLite(p.name || `Gracz ${i + 1}`)}</strong><small>${escapeHtmlLite(school.short)}</small></span></span>
           <span class="pawn-chip__row"><img class="pawn-chip__rep" src="${schoolRepTokenSrc(sid)}" alt="" decoding="async" /><span class="pawn-chip__arrow" aria-hidden="true">→</span><span class="pawn-chip__where">tor reputacji, pole <b>0</b></span></span>
-          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${schoolFigureSrc(sid)}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">→</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "—")}</span></span>
+          <span class="pawn-chip__row"><span class="pawn-chip__fig"><img src="${schoolFigureSrc(sid)}" alt="" decoding="async" /><i></i></span><span class="pawn-chip__arrow" aria-hidden="true">→</span><span class="pawn-chip__where">${escapeHtmlLite(start?.name || "-")}</span></span>
         </li>`;
     })
     .join("");

@@ -47,5 +47,5 @@ export function monsterLevelStacksSvg() {
       </g>`;
   });
 
-  return `<g class="map-monster-stacks" data-map-layer="monster-stacks" aria-label="Stosy potworów I–III">${stacks.join("")}</g>`;
+  return `<g class="map-monster-stacks" data-map-layer="monster-stacks" aria-label="Stosy potworów I-III">${stacks.join("")}</g>`;
 }

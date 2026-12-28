@@ -1,4 +1,4 @@
-/** Skróty i „transkrypcje” źródeł — tylko podstawka (bez dodatków).
+/** Skróty i „transkrypcje” źródeł, tylko podstawka (bez dodatków).
  *  Pełne napisy YT niedostępne z tego środowiska (blokada IP YouTube),
  *  więc poniżej: scalone streszczenia z opisów/rozdziałów filmów + oficjalne FAQ.
  */
@@ -11,7 +11,7 @@ export const SCHOOLS = [
   { id: "zmija", name: "Szkoła Żmii", short: "Żmija" },
 ];
 
-/** Stare / obce id z zapisu — mapuj na id z SCHOOLS */
+/** Stare / obce id z zapisu, mapuj na id z SCHOOLS */
 const SCHOOL_ID_ALIASES = {
   wolf: "wilk",
   wilk: "wilk",
@@ -45,18 +45,18 @@ export const SOURCES = [
   },
   {
     id: "rebel-faq",
-    title: "Oficjalne FAQ PL v1.0 (jesień 2023) — sekcja podstawki",
+    title: "Oficjalne FAQ PL v1.0 (jesień 2023), sekcja podstawki",
     url: "https://files.rebel.pl/files/instrukcje/Wiedzmin-FAQ_PL_02-Q4_2023.pdf",
     kind: "faq",
     notes: "Wyjaśnienia: atak, kombinacje, tropy, limit ręki, kupno w fazie III, tarcza po +obronie.",
   },
   {
     id: "yt-ontable",
-    title: "On Table — wideoinstrukcja (rozdziały)",
+    title: "On Table, wideoinstrukcja (rozdziały)",
     url: "https://ontable.pl/wiedzmin-stary-swiat%E2%94%82-zasady-gry-%E2%94%82-jak-grac/",
     kind: "youtube-outline",
     notes:
-      "PL: setup 00:22–09:20, faza I 10:26–20:39, faza II walka/eksploracja/medytacja 21:07–46:16, faza III 46:46–49:00. Bez dodatków w głównej ścieżce.",
+      "PL: setup 00:22-09:20, faza I 10:26-20:39, faza II walka/eksploracja/medytacja 21:07-46:16, faza III 46:46-49:00. Bez dodatków w głównej ścieżce.",
   },
   {
     id: "yt-hkzl",
@@ -76,7 +76,7 @@ export const SOURCES = [
   },
   {
     id: "yt-bgs",
-    title: "Board Game Shortcut — How to Play (EN, rozdziały)",
+    title: "Board Game Shortcut, How to Play (EN, rozdziały)",
     url: "https://boardgamegeek.com/video/572652/the-witcher-old-world/how-to-play-the-witcher-the-old-world-board-game-s",
     kind: "youtube-outline",
     notes:
@@ -92,7 +92,7 @@ export const SOURCES = [
   },
   {
     id: "reddit-newplayer",
-    title: "Reddit r/TheWitcherOldWorld — pytania nowych graczy",
+    title: "Reddit r/TheWitcherOldWorld, pytania nowych graczy",
     url: "https://www.reddit.com/r/TheWitcherOldWorld/comments/14io00u/few_questions_from_new_player/",
     kind: "forum",
     notes:
@@ -103,11 +103,11 @@ export const SOURCES = [
 /** Kluczowe poprawki / pułapki ze źródeł (podstawka). */
 export const RULE_CORRECTIONS = [
   {
-    title: "Start tury — najpierw ruch",
+    title: "Start tury, najpierw ruch",
     body: "Instrukcja: na początku fazy I musisz wykonać 1 obowiązkowy ruch albo przejść do fazy II. Nie zaczynasz tury akcją obszaru, na którym już stoisz.",
   },
   {
-    title: "Faza III — dobór do 3 (nie do 7)",
+    title: "Faza III, dobór do 3 (nie do 7)",
     body: "Najpierw odrzucasz do najwyżej 3 kart, potem dobierasz do 3 na ręce (łącznie), potem kupujesz 1 (instrukcja s. 18). Limit 7 to osobny sufit (FAQ Rebel #25).",
   },
   {
@@ -119,8 +119,8 @@ export const RULE_CORRECTIONS = [
     body: "Poza walką: jeśli dobór przekroczyłby 7, najpierw odrzuć z ręki tak, by po dobraniu mieć ≤7 (FAQ Rebel #25). W walce: przy 7 kartach nie dobierasz dalej.",
   },
   {
-    title: "Faza III — kupno",
-    body: "Koszt karty z puli = odrzucenie kart z ręki (nie złoto), wg nadruku ± pole. Kupno obowiązkowe; FAQ Rebel #26: jeśli obiektywnie nie możesz — pomijasz.",
+    title: "Faza III, kupno",
+    body: "Koszt karty z puli = odrzucenie kart z ręki (nie złoto), wg nadruku ± pole. Kupno obowiązkowe; FAQ Rebel #26: jeśli obiektywnie nie możesz, pomijasz.",
   },
   {
     title: "Eliksiry",
@@ -128,10 +128,10 @@ export const RULE_CORRECTIONS = [
   },
   {
     title: "Tarcza",
-    body: "Nigdy powyżej obrony. Po walce ustaw tarczę na poziom obrony. +1 obrona zawsze daje +1 tarczę (nawet gdy tarcza była 0) — FAQ #21.",
+    body: "Nigdy powyżej obrony. Po walce ustaw tarczę na poziom obrony. +1 obrona zawsze daje +1 tarczę (nawet gdy tarcza była 0), FAQ #21.",
   },
   {
-    title: "Szkoła — koszt treningu",
+    title: "Szkoła, koszt treningu",
     body: "Koszt w złocie = aktualny poziom atrybutu + 1 (czyli tyle, ile wynosi poziom docelowy). Zdolność specjalną rozwijasz tylko w swojej szkole.",
   },
   {
@@ -140,7 +140,7 @@ export const RULE_CORRECTIONS = [
   },
   {
     title: "Koszt karty z eksploracji",
-    body: "Gdy efekt każe wziąć kartę o koszcie X — liczy się koszt nadrukowany, nie pole −1/+1 (to tylko faza III) — FAQ #11.",
+    body: "Gdy efekt każe wziąć kartę o koszcie X, liczy się koszt nadrukowany, nie pole −1/+1 (to tylko faza III), FAQ #11.",
   },
   {
     title: "Medytacja nie kończy gry",
@@ -164,12 +164,12 @@ export function sourcesHtml() {
 
   return `
     <p class="lead">Zasady w poradniku są oparte na instrukcji Rebel + FAQ oficjalnym. Poniżej skróty filmów/forów (tylko podstawka).</p>
-    <p class="note">YouTube blokuje bezpośrednie pobieranie napisów z serwerów chmurowych — w projekcie jest pakiet <code>research/</code> ze spisami rozdziałów YT, cytatami z PDF Rebel i FAQ społeczności.</p>
+    <p class="note">YouTube blokuje bezpośrednie pobieranie napisów z serwerów chmurowych, w projekcie jest pakiet <code>research/</code> ze spisami rozdziałów YT, cytatami z PDF Rebel i FAQ społeczności.</p>
     <h3>Źródła</h3>
     <ul class="checklist">${list}</ul>
     <h3>Pułapki i doprecyzowania (zweryfikowane)</h3>
     <ul class="checklist">${fixes}</ul>
-    <h3>Faza III — nie mylić z limitem 7</h3>
+    <h3>Faza III, nie mylić z limitem 7</h3>
     <p class="tip">Instrukcja s. 18: odrzuć do najwyżej <strong>3</strong> kart, możesz odrzucić też więcej (s. 33), dobierz do <strong>3</strong> na ręce (łącznie), potem kup 1. Limit <strong>7</strong> to sufit (FAQ #25), nie cel doboru w fazie III.</p>
   `;
 }

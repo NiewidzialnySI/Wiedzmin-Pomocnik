@@ -78,8 +78,8 @@ export function meditationStatus(player, { isSolo = false, roster = [], soloAttr
   ensureCombatTrack(player);
   const readyAttrs = ATTR_KEYS.filter((a) => (player.attrs[a.id] || 1) >= 5).map((a) => a.id);
   const owned = new Set(player.attrTrophies || []);
-  /* Instrukcja s. 6, 15: 2–3 graczy mają po 1 karcie trofeum atrybutu, 4–5 graczy po 2 (każdy może mieć tylko 1 z danego rodzaju);
-     solo — tylko to jedno trofeum, które leży odkryte obok planszy. */
+  /* Instrukcja s. 6, 15: 2-3 graczy mają po 1 karcie trofeum atrybutu, 4-5 graczy po 2 (każdy może mieć tylko 1 z danego rodzaju);
+     solo, tylko to jedno trofeum, które leży odkryte obok planszy. */
   const copies = (roster || []).length >= 4 ? 2 : 1;
   const takenByOthers = (id) => (roster || []).filter((r) => r && r !== player && (r.attrTrophies || []).includes(id)).length;
   const available = readyAttrs.filter((id) => {
@@ -108,7 +108,7 @@ export function meditationStatus(player, { isSolo = false, roster = [], soloAttr
 }
 
 /**
- * Faza II — walka opcjonalna.
+ * Faza II, walka opcjonalna.
  * Walka z potworem: tylko gdy na mapie helpera stoi żeton na Twoim polu.
  * Walka z wiedźminem: tylko gdy ktoś inny stoi na tym samym polu.
  */
@@ -142,7 +142,7 @@ export function phase2FightOptions(player, { board, roster = [], isSolo = false 
   } else if (onSchool && others.length > 0 && !canMonster) {
     reason = "Na szkole wiedźminów nie walczysz z wiedźminem.";
   } else if (canMonster) {
-    reason = "Na Twoim polu stoi potwór — walka opcjonalna (możesz też medytować / eksplorować).";
+    reason = "Na Twoim polu stoi potwór, walka opcjonalna (możesz też medytować / eksplorować).";
   } else if (canWitcher) {
     reason = `Brak potwora na polu. Możesz walczyć z: ${others.map((o) => o.name).join(", ")}.`;
   } else {
@@ -235,7 +235,7 @@ export function attrsAdjustHtml(player) {
   const a = player.attrs;
   return `
     <div class="guide-box resource-adjust">
-      <p class="step-kicker" style="margin:0">Planszetka — atrybuty</p>
+      <p class="step-kicker" style="margin:0">Planszetka, atrybuty</p>
       <p class="lead" style="margin:0.3rem 0 0">Poziom <strong>${a.level}</strong> · tarcza <strong>${player.shield ?? a.defense}</strong> (max = obrona)</p>
       <div class="tracker-grid" style="margin-top:0.65rem">
         ${ATTR_KEYS.map(
@@ -317,7 +317,7 @@ export function levelUpStatus(player) {
   };
 }
 
-/** Akcja obszaru raz na turę — osobno dla każdego pola (s. 13), zapisane w p.done.trainAt. */
+/** Akcja obszaru raz na turę, osobno dla każdego pola (s. 13), zapisane w p.done.trainAt. */
 export function trainDone(p) {
   return !!(p.locationId && p.done?.trainAt?.[p.locationId]);
 }
@@ -367,7 +367,7 @@ export function fieldChangePrompt(player, loc) {
         ? `${label} ${cur} ≤ poziom ${level} → możesz podnieść do ${cur + 1}.`
         : cur >= 5
           ? `${label} już na V.`
-          : `${label} ${cur} > poziom ${level} — ten darmowy trening nie działa.`,
+          : `${label} ${cur} > poziom ${level}, ten darmowy trening nie działa.`,
       enabled: ok,
       defaultOn: ok,
     });
@@ -421,7 +421,7 @@ export function fieldChangePrompt(player, loc) {
     });
   }
 
-  // Akcja obszaru (trening w szkole / darmowy trening) to JEDNO podniesienie na turę (s. 35–36).
+  // Akcja obszaru (trening w szkole / darmowy trening) to JEDNO podniesienie na turę (s. 35-36).
   if (trainDone(player)) {
     for (const a of actions) {
       if (a.kind === "attr" || a.kind === "school") {
@@ -474,7 +474,7 @@ export function applyFieldChange(player, actionId) {
     const attrId = actionId.slice(5);
     const cur = player.attrs[attrId] || 1;
     if (cur >= 5) return { ok: false, reason: "Atrybut max." };
-    if (cur > (player.attrs.level || 1)) return { ok: false, reason: "Atrybut > poziom — darmowy trening nie działa." };
+    if (cur > (player.attrs.level || 1)) return { ok: false, reason: "Atrybut > poziom, darmowy trening nie działa." };
     player.attrs[attrId] = cur + 1;
     if (attrId === "defense") player.shield = Math.min(player.attrs.defense, (player.shield ?? player.attrs.defense - 1) + 1); /* s. 10, 35: +1 obrona → +1 tarcza (nie więcej niż obrona) */
     return { ok: true, level: autoLevelUp(player) };
@@ -536,7 +536,7 @@ export function fieldChangeModalHtml(player, loc) {
             ${stat(ICO.elixir(), prompt.elixirs, "Eliksiry (max 4)")}
           </div>
         </header>
-        ${loc?.actionKey ? `<div class="fm-sign"><span class="fm-sign__tab">${actionIconHtml(loc.actionKey)}</span><span>${escapeHtmlLite(prompt.hint || "Brak znaku — nic tu nie zmieniasz.")}</span></div>` : ""}
+        ${loc?.actionKey ? `<div class="fm-sign"><span class="fm-sign__tab">${actionIconHtml(loc.actionKey)}</span><span>${escapeHtmlLite(prompt.hint || "Brak znaku, nic tu nie zmieniasz.")}</span></div>` : ""}
         <div class="fm-rows">${rows.length ? rows.map(row).join("") : `<p class="fm-empty">Na tym polu nic nie zmieniasz na planszetce.</p>`}</div>
         ${lvl ? `<div class="fm-level ${lvl.enabled ? "is-ready" : ""}" data-card-hint="Poziom rośnie, gdy wszystkie atrybuty są wyższe niż aktualny poziom wiedźmina.">
           ${row(lvl)}

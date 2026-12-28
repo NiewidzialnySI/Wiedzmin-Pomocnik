@@ -1,7 +1,7 @@
 {
   "name": "Wiedźmin Pomocnik",
   "short_name": "Pomocnik",
-  "description": "Poradnik do planszówki Wiedźmin: Stary Świat — przygotowanie i tura krok po kroku.",
+  "description": "Poradnik do planszówki Wiedźmin: Stary Świat, przygotowanie i tura krok po kroku.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

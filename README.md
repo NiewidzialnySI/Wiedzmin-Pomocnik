@@ -1,16 +1,16 @@
-# Wiedźmin: Stary Świat — Pomocnik
+# Wiedźmin: Stary Świat, Pomocnik
 
 Przeglądarkowy przewodnik do planszówki **Wiedźmin: Stary Świat** (sama **podstawka**).
 
 Prowadzi przez:
 
 1. **Wybór liczby graczy** + **imiona i szkoły** wiedźmińskie
-2. **Przygotowanie rozgrywki** — krok po kroku (plansza, talie, potwory, każdy gracz)
-3. **Stół** — uproszczona mapa (obrót, potwory, pozycje wiedźminów), reputacja, licznik kart/złota/eliksirów, „co robi teraz”, wyliczenie zmęczenia i doboru
-4. **Turę gracza** — faza I → II → III, z gałęziami (ruch, walka, medytacja, eksploracja)
-5. **Wariant solo** — osobny setup i różnice w pokerze, walce, fazie III oraz tabeli wyniku
-6. **Ikony / ściąga symboli** — eliksir, kości, burn vs discard, zmęczenie + **Leksykon** + **Źródła**
-7. **Nie zastępuje kart** — pełne teksty potworów/eliksirów/eksploracji zostają na stole (prawa CDPR)
+2. **Przygotowanie rozgrywki**, krok po kroku (plansza, talie, potwory, każdy gracz)
+3. **Stół**, uproszczona mapa (obrót, potwory, pozycje wiedźminów), reputacja, licznik kart/złota/eliksirów, „co robi teraz”, wyliczenie zmęczenia i doboru
+4. **Turę gracza**, faza I → II → III, z gałęziami (ruch, walka, medytacja, eksploracja)
+5. **Wariant solo**, osobny setup i różnice w pokerze, walce, fazie III oraz tabeli wyniku
+6. **Ikony / ściąga symboli**, eliksir, kości, burn vs discard, zmęczenie + **Leksykon** + **Źródła**
+7. **Nie zastępuje kart**, pełne teksty potworów/eliksirów/eksploracji zostają na stole (prawa CDPR)
 
 ## Uruchomienie
 
@@ -30,7 +30,7 @@ npm install
 npm run build
 ```
 
-Podczas pracy: `npm run watch` — przebudowuje bundle przy zapisie.
+Podczas pracy: `npm run watch`, przebudowuje bundle przy zapisie.
 
 ## GitHub Pages
 
@@ -41,9 +41,9 @@ W ustawieniach repozytorium włącz Pages (branch `main` / ten branch, folder `/
 ## Zakres
 
 - Tylko podstawka (bez dodatków)
-- Solo + 2–5 graczy
+- Solo + 2-5 graczy
 - Język: polski
-- Fanowski skrót instrukcji — przy sporze wygrywa oficjalna książka zasad
+- Fanowski skrót instrukcji, przy sporze wygrywa oficjalna książka zasad
 
 ## Disclaimer
 

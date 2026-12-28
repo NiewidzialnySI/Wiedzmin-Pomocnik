@@ -7,7 +7,7 @@ import { ensureCombatTrack, applyFieldChange, levelUpStatus, autoLevelUp, ATTR_K
 export const PB_MODES = {
   school: { title: "Trening w szkole", note: (v) => `Płacisz złoto równe poziomowi docelowemu (${v + 1} zł → poziom ${v + 1}).` },
   free: { title: "Darmowy trening", note: () => "Podnieś atrybut o 1, jeśli nie jest wyższy niż poziom wiedźmina." },
-  reward: { title: "Nagroda: +1 atrybut", note: () => "Nagroda = tylko 1 podniesienie o 1, bez kosztu. Ogranicza ją wyłącznie poziom V (s. 16 i FAQ 7) — poziom wiedźmina nie." },
+  reward: { title: "Nagroda: +1 atrybut", note: () => "Nagroda = tylko 1 podniesienie o 1, bez kosztu. Ogranicza ją wyłącznie poziom V (s. 16 i FAQ 7), poziom wiedźmina nie." },
   manual: { title: "Twoja planszetka", note: () => "Przesuń klocek o 1 (bez kosztu)." },
 };
 
@@ -17,7 +17,7 @@ function pct(v, t) {
 
 function canRaise(p, id, mode, ownSchool, used = false) {
   const cur = p.attrs[id] || 1;
-  if (cur >= 5) return { ok: false, why: mode === "reward" ? "już na V — nagroda przepada (FAQ 7)" : "już na V" };
+  if (cur >= 5) return { ok: false, why: mode === "reward" ? "już na V, nagroda przepada (FAQ 7)" : "już na V" };
   if (used && mode !== "manual") return { ok: false, why: mode === "reward" ? "nagroda już wykorzystana" : "akcja obszaru już wykonana (raz na turę)" };
   const level = p.attrs.level || 1;
   if (mode === "school") {
@@ -62,7 +62,7 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
   const chips = ATTR_KEYS.map((a) => {
     const cur = p.attrs[a.id] || 1;
     const r = canRaise(p, a.id, mode, ownSchool, used);
-    const cap = cur >= 5 ? "V — maks." : r.ok ? (mode === "school" ? `−${r.cost} zł` : "+1") : r.why;
+    const cap = cur >= 5 ? "V, maks." : r.ok ? (mode === "school" ? `−${r.cost} zł` : "+1") : r.why;
     return `<button type="button" class="pb-chip${r.ok ? "" : " is-off"}" data-pb-up="${a.id}"><b>${a.label} ${ROMAN[cur]}</b><span>${r.ok ? "→ " + ROMAN[cur + 1] + " · " + cap : cap}</span></button>`;
   }).join("");
   const lvChip = `<button type="button" class="pb-chip${lv.can ? "" : " is-off"}" data-pb-level><b>Poziom ${ROMAN[p.attrs.level || 1]}</b><span>${lv.can ? "→ awans" : "awans zablokowany"}</span></button>`;
@@ -70,7 +70,7 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
   const undoBtn = `<div class="pb-undo-row"><button type="button" class="pb-undo" data-pb-undo${undo ? "" : " disabled"}>↶ Cofnij</button><button type="button" class="pb-undo" data-pb-reset${reset ? "" : " disabled"}>⟲ Przywróć stan początkowy</button></div>`;
   const gx = gain === "elixir" ? { elixir: true } : gain || {};
   const gainHtml = (gx.level
-    ? `<div class="pb-gain pb-gain--lvl"><div><b>Awans: poziom ${ROMAN[gx.level.to]}!</b><span>Wszystkie atrybuty są wyżej niż poziom — awansujesz od razu (s. 10). Dobierz ${gx.level.draw} ${gx.level.draw === 1 ? "kartę" : "karty"} z talii akcji.</span></div></div>`
+    ? `<div class="pb-gain pb-gain--lvl"><div><b>Awans: poziom ${ROMAN[gx.level.to]}!</b><span>Wszystkie atrybuty są wyżej niż poziom, awansujesz od razu (s. 10). Dobierz ${gx.level.draw} ${gx.level.draw === 1 ? "kartę" : "karty"} z talii akcji.</span></div></div>`
     : "") + (gx.elixir
     ? `<div class="pb-gain"><img src="./img/cards/elixir-back.webp" alt="Karta eliksiru" /><div><b>Dobierz 1 eliksir</b><span>Masz ${p.elixirs || 0}/4 eliksirów</span></div></div>`
     : "") + (gx.shield != null
@@ -93,9 +93,9 @@ export function playerBoardHtml(p, { mode = "manual", ownSchool = true, focus = 
     const legend = `<details class="pb-legend"><summary>Co dają znaki na planszetce?</summary><ul>
       <li><b>Atak</b> (+1…+4): ile kart dobierasz na koniec swojej tury walki. Przy awansie atrybutu nie dostajesz nic od razu.</li>
       <li><b>Obrona</b> (1…4) i znak <b>↑ tarcza</b>: podnosząc obronę na II, III, IV lub V od razu podnosisz tarczę o 1.</li>
-      <li><b>Alchemia</b> (1…4) i znak <b>↑ + eliksir</b>: podnosząc alchemię na II–V od razu dobierasz 1 kartę eliksiru (limit 4). Liczba to ile eliksirów zużyjesz w walce.</li>
-      <li><b>Zdolność szkoły</b>: znaki w ostatniej kolumnie opisują zdolność na danym poziomie — działa tylko ten, na którym stoisz. Nic nie dostajesz od razu.</li>
-      <li><b>Poziom</b> (lewa kolumna, znak ↑ + karta): awans na II i III — dobierz 1 kartę z talii akcji, na IV i V — 2 karty.</li>
+      <li><b>Alchemia</b> (1…4) i znak <b>↑ + eliksir</b>: podnosząc alchemię na II-V od razu dobierasz 1 kartę eliksiru (limit 4). Liczba to ile eliksirów zużyjesz w walce.</li>
+      <li><b>Zdolność szkoły</b>: znaki w ostatniej kolumnie opisują zdolność na danym poziomie, działa tylko ten, na którym stoisz. Nic nie dostajesz od razu.</li>
+      <li><b>Poziom</b> (lewa kolumna, znak ↑ + karta): awans na II i III, dobierz 1 kartę z talii akcji, na IV i V, 2 karty.</li>
     </ul></details>`;
     panel = `<div class="pb-panel"><h3>${m.title}</h3>${undoBtn}${gainHtml}${coins}<div class="pb-chips">${chips}${lvChip}</div>${legend}</div>`;
   }

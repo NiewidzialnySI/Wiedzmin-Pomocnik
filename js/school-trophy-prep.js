@@ -1,5 +1,5 @@
 /**
- * Trofea szkoły na planszetce (multi) — ile kart, co z resztą puli 4.
+ * Trofea szkoły na planszetce (multi), ile kart, co z resztą puli 4.
  */
 
 import { canonicalSchoolId } from "./sources.js";
@@ -10,7 +10,7 @@ const TROPHY_BACKS_AVAILABLE = new Set(["niedzwiedz"]);
 
 export function schoolTrophyBackSrc(schoolId) {
   const id = canonicalSchoolId(schoolId);
-  // Skan rewersu mamy tylko dla części szkół — dla reszty od razu wspólny rewers (bez 404).
+  // Skan rewersu mamy tylko dla części szkół, dla reszty od razu wspólny rewers (bez 404).
   return TROPHY_BACKS_AVAILABLE.has(id) ? `./img/trophies/school/${id}-back.webp` : TROPHY_BACK_FALLBACK;
 }
 

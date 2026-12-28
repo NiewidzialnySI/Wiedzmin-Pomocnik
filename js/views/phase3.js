@@ -1,4 +1,4 @@
-// Faza III (Odrzuć → Dobierz → Kup) i podsumowanie tury — ekrany w ciemnym stylu tur.
+// Faza III (Odrzuć → Dobierz → Kup) i podsumowanie tury, ekrany w ciemnym stylu tur.
 import { phase3 } from "../content.js";
 import { moreHtml } from "../tiles.js";
 import { locById } from "../board.js";
@@ -45,7 +45,7 @@ function bar(step) {
     .map((n, i) => `<li class="${i + 1 < step ? "is-done" : i + 1 === step ? "is-cur" : ""}"><span>${i + 1 < step ? "✓" : i + 1}</span>${n}</li>`)
     .join("")}</ol>`;
 }
-const exampleNote = `<p class="p3v-note">Obrazki kart to przykłady — Twoje karty wyglądają inaczej.</p>`;
+const exampleNote = `<p class="p3v-note">Obrazki kart to przykłady, Twoje karty wyglądają inaczej.</p>`;
 
 export function renderPhase3(ctx) {
   const { screen, p, solo, turnShell, addTurnButtons, setTurn, saveState, render, appEl } = ctx;
@@ -57,10 +57,10 @@ export function renderPhase3(ctx) {
   if (screen === "phase3") {
     const drop = Math.max(0, cards - 3);
     turnShell(
-      "Faza III — dobór i zakup",
+      "Faza III, dobór i zakup",
       `<div class="p3v">${bar(1)}
         <div class="p3v-stage">
-          <div class="p3v-big">${drop ? `Odrzuć <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na ręce zostają 3 z ${plKart(cards)}` : `Masz ${plKart(cards)} — limit 3 nie jest przekroczony`}</small></div>
+          <div class="p3v-big">${drop ? `Odrzuć <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na ręce zostają 3 z ${plKart(cards)}` : `Masz ${plKart(cards)}, limit 3 nie jest przekroczony`}</small></div>
           <div class="p3v-row">
             ${cards ? fan(faces(sid, Math.min(cards, 7))) : `<span class="p3v-empty">Pusta ręka</span>`}
             ${drop ? `<span class="p3v-arrow">→</span>${pile(`${CARD}common-back.webp`, drop, `+${drop}`)}` : ""}
@@ -88,11 +88,11 @@ export function renderPhase3(ctx) {
     const have = Math.min(cards, 3);
     const draw = Math.max(0, target - have);
     turnShell(
-      "Faza III — dobór i zakup",
+      "Faza III, dobór i zakup",
       `<div class="p3v">${bar(2)}
         <div class="p3v-stage">
           <div class="p3v-big">${draw ? `Dobierz <b>${draw}</b>` : `Nic nie dobierasz`}<small>${
-            draw ? `Z własnej talii do ${target} na ręce${target === 2 ? " (przegrana walka)" : ""}` : `Masz już ${plKart(have)} — wystarczy`
+            draw ? `Z własnej talii do ${target} na ręce${target === 2 ? " (przegrana walka)" : ""}` : `Masz już ${plKart(have)}, wystarczy`
           }</small></div>
           <div class="p3v-row">
             ${pile(back(sid), 5, "talia")}
@@ -133,11 +133,11 @@ export function renderPhase3(ctx) {
     let info;
     if (BUY.place == null) info = `<div class="p3v-big">Którą kartę kupujesz?<small>Dotknij miejsca w puli</small></div>`;
     else if (BUY.cost == null) info = `<div class="p3v-big">Jaki koszt jest na karcie?<small>Wybierz koszt wydrukowany na karcie${mod ? ` (pole ${mod > 0 ? "+1" : "−1"} zmieni go)` : ""}</small></div>`;
-    else if (!ok) info = `<div class="p3v-big is-bad">Brakuje kart<small>Koszt ${pay}, a masz ${cards} — wybierz tańszą</small></div>`;
+    else if (!ok) info = `<div class="p3v-big is-bad">Brakuje kart<small>Koszt ${pay}, a masz ${cards}, wybierz tańszą</small></div>`;
     else info = `<div class="p3v-big">${pay ? `Odrzuć <b>${pay}</b>` : `Za darmo`}<small>${pay ? `${kartWord(pay)} z ręki` : "nic nie odrzucasz"} · na ręce zostanie ${plKart(cards - pay + 1)}</small></div>`;
     const costs = [0, 1, 2, 3, 4];
     turnShell(
-      "Faza III — dobór i zakup",
+      "Faza III, dobór i zakup",
       `<div class="p3v">${bar(3)}
         <div class="p3v-stage p3v-stage--buy">
           ${info}

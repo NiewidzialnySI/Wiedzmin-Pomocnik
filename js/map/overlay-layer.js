@@ -11,14 +11,14 @@ export function getMapOverlayLayer(mapWrap) {
   return mapWrap.querySelector('[data-map-layer="overlay"]') || mapWrap;
 }
 
-/** Współrzędne px dla HTML — zawsze względem overlay (albo map-wrap). */
+/** Współrzędne px dla HTML, zawsze względem overlay (albo map-wrap). */
 export function getMapPositionRoot(mapWrap) {
   return getMapOverlayLayer(mapWrap) || mapWrap;
 }
 
 /**
  * Wszystkie warstwy animacji coacha → jeden overlay nad SVG.
- * @param {ParentNode|null} preview — `.setup-board-preview`
+ * @param {ParentNode|null} preview, `.setup-board-preview`
  * @returns {{ mapWrap: HTMLElement|null, overlay: HTMLElement|null, positionRoot: HTMLElement|null }}
  */
 export function mountCoachOverlays(preview) {

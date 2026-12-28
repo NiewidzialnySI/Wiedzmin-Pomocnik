@@ -68,7 +68,7 @@ export function markPanelEntering() {
 }
 
 /**
- * @param {() => void} update — mutacja stanu + render DOM
+ * @param {() => void} update, mutacja stanu + render DOM
  * @param {{ direction?: 'forward'|'back' }} [opts]
  */
 export function runScreenTransition(update, { direction = "forward" } = {}) {

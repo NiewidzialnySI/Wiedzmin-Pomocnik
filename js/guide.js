@@ -110,7 +110,7 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
   const to = toLoc;
   const from = fromLoc;
   const terrainLine = to
-    ? `Cel: <strong>${escapeHtml(to.name)}</strong> (#${to.number}) — teren ${terrainChip(to.terrain)}`
+    ? `Cel: <strong>${escapeHtml(to.name)}</strong> (#${to.number}), teren ${terrainChip(to.terrain)}`
     : "Wybierz sąsiada na mapie / liście.";
   const fromLine = from
     ? `Z: <strong>${escapeHtml(from.name)}</strong> (#${from.number})`
@@ -189,14 +189,14 @@ export function destinationPreviewHtml(toId, { player, roster = [], monsters = {
         mon
           ? `<p class="warn" style="margin-top:0.55rem">${ICO.monster()} <strong>Potwór</strong> na polu${
               mon.level ? ` (poz. ${escapeHtml(String(mon.level))})` : ""
-            } — w fazie II możesz walczyć (opcjonalnie).</p>`
+            }, w fazie II możesz walczyć (opcjonalnie).</p>`
           : ""
       }
       ${
         others.length
           ? `<p class="warn" style="margin-top:0.55rem">${ICO.specialty()} Inny wiedźmin: <strong>${others
               .map((o) => escapeHtml(o.name))
-              .join(", ")}</strong> — możliwa walka / poker.</p>`
+              .join(", ")}</strong>, możliwa walka / poker.</p>`
           : ""
       }
       ${locationActionGuideHtml(to, { heading: "Co zyskasz / zrobisz na tym polu (znak)" })}
@@ -204,7 +204,7 @@ export function destinationPreviewHtml(toId, { player, roster = [], monsters = {
   `;
 }
 
-/** Krótki opis lokacji do dymekka nad mapą (Faza I — wybór celu). */
+/** Krótki opis lokacji do dymekka nad mapą (Faza I, wybór celu). */
 export function mapLocPopupHtml(toId, { player, roster = [], monsters = {} } = {}) {
   const to = locById(toId);
   if (!to) return "";
@@ -233,7 +233,7 @@ export function mapLocPopupHtml(toId, { player, roster = [], monsters = {} } = {
       mon
         ? `<p class="warn" style="margin:0.45rem 0 0">${ICO.monster()} <strong>Potwór</strong>${
             mon.level ? ` (poz. ${escapeHtml(String(mon.level))})` : ""
-          } — walka opcjonalna (faza II)</p>`
+          }, walka opcjonalna (faza II)</p>`
         : ""
     }
     ${
@@ -250,13 +250,13 @@ export function mapLocPopupHtml(toId, { player, roster = [], monsters = {} } = {
 export function neighborPickerHtml(fromId, { player, monsters } = {}) {
   const from = locById(fromId);
   if (!from) {
-    return `<p class="warn">Brak pozycji startowej — wróć do <strong>Gracze</strong> i wybierz szkołę (pionek stawia się automatycznie na szkole).</p>`;
+    return `<p class="warn">Brak pozycji startowej, wróć do <strong>Gracze</strong> i wybierz szkołę (pionek stawia się automatycznie na szkole).</p>`;
   }
   const neigh = neighborsOf(fromId)
     .map((id) => locById(id))
     .filter(Boolean);
   if (!neigh.length) {
-    return `<p class="warn">Brak sąsiadów w schemacie — sprawdź mapę.</p>`;
+    return `<p class="warn">Brak sąsiadów w schemacie, sprawdź mapę.</p>`;
   }
   const hasMonster = (locId) => {
     const m = monsters?.[locId];
@@ -265,7 +265,7 @@ export function neighborPickerHtml(fromId, { player, monsters } = {}) {
   return `
     <div class="guide-box guide-destinations">
       <p class="step-kicker" style="margin:0">Dokąd możesz iść</p>
-      <p class="lead" style="margin:0.35rem 0 0">Stoisz na <strong>${escapeHtml(from.name)}</strong> (#${from.number}). Kliknij cel — potem wybierzesz dokładny koszt z ręki.</p>
+      <p class="lead" style="margin:0.35rem 0 0">Stoisz na <strong>${escapeHtml(from.name)}</strong> (#${from.number}). Kliknij cel, potem wybierzesz dokładny koszt z ręki.</p>
       <div class="choice-grid move-dest-grid">
         ${neigh
           .map((n) => {
@@ -299,13 +299,13 @@ export function neighborPickerHtml(fromId, { player, monsters } = {}) {
 
 /**
  * Kroki „za rękę” wg znaku na polu (akcja obszaru w fazie I).
- * To NIE jest talia eksploracji z fazy II — ta jest osobno.
+ * To NIE jest talia eksploracji z fazy II, ta jest osobno.
  */
 export function locationActionSteps(loc) {
   if (!loc) {
     return {
       title: "Brak lokacji",
-      steps: ["Wybierz szkołę w zakładce Gracze — pionek staje na szkole startowej."],
+      steps: ["Wybierz szkołę w zakładce Gracze, pionek staje na szkole startowej."],
       tip: "",
     };
   }
@@ -323,7 +323,7 @@ export function locationActionSteps(loc) {
         steps: [
           "To szkoła wiedźmińska (złoty punkt na schemacie).",
           "Wybierz 1 atrybut: atak / obrona / alchemia / specjalność.",
-          "Zapłać złotem tyle, ile wynosi poziom DOCZELOWY (aktualny + 1) — zwykle 2, 3, 4 albo 5.",
+          "Zapłać złotem tyle, ile wynosi poziom DOCZELOWY (aktualny + 1), zwykle 2, 3, 4 albo 5.",
           "Podnieś ten atrybut o +1 na swojej planszy.",
           "Zdolność szkoły: tylko we własnej szkole (nie w cudzej).",
           "Tę konkretną akcję szkoły najwyżej raz na turę.",
@@ -334,7 +334,7 @@ export function locationActionSteps(loc) {
         ...base,
         steps: [
           "Weź od razu +1 złoto do kieszeni (z banku).",
-          "Opcja — zadanie tropienia: zapłać 1 złoto.",
+          "Opcja, zadanie tropienia: zapłać 1 złoto.",
           "Dobierz żeton obszaru o terenie takim, jak teren POTWORA, którego tropisz (las/góry/woda).",
           "Połóż żeton nazwą do góry na planszy gracza i połóż na nim 1 złoto z banku.",
           "Gdy wejdziesz później na tę nazwę: zbierz złoto z żetonu i odwróć go → masz żeton tropu.",
@@ -345,7 +345,7 @@ export function locationActionSteps(loc) {
       return {
         ...base,
         steps: [
-          "To pole z ikoną kości — poker z miejscowymi.",
+          "To pole z ikoną kości, poker z miejscowymi.",
           "Multi: Ty i przeciwnik musicie mieć ≥1 złoto; wpłacacie do puli (zwykle + bank).",
           "Solo: wpłać 1 złoto i graj vs tabela na karcie pomocy solo.",
           "Rzuć 5 kośćmi, raz możesz przerzucić wybrane.",
@@ -359,7 +359,7 @@ export function locationActionSteps(loc) {
         steps: [
           "Góra znaku: masz 0 złota → bierz +1 złoto (darmowy zastrzyk).",
           "Dół znaku: pola puli kart z płomieniem = możesz SPALIĆ (usunąć z gry) kartę z tego slotu.",
-          "Na Wyzimie zwykle możesz wyczyścić wskazane sloty (2. i 4.) — spójrz na planszę.",
+          "Na Wyzimie zwykle możesz wyczyścić wskazane sloty (2. i 4.), spójrz na planszę.",
           "Akcję obszaru (każdy konkretny efekt) najwyżej raz na turę.",
         ],
       };
@@ -380,7 +380,7 @@ export function locationActionSteps(loc) {
           "Znak: OBRONA ≤ POZIOM wiedźmina.",
           "Sprawdź: Twój poziom obrony ≤ Twój poziom postaci?",
           "Jeśli tak → +1 obrona (i zwykle tarcza dogania obronę przy awansie).",
-          "Jeśli nie — nie bierzesz darmowego treningu obrony tutaj.",
+          "Jeśli nie, nie bierzesz darmowego treningu obrony tutaj.",
         ],
       };
     case "alchemyLevel":
@@ -407,7 +407,7 @@ export function locationActionSteps(loc) {
         steps: [
           "Znak: ATAK ≤ POZIOM.",
           "Jeśli atak ≤ poziom wiedźmina → +1 atak.",
-          "Darmowy trening — bez płacenia złotem (w przeciwieństwie do szkoły).",
+          "Darmowy trening, bez płacenia złotem (w przeciwieństwie do szkoły).",
         ],
       };
     case "gainElixir":
@@ -447,7 +447,7 @@ export function locationActionGuideHtml(loc, { heading = "Akcja tego pola (znaki
       <ol class="checklist guide-steps">
         ${g.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
       </ol>
-      <p class="note">Akcja <strong>fazy I</strong> — opcjonalna, raz na turę. Nie myl z fazą II (walka / medytacja / eksploracja).</p>
+      <p class="note">Akcja <strong>fazy I</strong>, opcjonalna, raz na turę. Nie myl z fazą II (walka / medytacja / eksploracja).</p>
     </div>
   `;
 }
@@ -456,16 +456,16 @@ export function locationActionGuideHtml(loc, { heading = "Akcja tego pola (znaki
 export function exploreGuideHtml(loc, isSolo) {
   const locBlock = loc
     ? locationActionGuideHtml(loc, {
-        heading: "Znaki na Twoim polu (przypomnienie — to była faza I)",
+        heading: "Znaki na Twoim polu (przypomnienie, to była faza I)",
       })
-    : `<p class="note">Nie masz ustawionej lokacji — ustaw ją na Stole, żeby zobaczyć znaki pola.</p>`;
+    : `<p class="note">Nie masz ustawionej lokacji, ustaw ją na Stole, żeby zobaczyć znaki pola.</p>`;
 
   const phase2 = isSolo
     ? `
       <ol class="checklist">
         <li>Wybierz talię: <strong>miasto</strong> albo <strong>dzikie ostępy</strong>.</li>
         <li>Dobierz kartę sam.</li>
-        <li>Zakryj rezultaty — czytasz tylko wstęp i 2 opcje.</li>
+        <li>Zakryj rezultaty, czytasz tylko wstęp i 2 opcje.</li>
         <li>Wybierz opcję; odczytaj tylko jej rezultat.</li>
         <li>Karta do pudełka albo zostaje jako <strong>zadanie</strong>.</li>
       </ol>`
@@ -479,9 +479,9 @@ export function exploreGuideHtml(loc, isSolo) {
 
   return `
     <div class="guide-box guide-explore">
-      <p class="step-kicker" style="margin:0">Faza II — eksploracja (karty)</p>
+      <p class="step-kicker" style="margin:0">Faza II, eksploracja (karty)</p>
       <h3 style="margin:0.25rem 0 0.4rem">Co robić teraz</h3>
-      <p class="lead" style="margin:0">To NIE jest znak pod nazwą miasta — to dobór karty eksploracji.</p>
+      <p class="lead" style="margin:0">To NIE jest znak pod nazwą miasta, to dobór karty eksploracji.</p>
       ${phase2}
       <p class="note">Brak złota na opcję z karty = nie możesz jej wybrać.</p>
     </div>
@@ -498,7 +498,7 @@ export function nowDoingGuideHtml(player, { isSolo = false } = {}) {
     return `
       <div class="guide-inline">
         <p class="tip"><strong>Faza I:</strong> najpierw obowiązkowy ruch (albo od razu faza II). Po ruchu możesz zrobić akcję ze znaku na polu.</p>
-        ${loc ? locationActionGuideHtml(loc) : `<p class="warn">Brak lokacji — wróć do Graczy i wybierz szkołę (start automatyczny).</p>`}
+        ${loc ? locationActionGuideHtml(loc) : `<p class="warn">Brak lokacji, wróć do Graczy i wybierz szkołę (start automatyczny).</p>`}
       </div>`;
   }
   if (now === "poker") {
@@ -508,7 +508,7 @@ export function nowDoingGuideHtml(player, { isSolo = false } = {}) {
     return `
       <div class="guide-inline">
         <div class="guide-box">
-          <p class="tip">Jeśli pole ma kości — graj poker. Inaczej wykonaj znak obszaru (patrz panel lokacji).</p>
+          <p class="tip">Jeśli pole ma kości, graj poker. Inaczej wykonaj znak obszaru (patrz panel lokacji).</p>
         </div>
       </div>`;
   }
@@ -516,7 +516,7 @@ export function nowDoingGuideHtml(player, { isSolo = false } = {}) {
     return `<div class="guide-inline">${exploreGuideHtml(loc, isSolo)}</div>`;
   }
   if (now === "walka") {
-    return `<div class="guide-inline"><p class="tip">Idź do zakładki <strong>Tura → Faza II → Walka</strong> — tam jest rozpisane krok po kroku (tarcza ≠ śmierć).</p></div>`;
+    return `<div class="guide-inline"><p class="tip">Idź do zakładki <strong>Tura → Faza II → Walka</strong>, tam jest rozpisane krok po kroku (tarcza ≠ śmierć).</p></div>`;
   }
   if (now === "medytacja") {
     return `<div class="guide-inline"><p class="tip">Medytacja tylko przy atrybucie na <strong>V</strong> + wolne trofeum. Potem zwykle +reputacja i zmęczenie.</p></div>`;
