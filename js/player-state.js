@@ -306,6 +306,21 @@ export function levelUpStatus(player) {
   };
 }
 
+/** Akcja obszaru raz na turę — osobno dla każdego pola (s. 13), zapisane w p.done.trainAt. */
+export function trainDone(p) {
+  return !!(p.locationId && p.done?.trainAt?.[p.locationId]);
+}
+export function markTrain(p) {
+  if (!p.locationId) return;
+  p.done = { ...(p.done || {}), trainAt: { ...(p.done?.trainAt || {}), [p.locationId]: true } };
+}
+export function unmarkTrain(p) {
+  if (!p.done?.trainAt) return;
+  const t = { ...p.done.trainAt };
+  delete t[p.locationId];
+  p.done = { ...p.done, trainAt: t };
+}
+
 /** Automatyczny awans (s. 10): gdy wszystkie atrybuty są powyżej poziomu wiedźmina, awansuje on NATYCHMIAST.
  *  Poziom II/III → 1 karta z talii akcji, IV/V → 2 karty. Zwraca {from,to,draw} albo null. */
 export function autoLevelUp(player) {
@@ -405,7 +420,7 @@ export function fieldChangePrompt(player, loc) {
   }
 
   // Akcja obszaru (trening w szkole / darmowy trening) to JEDNO podniesienie na turę (s. 35–36).
-  if (player.done?.train) {
+  if (trainDone(player)) {
     for (const a of actions) {
       if (a.kind === "attr" || a.kind === "school") {
         a.enabled = false;

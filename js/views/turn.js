@@ -14,7 +14,7 @@ import { playerBoardHtml, bindPlayerBoard, PB_MODES, snapshotAttrs } from "../pl
 import { MOVE_HELP } from "../content.js";
 import { GOLD_VS_WITCHER_BY_REP, fatigueForReputation, LOCATIONS, TERRAIN } from "../map-data.js";
 import { ensureQuests, newQuestId } from "../quests.js";
-import { monstersForTrails, ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, ATTR_KEYS } from "../player-state.js";
+import { monstersForTrails, ensureCombatTrack, meditationStatus, trailsHtml, attrsAdjustHtml, hasTrailForMonster, fieldChangeModalHtml, trainDone, markTrain, unmarkTrain, ATTR_KEYS } from "../player-state.js";
 
 
 // ---- Nagrody za walkę: jednorazowo dopisane w trackerze, z możliwością cofnięcia ----
@@ -502,7 +502,7 @@ export function renderTurn() {
     else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Raz na turę", icon: key === "gainElixir" || key === "cintraElixir" ? ICO.elixir() : ICO.quest(), opt: true });
     if (pokerHere) tiles.push({ goto: "poker", title: "Kościany poker", cap: others.length ? `Z: ${others.map((o) => escapeHtml(o.name)).join(", ")}` : "Z miejscowymi", icon: dieFaceSvgHtml(5), opt: true });
     const dn = p.done || {};
-    const doneKey = { "attrs-school": dn.train, "attrs-free": dn.train, tracking: dn.track, poker: (p.pokerWithTurn || []).length > 0 };
+    const doneKey = { "attrs-school": trainDone(p), "attrs-free": trainDone(p), tracking: dn.track, poker: (p.pokerWithTurn || []).length > 0 };
     const qHere = ensureQuests(p).filter((q) => q.locationId === p.locationId);
     qHere.forEach((q) => tiles.push({
       data: q.trackTerrain ? `data-track-claim="${escapeHtml(q.id)}"` : `data-quest-done="${escapeHtml(q.id)}"`,
@@ -1055,14 +1055,14 @@ export function renderTurn() {
     const restoreSnap = (u) => {
       p.attrs = { ...u.attrs }; p.shield = u.shield; p.gold = u.gold; p.elixirs = u.elixirs;
       cfg.last = u; cfg.gain = null;
-      if (flag && !cfg.hist.length) { p.done = { ...(p.done || {}) }; delete p.done[flag]; }
+      if (flag && !cfg.hist.length) { if (flag === "train") unmarkTrain(p); else { p.done = { ...(p.done || {}) }; delete p.done[flag]; } }
       saveState();
       render();
     };
     const undo = cfg.hist.length ? true : null;
     // Jedna nagroda / jeden trening na turę — zapisane w stanie gracza (przeżywa F5 i ponowne wejście na ekran).
     const flag = mode === "reward" ? "reward" : mode === "school" || mode === "free" ? "train" : null;
-    const usedNow = !!(flag && p.done?.[flag]);
+    const usedNow = flag === "train" ? trainDone(p) : !!(flag && p.done?.[flag]);
     turnShell(
       `Planszetka — ${(PB_MODES[mode] || PB_MODES.manual).title}`,
       `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: usedNow })}
@@ -1074,7 +1074,7 @@ export function renderTurn() {
       mode,
       ownSchool,
       used: usedNow,
-      onRaised: () => { if (flag) p.done = { ...(p.done || {}), [flag]: true }; },
+      onRaised: () => { if (flag === "train") markTrain(p); else if (flag) p.done = { ...(p.done || {}), [flag]: true }; },
       onGain: (g) => { cfg.gain = g; state.turn.attrs = cfg; },
       onUndo: () => { const u = cfg.hist.pop(); if (u) restoreSnap(u); },
       onReset: () => { cfg.hist = []; restoreSnap(cfg.initial); },

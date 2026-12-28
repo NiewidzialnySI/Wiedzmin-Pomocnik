@@ -130,6 +130,7 @@ import {
   fieldChangeModalHtml,
   applyFieldChange,
   levelUpStatus,
+  markTrain,
   ATTR_KEYS,
 } from "./player-state.js";
 
@@ -4512,7 +4513,7 @@ function bindFieldChangeModal(player) {
         window.alert(res.reason || "Nie udało się zastosować zmiany.");
         return;
       }
-      if (id.startsWith("attr:") || id.startsWith("school:")) player.done = { ...(player.done || {}), train: true };
+      if (id.startsWith("attr:") || id.startsWith("school:")) markTrain(player);
     }
     saveState();
     proceedAfterFieldConfirm(player);
