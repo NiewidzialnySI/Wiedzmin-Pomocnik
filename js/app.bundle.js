@@ -5406,11 +5406,12 @@
       });
     }
     const el = p.elixirs || 0;
+    const elixirCap = Math.min(4, p.attrs?.alchemy || 1);
     items.push({
       art: ICO.elixir(),
       title: el ? pl(el, "eliksir", "eliksiry", "eliksir\xF3w") : "Eliksiry",
-      cap: `\u0142\u0105cznie najwy\u017Cej ${p.attrs?.alchemy || 1} w walce`,
-      tip: `Wypijasz je przed zagraniem kart. W ca\u0142ej walce zu\u017Cyjesz najwy\u017Cej tyle eliksir\xF3w, ile wynosi Twoja alchemia (${p.attrs?.alchemy || 1}). Liczba kart eliksir\xF3w w r\u0119ce: ${el || "sprawd\u017A przy planszetce"}.`,
+      cap: `\u0142\u0105cznie najwy\u017Cej ${elixirCap} w walce`,
+      tip: `Wypijasz je przed zagraniem kart. W ca\u0142ej walce zu\u017Cyjesz najwy\u017Cej tyle eliksir\xF3w, ile pokazuje tor alchemii (${elixirCap}; na poziomie V nadal 4). Liczba kart eliksir\xF3w w r\u0119ce: ${el || "sprawd\u017A przy planszetce"}.`,
       dim: !el
     });
     items.push({
@@ -5547,9 +5548,9 @@
     const steps = [];
     if (win) {
       if (plan.trophy === "duplicate") {
-        steps.push({ id: "tro", ico: ICO.trophy(), text: `Trofeum szko\u0142y <strong>${esc3(oppSchoolName)}</strong> ju\u017C masz \u2014 nie bierzesz drugiego, bez reputacji i zm\u0119czenia.` });
+        steps.push({ id: "tro", ico: ICO.trophy(), text: `Trofeum \u201E<strong>${esc3(oppSchoolName)}</strong>\u201D ju\u017C masz \u2014 nie bierzesz drugiego, bez reputacji i zm\u0119czenia.` });
       } else {
-        steps.push({ id: "tro", ico: ICO.trophy(), text: `We\u017A trofeum szko\u0142y <strong>${esc3(oppSchoolName)}</strong>, przeczytaj je g\u0142o\u015Bno i wsu\u0144 pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` });
+        steps.push({ id: "tro", ico: ICO.trophy(), text: `We\u017A trofeum: <strong>${esc3(oppSchoolName)}</strong>, przeczytaj je g\u0142o\u015Bno i wsu\u0144 pod g\xF3rn\u0105 kraw\u0119d\u017A planszetki.` });
       }
       steps.push({ id: "def", ico: ICO.cardBlue(), text: `${esc3(plan.loserName)} (obro\u0144ca): karta kosztu 0, przetasuj tali\u0119 akcji i dobierz 3 karty.` });
     } else {
@@ -5558,7 +5559,7 @@
     }
     const fat = fatigueStep(plan.ledger);
     if (fat) steps.push(fat);
-    steps.push({ id: "bets", ico: ICO.gold(), text: "Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca." });
+    if ((roster || []).length > 2) steps.push({ id: "bets", ico: ICO.gold(), text: "Zak\u0142ady (je\u015Bli by\u0142y): kto postawi\u0142 na przegranego, traci \u017Ceton; kto trafi\u0142, dostaje tyle z\u0142ota co zwyci\u0119zca." });
     steps.push({ id: "both", ico: ICO.shield(), text: "Obaj: tarcza = obrona, wszystkie karty akcji w jedn\u0105 now\u0105 tali\u0119. Na polu zostaje \u017Ceton zamkni\u0119tej karczmy." });
     const gains = ledgerTilesHtml(plan.ledger, roster);
     return `
