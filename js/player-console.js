@@ -8,10 +8,10 @@ import { LOCATIONS } from "./map-data.js";
 import { pawnBaseSvg, pawnFigureSvg } from "./pawn-base.js";
 import { BOARD } from "./board-geometry.js";
 
-const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.png" };
-const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.png`) };
-const FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.png`);
-const COMMON_BACK = "./img/cards/action/common-back.png";
+const SCHOOL_BACKS = { niedzwiedz: "./img/cards/action/niedzwiedz-back.webp" };
+const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `./img/cards/action/niedzwiedz/card-0${n}.webp`) };
+const FALLBACK_FACES = ["koszt-0-1", "koszt-0-2", "koszt-0-3", "koszt-0-4", "koszt-1-1"].map((n) => `./img/cards/action/by-cost/${n}.webp`);
+const COMMON_BACK = "./img/cards/action/common-back.webp";
 
 /** Kolory drewnianych elementów = kolor szkoły z nadruku na planszetce (rombów). */
 export const SCHOOL_COLOR = { wilk: "#a9b0b8", gryf: "#e0a82a", kot: "#4f6f93", niedzwiedz: "#c0392f", zmija: "#3f8f4c", mantikora: "#d9772b" };
@@ -40,7 +40,7 @@ function repCropHtml(sid) {
       return `<circle cx="${cx}" cy="${cy}" r="2.1" class="pc-spot${n === 0 ? " is-zero" : ""}"/><text x="${cx + 3.4}" y="${cy + 0.9}" class="pc-spot-n">${n}</text>`;
     })
     .join("");
-  return mapCrop([0, 56, 18, 29], `${spots}<g class="pc-piece pc-piece--rep"><image href="./img/tokens/reputation/${sid}.png" x="${cx - 2}" y="${80.6 - 2}" width="4" height="4"/></g>`);
+  return mapCrop([0, 56, 18, 29], `${spots}<g class="pc-piece pc-piece--rep"><image href="./img/tokens/reputation/${sid}.webp" x="${cx - 2}" y="${80.6 - 2}" width="4" height="4"/></g>`);
 }
 
 function areaCropHtml(sid) {
@@ -81,7 +81,7 @@ export function playerConsoleHtml({ who, sid, schoolName, prepNumber, playerCoun
   const cubes = g.slots.map((p, i) => cubeAt(p, i, false)).join("") + cubeAt(g.level, 4, true);
   const trophies = Array.from({ length: schoolTrophies }, (_, i) => `<span class="pc-trophy" style="--i:${i};--n:${schoolTrophies}"><img src="./img/trophy-cards/back-${sid}.webp" alt="" /></span>`).join("");
   const hand = Array.from({ length: cards }, (_, i) => `<img src="${faces[i % faces.length]}" style="--i:${i};--n:${cards}" alt="" />`).join("");
-  const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.png" style="--i:${i}" alt="" />`).join("");
+  const coins = Array.from({ length: gold }, (_, i) => `<img src="./img/gold/coin-gold.webp" style="--i:${i}" alt="" />`).join("");
   const chips = steps.map((s, i) => `<button type="button" class="pc-chip" data-pc-step="${s.id}" data-hint="${esc(s.hint)}" aria-label="${i + 1}. ${s.label}"><b>${i + 1}</b><span>${s.label}</span></button>`).join("");
   return `
   <div class="pc" style="--pc-col:${col};--ratio:${(g.w / g.h).toFixed(4)}" data-pc-steps="${steps.map((s) => s.id).join(",")}" data-view="table">

@@ -54,7 +54,7 @@ export function goldBankAndDiceSvg() {
       const kind = KINDS[(i * 2 + (i > 4 ? 1 : 0)) % 3];
       return `
       <g class="map-gold-coin"${data} style="--i:${i}" transform="translate(${cx + dx}, ${cy + dy})">
-        <image href="./img/gold/coin-${kind}.png" x="${-goldR}" y="${-goldR}" width="${goldR * 2}" height="${goldR * 2}"/>
+        <image href="./img/gold/coin-${kind}.webp" x="${-goldR}" y="${-goldR}" width="${goldR * 2}" height="${goldR * 2}"/>
       </g>`;
     })
     .join("");

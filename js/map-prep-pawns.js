@@ -7,27 +7,27 @@ import { canonicalSchoolId } from "./sources.js";
 
 export const MAP_PREP_PAWN_ASSET_V = "3";
 
-const REP_TOKEN_FALLBACK = "./img/tokens/reputation/wilk.png";
+const REP_TOKEN_FALLBACK = "./img/tokens/reputation/wilk.webp";
 
 /** Skan figurki wiedźmina (pula — na razie jeden plik). */
-export const WITCHER_FIGURE_SRC = "./img/pawns/witcher-figure.png";
+export const WITCHER_FIGURE_SRC = "./img/pawns/witcher-figure.webp";
 
 /** Szary krążek podstawki — kolor szkoły nakładamy w CSS (maska). */
-export const PAWN_BASE_RING_SRC = "./img/pawns/base-ring-gray.png";
+export const PAWN_BASE_RING_SRC = "./img/pawns/base-ring-gray.webp";
 
 /**
- * Podstawka figurki per szkoła — gdy dodasz skany: img/pawns/base/<schoolId>.png
+ * Podstawka figurki per szkoła — gdy dodasz skany: img/pawns/base/<schoolId>.webp
  * @returns {string | null}
  */
 export function schoolPawnBaseSrc(schoolId) {
   const id = canonicalSchoolId(schoolId);
-  return `./img/pawns/base/${id}.png`;
+  return `./img/pawns/base/${id}.webp`;
 }
 
 /** Żeton ze znakiem szkoły (reputacja na mapie). */
 export function schoolRepTokenSrc(schoolId) {
   const id = canonicalSchoolId(schoolId);
-  return `./img/tokens/reputation/${id}.png`;
+  return `./img/tokens/reputation/${id}.webp`;
 }
 
 export function schoolRepTokenFallbackSrc() {

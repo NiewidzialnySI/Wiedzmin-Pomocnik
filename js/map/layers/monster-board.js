@@ -38,7 +38,7 @@ export function monsterBoardSlotsSvg(monsterRows, uid) {
         </g>
         <clipPath id="${clip}"><circle cx="${tx}" cy="${ty}" r="${r}"/></clipPath>
         <circle class="map-board-monster-token-bg" cx="${tx}" cy="${ty}" r="${r}"/>
-        <image href="./img/terrain/${terrain}.png" x="${tx - r}" y="${ty - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#${clip})" preserveAspectRatio="xMidYMid slice"/>
+        <image href="./img/terrain/${terrain}.webp" x="${tx - r}" y="${ty - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#${clip})" preserveAspectRatio="xMidYMid slice"/>
         <circle class="map-board-monster-token-ring" cx="${tx}" cy="${ty}" r="${r}"/>
         <text class="map-board-monster-token-num" x="${tx}" y="${ty + 0.1}" text-anchor="middle" dominant-baseline="middle">${row.loc.number}</text>
         <text class="map-board-monster-lvl" x="${x + 1.1}" y="${y + 2}" >${row.level}</text>

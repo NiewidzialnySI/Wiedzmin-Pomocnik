@@ -4257,7 +4257,7 @@ h3 {
     bottom: 14%;
     width: 52%;
     aspect-ratio: 769 / 1175;
-    background: url("./img/cards/action/niedzwiedz/card-01.png") center / cover no-repeat;
+    background: url("./img/cards/action/niedzwiedz/card-01.webp") center / cover no-repeat;
     border-radius: 4px;
     opacity: 0.88;
     transform: translateY(8%);
@@ -4271,7 +4271,7 @@ h3 {
     width: 22%;
     aspect-ratio: 532 / 819;
     transform: translateY(-48%);
-    background: url("./img/trophies/school/niedzwiedz-back.png") center / cover no-repeat;
+    background: url("./img/trophies/school/niedzwiedz-back.webp") center / cover no-repeat;
     border-radius: 4px;
     opacity: 0.85;
   }
@@ -8413,7 +8413,7 @@ summary.monster-terrain-head {
 /* Żetony na kartach — te same obrazki co na planszy */
 .setup-area-card-chip { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; filter: drop-shadow(0 2px 3px rgba(26, 20, 10, 0.5)); }
 .setup-area-card-chip img { width: 100% !important; height: 100% !important; }
-.setup-gold-chip { background: url("../img/gold/coin-gold.png") center / contain no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 2px 2px rgba(26, 20, 10, 0.5)); }
+.setup-gold-chip { background: url("../img/gold/coin-gold.webp") center / contain no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 2px 2px rgba(26, 20, 10, 0.5)); }
 .setup-gold-chip__ring, .setup-gold-chip__mark { display: none; }
 @keyframes wp-token-pop {
   0% { rotate: -20deg; scale: 0.6; }

@@ -65,10 +65,10 @@ export function exploreResolveHtml({ deck, isSolo, player, mode = null, terrain 
     ? questPickHtml(terrain)
     : `<div class="xq-pick">
         <button type="button" class="xq-tile${mode === "now" ? " is-on" : ""}" data-xq="now">
-          <span class="xq-ico"><img src="./img/gold/coin-gold.png" alt="" /></span><strong>Efekt od razu</strong><small>złoto, karty, eliksir — popraw niżej</small>
+          <span class="xq-ico"><img src="./img/gold/coin-gold.webp" alt="" /></span><strong>Efekt od razu</strong><small>złoto, karty, eliksir — popraw niżej</small>
         </button>
         <button type="button" class="xq-tile" data-xq="quest">
-          <span class="xq-ico"><img src="./img/actions/quest-mark.png" alt="" /></span><strong>Karta mówi: zadanie</strong><small>wybierz obszar z żetonu</small>
+          <span class="xq-ico"><img src="./img/actions/quest-mark.webp" alt="" /></span><strong>Karta mówi: zadanie</strong><small>wybierz obszar z żetonu</small>
         </button>
       </div>`;
   return `
@@ -129,8 +129,8 @@ export function resourceAdjustHtml(player, { title = "Co się zmieniło?" } = {}
     return `<span class="xq-art xq-art--${cls}" data-n="${n}">${imgs}${n > max ? `<b class="xq-more">×${n}</b>` : ""}</span>`;
   };
   const ART = {
-    cards: (n) => stackArt("cards", n, "./img/cards/action/common-back.png", 8, "cards"),
-    gold: (n) => stackArt("gold", n, "./img/gold/coin-gold.png", 10, "gold"),
+    cards: (n) => stackArt("cards", n, "./img/cards/action/common-back.webp", 8, "cards"),
+    gold: (n) => stackArt("gold", n, "./img/gold/coin-gold.webp", 10, "gold"),
     elixirs: (n) => stackArt("elixirs", n, "./img/cards/elixir-back.webp", 4, "elixir"),
   };
   const row = (field, label, val, name) => `
@@ -143,7 +143,7 @@ export function resourceAdjustHtml(player, { title = "Co się zmieniło?" } = {}
       </div>
       <small>${name}</small>
     </div>`;
-  const attrImgs = ["attack", "defense", "alchemy", "specialty"].map((a) => `<img src="./img/actions/attr-${a}.png" alt="" />`).join("");
+  const attrImgs = ["attack", "defense", "alchemy", "specialty"].map((a) => `<img src="./img/actions/attr-${a}.webp" alt="" />`).join("");
   return `
     <div class="xq-changed">
       <h3>${escapeHtml(title)}</h3>

@@ -12,10 +12,10 @@ function shade(hex, k) {
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
 }
 
-/** Szkoły, dla których jest już osobny obrazek figurki: img/pawns/figure/<id>.png (reszta — wspólna figurka). */
+/** Szkoły, dla których jest już osobny obrazek figurki: img/pawns/figure/<id>.webp (reszta — wspólna figurka). */
 export const SCHOOL_FIGURES_READY = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
 export function schoolFigureSrc(schoolId) {
-  return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.png` : "./img/pawns/witcher-figure.png";
+  return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.webp` : "./img/pawns/witcher-figure.webp";
 }
 
 /** Figurka stojąca na środku podstawki (środek podstawki w (0,0), stopy na środku wgłębienia).

@@ -81,7 +81,7 @@ function terrainIco(id) {
 /** Karta ruchu z dużym znakiem terenu (jeden teren albo wszystkie trzy). */
 function tcardHtml(tokenIco, art = "koszt-0-3") {
   // Prawdziwa karta akcji; żeton terenu leży tam, gdzie na karcie (lewy dolny róg), przykrywając nadrukowany.
-  return `<span class="tcard"><img class="tcard__art" src="./img/cards/action/by-cost/${art}.png" alt="" /><span class="tcard__tok">${tokenIco}</span></span>`;
+  return `<span class="tcard"><img class="tcard__art" src="./img/cards/action/by-cost/${art}.webp" alt="" /><span class="tcard__tok">${tokenIco}</span></span>`;
 }
 
 function terrainChip(terrainId) {
@@ -130,8 +130,8 @@ export function moveCostChooserHtml({ fromLoc, toLoc, playerName, selectedCostId
                 : c.id === "wild"
                   ? tcardHtml(ICO.wild(), "koszt-0-4")
                   : c.id === "two"
-                    ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.png" alt="" />`
-                    : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.png" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.png" alt="" />`,
+                    ? `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.webp" alt="" /><img class="mc-card" src="./img/cards/action/by-cost/koszt-0-2.webp" alt="" />`
+                    : `<img class="mc-card" src="./img/cards/action/by-cost/koszt-0-1.webp" alt="" /><img class="mc-coin" src="./img/gold/coin-gold.webp" alt="" />`,
           })
         ).join("")}
       </div>`;
