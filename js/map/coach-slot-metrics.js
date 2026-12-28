@@ -151,9 +151,9 @@ export function measureSlotBoxInLayer(positionRoot, slotEl, { metric = "lip" } =
 }
 
 /**
- * Pole wspólnej talii — dokładnie prostokąt `.map-card-slot-lip`.
- * @param {HTMLElement} positionRoot — overlay (`getMapPositionRoot`)
- * @param {ParentNode} searchRoot — preview / map-wrap (szukanie slotu)
+ * Pole wspólnej talii, dokładnie prostokąt `.map-card-slot-lip`.
+ * @param {HTMLElement} positionRoot, overlay (`getMapPositionRoot`)
+ * @param {ParentNode} searchRoot, preview / map-wrap (szukanie slotu)
  */
 /**
  * Duży stos tasowania po lewej od planszy (ta sama geometria co `layoutMainDeck`).

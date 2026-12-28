@@ -20,7 +20,7 @@ function lipRectFromWell(x, y, w, h) {
   };
 }
 
-/** Tył talii w prostokącie lip — ta sama przestrzeń co `<rect class="map-card-slot-lip">`. */
+/** Tył talii w prostokącie lip, ta sama przestrzeń co `<rect class="map-card-slot-lip">`. */
 function cardImageInLipSvg(lipR, { className = "map-action-deck-card-svg" } = {}) {
   const { unrotated, center } = cardFitInLipRect(lipR);
   const href = `${COMMON_ACTION_DECK_BACK_SRC}?v=${COMMON_ACTION_DECK_ASSET_V}`;
@@ -33,7 +33,7 @@ function cardImageInLipSvg(lipR, { className = "map-action-deck-card-svg" } = {}
 }
 
 /**
- * 3+3 (lewa) + 7 (prawa) — pola kart na deskach.
+ * 3+3 (lewa) + 7 (prawa), pola kart na deskach.
  */
 export function woodCardSlotsSvg() {
   const {
@@ -69,7 +69,7 @@ export function woodCardSlotsSvg() {
   const slotHtml = (i, x, y, w, h, withToken, withDiamond = false, terrain = null, mapSlot = null) => {
     const token =
       withToken
-        ? `<g class="map-token-slot" data-slot="card-token-${i}" data-terrain="${terrain || ""}" aria-label="Żeton obszaru — ${
+        ? `<g class="map-token-slot" data-slot="card-token-${i}" data-terrain="${terrain || ""}" aria-label="Żeton obszaru, ${
             terrain === "forest" ? "Las" : terrain === "water" ? "Woda" : terrain === "mountain" ? "Góry" : "Żeton"
           }">
           <circle class="map-token-slot-well" cx="${x + w}" cy="${y + h / 2}" r="${tokenR}"/>

@@ -1,4 +1,4 @@
-/** Kościany poker — czysta logika (bez DOM): układy, porównanie, nagrody, bot. Zasady: instrukcja s. 13–15, 33, 35. */
+/** Kościany poker, czysta logika (bez DOM): układy, porównanie, nagrody, bot. Zasady: instrukcja s. 13-15, 33, 35. */
 
 export const HANDS = [
   { id: "none", name: "Brak układu" },
@@ -16,10 +16,10 @@ export const HANDS = [
 export const SOLO_REWARD = { none: 0, pair: 0, twoPairs: 1, three: 2, smallStraight: 3, bigStraight: 3, full: 4, four: 5, poker: 6 };
 
 /**
- * Ocena 5 kości (1–6). Zwraca { rank, id, name, key } — key to krotka do porównań:
- * [ranga, ...grupy od największej liczności, przy równej — od najwyższej ściany].
- * Założenia spoza instrukcji: reszta kości od najwyższej; dwie pary — najpierw wyższa para;
- * bez układu — kości od najwyższej.
+ * Ocena 5 kości (1-6). Zwraca { rank, id, name, key }, key to krotka do porównań:
+ * [ranga, ...grupy od największej liczności, przy równej, od najwyższej ściany].
+ * Założenia spoza instrukcji: reszta kości od najwyższej; dwie pary, najpierw wyższa para;
+ * bez układu, kości od najwyższej.
  */
 export function evaluateHand(dice) {
   if (!Array.isArray(dice) || dice.length !== 5) throw new Error("Potrzeba 5 kości");
@@ -63,7 +63,7 @@ export function rollDice(n = 5, rng = Math.random) {
   return Array.from({ length: n }, () => 1 + Math.floor(rng() * 6));
 }
 
-/** Przerzut wybranych kości (maska true = przerzuć). Tylko raz — pilnuje sesja. */
+/** Przerzut wybranych kości (maska true = przerzuć). Tylko raz, pilnuje sesja. */
 export function rerollDice(dice, mask, rng = Math.random) {
   return dice.map((d, i) => (mask[i] ? 1 + Math.floor(rng() * 6) : d));
 }
@@ -114,7 +114,7 @@ export function botChooseReroll(dice) {
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
 export const roman = (n) => ROMAN[n] || String(n);
 export const pipSum = (dice) => dice.reduce((a, b) => a + b, 0);
-/** Ile stopni drabinki (0–8) zajmuje układ: para = 1 … poker = 8. */
+/** Ile stopni drabinki (0-8) zajmuje układ: para = 1 … poker = 8. */
 export const ladderStep = (hand) => hand.rank;
 
 /** Krótki opis układu z wartościami kości, np. „VI i II”, „III na II”, „V”. */
@@ -133,13 +133,13 @@ export function handDetail(hand) {
 export function explainDuel(activeDice, inactiveDice, names = { active: "aktywny", inactive: "nieaktywny" }) {
   const a = evaluateHand(activeDice), b = evaluateHand(inactiveDice);
   const c = compareHands(a, b);
-  if (c === 0) return "Pełny remis układów — wygrywa gracz aktywny.";
+  if (c === 0) return "Pełny remis układów, wygrywa gracz aktywny.";
   const [w, l] = c > 0 ? [a, b] : [b, a];
   if (a.rank !== b.rank) return `„${w.name}” jest wyższym układem niż „${l.name}”.`;
   for (let i = 1; i < w.key.length; i++) {
     if (w.key[i] !== l.key[i]) {
       const kind = i === 1 ? "wyższa wartość układu" : "wyższa kość dodatkowa";
-      return `Ten sam układ „${w.name}” — decyduje ${kind}: ${roman(w.key[i])} przeciw ${roman(l.key[i])}.`;
+      return `Ten sam układ „${w.name}”, decyduje ${kind}: ${roman(w.key[i])} przeciw ${roman(l.key[i])}.`;
     }
   }
   return "";

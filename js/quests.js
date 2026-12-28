@@ -22,7 +22,7 @@ export function newQuestId() {
   return `q-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Wybór talii eksploracji: miasto / dzikie ostępy — karty Gemini. */
+/** Wybór talii eksploracji: miasto / dzikie ostępy, karty Gemini. */
 export function exploreDeckChooserHtml({ selected = null } = {}) {
   return `
     <div class="explore-chooser">
@@ -65,7 +65,7 @@ export function exploreResolveHtml({ deck, isSolo, player, mode = null, terrain 
     ? questPickHtml(terrain)
     : `<div class="xq-pick">
         <button type="button" class="xq-tile${mode === "now" ? " is-on" : ""}" data-xq="now">
-          <span class="xq-ico"><img src="./img/gold/coin-gold.webp" alt="" /></span><strong>Efekt od razu</strong><small>złoto, karty, eliksir — popraw niżej</small>
+          <span class="xq-ico"><img src="./img/gold/coin-gold.webp" alt="" /></span><strong>Efekt od razu</strong><small>złoto, karty, eliksir, popraw niżej</small>
         </button>
         <button type="button" class="xq-tile" data-xq="quest">
           <span class="xq-ico"><img src="./img/actions/quest-mark.webp" alt="" /></span><strong>Karta mówi: zadanie</strong><small>wybierz obszar z żetonu</small>
@@ -77,7 +77,7 @@ export function exploreResolveHtml({ deck, isSolo, player, mode = null, terrain 
     ${resourceAdjustHtml(player)}
     <details class="fx-more"><summary>Zasady · ${escapeHtml(who)} · talia: ${escapeHtml(deckLabel)}</summary>
       <p>Czytasz wstęp i 2 opcje bez rezultatów, wybierasz jedną i słyszysz tylko jej rezultat. Brak złota na opcję = nie możesz jej wybrać.</p>
-      <p><strong>Zadanie</strong> jest tylko wtedy, gdy rezultat tak mówi: dobierasz z wierzchu żeton obszaru wskazanego terenu i kładziesz go na karcie, a karta leży po prawej od Twojej planszetki. Wejście na ten obszar je wypełnia. Nie wypełnisz — bez kary.</p>
+      <p><strong>Zadanie</strong> jest tylko wtedy, gdy rezultat tak mówi: dobierasz z wierzchu żeton obszaru wskazanego terenu i kładziesz go na karcie, a karta leży po prawej od Twojej planszetki. Wejście na ten obszar je wypełnia. Nie wypełnisz, bez kary.</p>
     </details>`;
 }
 
@@ -88,7 +88,7 @@ function questPickHtml(terrain) {
       <button type="button" class="xq-tile xq-tile--back" data-xq="cancel"><strong>Anuluj</strong></button></div></div>`;
   }
   const locs = LOCATIONS.filter((l) => l.terrain === terrain);
-  return `<div class="xq-step"><p class="xq-kicker">${QTERR_LABEL[terrain]} — numer obszaru z żetonu</p>
+  return `<div class="xq-step"><p class="xq-kicker">${QTERR_LABEL[terrain]}, numer obszaru z żetonu</p>
     <div class="xq-nums">${locs.map((l) => `<button type="button" class="xq-num" data-xq-area="${escapeHtml(l.id)}"><b>${l.number}</b><small>${escapeHtml(l.name)}</small></button>`).join("")}
     <button type="button" class="xq-num xq-num--back" data-xq="cancel"><b>←</b><small>wróć</small></button></div></div>`;
 }
@@ -117,7 +117,7 @@ export function trailsSectionHtml(player) {
   }).join("")}</ul></div>`;
 }
 
-/** „Co się zmieniło?” — obrazek, duże −/+ i liczba; atrybuty otwierają planszetkę. */
+/** „Co się zmieniło?”, obrazek, duże −/+ i liczba; atrybuty otwierają planszetkę. */
 export function resourceAdjustHtml(player, { title = "Co się zmieniło?" } = {}) {
   if (!player) return "";
   const c = player.cards ?? 0, g = player.gold ?? 0, e = player.elixirs ?? 0;
@@ -219,8 +219,8 @@ export function questArrivalHtml(player, locId) {
     <div class="guide-box guide-quest-hit" role="alert">
       <p class="step-kicker" style="margin:0">${ICO.quest()} Zadanie na tym polu</p>
       <h3 style="margin:0.25rem 0 0.4rem">Jesteś na <strong>${escapeHtml(loc?.name || "?")}</strong></h3>
-      <p class="lead" style="margin:0"><strong>Faza I</strong> — możesz <em>opcjonalnie</em> rozwiązać zadanie teraz (Event z nr poniżej). To <strong>nie</strong> jest faza II.</p>
-      <p class="note" style="margin:0.35rem 0 0">Jeśli na polu jest też potwór: zadanie rozwiązujesz w fazie I (opcjonalnie). W fazie II wybierasz <strong>tylko 1</strong> — walka jest <em>opcjonalna</em> (możesz zamiast niej medytować albo eksplorować).</p>
+      <p class="lead" style="margin:0"><strong>Faza I</strong>, możesz <em>opcjonalnie</em> rozwiązać zadanie teraz (Event z nr poniżej). To <strong>nie</strong> jest faza II.</p>
+      <p class="note" style="margin:0.35rem 0 0">Jeśli na polu jest też potwór: zadanie rozwiązujesz w fazie I (opcjonalnie). W fazie II wybierasz <strong>tylko 1</strong>, walka jest <em>opcjonalna</em> (możesz zamiast niej medytować albo eksplorować).</p>
       <ul class="checklist">
         ${list
           .map(
@@ -229,14 +229,14 @@ export function questArrivalHtml(player, locId) {
             <strong>${escapeHtml(q.title || "Zadanie")}</strong>
             ${
               q.eventCard
-                ? ` — gracz po prawej bierze kartę zdarzenia <strong>#${escapeHtml(String(q.eventCard))}</strong> i czyta.`
-                : " — sprawdź kartę zadania (nr zdarzenia)."
+                ? `, gracz po prawej bierze kartę zdarzenia <strong>#${escapeHtml(String(q.eventCard))}</strong> i czyta.`
+                : ", sprawdź kartę zadania (nr zdarzenia)."
             }
             ${q.note ? `<div class="note">${escapeHtml(q.note)}</div>` : ""}
             ${
               q.trackTerrain
                 ? `<button type="button" class="btn btn-primary" data-track-claim="${escapeHtml(q.id)}">Weź 1 złoto z żetonu i odwróć go w trop</button>`
-                : `<button type="button" class="btn btn-primary" data-quest-done="${escapeHtml(q.id)}">Rozwiązane — usuń zadanie</button>`
+                : `<button type="button" class="btn btn-primary" data-quest-done="${escapeHtml(q.id)}">Rozwiązane, usuń zadanie</button>`
             }
           </li>`
           )
@@ -261,18 +261,18 @@ export function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, is
       : "";
   return `
     <div class="guide-box turn-summary">
-      <p class="step-kicker" style="margin:0">Koniec tury — podsumowanie</p>
+      <p class="step-kicker" style="margin:0">Koniec tury, podsumowanie</p>
       <h3 style="margin:0.25rem 0 0.45rem">${escapeHtml(player.name)}${schoolName ? ` · ${escapeHtml(schoolName)}` : ""}</h3>
       <ul class="checklist">
         ${turnLine}
-        <li><strong>Lokalizacja:</strong> ${loc ? `${escapeHtml(loc.name)} (#${loc.number})` : "—"}</li>
-        <li><strong>Karty na ręce:</strong> ${cards} <span class="note">(po fazie III zwykle 3 przed/po kupnie — limit 7)</span></li>
+        <li><strong>Lokalizacja:</strong> ${loc ? `${escapeHtml(loc.name)} (#${loc.number})` : "-"}</li>
+        <li><strong>Karty na ręce:</strong> ${cards} <span class="note">(po fazie III zwykle 3 przed/po kupnie, limit 7)</span></li>
         <li><strong>Złoto:</strong> ${gold}</li>
         <li><strong>Eliksiry:</strong> ${elixirs} / 4</li>
         <li><strong>Reputacja:</strong> ${player.reputation ?? 0}</li>
         <li><strong>Zadania otwarte:</strong> ${quests.length}${
           quests.length
-            ? ` — ${quests
+            ? `, ${quests
                 .map((q) => {
                   const L = locById(q.locationId);
                   return `${escapeHtml(q.title || "zadanie")}@${L ? escapeHtml(L.name) : "?"}`;
@@ -286,7 +286,7 @@ export function turnSummaryHtml(player, { phase3Hint, schoolName, turnNumber, is
           ? `<p class="tip"><strong>Faza III (przypomnienie):</strong> ${escapeHtml(hint.note)}</p>`
           : ""
       }
-      <p class="note">Jeśli coś nie gra po efekcie karty — wróć do Stołu / trackerów i popraw −/+.</p>
+      <p class="note">Jeśli coś nie gra po efekcie karty, wróć do Stołu / trackerów i popraw −/+.</p>
       ${questsListHtml(player)}
     </div>
   `;

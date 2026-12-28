@@ -1,4 +1,4 @@
-/** Powiększanie skanów (planszetki, karty trofeów) dotknięciem — czytelne na telefonie. */
+/** Powiększanie skanów (planszetki, karty trofeów) dotknięciem, czytelne na telefonie. */
 const SELECTOR = ".school-board-scan img, .player-board-scan img";
 
 let overlay = null;
@@ -221,21 +221,21 @@ export function initCardArtFallback() {
 /** Podpowiedzi kart: myszka = po najechaniu, telefon = po dotknięciu (znika po chwili lub po dotknięciu gdzie indziej). */
 /** Podpowiedzi dla elementów bez własnego data-card-hint: [selektor, tekst]. */
 const AUTO_HINTS = [
-  [".th-res__i:has(img[src*='common-back'])", "Karty na ręce. W fazie III dobierasz do 3 kart (po przegranej walce w tej turze — do 2)."],
+  [".th-res__i:has(img[src*='common-back'])", "Karty na ręce. W fazie III dobierasz do 3 kart (po przegranej walce w tej turze, do 2)."],
   [".th-res__i:has(img[src*='coin-gold'])", "Twoje złoto. Wydajesz je w fazie III na kartę z puli oraz na koszty z kart."],
   [".th-phase[data-phase='hub']", "Start tury: przegląd trzech faz i wybór aktywnego gracza."],
-  [".th-phase[data-phase='I']", "Faza I — ruch: płacisz kartami, idziesz na sąsiednie pole, potem opcjonalnie tropienie."],
-  [".th-phase[data-phase='II']", "Faza II — akcja: dokładnie jedna z trzech: walka, medytacja albo eksploracja."],
-  [".th-phase[data-phase='III']", "Faza III — karty: odrzuć, dobierz do 3 i kup 1 kartę z puli."],
-  [".map-rep-track", "Tor reputacji 0–4. Każda szkoła ma tu swój żeton; zaczynacie na polu 0. Najedź na żeton (dotknij), by zobaczyć, czyj to."],
+  [".th-phase[data-phase='I']", "Faza I, ruch: płacisz kartami, idziesz na sąsiednie pole, potem opcjonalnie tropienie."],
+  [".th-phase[data-phase='II']", "Faza II, akcja: dokładnie jedna z trzech: walka, medytacja albo eksploracja."],
+  [".th-phase[data-phase='III']", "Faza III, karty: odrzuć, dobierz do 3 i kup 1 kartę z puli."],
+  [".map-rep-track", "Tor reputacji 0-4. Każda szkoła ma tu swój żeton; zaczynacie na polu 0. Najedź na żeton (dotknij), by zobaczyć, czyj to."],
   [".pb-up:not(.pb-up--lvl)", "Dotknij, by przesunąć klocek atrybutu o 1 w górę na Twojej planszetce."],
   [".pb-up--lvl", "Dotknij, by awansować poziom wiedźmina (klocek poziomu o 1 w górę)."],
   [".p3-step .tile-num", "Numer fazy tury."],
-  [".th-chip--to", "Pole docelowe ruchu i jego teren — od niego zależy, jakich kart użyjesz do zapłaty."],
+  [".th-chip--to", "Pole docelowe ruchu i jego teren, od niego zależy, jakich kart użyjesz do zapłaty."],
 ];
 const AUTO_SEL = AUTO_HINTS.map((h) => h[0]).join(", ");
 const CARD_HINT_SEL = `[data-card-hint], .action-card-img, .action-cards, ${AUTO_SEL}`;
-const ACTION_HINT = "Karta akcji — z nich składa się talia Twojej szkoły. Co robi konkretna karta, sprawdź na jej skanie (dotknij, by powiększyć).";
+const ACTION_HINT = "Karta akcji, z nich składa się talia Twojej szkoły. Co robi konkretna karta, sprawdź na jej skanie (dotknij, by powiększyć).";
 
 export function initCardHints() {
   let tip = null;
@@ -271,7 +271,7 @@ export function initCardHints() {
     if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
-    /* zmiana kroku przerysowuje ekran — podpowiedź znika razem z kartą, którą opisywała */
+    /* zmiana kroku przerysowuje ekran, podpowiedź znika razem z kartą, którą opisywała */
     watch = setInterval(() => {
       if (!el.isConnected) hide();
     }, 150);
@@ -285,7 +285,7 @@ export function initCardHints() {
     if (e.pointerType !== "mouse") return;
     if (e.target.closest?.(CARD_HINT_SEL)) hide();
   });
-  // dotyk: nie blokujemy zdarzeń — podpowiedź dochodzi obok obracania/powiększania karty
+  // dotyk: nie blokujemy zdarzeń, podpowiedź dochodzi obok obracania/powiększania karty
   document.addEventListener("pointerup", (e) => {
     if (e.pointerType === "mouse") return;
     const el = e.target.closest?.(CARD_HINT_SEL);
@@ -293,7 +293,7 @@ export function initCardHints() {
     show(el);
     timer = setTimeout(hide, 3500);
   });
-  /* kliknięcie gdziekolwiek poza kartą (np. „Dalej”) zamyka podpowiedź — także gdy krok zmienia się bez przerysowania */
+  /* kliknięcie gdziekolwiek poza kartą (np. „Dalej”) zamyka podpowiedź, także gdy krok zmienia się bez przerysowania */
   document.addEventListener("click", (e) => {
     if (!e.target.closest?.(CARD_HINT_SEL)) hide();
   });

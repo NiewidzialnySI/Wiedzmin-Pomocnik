@@ -1,7 +1,7 @@
 import { woodCardLayout } from "../wood-card-layout.js";
 import { bottomNotches, woodFacePath } from "../shell-geometry.js";
 
-/** Drewniane deski po prawej — złączone z mapą. */
+/** Drewniane deski po prawej, złączone z mapą. */
 export function woodCardPanelSvg(uid = "m") {
   const { woodX: x, woodW: w, yTop: y } = woodCardLayout();
   const h = 83.8;

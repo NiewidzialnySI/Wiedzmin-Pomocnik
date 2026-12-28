@@ -16,7 +16,7 @@ export const MAP_FLAG = {
 };
 
 /**
- * Szerokość well/lip względem dostępnej kolumny drewna (0–1).
+ * Szerokość well/lip względem dostępnej kolumny drewna (0-1).
  * Niższe = węższe pola, wyśrodkowane między krawędziami / listwami.
  */
 export const CARD_SLOT_WIDTH_FRAC = 0.7;

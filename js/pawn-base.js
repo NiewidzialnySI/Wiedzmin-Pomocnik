@@ -12,16 +12,16 @@ function shade(hex, k) {
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
 }
 
-/** Szkoły, dla których jest już osobny obrazek figurki: img/pawns/figure/<id>.webp (reszta — wspólna figurka). */
+/** Szkoły, dla których jest już osobny obrazek figurki: img/pawns/figure/<id>.webp (reszta, wspólna figurka). */
 export const SCHOOL_FIGURES_READY = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
 export function schoolFigureSrc(schoolId) {
   return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.webp` : "./img/pawns/witcher-figure.webp";
 }
 
-/** Animowana pętla figurki (przezroczysty WebP) — tylko na ekranie Fazy I; null, gdy jej nie ma.
+/** Animowana pętla figurki (przezroczysty WebP), tylko na ekranie Fazy I; null, gdy jej nie ma.
  *  Podmiana jednej figurki: `python3 scripts/make-figure-anim.py <id> film.mp4`. */
 export const SCHOOL_FIGURE_ANIMS = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
-/** Animacje z efektami (dym, fala) w pełnym kadrze 16:9 — pokazywane większe i wychodzą poza kafelek. */
+/** Animacje z efektami (dym, fala) w pełnym kadrze 16:9, pokazywane większe i wychodzą poza kafelek. */
 export const SCHOOL_FIGURE_ANIMS_FX = ["gryf", "niedzwiedz"];
 export function schoolFigureAnimSrc(schoolId) {
   return SCHOOL_FIGURE_ANIMS.includes(schoolId) ? `./img/pawns/anim/${schoolId}.webp?v=4` : null;
@@ -37,7 +37,7 @@ export function pawnFigureSvg(schoolId, rx = 3, extra = "") {
 }
 
 let uid = 0;
-/** Fragment SVG (bez <svg>) — podstawka o środku (0,0); kolor w #rrggbb. Ciemny, mosiężny cokół
+/** Fragment SVG (bez <svg>), podstawka o środku (0,0); kolor w #rrggbb. Ciemny, mosiężny cokół
  *  z emaliowanym pierścieniem w kolorze szkoły; opcjonalnie numer gracza w monecie z przodu. */
 export function pawnBaseSvg(color, rx = 3, label = "") {
   const ry = rx * 0.4;
@@ -70,7 +70,7 @@ export function pawnBaseSvg(color, rx = 3, label = "") {
   </g>`;
 }
 
-/** Samodzielny <svg> — sam krążek (ekran wyboru podstawki). */
+/** Samodzielny <svg>, sam krążek (ekran wyboru podstawki). */
 export function pawnBaseStandalone(color, cls = "") {
   return `<svg class="pawn-base-svg ${cls}" viewBox="-3.4 -1.6 6.8 3.6" aria-hidden="true" focusable="false">${pawnBaseSvg(color, 3)}</svg>`;
 }

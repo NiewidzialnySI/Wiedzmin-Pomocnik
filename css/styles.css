@@ -14,13 +14,13 @@
   --radius: 16px;
   --font-display: "Cinzel", "Palatino Linotype", serif;
   --font-body: "Crimson Pro", "Georgia", serif;
-  /* Domyślnie A (= md). A− mniejsze, A+ większe — pod stół. */
+  /* Domyślnie A (= md). A− mniejsze, A+ większe, pod stół. */
   --ui-font: 20px;
-  /* Fluid gutters / padding — GoogleChrome modern-web-guidance (clamp + vw/cqi). */
+  /* Fluid gutters / padding, GoogleChrome modern-web-guidance (clamp + vw/cqi). */
   --page-gutter: clamp(0.25rem, 0.7vw, 0.7rem);
   --panel-pad-x: clamp(1rem, 0.45rem + 1.4vw, 2.25rem);
   --panel-pad-y: clamp(1.05rem, 0.65rem + 1vw, 1.9rem);
-  /* Dynamiczna wysokość okna (góra/dół) — dvh reaguje na paski przeglądarki. */
+  /* Dynamiczna wysokość okna (góra/dół), dvh reaguje na paski przeglądarki. */
   --app-vh: 100vh;
   --app-vh: 100dvh;
   --space-y: clamp(0.35rem, 0.8vh, 1.1rem);
@@ -77,7 +77,7 @@ textarea {
 }
 
 .app {
-  /* Prawie pełna szerokość okna / monitora — żywo przy resize. */
+  /* Prawie pełna szerokość okna / monitora, żywo przy resize. */
   width: min(100% - 2 * var(--page-gutter), 100vw - 2 * var(--page-gutter));
   max-width: none;
   margin-inline: auto;
@@ -159,7 +159,7 @@ textarea {
   font-size: 0.72rem;
 }
 
-/* —— Przejścia ekranów (fallback bez View Transitions API) —— */
+/* -- Przejścia ekranów (fallback bez View Transitions API) -- */
 .panel.is-leaving {
   pointer-events: none;
   animation: flow-panel-out 380ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
@@ -847,7 +847,7 @@ h3 {
   font-weight: 600;
 }
 
-/* Ekran startu — stack wypełnia kafelek, kafle graczy rosną z wysokością. */
+/* Ekran startu, stack wypełnia kafelek, kafle graczy rosną z wysokością. */
 .home-hero {
   position: relative;
   flex: 1 1 0;
@@ -929,7 +929,7 @@ h3 {
   color: var(--brass);
 }
 
-/* Wybór graczy — zwarte kafle (nie rozciągane na wysokość). */
+/* Wybór graczy, zwarte kafle (nie rozciągane na wysokość). */
 .player-count {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1063,7 +1063,7 @@ h3 {
   }
 }
 
-/* Ekran tytułowy — jasny kafelek wypełnia wysokość między chrome a stopką. */
+/* Ekran tytułowy, jasny kafelek wypełnia wysokość między chrome a stopką. */
 .splash-screen {
   position: relative;
   flex: 1 1 auto;
@@ -1466,7 +1466,7 @@ h3 {
   }
 }
 
-/* Niskie okno — mocniej ściskaj odstępy w pionie. */
+/* Niskie okno, mocniej ściskaj odstępy w pionie. */
 @media (max-height: 720px) {
   .splash-stage {
     align-content: start;
@@ -1564,7 +1564,7 @@ h3 {
   line-height: 1.2;
 }
 
-/* Roster — ten sam język wizualny co ekran liczby graczy. */
+/* Roster, ten sam język wizualny co ekran liczby graczy. */
 .roster-screen {
   position: relative;
   flex: 1 1 0;
@@ -1674,7 +1674,7 @@ h3 {
   transform: none;
 }
 
-/* Tumble drop/bounce (wzór CSS dice-roll) — zamiast lekkiego obrotu. */
+/* Tumble drop/bounce (wzór CSS dice-roll), zamiast lekkiego obrotu. */
 .btn-roster-dice:hover .ico,
 .btn-roster-dice.is-rolling .ico {
   animation: rosterDiceTumble 0.9s cubic-bezier(0.34, 1.25, 0.64, 1) both;
@@ -1896,7 +1896,7 @@ h3 {
   color: #6b4e16;
 }
 
-/* Ikony-ściągi (teren = PNG Gemini; reszta SVG — nie assety z pudełka) */
+/* Ikony-ściągi (teren = PNG Gemini; reszta SVG, nie assety z pudełka) */
 .ico {
   display: inline-flex;
   vertical-align: -0.35em;
@@ -2841,7 +2841,7 @@ h3 {
   border-top: 0;
 }
 
-/* —— Planszetka gracza (jak roster / order) —— */
+/* -- Planszetka gracza (jak roster / order) -- */
 .player-board-screen {
   position: relative;
   flex: 1 1 0;
@@ -3019,7 +3019,7 @@ h3 {
   margin-inline: auto;
 }
 
-/* Kroki 2+ — planszetka dominuje, krótka wskazówka pod / z boku */
+/* Kroki 2+, planszetka dominuje, krótka wskazówka pod / z boku */
 .player-board-stack--coach {
   gap: clamp(0.2rem, 0.55cqh, 0.4rem);
 }
@@ -3080,7 +3080,7 @@ h3 {
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-/* Pierwszy krok — planszetka maksymalnie w pustej przestrzeni */
+/* Pierwszy krok, planszetka maksymalnie w pustej przestrzeni */
 .player-board-stack--hero-mat .player-board-main {
   justify-content: stretch;
 }
@@ -3347,7 +3347,7 @@ h3 {
   color: var(--ink-soft);
 }
 
-/* Trofea + talia akcji — napisy u góry; tasowanie lewo, planszetka prawo */
+/* Trofea + talia akcji, napisy u góry; tasowanie lewo, planszetka prawo */
 .player-board-stack--trophies .player-board-main,
 .player-board-stack--action-deck .player-board-main {
   display: block;
@@ -3693,7 +3693,7 @@ h3 {
   height: 100%;
 }
 
-/* Talia startowa — tekst, pod spodem planszetka + karty w lewym wycięciu */
+/* Talia startowa, tekst, pod spodem planszetka + karty w lewym wycięciu */
 .player-board-action-stage {
   display: grid;
   height: 100%;
@@ -3999,7 +3999,7 @@ h3 {
   border-radius: 4px;
 }
 
-/* Linia wsuwania po lewej — połowa karty nad, połowa pod krawędzią */
+/* Linia wsuwania po lewej, połowa karty nad, połowa pod krawędzią */
 .pb-trophy-insert-slot {
   position: absolute;
   left: 1.5%;
@@ -4076,7 +4076,7 @@ h3 {
   align-self: end;
 }
 
-/* Tasowanie talii akcji — szerokość karty ustawia JS (= wysokość planszetki × proporcję) */
+/* Tasowanie talii akcji, szerokość karty ustawia JS (= wysokość planszetki × proporcję) */
 .pb-prep-shuffle.pb-action-shuffle {
   width: var(--pb-shuffle-w, 4.25rem);
   height: var(--pb-shuffle-h, auto);
@@ -4527,7 +4527,7 @@ h3 {
   max-width: 100%;
 }
 
-/* Stos monet — overlap jak w grach stołowych (DeckFX / Hearthstone-style pile) */
+/* Stos monet, overlap jak w grach stołowych (DeckFX / Hearthstone-style pile) */
 .gold-coins--stack {
   flex-wrap: nowrap;
   justify-content: center;
@@ -4985,7 +4985,7 @@ h3 {
   pointer-events: none;
 }
 
-/* foreignObject — HTML w jednostkach SVG (jak svg-interactive / D3) */
+/* foreignObject, HTML w jednostkach SVG (jak svg-interactive / D3) */
 .map-action-deck-fo {
   pointer-events: none;
   overflow: visible;
@@ -5052,7 +5052,7 @@ h3 {
 .setup-coach {
   position: absolute;
   inset: 0;
-  /* Nad kartami (.setup-deal: 9) — dymek zawsze na wierzchu (jak portal/tooltip na GH) */
+  /* Nad kartami (.setup-deal: 9), dymek zawsze na wierzchu (jak portal/tooltip na GH) */
   z-index: 40;
   pointer-events: none;
 }
@@ -5449,7 +5449,7 @@ h3 {
   visibility: visible;
 }
 
-/* Osadzone warstwy — bez ponownego „wylatywania” przy Dalej */
+/* Osadzone warstwy, bez ponownego „wylatywania” przy Dalej */
 .setup-deal.is-settled-layer .setup-deal-card,
 .setup-deal.is-settled-layer .setup-loc-token-chip,
 .setup-deal.is-settled-layer .setup-monster-token-chip,
@@ -5574,7 +5574,7 @@ h3 {
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Wspólna talia — wejście na mapę (faza 0 coacha) */
+/* Wspólna talia, wejście na mapę (faza 0 coacha) */
 .setup-deal--main-deck {
   z-index: 12;
 }
@@ -5852,7 +5852,7 @@ h3 {
   border: 0;
 }
 
-/* Fazy 1–2: pula — shell = lip (poziomy), tył jak talia (−90° na skanie) */
+/* Fazy 1-2: pula, shell = lip (poziomy), tył jak talia (−90° na skanie) */
 .setup-deal--zero .setup-deal-card--pool,
 .setup-deal--zero .setup-deal-card--pool.is-dealt,
 .setup-deal--zero .setup-deal-card--pool.is-settled,
@@ -5947,7 +5947,7 @@ h3 {
   filter: drop-shadow(0 1px 2px rgba(26, 24, 20, 0.2));
 }
 
-/* Faza 1: karta poziomo na polu; odsłanianie góra–dół (rotateX), nie bokiem */
+/* Faza 1: karta poziomo na polu; odsłanianie góra-dół (rotateX), nie bokiem */
 .setup-deal-card--pool {
   perspective: 480px;
 }
@@ -5969,7 +5969,7 @@ h3 {
 }
 
 .setup-screen--prep .setup-board-preview--explore .map-stage {
-  /* Bez filter — mniej repaintów w kreatorze talii. */
+  /* Bez filter, mniej repaintów w kreatorze talii. */
   filter: none;
 }
 
@@ -6039,7 +6039,7 @@ h3 {
   letter-spacing: 0.06em;
 }
 
-/* Faza 3: jak talia akcji — duży stos po lewej od mapy, tasowanie, lot na pole */
+/* Faza 3: jak talia akcji, duży stos po lewej od mapy, tasowanie, lot na pole */
 .setup-deal--explore {
   z-index: 11;
 }
@@ -6224,7 +6224,7 @@ h3 {
   backface-visibility: visible;
 }
 
-/* Portret (lot i obrót): obrazek zawsze dopasowany do karty, nie w naturalnym rozmiarze — inaczej widać tylko jego róg. */
+/* Portret (lot i obrót): obrazek zawsze dopasowany do karty, nie w naturalnym rozmiarze, inaczej widać tylko jego róg. */
 .setup-deal-card--explore .setup-deal-card__face--explore-scan {
   position: relative;
   width: 100%;
@@ -6650,7 +6650,7 @@ h3 {
 }
 
 .setup-board-preview--monsters .map-stage {
-  /* Bez filter — mniej repaintów przy resize (faza potworów / spawn). */
+  /* Bez filter, mniej repaintów przy resize (faza potworów / spawn). */
   opacity: 0.97;
   transform: translateY(0);
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -7443,7 +7443,7 @@ h3 {
   }
 }
 
-/* ── Przygotowanie PRZED krokiem „Potwory na start”: intro → plansza → kreator talii (fazy 0–10) ── */
+/* ── Przygotowanie PRZED krokiem „Potwory na start”: intro → plansza → kreator talii (fazy 0-10) ── */
 .setup-screen.setup-screen--prep {
   --panel-pad-x: 0.3rem;
   --panel-pad-y: 0.15rem;
@@ -7540,7 +7540,7 @@ h3 {
   place-items: unset;
 }
 
-/* Flex fill + SVG preserveAspectRatio (xMidYMin meet) — jak „responsive SVG” / MDN */
+/* Flex fill + SVG preserveAspectRatio (xMidYMin meet), jak „responsive SVG” / MDN */
 .setup-screen--prep .map-stage--setup-fill {
   flex: 1 1 0;
   min-height: 0;
@@ -7571,7 +7571,7 @@ h3 {
   min-height: 0;
 }
 
-/* Na krokach z mapą: bez centrowania i translate — mapa od góry treści */
+/* Na krokach z mapą: bez centrowania i translate, mapa od góry treści */
 .setup-screen--prep .setup-board-preview--monsters .map-stage,
 .setup-screen--prep .setup-board-preview--elixir .map-stage,
 .setup-screen--prep .setup-board-preview--spawn .map-stage {
@@ -7706,7 +7706,7 @@ h3 {
   }
 }
 
-/* Krok „Potwory na start”: jeden kadr — mapa + panel (checklista w HTML ukryta). */
+/* Krok „Potwory na start”: jeden kadr, mapa + panel (checklista w HTML ukryta). */
 .setup-screen--monsters .setup-main--monsters > .step-body {
   display: none;
 }
@@ -7727,7 +7727,7 @@ h3 {
   padding-top: 0.15rem;
 }
 
-/* Krok „Potwory na start”: mapa po lewej, panel z numerami po prawej — jeden kadr, spójnie z kreatora. */
+/* Krok „Potwory na start”: mapa po lewej, panel z numerami po prawej, jeden kadr, spójnie z kreatora. */
 .setup-main--monsters {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -7880,7 +7880,7 @@ h3 {
   }
 }
 
-/* Tabele (zasoby graczy) na wąskim ekranie — bez poziomego przewijania. */
+/* Tabele (zasoby graczy) na wąskim ekranie, bez poziomego przewijania. */
 @media (max-width: 520px) {
   .table {
     font-size: 0.9rem;
@@ -7976,7 +7976,7 @@ h3 {
     height: 3.4rem;
   }
 
-  /* Ekrany z planszą: środek ma minimalną wysokość, a gdy się nie mieści — ekran się przewija. */
+  /* Ekrany z planszą: środek ma minimalną wysokość, a gdy się nie mieści, ekran się przewija. */
   .player-board-stack,
   .setup-stack {
     grid-template-rows: auto minmax(22rem, 1fr) auto;
@@ -8195,7 +8195,7 @@ h3 {
   font-size: 0.85rem;
 }
 
-/* Zakładki faz tury — aktywna ma jasną ikonę, na telefonie w jednym rzędzie. */
+/* Zakładki faz tury, aktywna ma jasną ikonę, na telefonie w jednym rzędzie. */
 .phase-tab.active .ico {
   background: rgba(247, 239, 216, 0.92);
   border-radius: 999px;
@@ -8323,7 +8323,7 @@ summary.monster-terrain-head {
 }
 .setup-deal-card--monster .setup-deal-card__monster-lvl { display: none; }
 
-/* Obrót w miejscu (pełny obrót) — talia kończy rewersem do góry */
+/* Obrót w miejscu (pełny obrót), talia kończy rewersem do góry */
 .setup-deal-card--elixir.is-flipped .setup-deal-card__inner,
 .setup-deal-card--trophy.is-flipped .setup-deal-card__inner {
   transform: rotateY(360deg);
@@ -8412,7 +8412,7 @@ summary.monster-terrain-head {
   .map-monster-stacks .map-monster-token { animation: none; }
 }
 
-/* Żetony na kartach — te same obrazki co na planszy */
+/* Żetony na kartach, te same obrazki co na planszy */
 .setup-area-card-chip { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; filter: drop-shadow(0 2px 3px rgba(26, 20, 10, 0.5)); }
 .setup-area-card-chip img { width: 100% !important; height: 100% !important; }
 .setup-gold-chip { background: url("../img/gold/coin-gold.webp") center / contain no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 2px 2px rgba(26, 20, 10, 0.5)); }
@@ -8492,7 +8492,7 @@ summary.monster-terrain-head {
 /* Podpowiedzi na kartach: kursor ma dosięgać kart (warstwa kroku leży nad nimi, ale przepuszcza zdarzenia) */
 .setup-deal-card[data-card-hint] { pointer-events: auto !important; }
 
-/* Telefon: lista graczy (kolejność, rozdanie) — 2 kolumny, zawartość nie wystaje poza kafelek */
+/* Telefon: lista graczy (kolejność, rozdanie), 2 kolumny, zawartość nie wystaje poza kafelek */
 @media (max-width: 640px) {
   .roster-grid[data-count="5"], .roster-grid[data-count="4"], .roster-grid[data-count="3"],
   .order-list[data-count="5"], .order-list[data-count="4"], .order-list[data-count="3"],
@@ -8506,7 +8506,7 @@ summary.monster-terrain-head {
   .order-item .gold-coins { max-width: 100%; overflow: hidden; }
 }
 
-/* Własna ilustracja planszy zawiera drogi — wektorowe pokazujemy tylko jako podświetlenie ruchu. */
+/* Własna ilustracja planszy zawiera drogi, wektorowe pokazujemy tylko jako podświetlenie ruchu. */
 .map-board-united .map-road-under:not(.map-road-lit),
 .map-board-united .map-road:not(.map-road-lit) {
   opacity: 0;
@@ -8515,7 +8515,7 @@ summary.monster-terrain-head {
 
 
 
-/* Wylądowane karty potworów — pod spodem widać następne karty talii */
+/* Wylądowane karty potworów, pod spodem widać następne karty talii */
 .setup-deal-card--monster.is-dealt {
   box-shadow:
     2px -2px 0 #3d2418,
@@ -8523,7 +8523,7 @@ summary.monster-terrain-head {
     0 6px 10px rgba(26, 24, 20, 0.3);
 }
 
-/* Żetony obszarów — stosik */
+/* Żetony obszarów, stosik */
 .setup-loc-token-chip__layer {
   position: absolute;
   left: 0;
@@ -8533,7 +8533,7 @@ summary.monster-terrain-head {
   margin-top: calc(var(--s, 32px) * 0.1);
 }
 
-/* Talia walki — tasowanie */
+/* Talia walki, tasowanie */
 .setup-deal-fight-shuffle {
   position: absolute;
   inset: 0;
@@ -8584,7 +8584,7 @@ summary.monster-terrain-head {
 }
 .setup-deal-card--fight .setup-deal-card__inner { transform: none !important; animation: none !important; }
 
-/* Stosiki żetonów obszarów — widoczna grubość i krawędzie */
+/* Stosiki żetonów obszarów, widoczna grubość i krawędzie */
 .setup-loc-token-chip__layer {
   top: calc(var(--k, 0) * var(--s, 32px) * -0.045);
   filter:
@@ -8612,7 +8612,7 @@ summary.monster-terrain-head {
   animation: none !important;
 }
 
-/* Żetony i figurki na mapie — wizualnie */
+/* Żetony i figurki na mapie, wizualnie */
 .pawn-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .pawn-chip { display: flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.6); }
 .pawn-chip__medal { width: 40px; height: 40px; object-fit: contain; }
@@ -8623,7 +8623,7 @@ summary.monster-terrain-head {
 .pawn-caption { margin: 0.4rem 0 0; text-align: center; font-size: 0.92rem; }
 @media (max-width: 760px) { .pawn-chip { width: 100%; } .pawn-chip__where { margin-left: auto; } }
 
-/* Kroki przygotowania — kafelki z obrazkami zamiast tekstu */
+/* Kroki przygotowania, kafelki z obrazkami zamiast tekstu */
 .prep-lead { text-align: center; margin: 0.2rem 0 0.6rem; }
 .prep-lead--big { font-family: var(--font-display), serif; font-size: 1.5rem; }
 .prep-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 0.5rem; }
@@ -8749,7 +8749,7 @@ summary.monster-terrain-head {
   .player-board-prep-panel__body { font-size: 0.8rem; line-height: 1.3; }
   .player-board-screen { padding: 0.3rem 0.6rem; }
 
-  /* Trofea szkoły — talia tasowana w małym polu */
+  /* Trofea szkoły, talia tasowana w małym polu */
   .player-board-trophy-shuffle-col { height: 7rem; min-height: 7rem; }
   .pb-trophy-shuffle { --pb-shuffle-w: 4.4rem; margin-bottom: 0.2rem; min-height: 6.3rem; }
   .pb-trophy-shuffle-card { max-width: 4.4rem; max-height: 6.4rem; }
@@ -8867,7 +8867,7 @@ summary.monster-terrain-head {
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  /* Potwory na start: panel zwarty — rząd na teren, bez przewijania */
+  /* Potwory na start: panel zwarty, rząd na teren, bez przewijania */
   .monsters-panel { padding: 0.3rem 0.5rem; gap: 0.15rem; }
   .monsters-panel h3, .monsters-panel > .lead:nth-of-type(2), .monsters-panel > .note, .monster-terrain-hint { display: none !important; }
   .monsters-panel .lead { font-size: 0.72rem; line-height: 1.2; }
@@ -8950,7 +8950,7 @@ summary.monster-terrain-head {
 .p3-scene:has(.p3-pool) .p3-deck { height: 4rem; }
 @media (max-width: 560px) { .p3-pool__c img { height: 3.2rem; } .p3-scene:has(.p3-pool) .p3-deck { height: 3.6rem; } }
 
-/* ===== Kościany poker (js/views/poker.js) — stół jak w grze, poziomo najpierw ===== */
+/* ===== Kościany poker (js/views/poker.js), stół jak w grze, poziomo najpierw ===== */
 body.pk-open { overflow: hidden; }
 #pk-root { position: relative; z-index: 2147483000; }
 .pk-overlay { position: fixed; inset: 0; z-index: 2147483000; overflow: auto; background-color: #0d1711; padding: clamp(.4rem, 1.5vh, 1rem) clamp(.5rem, 2vw, 1.2rem); color: #f3ead4;
@@ -9005,7 +9005,7 @@ body.pk-open { overflow: hidden; }
 .pk-actions .btn { font-size: 1.1rem; }
 .pk .btn[disabled] { opacity: .55; cursor: default; }
 @media (orientation: portrait) { .pk-overlay { padding-top: 3rem; } .pk-title { position: absolute; top: .5rem; left: 0; right: 0; } }
-/* Telefon poziomo: stół zajmuje cały ekran — pula i podpowiedź po lewej, kości po prawej, przyciski pod spodem. */
+/* Telefon poziomo: stół zajmuje cały ekran, pula i podpowiedź po lewej, kości po prawej, przyciski pod spodem. */
 @media (orientation: landscape) and (max-height: 560px) {
   .pk-pick .tile-art { height: 3.4rem; }
   .pk-pick { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .4rem; }
@@ -9104,7 +9104,7 @@ body.pk-open { overflow: hidden; }
 .setup-monsters-grid .setup-board-preview.table-static .map-stage { width: 100% !important; max-width: none !important; }
 .setup-monsters-grid .setup-board-preview.table-static .map-wrap, .setup-monsters-grid .setup-board-preview.table-static .map-svg { width: 100% !important; height: 100% !important; max-height: 100%; }
 .setup-deal-card--monster.is-dealt, .setup-deal-card--monster { box-shadow: 0 5px 8px rgba(26, 24, 20, 0.3) !important; }
-/* Talie rysuje HTML — puste ramki SVG za nimi dawały „drugi obrys” */
+/* Talie rysuje HTML, puste ramki SVG za nimi dawały „drugi obrys” */
 .map-monster-card-well, .map-monster-card-slot .map-card-slot-lip, .map-fight-deck-well, .map-fight-deck-slot .map-card-slot-lip { opacity: 0; }
 @media (orientation: landscape) and (max-height: 520px) {
   .setup-map-pawns-layout { grid-template-columns: minmax(0, 0.55fr) minmax(0, 2fr) !important; }
@@ -9180,7 +9180,7 @@ body.pk-open { overflow: hidden; }
 .box-tiles { padding-bottom: 1.2rem !important; } @media (min-height: 521px) { .box-tile__pieces { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); } }
 @media (max-height: 520px) and (orientation: landscape) { .box-tile__pieces { grid-template-columns: repeat(7, 1fr) !important; } .box-tile { grid-column: 1 / -1; } .box-tiles { grid-template-columns: 1fr !important; } }
 
-/* Podpowiedź przy mapie: tekst nie jest ucinany — panel rośnie z treścią */
+/* Podpowiedź przy mapie: tekst nie jest ucinany, panel rośnie z treścią */
 .setup-board-preview--coach .setup-coach-bubble { max-height: none; overflow: visible; }
 .setup-board-preview--coach .setup-coach-bubble .setup-coach-text { font-size: 0.98rem; line-height: 1.38; }
 .setup-board-preview--coach .setup-coach-bubble .setup-coach-kicker { font-size: 0.85rem; }
@@ -9330,7 +9330,7 @@ html, html[data-ui-scale] { font-size: calc(var(--ui-base) * var(--ui-k)); }
 /* Ponowne rysowanie tego samego ekranu: bez replay animacji wejścia */
 html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
 
-/* ===== Faza III (Odrzuć / Dobierz / Kup) i podsumowanie tury — ciemny styl ===== */
+/* ===== Faza III (Odrzuć / Dobierz / Kup) i podsumowanie tury, ciemny styl ===== */
 .turn-hud:has(.p3v) .th-title, .turn-hud:has(.p3s) .th-title { display: none; }
 .p3v { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: .5rem; }
 .p3v-bar { list-style: none; margin: 0; padding: 0; display: flex; gap: .5rem; justify-content: center; flex: none; }
@@ -9494,7 +9494,7 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
 .stol-pl__rep b { display: none; }
 .stol-pl__logo { flex: none; }
 
-/* „Żetony i figurki na mapie” — ciemne karty graczy: żeton → pole 0, figurka na podstawce w kolorze szkoły → obszar */
+/* „Żetony i figurki na mapie”, ciemne karty graczy: żeton → pole 0, figurka na podstawce w kolorze szkoły → obszar */
 .setup-map-pawns-layout .pawn-chip { display: grid; gap: .45rem; padding: .7rem .8rem; border-radius: 12px; background: linear-gradient(160deg, #2c2418, #181208); border: 1px solid #8a6e32; border-left: 6px solid var(--c); color: #f3e6c3; box-shadow: 0 4px 12px #0006; }
 .pawn-chip__head { display: flex; align-items: center; gap: .6rem; }
 .pawn-chip__head .pawn-chip__who strong { font-size: 1.15rem; display: block; }
@@ -9546,7 +9546,7 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
 }
 
 /* Duży ekran (PC): cała plansza przygotowania zajmuje prawie całą wysokość panelu.
-   Tytuł w lewym górnym rogu, przyciski Wstecz / Dalej w lewym dolnym — nie zabierają miejsca planszy. */
+   Tytuł w lewym górnym rogu, przyciski Wstecz / Dalej w lewym dolnym, nie zabierają miejsca planszy. */
 @media (min-width: 2200px) and (min-height: 1100px) and (orientation: landscape) {
   .setup-screen--prep .setup-stack { position: relative; gap: 0; }
   .setup-screen--prep .setup-head {
@@ -9563,7 +9563,7 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
   }
   /* Plansza dosunięta do lewej (przyciski są po prawej); z lewej zostaje miejsce na stos kart */
   .setup-screen--prep .map-wrap--setup-fill { justify-content: flex-start; padding-left: 1rem; box-sizing: border-box; }
-  /* Tytuł powtarza nagłówek dymka — w krokach z dymkiem chowamy go, żeby nie zasłaniał stosów nad planszą */
+  /* Tytuł powtarza nagłówek dymka, w krokach z dymkiem chowamy go, żeby nie zasłaniał stosów nad planszą */
   .setup-screen--prep.setup-screen--coach-flow .setup-head { display: none; }
   .setup-screen--prep .map-svg--setup-fill { width: auto; flex: 0 0 auto; aspect-ratio: 176.1 / 110; max-width: 100%; }
   .setup-screen--prep .flow-actions .btn { min-height: 3.2rem; min-width: 8rem; padding: 0.4rem 1.2rem; font-size: 1.1rem; }

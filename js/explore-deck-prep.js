@@ -8,7 +8,7 @@ export const EXPLORE_DECK_ART = {
   events: "./img/explore/events.webp",
 };
 
-/** Stos przy tasowaniu — okładka danej talii (miasta / ostępy / zdarzenia), nie talia akcji. */
+/** Stos przy tasowaniu, okładka danej talii (miasta / ostępy / zdarzenia), nie talia akcji. */
 function exploreShuffleStackHtml(artSrc, stackSize = COMMON_ACTION_DECK_STACK_SIZE) {
   const v = EXPLORE_DECK_ASSET_V;
   return Array.from(
@@ -49,7 +49,7 @@ export function setupExploreDecksHtml({ settled = false } = {}) {
         .map((d) => {
           const stackSize = COMMON_ACTION_DECK_STACK_SIZE;
           return `
-        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name} — talia eksploracji. Karty z niej dociągasz podczas eksploracji w turze.">
+        <div class="setup-deal-card setup-deal-card--explore setup-deal-card--explore-deck${done}" data-deal="${d.deal}" data-deck="${d.id}" data-slot-target="${d.slot}" data-card-hint="${d.name}, talia eksploracji. Karty z niej dociągasz podczas eksploracji w turze.">
           <div class="setup-deal-explore-unit">
             <div class="setup-deal-explore-shuffle" aria-hidden="true">${exploreShuffleStackHtml(d.art, stackSize)}</div>
             ${exploreDeckFaceHtml(d.art, d.name)}

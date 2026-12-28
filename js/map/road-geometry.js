@@ -54,7 +54,7 @@ function hash(str) {
 
 const f1 = (n) => Math.round(n * 10) / 10;
 
-/** Gładka krzywa (Catmull-Rom → Béziery) przez punkty; dla 2 punktów — łagodny łuk. */
+/** Gładka krzywa (Catmull-Rom → Béziery) przez punkty; dla 2 punktów, łagodny łuk. */
 export function smoothPath(pts, seed = "", bend = 0.07) {
   if (pts.length === 2) {
     const [p, q] = pts;
@@ -82,8 +82,8 @@ export function smoothPath(pts, seed = "", bend = 0.07) {
 }
 
 /**
- * Sieć dróg z jednych, wspólnych odcinków: każdy odcinek lokacja–rozwidlenie, rozwidlenie–rozwidlenie
- * i rozwidlenie–lokacja jest jedną krzywą, której używają wszystkie połączenia przechodzące tamtędy.
+ * Sieć dróg z jednych, wspólnych odcinków: każdy odcinek lokacja-rozwidlenie, rozwidlenie-rozwidlenie
+ * i rozwidlenie-lokacja jest jedną krzywą, której używają wszystkie połączenia przechodzące tamtędy.
  * Dzięki temu drogi malowane na tle i podświetlenie ruchu nakładają się dokładnie, a przy rozwidleniach nie ma podwójnych linii.
  */
 const nodeKey = (p) => `${f1(p.x)},${f1(p.y)}`;
@@ -142,7 +142,7 @@ function forkTangents() {
   return out;
 }
 
-/** Krzywa odcinka (sześcienna, z gładkim przejściem przez rozwidlenia) — taka sama dla obu kierunków. */
+/** Krzywa odcinka (sześcienna, z gładkim przejściem przez rozwidlenia), taka sama dla obu kierunków. */
 function edgeCurve(p, q) {
   const key = edgeKey(p, q);
   const flip = nodeKey(p) > nodeKey(q);
@@ -181,7 +181,7 @@ export function roadPathD([a, b]) {
   return d;
 }
 
-/** Wszystkie unikalne odcinki dróg (bez powtórzeń), jako ścieżki SVG — do malowania tła. */
+/** Wszystkie unikalne odcinki dróg (bez powtórzeń), jako ścieżki SVG, do malowania tła. */
 export function roadEdgePaths() {
   const seen = new Map();
   for (const [a, b] of ROADS) {
@@ -197,7 +197,7 @@ export function roadEdgePaths() {
   return [...seen.values()];
 }
 
-/** Punkt na morzu, w którym rozwidla się trasa Kaer Seren – Cidaris – Cintra. */
+/** Punkt na morzu, w którym rozwidla się trasa Kaer Seren, Cidaris, Cintra. */
 export const SEA_FORK = { x: 6.5, y: 28 };
 
 /**
@@ -251,7 +251,7 @@ export function seaRoutePaths() {
       return `${start(A)}${trunkFrom(0, SEA_FORK_IDX)}${edgeCurve(SEA_FORK, locMap.cidaris)}`;
     }
     if (a === "kaer-seren" && b === "cintra") return `${start(A)}${trunkFrom(0, last)}`;
-    /* Cidaris – Cintra: odnoga od rozwidlenia przy Cidaris w dół wspólnym pniem */
+    /* Cidaris, Cintra: odnoga od rozwidlenia przy Cidaris w dół wspólnym pniem */
     return `${start(locMap.cidaris)}${edgeCurve(locMap.cidaris, SEA_FORK)}${trunkFrom(SEA_FORK_IDX, last)}`;
   });
 }

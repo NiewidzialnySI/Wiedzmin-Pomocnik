@@ -152,7 +152,7 @@ export function renderRoster() {
                   ).join("")}
                 </div>
                 <p class="roster-start school-start-hint sh-start">Start: <strong>${escapeHtml(
-                  locById(schoolStartId(sid))?.name || "—"
+                  locById(schoolStartId(sid))?.name || "-"
                 )}</strong></p>
               </div>`;
             })
@@ -180,7 +180,7 @@ export function renderRoster() {
       btn.setAttribute("aria-checked", String(on));
     });
     const hintStrong = card.querySelector(".school-start-hint strong");
-    if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "—";
+    if (hintStrong) hintStrong.textContent = locById(schoolStartId(schoolId))?.name || "-";
     const img = card.querySelector("[data-medal] img");
     if (img) img.src = schoolArtSrc(schoolId);
   }

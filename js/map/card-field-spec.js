@@ -16,7 +16,7 @@ export function htmlCardFitVarsForLip(lipBox) {
   return { fitRotW: unrotated.w, fitRotH: unrotated.h };
 }
 
-/** Skala inner po obrocie −90° — ten sam wizualny rozmiar co `<image>` w lipie SVG. */
+/** Skala inner po obrocie −90°, ten sam wizualny rozmiar co `<image>` w lipie SVG. */
 export function mainDeckSeatScaleForPortraitInLip(lipBox, portraitW, portraitH) {
   const { visual } = cardFitInLipRect({
     x: 0,

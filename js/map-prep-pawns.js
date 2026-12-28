@@ -1,6 +1,6 @@
 /**
- * Figurka, podstawka (krążek) i żeton reputacji szkoły — skany do kroków mapy / planszetki.
- * Żeton na torze reputacji 0–4 (lewy dół mapy) w następnym etapie przygotowania stołu.
+ * Figurka, podstawka (krążek) i żeton reputacji szkoły, skany do kroków mapy / planszetki.
+ * Żeton na torze reputacji 0-4 (lewy dół mapy) w następnym etapie przygotowania stołu.
  */
 
 import { canonicalSchoolId } from "./sources.js";
@@ -9,14 +9,14 @@ export const MAP_PREP_PAWN_ASSET_V = "3";
 
 const REP_TOKEN_FALLBACK = "./img/tokens/reputation/wilk.webp";
 
-/** Skan figurki wiedźmina (pula — na razie jeden plik). */
+/** Skan figurki wiedźmina (pula, na razie jeden plik). */
 export const WITCHER_FIGURE_SRC = "./img/pawns/witcher-figure.webp";
 
-/** Szary krążek podstawki — kolor szkoły nakładamy w CSS (maska). */
+/** Szary krążek podstawki, kolor szkoły nakładamy w CSS (maska). */
 export const PAWN_BASE_RING_SRC = "./img/pawns/base-ring-gray.webp";
 
 /**
- * Podstawka figurki per szkoła — gdy dodasz skany: img/pawns/base/<schoolId>.webp
+ * Podstawka figurki per szkoła, gdy dodasz skany: img/pawns/base/<schoolId>.webp
  * @returns {string | null}
  */
 export function schoolPawnBaseSrc(schoolId) {

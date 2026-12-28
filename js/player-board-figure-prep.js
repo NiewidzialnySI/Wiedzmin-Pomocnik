@@ -1,5 +1,5 @@
 /**
- * Ostatni krok maty — figurka + krążek szkoły (figurka i żeton na mapę w przygotowaniu stołu).
+ * Ostatni krok maty, figurka + krążek szkoły (figurka i żeton na mapę w przygotowaniu stołu).
  */
 
 import { pawnBaseStandalone, schoolFigureSrc } from "./pawn-base.js";

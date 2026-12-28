@@ -6,7 +6,7 @@
 
 /**
  * @param {SVGElement} geomEl
- * @param {HTMLElement} hostEl — overlay lub map-wrap (origin px)
+ * @param {HTMLElement} hostEl, overlay lub map-wrap (origin px)
  * @returns {{ left: number, top: number, width: number, height: number } | null}
  */
 export function projectSvgElementToHost(geomEl, hostEl) {

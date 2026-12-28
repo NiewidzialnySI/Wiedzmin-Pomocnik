@@ -1,4 +1,4 @@
-/** Ekran „Układa: Gracz N” — stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33):
+/** Ekran „Układa: Gracz N”, stół gracza zgodnie z instrukcją (s. 5, 7, 8, 10, 33):
  *  planszetka poziomo, 5 znaczników, tarcza na „1”, trofea szkoły pod górną krawędzią,
  *  talia po lewej, ręka wachlarzem po prawej, złoto nad prawym górnym rogiem.
  *  Następny krok pokazuje animowany „duszek” (element zlatuje na swoje miejsce), a trofea po „Położone”
@@ -146,7 +146,7 @@ export function bindPlayerConsole(root) {
     pc.dataset.pcNext = n || "";
     pc.querySelectorAll("[data-pc-piece]").forEach((el) => el.classList.toggle("is-next", el.dataset.pcPiece === n));
     pc.dataset.view = manual || (n === "rep" ? "map" : "table");
-    hint.textContent = n ? hints[n] : "Wszystko leży na swoim miejscu — możesz iść dalej.";
+    hint.textContent = n ? hints[n] : "Wszystko leży na swoim miejscu, możesz iść dalej.";
     pc.querySelector("[data-pc-ok]").hidden = !n;
     const nb = root.querySelector("#next, #to-turn");
     nb?.classList.toggle("pc-go", !n);
@@ -182,7 +182,7 @@ export function bindPlayerConsole(root) {
   paint();
 }
 
-/** Trofea szkoły: najpierw wszystkie, duże, na środku ekranu (zakryte — widać tył karty), potem lecą na swoje miejsce pod planszetką. */
+/** Trofea szkoły: najpierw wszystkie, duże, na środku ekranu (zakryte, widać tył karty), potem lecą na swoje miejsce pod planszetką. */
 function flyTrophies(pc) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cards = [...pc.querySelectorAll(".pc-trophy")];

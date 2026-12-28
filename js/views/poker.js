@@ -1,4 +1,4 @@
-/** Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13–15, 33, 35. */
+/** Kościany poker w poradniku: rzuty, przerzuty, układy, zwycięzca, złoto (z cofnięciem) i bot. Zasady: instrukcja s. 13-15, 33, 35. */
 import { dieFaceSvgHtml } from "../die-faces.js";
 import { moreHtml, tileEsc } from "../tiles.js";
 import { evaluateHand, duelWinner, compareHands, rollDice, rerollDice, botChooseReroll, SOLO_REWARD, HANDS, handDetail, explainDuel, pipSum, ladderStep } from "../dice-poker.js";
@@ -10,18 +10,18 @@ export function registerPokerContext(c) {
   ctx = c;
 }
 
-/** Sesja pokera trzymana w pamięci (nie w zapisie) — po odświeżeniu strony zaczynamy od wyboru rywala. */
+/** Sesja pokera trzymana w pamięci (nie w zapisie), po odświeżeniu strony zaczynamy od wyboru rywala. */
 let S = null;
-/** Wynik serii w treningu — zostaje między rundami, dopóki gracz go nie wyzeruje. */
+/** Wynik serii w treningu, zostaje między rundami, dopóki gracz go nie wyzeruje. */
 let series = { you: 0, bot: 0, rounds: 0, best: null };
 let timer = 0;
 
 const NO_MASK = () => [false, false, false, false, false];
 const esc = (s) => tileEsc(s);
-/** 1 złoto, 2–4 złota, 0 i 5+ złotych. */
+/** 1 złoto, 2-4 złota, 0 i 5+ złotych. */
 const zlotych = (n) => `${n} ${n === 1 ? "złoto" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "złota" : "złotych"}`;
 
-/** Pełnoekranowy stół (jak ekran w grze) — osobny element na <body>, nad zwykłym widokiem tury. */
+/** Pełnoekranowy stół (jak ekran w grze), osobny element na <body>, nad zwykłym widokiem tury. */
 let root = null;
 function overlay(inner) {
   if (!root || !root.isConnected) {
@@ -189,7 +189,7 @@ function handBadge(h, dice) {
   const detail = handDetail(h);
   const step = ladderStep(h);
   const bars = Array.from({ length: 8 }, (_, i) => `<i class="${i < step ? "on" : ""}"></i>`).join("");
-  return `<span class="pk-hand pk-hand--${h.id}" title="Układ ${step} z 8. Suma oczek (${pipSum(dice)}) jest tylko ciekawostką — o wygranej decyduje układ.">
+  return `<span class="pk-hand pk-hand--${h.id}" title="Układ ${step} z 8. Suma oczek (${pipSum(dice)}) jest tylko ciekawostką, o wygranej decyduje układ.">
     <span class="pk-hand-top"><b>${h.name}</b>${detail ? `<span class="pk-hand-detail">${detail}</span>` : ""}</span>
     <span class="pk-ladder" aria-label="Układ ${step} z 8">${bars}</span>
     <small class="pk-sum">suma oczek ${pipSum(dice)}</small></span>`;
@@ -210,7 +210,7 @@ function potHtml() {
   const you = S.mode === "solo" ? 1 : 1;
   const coin = (k, n, lab) => `<span class="pk-coins" title="${lab}">${Array.from({ length: n }, (_, i) => `<img src="./img/gold/coin-${k}.webp" alt="" style="--i:${i}">`).join("")}</span>`;
   if (S.mode === "practice") {
-    const best = series.best ? `${series.best.name} ${handDetail(series.best)}`.trim() : "—";
+    const best = series.best ? `${series.best.name} ${handDetail(series.best)}`.trim() : "-";
     return `<div class="pk-pot pk-series"><span class="pk-pot-n">Trening · bez złota</span>
       <span class="pk-score" aria-label="Wynik serii"><b>Ty ${series.you}</b> : <b>${series.bot} Bot</b></span>
       <small>rund: ${series.rounds} · Twój najlepszy układ: ${best}</small></div>`;
@@ -229,10 +229,10 @@ function resultHtml() {
     .join(" · ");
   let banner;
   if (S.mode === "solo") {
-    banner = `<strong>${r.ha.name}</strong> — nagroda z banku: <strong>${zlotych(r.reward)}</strong> (wpłacone 1 złoto już odjęte)`;
+    banner = `<strong>${r.ha.name}</strong>, nagroda z banku: <strong>${zlotych(r.reward)}</strong> (wpłacone 1 złoto już odjęte)`;
   } else {
     const winName = r.winner === "active" ? me.name : oppName();
-    banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywają" : "Wygrywa"} <strong>${escapeHtml(winName)}</strong>${r.tie ? " — pełny remis, wygrywa aktywny gracz" : ""}`;
+    banner = `${S.mode === "locals" && r.winner === "inactive" ? "Wygrywają" : "Wygrywa"} <strong>${escapeHtml(winName)}</strong>${r.tie ? ", pełny remis, wygrywa aktywny gracz" : ""}`;
     if (S.mode === "locals" && r.winner !== "active") banner += " · pula wraca do banku";
   }
   const why = S.mode === "solo"
@@ -241,7 +241,7 @@ function resultHtml() {
   return `<div class="pk-result ${S.mode !== "solo" && r.winner === "inactive" ? "is-lost" : "is-won"}">
     <p class="pk-banner">${banner}</p>
     <p class="pk-why">${why}</p>
-    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofnięto — złoto bez zmian"}</p>` : ""}
+    ${r.changes.length ? `<p class="pk-gold">${r.applied ? `${goldNote}` : "Cofnięto, złoto bez zmian"}</p>` : ""}
   </div>`;
 }
 
@@ -385,11 +385,11 @@ function rulesHtml(solo) {
     <li>Poker to <strong>opcjonalna akcja fazy I</strong>, raz na turę z każdym wiedźminem; potrzebujecie po min. 1 złocie.</li>
     <li><strong>Z wiedźminem:</strong> każdy wpłaca 1 złoto, bank dokłada 1 (pula 3). <strong>Z miejscowymi</strong> (Novigrad, Loc Ichaer): wpłacasz 1, bank dokłada 2; wygrana = 3 złota, przegrana = pula wraca do banku.</li>
     <li>Oboje rzucacie 5 kośćmi naraz. Potem <strong>nieaktywny</strong> raz przerzuca wybrane kości, potem <strong>aktywny</strong> (nowe wartości są wiążące).</li>
-    <li>Układy od najniższego: ${HANDS.slice(1).map((h) => h.name).join(" → ")}. Mały strit = 1–5, duży = 2–6.</li>
+    <li>Układy od najniższego: ${HANDS.slice(1).map((h) => h.name).join(" → ")}. Mały strit = 1-5, duży = 2-6.</li>
     <li>Ten sam układ: wygrywa wyższa wartość (para piątek &gt; para trójek), potem kolejne kości. Full: najpierw trójka, potem para. Pełny remis: wygrywa <strong>aktywny</strong> gracz.</li>
     <li>Po pokerze z kimś nie walczysz z nim w fazie II tej tury.</li>
-    <li class="note">Założenia spoza instrukcji: pozostałe kości porównujemy od najwyższej, dwie pary — najpierw wyższa para; bez układu — kości od najwyższej. Miejscowych prowadzi bot (instrukcja każe rzucać za nich graczowi po prawej).</li>
-    ${solo ? `<li class="note">Solo: wpłacona 1 złoto jest tracona (to nasza interpretacja — instrukcja podaje tylko nagrodę z banku).</li>` : ""}
+    <li class="note">Założenia spoza instrukcji: pozostałe kości porównujemy od najwyższej, dwie pary, najpierw wyższa para; bez układu, kości od najwyższej. Miejscowych prowadzi bot (instrukcja każe rzucać za nich graczowi po prawej).</li>
+    ${solo ? `<li class="note">Solo: wpłacona 1 złoto jest tracona (to nasza interpretacja, instrukcja podaje tylko nagrodę z banku).</li>` : ""}
   </ul>
   ${solo ? SOLO_POKER_TABLE : ""}`;
 }

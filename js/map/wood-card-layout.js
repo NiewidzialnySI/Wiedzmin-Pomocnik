@@ -1,6 +1,6 @@
 import { MAP_FLAG, CARD_SLOT_WIDTH_FRAC } from "./constants.js";
 
-/** Górne pole prawej kolumny — wspólna talia akcji (romb). */
+/** Górne pole prawej kolumny, wspólna talia akcji (romb). */
 export const ACTION_DECK_SLOT_ID = "6";
 
 /** Layout pól kart na deskach (współdzielony z flagą III / wcięciami). */
@@ -22,7 +22,7 @@ export function woodCardLayout() {
   const rightTopStart = yTop + flagH - 1.15;
   const bottomPad = edgePad;
   const slotGap = 1.55;
-  /** @deprecated tylko kompat. wsteczna — prawa kolumna ma równy `slotGap` */
+  /** @deprecated tylko kompat. wsteczna, prawa kolumna ma równy `slotGap` */
   const firstBreak = slotGap;
   const rightCount = 7;
   const rightAvail = woodBottom - bottomPad - rightTopStart;
@@ -69,7 +69,7 @@ export function actionDeckSlotSvgRect() {
   };
 }
 
-/** Prostokąt `map-card-slot-lip` talii akcji — kotwica kart HTML. */
+/** Prostokąt `map-card-slot-lip` talii akcji, kotwica kart HTML. */
 export function actionDeckLipSvgRect() {
   const L = woodCardLayout();
   return {

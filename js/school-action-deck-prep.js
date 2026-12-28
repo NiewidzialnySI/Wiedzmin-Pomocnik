@@ -1,5 +1,5 @@
 /**
- * Talia startowa na planszetce — ekran poradnika (10 kart, lewe wycięcie talii).
+ * Talia startowa na planszetce, ekran poradnika (10 kart, lewe wycięcie talii).
  * Grafiki tasowania: rewers kart (zakryta talia), niezależnie od szkoły na rosterze.
  */
 
@@ -14,7 +14,7 @@ export const ACTION_DECK_ASSET_V = "10";
 
 /** Tył wspólnej talii akcji na mapie stołu (coach) */
 export const COMMON_ACTION_DECK_BACK_SRC = "./img/cards/action/common-back.webp";
-/** Liczba kart w wspólnej talii akcji na mapie (zasadnicza talia akcji — instrukcja EN/PL). */
+/** Liczba kart w wspólnej talii akcji na mapie (zasadnicza talia akcji, instrukcja EN/PL). */
 export const COMMON_ACTION_DECK_CARD_COUNT = 90;
 /** Ile kart w animacji tasowania na ekranie coacha. */
 export const COMMON_ACTION_DECK_STACK_SIZE = 7;
@@ -86,7 +86,7 @@ export function guideActionDeckHintCardSrc() {
   return GUIDE_ACTION_DECK_CARDS[0];
 }
 
-/** Tył karty (inne ekrany) — po skanie: img/cards/action/<schoolId>-back.webp */
+/** Tył karty (inne ekrany), po skanie: img/cards/action/<schoolId>-back.webp */
 export function schoolActionDeckBackSrc(schoolId) {
   const id = canonicalSchoolId(schoolId);
   return `./img/cards/action/${id}-back.webp`;

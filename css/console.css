@@ -1,6 +1,6 @@
-/* Tarcza: kształt herbowej tarczy (płaski wierzch, proste boki, zaokrąglony szpic) — pasuje do wgłębienia na planszetce. */
+/* Tarcza: kształt herbowej tarczy (płaski wierzch, proste boki, zaokrąglony szpic), pasuje do wgłębienia na planszetce. */
 :root { --shield-clip: polygon(8.0% 3.3%, 92.0% 3.3%, 94.6% 3.6%, 96.5% 4.6%, 97.6% 6.1%, 98.0% 8.3%, 98.0% 51.7%, 97.4% 56.9%, 95.8% 62.0%, 93.3% 66.7%, 90.0% 71.2%, 86.0% 75.4%, 81.5% 79.4%, 76.6% 83.1%, 71.3% 86.6%, 65.9% 89.9%, 60.5% 92.9%, 55.1% 95.7%, 50.0% 98.3%, 44.9% 95.7%, 39.5% 92.9%, 34.1% 89.9%, 28.7% 86.6%, 23.4% 83.1%, 18.5% 79.4%, 14.0% 75.4%, 10.0% 71.2%, 6.7% 66.7%, 4.2% 62.0%, 2.6% 56.9%, 2.0% 51.7%, 2.0% 8.3%, 2.4% 6.1%, 3.5% 4.6%, 5.4% 3.6%, 8.0% 3.3%); }
-/* ===== Konsola gracza (Układa: Gracz N) — styl interfejsu gry ===== */
+/* ===== Konsola gracza (Układa: Gracz N), styl interfejsu gry ===== */
 .app:has(.setup-screen--console) .footer-note { display: none; }
 .app:has(.setup-screen--console) .topbar { margin-bottom: 0.15rem; }
 .setup-screen--console { background: radial-gradient(120% 90% at 50% 0%, #25352b 0%, #121b16 70%); border: 1px solid rgba(212,176,90,.45); box-shadow: inset 0 0 0 3px rgba(0,0,0,.35), inset 0 0 40px rgba(0,0,0,.5), var(--shadow); color: #efe5cf; }

@@ -2,14 +2,14 @@ import { MAP_SLOT } from "../slot-registry.js";
 import { dieFaceSvgInner, DEMO_DIE_FACES } from "../../die-faces.js";
 
 /**
- * Bank złota i kości — obok planszy, po lewej stronie na górze (w wolnym pasie przy morzu).
+ * Bank złota i kości, obok planszy, po lewej stronie na górze (w wolnym pasie przy morzu).
  * Kości leżą luźno w dwóch kolumnach, pod nimi kupka monet.
  */
 export function goldBankAndDiceSvg() {
   const dieSize = 5;
   const baseY = 0.6;
   const x0 = -15.2;
-  /* [x, y, obrót] — luźno rzucone, ale bez nakładania */
+  /* [x, y, obrót], luźno rzucone, ale bez nakładania */
   const spots = [
     [0, 0, 0],
     [6.6, 0, 0],

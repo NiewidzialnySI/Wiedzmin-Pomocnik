@@ -1,5 +1,5 @@
 /**
- * Schemat mapy wg zdjęć planszy (podstawka) — nie kopia grafiki z pudełka.
+ * Schemat mapy wg zdjęć planszy (podstawka), nie kopia grafiki z pudełka.
  * Numery, tereny i drogi zbliżone do fizycznej planszy; pozycje % pod SVG.
  */
 
@@ -13,20 +13,20 @@ export const TERRAIN = {
 };
 
 /**
- * Akcje obszarów — skróty ze znaków na planszy (pomoc przy stole).
+ * Akcje obszarów, skróty ze znaków na planszy (pomoc przy stole).
  * Szkoły: trening atrybutu za złoto (−2/−3/−4/−5 = koszt poziomu docelowego).
  */
 /**
- * Znaki pod nazwami lokacji — skróty z instrukcji (Akcje obszarów).
+ * Znaki pod nazwami lokacji, skróty z instrukcji (Akcje obszarów).
  * Akcja jest opcjonalna, w fazie I, każdy konkretny znak najwyżej raz na turę.
  */
 export const LOCATION_ACTION_HINTS = {
   schoolTrain:
-    "Szkoła: zapłać złoto = poziom docelowy (aktualny+1, zwykle 2–5) → +1 atak / obrona / alchemia. Specjalność tylko we własnej szkole.",
+    "Szkoła: zapłać złoto = poziom docelowy (aktualny+1, zwykle 2-5) → +1 atak / obrona / alchemia. Specjalność tylko we własnej szkole.",
   trailGold:
     "Akcja tropienia (opcjonalna): bierzesz +1 złoto z banku, wybierasz potwora i kładziesz żeton obszaru jego terenu z 1 złotem z banku. Samo wejście nie daje złota.",
   dicePoker: "Kościany poker z miejscowymi: 1 złoto do puli (+2 z banku); gracz po prawej rzuca za miejscowych.",
-  cleanPool: "Jeśli masz 0 złota → weź +1 złoto. Możesz też spalić (usunąć z gry) 1–2 karty z puli na polach z płomieniem.",
+  cleanPool: "Jeśli masz 0 złota → weź +1 złoto. Możesz też spalić (usunąć z gry) 1-2 karty z puli na polach z płomieniem.",
   trashDraw:
     "Usuń 1 kartę z ręki z gry → kup 1 kartę z odkrytej puli (koszt nowej: ≤, = albo o 1 wyższy od usuniętej).",
   defenseLevel: "Darmowy trening: obrona ≤ poziom wiedźmina → +1 obrona (i +1 tarcza).",
@@ -220,10 +220,10 @@ export const LOCATIONS = [
 ];
 
 /**
- * Połączenia (drogi + trasy morskie) — ruch tylko do sąsiada po ścieżce.
- * Graf od użytkownika (lokacje 0–18), sprawdzony ze zdjęciami planszy. Rozwidlenie dróg bez lokacji
+ * Połączenia (drogi + trasy morskie), ruch tylko do sąsiada po ścieżce.
+ * Graf od użytkownika (lokacje 0-18), sprawdzony ze zdjęciami planszy. Rozwidlenie dróg bez lokacji
  * łączy bezpośrednio wszystkie lokacje, do których prowadzą jego drogi (instrukcja: sąsiaduje obszar
- * „bezpośrednio połączony drogą”), stąd pary typu Kaer Seren–Hengfors–Novigrad.
+ * „bezpośrednio połączony drogą”), stąd pary typu Kaer Seren-Hengfors-Novigrad.
  */
 export const ROADS = (() => {
   const pairs = [
@@ -301,7 +301,7 @@ export const ROADS = (() => {
 })();
 
 /**
- * Rozwidlenia dróg bez lokacji (wg zdjęć planszy). Tylko do RYSOWANIA — graf ruchu to ROADS wyżej.
+ * Rozwidlenia dróg bez lokacji (wg zdjęć planszy). Tylko do RYSOWANIA, graf ruchu to ROADS wyżej.
  * `w` = wagi lokacji, z których liczymy położenie rozwidlenia (suma dowolna).
  */
 export const ROAD_FORKS = [
@@ -318,7 +318,7 @@ export const ROAD_FORKS = [
 /** Rozwidlenie tuż przed Ard Modron (dochodzą tu drogi z Gorthur Gvaed, Loc Ichaer i skrzyżowania). */
 export const ARD_FORK = { id: "f-ard", from: "f-skrzyzowanie", to: "ard-modron", t: 0.78 };
 
-/** Trasy morskie (linie przerywane) — rysowane osobno od dróg. */
+/** Trasy morskie (linie przerywane), rysowane osobno od dróg. */
 export const SEA_ROUTES = [
   ["kaer-seren", "novigrad"],
   ["kaer-seren", "cidaris"],
@@ -355,7 +355,7 @@ export function isSchoolLocationId(locId) {
   return Boolean(loc?.school && loc.school !== "mantikora");
 }
 
-/** Ustaw pionek na szkole startowej. `force` — zawsze (np. zmiana szkoły w składzie). */
+/** Ustaw pionek na szkole startowej. `force`, zawsze (np. zmiana szkoły w składzie). */
 export function placeAtSchool(player, { force = false } = {}) {
   if (!player) return null;
   const start = schoolStartId(player.schoolId);

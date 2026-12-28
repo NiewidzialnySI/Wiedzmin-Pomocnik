@@ -363,7 +363,7 @@ function loadState() {
 
 let saveTimer = null;
 const state = loadState();
-/** Splash tylko gdy nie ma rozpoczętej przygody — odświeżenie wraca do zapisanego ekranu. */
+/** Splash tylko gdy nie ma rozpoczętej przygody, odświeżenie wraca do zapisanego ekranu. */
 let bootGate = !state.adventureStarted;
 
 function saveState({ immediate = false } = {}) {
@@ -549,7 +549,7 @@ function ensureRoster() {
   if (state.board.placePlayer >= n) state.board.placePlayer = 0;
 }
 
-/** Po wyborze szkoły — pionek na startowej lokacji szkoły. */
+/** Po wyborze szkoły, pionek na startowej lokacji szkoły. */
 function applySchoolStarts() {
   state.roster.forEach((p) => {
     const schoolChanged = p._prevSchoolId && p._prevSchoolId !== p.schoolId;
@@ -763,7 +763,7 @@ function shell(inner) {
       </div>
     </header>
     ${inner}
-    <p class="footer-note">Fanowski przewodnik · Muzyka i odgłosy karczmy: RandomMind, PagDev, SSE Library, The Designer’s Choice — CC0</p>
+    <p class="footer-note">Fanowski przewodnik · Muzyka i odgłosy karczmy: RandomMind, PagDev, SSE Library, The Designer’s Choice, CC0</p>
   `;
 
   bindMusicButtons(appEl);
@@ -993,7 +993,7 @@ function renderPlayerBoard() {
   });
 }
 
-/** Aktualizacja tożsamości w slocie (numer i karty/złoto zostają — zależą od miejsca). */
+/** Aktualizacja tożsamości w slocie (numer i karty/złoto zostają, zależą od miejsca). */
 function paintOrderItem(el, player) {
   const sid = player.schoolId || SCHOOLS[0].id;
   const medal = el.querySelector(".order-medal");
@@ -1024,7 +1024,7 @@ function applyOrderRoster(list, nextRoster) {
   const prevRoster = state.roster;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // 1) READ — pozycje graczy, którzy się ruszą
+  // 1) READ, pozycje graczy, którzy się ruszą
   const firsts = new Map();
   const movers = [];
   for (let i = 0; i < items.length; i++) {
@@ -1043,7 +1043,7 @@ function applyOrderRoster(list, nextRoster) {
     return;
   }
 
-  // 2) WRITE — tylko zmienione sloty; ukryj imię/szkołę od razu
+  // 2) WRITE, tylko zmienione sloty; ukryj imię/szkołę od razu
   const painted = movers.map(({ el, player }) => {
     el.classList.remove("dragging", "is-drop-target");
     el.classList.add("is-settling");
@@ -1065,7 +1065,7 @@ function applyOrderRoster(list, nextRoster) {
     return;
   }
 
-  // 3–4) po layoucie: READ lasts, potem WRITE animate (bez thrashingu)
+  // 3-4) po layoucie: READ lasts, potem WRITE animate (bez thrashingu)
   requestAnimationFrame(() => {
     const runs = [];
     for (const m of painted) {
@@ -1265,7 +1265,7 @@ let _coachResizeAbort = null;
 
 /** Od dołu prawej kolumny: 12 = dół, potem 11, 10 (zgodnie z zasadami setupu). */
 const SETUP_POOL_ZERO_SLOTS = [12, 11, 10];
-/** Trzecie pole od dołu — tu karta koszt ≠ 0 wraca na stos. */
+/** Trzecie pole od dołu, tu karta koszt ≠ 0 wraca na stos. */
 const SETUP_POOL_ZERO_EXCHANGE_SLOT = 10;
 /** Faza 1: trzecia odkrywa koszt 2, wraca na stos, czwarte losowanie = 0 */
 const SETUP_POOL_ZERO_DEAL_COSTS = [0, 0, 2];
@@ -1274,7 +1274,7 @@ const SETUP_POOL_ZERO_FINAL_COSTS = [0, 0, 0];
 const SETUP_POOL_REST_SLOTS = [9, 8, 7];
 /** Faza 2: dowolny koszt (demo: 1, 2, 1). */
 const SETUP_POOL_REST_DEAL_COSTS = [1, 2, 1];
-/** Lewa kolumna 6 pól — od dołu: zdarzenia, ostępy, miasta */
+/** Lewa kolumna 6 pól, od dołu: zdarzenia, ostępy, miasta */
 const SETUP_EXPLORE_DECKS = [
   { slot: 3, id: "city", name: "Miasta", art: "./img/explore/city.webp" },
   { slot: 4, id: "wilds", name: "Dzikie ostępy", art: "./img/explore/wilds.webp" },
@@ -1466,7 +1466,7 @@ function bindPoolSlotPreviews(preview, poolSlots, slotOrder, dealRootId, { rende
     requestAnimationFrame(() => syncZeroPoolPreviewToBoardFace(host, preview));
   };
 
-  /* extraSlots: pola z innej warstwy kart (np. koszt 0 w kroku „Pula — reszta”) — ten sam dymek. */
+  /* extraSlots: pola z innej warstwy kart (np. koszt 0 w kroku „Pula, reszta”), ten sam dymek. */
   const extraRootOf = (slotEl) => extraSlots.find((e) => e.slot === slotEl)?.rootSel || null;
   const cardRootFor = (slotEl) => {
     const sel = extraRootOf(slotEl);
@@ -1604,12 +1604,12 @@ function zeroPoolPreviewBody(slotId) {
   if (slotId === 12) {
     return `
     <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 0)}</div>
-    <p class="setup-pool-slot-preview__note">Pierwsze pole od dołu — karta <strong>koszt 0</strong>.</p>`;
+    <p class="setup-pool-slot-preview__note">Pierwsze pole od dołu, karta <strong>koszt 0</strong>.</p>`;
   }
   if (slotId === 11) {
     return `
     <div class="setup-pool-slot-preview__single">${poolPreviewCardImg(0, 1)}</div>
-    <p class="setup-pool-slot-preview__note">Drugie pole od dołu — karta <strong>koszt 0</strong>.</p>`;
+    <p class="setup-pool-slot-preview__note">Drugie pole od dołu, karta <strong>koszt 0</strong>.</p>`;
   }
   return null;
 }
@@ -1623,12 +1623,12 @@ function bindZeroPoolSlotPreviews(preview, zeroSlots, signal) {
 }
 
 const SETUP_POOL_REST_PREVIEW_NOTES = {
-  9: "Czwarte pole od dołu — karta z puli (<strong>dowolny koszt</strong>).",
-  8: "Piąte pole od dołu — karta z puli (<strong>dowolny koszt</strong>).",
-  7: "Szóste pole od dołu — karta z puli (<strong>dowolny koszt</strong>).",
+  9: "Czwarte pole od dołu, karta z puli (<strong>dowolny koszt</strong>).",
+  8: "Piąte pole od dołu, karta z puli (<strong>dowolny koszt</strong>).",
+  7: "Szóste pole od dołu, karta z puli (<strong>dowolny koszt</strong>).",
 };
 
-/* W kroku „Pula — reszta” podpowiedzi mają też karty o koszcie 0 położone wcześniej. */
+/* W kroku „Pula, reszta” podpowiedzi mają też karty o koszcie 0 położone wcześniej. */
 function bindRestPoolSlotPreviews(preview, restSlots, signal, zeroSlots = []) {
   bindPoolSlotPreviews(preview, restSlots, SETUP_POOL_REST_SLOTS, "#setup-deal-rest", {
     signal,
@@ -1715,15 +1715,15 @@ const COACH_DEAL_SELECTORS = {
   9: "#setup-deal-area-cards",
 };
 
-/** Poziomy żetonów potworów na start — instrukcja (Monsters setup). */
+/** Poziomy żetonów potworów na start, instrukcja (Monsters setup). */
 function startingMonsterLevels() {
   const n = state.players || 1;
   if (n === 1) return ["I", "II", "III"]; /* solo: po 1 z każdego stosu */
   if (n === 2) return ["I", "I", "II"]; /* 2× I + 1× II; pierwszy gracz wybiera teren dla II */
-  return ["I", "I", "I"]; /* 3–5: 3× poziom I */
+  return ["I", "I", "I"]; /* 3-5: 3× poziom I */
 }
 
-/** Żetony i karty w kroku „Potwory na start” — zawsze z aktualnego wyboru w panelu (nie z dema). */
+/** Żetony i karty w kroku „Potwory na start”, zawsze z aktualnego wyboru w panelu (nie z dema). */
 function liveMonsterRows() {
   return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
     const cur = state.board ? monsterOccupyingTerrain(state.board, terrain) : null;
@@ -1753,7 +1753,7 @@ function ensureCoachSvgExtras(preview, phase) {
   if (!svg) return;
   const united = svg.querySelector(".map-board-united");
   const outline = svg.querySelector(".map-board-outline");
-  /* Stosy i żetony są nad planszą (y < 0) — wstawiamy poza maską `united`, żeby nie były ucięte. */
+  /* Stosy i żetony są nad planszą (y < 0), wstawiamy poza maską `united`, żeby nie były ucięte. */
   const addOutside = (html) => (outline || united)?.insertAdjacentHTML("beforebegin", html);
   if (phase >= 6 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
   if (phase >= 8 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
@@ -1763,7 +1763,7 @@ function ensureCoachSvgExtras(preview, phase) {
   if (phase < 7) svg.querySelector(".map-gold-dice-setup")?.remove();
   if (phase < 8) svg.querySelector(".map-loc-fight-setup")?.remove();
   if (phase < 6) svg.querySelector(".map-monster-stacks")?.remove();
-  /* Fazy 9–10 potrzebują stosów potworów (żeby brać żetony I–III) */
+  /* Fazy 9-10 potrzebują stosów potworów (żeby brać żetony I-III) */
   if (phase >= 9 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
   if (phase >= 9 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
 }
@@ -1785,7 +1785,7 @@ function syncCoachScreenMods(phase) {
   preview.classList.toggle("setup-board-preview--monsters", phase >= 6);
   preview.classList.toggle("setup-board-preview--spawn", phase >= 10);
   preview.dataset.coachPhase = String(phase);
-  /* iPad poziomo: na krokach bez kart/żetonów nad planszą przytnij puste pole u góry — plansza rośnie. */
+  /* iPad poziomo: na krokach bez kart/żetonów nad planszą przytnij puste pole u góry, plansza rośnie. */
   const tabletLandscape = window.matchMedia?.("(orientation: landscape) and (min-width: 900px) and (max-width: 1400px) and (max-height: 1250px)").matches;
   const fillSvg = preview.querySelector("svg.map-svg--setup-fill");
   if (fillSvg) {
@@ -1910,7 +1910,7 @@ function setupDeckCoachCopy(phase) {
   }
   if (phase === 2) {
     return {
-      kicker: "Pula — reszta",
+      kicker: "Pula, reszta",
       text: `Resztę odkrytych <strong>wtasujcie z powrotem</strong> w talię. Potem odkryjcie <strong>kolejne 3 karty</strong> na pozostałe pola puli (bliżej talii).`,
     };
   }
@@ -1925,7 +1925,7 @@ function setupDeckCoachCopy(phase) {
       kicker: "Eliksiry i trofea",
       text: isSolo()
         ? `Potasujcie karty <strong>eliksirów</strong> i połóżcie zakrytą talię. Trofea atrybutów: weź po 1 (4 karty), potasuj, <strong>wylosuj 1</strong> i połóż odkrytą. Resztę do pudełka.`
-        : `Potasujcie karty <strong>eliksirów</strong> i połóżcie zakrytą talię. Potem <strong>trofea atrybutów</strong> w zakrytym stosie (2–3 graczy: po 1 na atrybut; 4–5: wszystkie).`,
+        : `Potasujcie karty <strong>eliksirów</strong> i połóżcie zakrytą talię. Potem <strong>trofea atrybutów</strong> w zakrytym stosie (2-3 graczy: po 1 na atrybut; 4-5: wszystkie).`,
     };
   }
   if (phase === 5) {
@@ -1933,25 +1933,25 @@ function setupDeckCoachCopy(phase) {
       kicker: "Trofea",
       text: isSolo()
         ? `Weź po 1 trofeum atrybutu (4 karty), potasuj, <strong>wylosuj 1</strong> i połóż odkrytą. Resztę do pudełka.`
-        : `Połóżcie <strong>trofea atrybutów</strong> w zakrytym stosie (2–3 graczy: po 1 na atrybut; 4–5: wszystkie).`,
+        : `Połóżcie <strong>trofea atrybutów</strong> w zakrytym stosie (2-3 graczy: po 1 na atrybut; 4-5: wszystkie).`,
     };
   }
   if (phase === 6) {
     return {
       kicker: "Potwory",
-      text: `Karty potworów połóżcie <strong>pionowo</strong> nad flagami <strong>I / II / III</strong>. Obok każdego stosu — żetony (sześciokąt: <strong>I</strong> najmniejszy, <strong>III</strong> największy).`,
+      text: `Karty potworów połóżcie <strong>pionowo</strong> nad flagami <strong>I / II / III</strong>. Obok każdego stosu, żetony (sześciokąt: <strong>I</strong> najmniejszy, <strong>III</strong> największy).`,
     };
   }
   if (phase === 8) {
     return {
       kicker: "Obszary i walka",
-      text: `<strong>Żetony obszarów</strong> (Location Tokens): 3 zakryte stosy — las / góry / woda. <strong>Talia walki potworów</strong> (Monster Fight Deck): potasujcie i połóżcie zakrytą.`,
+      text: `<strong>Żetony obszarów</strong> (Location Tokens): 3 zakryte stosy, las / góry / woda. <strong>Talia walki potworów</strong> (Monster Fight Deck): potasujcie i połóżcie zakrytą.`,
     };
   }
   if (phase === 7) {
     return {
       kicker: "Bank i kości",
-      text: `Po lewej stronie planszy, u góry — <strong>2 zestawy po 5 kości</strong>${isSolo() ? " (tak samo jak w grze wieloosobowej)" : ""}. Pod nimi ${isSolo() ? "" : "wspólny "}<strong>bank złota</strong>.`,
+      text: `Po lewej stronie planszy, u góry, <strong>2 zestawy po 5 kości</strong>${isSolo() ? " (tak samo jak w grze wieloosobowej)" : ""}. Pod nimi ${isSolo() ? "" : "wspólny "}<strong>bank złota</strong>.`,
     };
   }
   if (phase === 9) {
@@ -1977,7 +1977,7 @@ function setupDeckCoachCopy(phase) {
   }
   return {
     kicker: "Wspólna talia akcji",
-    text: `Przetasuj <strong>wspólne karty akcji</strong> — <strong>${COMMON_ACTION_DECK_CARD_COUNT} kart</strong>. Następnie połóż je <strong>zakryte</strong> na odpowiednim polu.`,
+    text: `Przetasuj <strong>wspólne karty akcji</strong>, <strong>${COMMON_ACTION_DECK_CARD_COUNT} kart</strong>. Następnie połóż je <strong>zakryte</strong> na odpowiednim polu.`,
   };
 }
 
@@ -2016,7 +2016,7 @@ function setupAreaTokensOnCardsHtml({ settled = false } = {}) {
     </div>`;
 }
 
-/** Karty potworów wybranych terenów — każda leży w swoim slocie na drewnianym panelu. */
+/** Karty potworów wybranych terenów, każda leży w swoim slocie na drewnianym panelu. */
 function setupMonsterSpawnHtml({ settled = true } = {}) {
   const rows = liveMonsterRows();
   const cardDone = dealSettledClass(settled);
@@ -2083,7 +2083,7 @@ function setupLocFightHtml({ settled = false } = {}) {
         </div>`
         )
         .join("")}
-      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0" data-card-hint="Talia walki z potworami — leży zakryta (czerwony rewers) przy potworach, w prawym górnym rogu stołu.">
+      <div class="setup-deal-card setup-deal-card--fight${cardDone}" data-deal="0" data-card-hint="Talia walki z potworami, leży zakryta (czerwony rewers) przy potworach, w prawym górnym rogu stołu.">
         <div class="setup-deal-fight-shuffle" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<div class="setup-deal-fight-shuffle__card" style="--stack-i:${i}"><img src="${cardArt("monster-back").src}" alt="" decoding="async" /></div>`).join("")}</div>
         <div class="setup-deal-card__inner">
           <div class="setup-deal-card__face setup-deal-card__face--back setup-deal-card__face--fight-back" aria-hidden="true">
@@ -2097,7 +2097,7 @@ function setupLocFightHtml({ settled = false } = {}) {
     </div>`;
 }
 
-/* Przykładowe karty potworów (skany): po jednej na poziom — teksty z kart */
+/* Przykładowe karty potworów (skany): po jednej na poziom, teksty z kart */
 const MONSTER_CARD_EXAMPLES = {
   1: { art: "monster-barghest", hint: "Barghest (poziom I, 11 zdrowia): Zanim gracz utworzy swoją talię wytrzymałości, obniża swój poziom tarczy o 1." },
   2: { art: "monster-bies", hint: "Bies (poziom II, 13 zdrowia): Podczas całej walki fioletowe karty Znaków ofensywnych nie mają żadnego efektu. Gracz może z nich korzystać, aby przedłużyć kombinację." },
@@ -2145,8 +2145,8 @@ const ELIXIR_BACK_ART = cardArt("elixir-back");
 const TROPHY_BACK_ART = cardArt("trophy-back");
 
 const ELIXIR_HINT =
-  "Karta eliksiru — wypijasz ją w walce. Eliksiry wypijasz łącznie do wysokości swojej alchemii w całej walce. Możesz mieć maksymalnie 4 karty eliksirów.";
-const TROPHY_DECK_HINT = `Trofea atrybutów (poziom V) — ${ATTRIBUTE_TROPHIES.map((t) => `${t.name}: ${t.effect}`).join(" ")}`;
+  "Karta eliksiru, wypijasz ją w walce. Eliksiry wypijasz łącznie do wysokości swojej alchemii w całej walce. Możesz mieć maksymalnie 4 karty eliksirów.";
+const TROPHY_DECK_HINT = `Trofea atrybutów (poziom V), ${ATTRIBUTE_TROPHIES.map((t) => `${t.name}: ${t.effect}`).join(" ")}`;
 
 function setupElixirDeckHtml({ settled = false } = {}) {
   return `
@@ -2204,7 +2204,7 @@ function settleMainDeckRoot(root) {
   applyMainDeckLandedState(root);
 }
 
-/** Przerwanie pętli tasowania — talia od razu na polu (np. „Dalej” w trakcie animacji). */
+/** Przerwanie pętli tasowania, talia od razu na polu (np. „Dalej” w trakcie animacji). */
 function snapMainDeckToSlot(preview) {
   const dealRoot = preview?.querySelector("#setup-deal-main-deck");
   if (!dealRoot) return;
@@ -2317,7 +2317,7 @@ function renderSetup() {
   const step = steps[index];
   const pct = Math.round(((index + 1) / steps.length) * 100);
 
-  // Przy krokach gracza / solo wiedźmina — dopisz karty i złoto do trackera
+  // Przy krokach gracza / solo wiedźmina, dopisz karty i złoto do trackera
   if (String(step.id || "").startsWith("player") || step.id === "player-solo") {
     applyStartResources(state.roster, state.players, { force: false });
     const m = String(step.id).match(/player-(\d+)/);
@@ -2454,7 +2454,7 @@ function renderSetup() {
       <div class="setup-monsters-grid">
         <div class="setup-map-embed">
           <h3>Oznacz potwory (numery z żetonów)</h3>
-          <p class="lead">Dla lasu, gór i wody podaj numer obszaru z odkrytego żetonu — strzałkami albo wpisz. Potem ustaw poziom.</p>
+          <p class="lead">Dla lasu, gór i wody podaj numer obszaru z odkrytego żetonu, strzałkami albo wpisz. Potem ustaw poziom.</p>
           ${boardPreview}
         </div>
         <div class="setup-monsters-panel-wrap">
@@ -2577,7 +2577,7 @@ function renderSetup() {
         step.id === "action-deck" && steps[index - 1]?.id === "board";
       const backToCoachEnd = steps[index - 1]?.id === "action-deck";
       const after = () => {
-        /* Wstecz z „Potwory na start” wraca do ostatniego stanu coacha — wszystko leży, bez powtórki animacji. */
+        /* Wstecz z „Potwory na start” wraca do ostatniego stanu coacha, wszystko leży, bez powtórki animacji. */
         _setupDeckCoachPhase = backToCoachEnd ? SETUP_DECK_COACH_LAST : 0;
         _setupCoachRestored = backToCoachEnd;
         state.setupIndex = index - 1;
@@ -2613,7 +2613,7 @@ function renderSetup() {
             nextIndex < steps.length &&
             ["potions", "attr-trophies", "events-explore", "locations", "gold-dice"].includes(
               steps[nextIndex]?.id
-            ) /* legacy ids — usunięte z flow, coach na mapie */
+            ) /* legacy ids, usunięte z flow, coach na mapie */
           ) {
             nextIndex += 1;
           }
@@ -2654,7 +2654,7 @@ function renderSetup() {
   if (showDeckCoach) {
     requestAnimationFrame(() => bindSetupDeckCoach(coachPhase));
   } else if (step.id === "map-pawns") {
-    /* Cały przygotowany stół (talie, karty, kości, złoto) leży na swoich miejscach — bez animacji. */
+    /* Cały przygotowany stół (talie, karty, kości, złoto) leży na swoich miejscach, bez animacji. */
     bindTableOverlay();
   } else if (monstersStep) {
     /* Stół jest już przygotowany (faza 9); animujemy tylko lądowanie potworów. */
@@ -2662,7 +2662,7 @@ function renderSetup() {
   }
 }
 
-/** Okno + strzałka; fazy 1–2 = pula, faza 3 = miasta / ostępy / zdarzenia. */
+/** Okno + strzałka; fazy 1-2 = pula, faza 3 = miasta / ostępy / zdarzenia. */
 function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   const hl = runPhase ?? phase;
   const preview = appEl.querySelector(".setup-board-preview--coach");
@@ -2677,7 +2677,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   const slotsOf = (ids) =>
     ids.map((i) => preview.querySelector(`.map-card-slot[data-slot="${i}"]`)).filter(Boolean);
 
-  /* Warstwy .setup-deal mają inset:0 — liczymy od krawędzi wewnętrznej (bez ramki/paddingu), inaczej wszystko ucieka o grubość ramki. */
+  /* Warstwy .setup-deal mają inset:0, liczymy od krawędzi wewnętrznej (bez ramki/paddingu), inaczej wszystko ucieka o grubość ramki. */
   const previewOrigin = () => {
     const root = preview.querySelector(".setup-deal");
     const r = (root?.offsetParent ?? preview).getBoundingClientRect();
@@ -2822,7 +2822,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.34));
       by = Math.max(12, Math.min(pr.height * 0.42, ty + 48));
     } else if (phase === 3 || phase === 5) {
-      /* Nad deskami / mapą — bez zasłaniania wcięć */
+      /* Nad deskami / mapą, bez zasłaniania wcięć */
       bx =
         phase === 5
           ? Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.28))
@@ -2839,7 +2839,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     else bubble.style.width = "";
     bubble.style.left = `${bx}px`;
     bubble.style.top = `${by}px`;
-    /* Dłuższy tekst nie może wyjść poza dolną krawędź podglądu — przesuń w górę */
+    /* Dłuższy tekst nie może wyjść poza dolną krawędź podglądu, przesuń w górę */
     {
       const bh = bubble.getBoundingClientRect().height;
       if (by + bh > pr.height - 6) bubble.style.top = `${Math.max(4, pr.height - bh - 6)}px`;
@@ -2928,7 +2928,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     const mapH = mapFaceScreen?.height ?? boardH;
     const layerW = origin.width;
 
-    /* Stos tasowania — wyższy, góra = góra mapy (map-board-face) */
+    /* Stos tasowania, wyższy, góra = góra mapy (map-board-face) */
     let portraitH = Math.min(Math.max(156, mapH * 0.9), mapH - 6);
     portraitH = Math.min(portraitH, 300);
     let portraitW = portraitH * aspect;
@@ -2959,7 +2959,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       card.style.setProperty("--h1", `${landH}px`);
       card.style.setProperty("--x0", `${x0Base + fanX}px`);
       card.style.setProperty("--y0", `${y0Base + fanY}px`);
-      /* Wjazd z lewej tylko tyle, ile jest miejsca w warstwie — karta nie wychodzi poza ekran (na telefonie byłby widoczny sam róg). */
+      /* Wjazd z lewej tylko tyle, ile jest miejsca w warstwie, karta nie wychodzi poza ekran (na telefonie byłby widoczny sam róg). */
       const enterShift = Math.max(0, Math.min(96, x0Base + fanX - 2));
       card.style.setProperty("--x-enter", `${x0Base + fanX - enterShift}px`);
       card.style.setProperty("--y-enter", `${y0Base + fanY + 14}px`);
@@ -3298,14 +3298,14 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
           await runPoolDealRound(root, targetSlots, coachPhaseNum, { rejectThird });
           if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) break;
           if (pauseBeforeDeckReset > 0) await sleep(pauseBeforeDeckReset);
-          /* Po zmianie kroku (Dalej/Wstecz) nie cofamy kart na stos — rząd został już ułożony. */
+          /* Po zmianie kroku (Dalej/Wstecz) nie cofamy kart na stos, rząd został już ułożony. */
           if (bindGen !== _coachBindGen || _setupDeckCoachPhase !== coachPhaseNum) break;
           resetPoolDealCycle(root, targetSlots, dealCosts);
           if (pauseAfterCardsOnDeck > 0) await sleep(pauseAfterCardsOnDeck);
         }
       } finally {
         poolDealLoopBusy = false;
-        /* Użytkownik poszedł dalej w trakcie animacji — ułożone karty mają zostać na polach. */
+        /* Użytkownik poszedł dalej w trakcie animacji, ułożone karty mają zostać na polach. */
         if (_setupDeckCoachPhase > coachPhaseNum) settleCoachDealRoot(appEl.querySelector(rootId));
       }
     })();
@@ -3374,7 +3374,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       card.style.setProperty("--h1", `${landH}px`);
       card.style.setProperty("--x0", `${x0Base + fanX}px`);
       card.style.setProperty("--y0", `${y0Base + fanY}px`);
-      /* Wjazd z lewej tylko tyle, ile jest miejsca w warstwie — karta nie wychodzi poza ekran (na telefonie byłby widoczny sam róg). */
+      /* Wjazd z lewej tylko tyle, ile jest miejsca w warstwie, karta nie wychodzi poza ekran (na telefonie byłby widoczny sam róg). */
       const enterShift = Math.max(0, Math.min(96, x0Base + fanX - 2));
       card.style.setProperty("--x-enter", `${x0Base + fanX - enterShift}px`);
       card.style.setProperty("--y-enter", `${y0Base + fanY + 14}px`);
@@ -3399,7 +3399,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       } else if (isActive) {
         card.style.zIndex = "58";
       } else {
-        /* Czekające talie poza sceną — nie nakładają się na tasowanie (np. zdarzenia nad miastami). */
+        /* Czekające talie poza sceną, nie nakładają się na tasowanie (np. zdarzenia nad miastami). */
         card.style.zIndex = "2";
         card.style.setProperty("--x0", `${x0Base + fanX}px`);
         card.style.setProperty("--y0", `${y0Base + fanY}px`);
@@ -3478,7 +3478,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       }, 780);
     });
 
-  /** Zmniejszenie shella na lip (bez odkrywania awersu) — np. przed układaniem zdarzeń. */
+  /** Zmniejszenie shella na lip (bez odkrywania awersu), np. przed układaniem zdarzeń. */
   const runExploreSeatShell = (dealRoot, card) =>
     new Promise((resolve) => {
       layoutExploreGroup(dealRoot);
@@ -3680,7 +3680,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     dealRoot.querySelectorAll(".setup-deal-card--monster").forEach((card, i) => {
       const slot = monsterCardSlots[i];
       if (!slot) return;
-      /* wymiary z pola (well), nie z grupy — grupa obejmuje też warstwy stosu i zniekształcała proporcje karty */
+      /* wymiary z pola (well), nie z grupy, grupa obejmuje też warstwy stosu i zniekształcała proporcje karty */
       const sr = (slot.querySelector(".map-monster-card-well") || slot).getBoundingClientRect();
       const w = Math.max(22, sr.width);
       const h = Math.max(36, sr.height);
@@ -3781,7 +3781,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       const slot = dieSlots[i];
       if (!slot) return;
       const sr = slot.getBoundingClientRect();
-      /* ramka obróconej kości jest większa od samej kości — kostka ma rozmiar bez obrotu, żeby się nie nakładały */
+      /* ramka obróconej kości jest większa od samej kości, kostka ma rozmiar bez obrotu, żeby się nie nakładały */
       const size = Math.max(18, Math.min(sr.width, sr.height) * 0.8);
       chip.style.setProperty("--s", `${size}px`);
       chip.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - size) / 2}px`);
@@ -3846,7 +3846,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       const disc = node.querySelector(".map-node-disc");
       const nr = (disc || node).getBoundingClientRect();
       const fr = fromTok.getBoundingClientRect();
-      /* Mniejsze niż dysk lokalizacji — nie zasłania numeru / nazwy */
+      /* Mniejsze niż dysk lokalizacji, nie zasłania numeru / nazwy */
       const size = Math.max(11, Math.min(nr.width, nr.height) * 0.72);
       chip.style.setProperty("--s", `${size}px`);
       chip.style.setProperty("--x0", `${fr.left - pr.left + (fr.width - size) / 2}px`);
@@ -3914,7 +3914,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     const golds = [...dealRoot.querySelectorAll(".setup-gold-chip")];
     const dice = [...dealRoot.querySelectorAll(".setup-die-chip")];
     const revealSvg = () => {
-      /* Zostaw detale z SVG — chipy tylko do animacji dolotu */
+      /* Zostaw detale z SVG, chipy tylko do animacji dolotu */
       dealRoot.classList.add("is-revealed-svg");
     };
     if (reduce) {
@@ -4153,7 +4153,7 @@ function turnShell(title, body) {
       else if (id === "III") {
         const cur = state.turn?.phase;
         if (cur === "III") return;
-        /* Faza II jest obowiązkowa — pominięcie to świadomy wybór. */
+        /* Faza II jest obowiązkowa, pominięcie to świadomy wybór. */
         setTurn(cur === "I" || cur === "II" ? cur : "II", "skip-confirm", { skipFrom: cur });
       }
     });
@@ -4251,7 +4251,7 @@ function setupMonstersStepActive() {
   return steps[index]?.id === "monsters";
 }
 
-/** Krok „Potwory na start” — tylko mapa + panel, bez pełnego render(). */
+/** Krok „Potwory na start”, tylko mapa + panel, bez pełnego render(). */
 function refreshSetupMonstersDom() {
   if (!setupMonstersStepActive()) {
     render();
@@ -4265,7 +4265,7 @@ function refreshSetupMonstersDom() {
   }
   const stage = embed.querySelector(".map-stage");
   if (stage) {
-    /* Podmieniamy tylko węzły mapy — reszta stołu (talie, żetony, kości) zostaje na miejscu. */
+    /* Podmieniamy tylko węzły mapy, reszta stołu (talie, żetony, kości) zostaje na miejscu. */
     const doc = new DOMParser().parseFromString(
       mapSvgHtml(state.board, state.roster, { schoolById, setupPreview: true, setupCoachPhase: 9 }),
       "text/html"
@@ -4522,7 +4522,7 @@ function bindFieldChangeModal(player) {
       .filter(Boolean)
       .sort((a, b) => (a === "level:up") - (b === "level:up"));
     if (ordered.filter((id) => id.startsWith("attr:") || id.startsWith("school:")).length > 1) {
-      window.alert("Akcja obszaru pozwala podnieść tylko 1 atrybut (instrukcja s. 35–36). Zaznacz jeden.");
+      window.alert("Akcja obszaru pozwala podnieść tylko 1 atrybut (instrukcja s. 35-36). Zaznacz jeden.");
       return;
     }
     for (const id of ordered) {
