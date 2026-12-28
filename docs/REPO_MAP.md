@@ -98,7 +98,7 @@ buildLedger:21, ledgerApply:35, ledgerUndo:50, bindLedger:68, handFaces:82, fanH
 ### js/zoom.js
 close:6, onKey:14, openMap:21, open:157, initScanZoom:181, initCardArtFallback:206, initCardHints:240
 
-## css/styles.css (9586 linii) — sekcje
+## css/styles.css (9588 linii) — sekcje
 
 - 95: Splash / home / roster / order / setup: cała wysokość okna, bez pustego pasa pod jasnym kafelkiem.
 - 162: —— Przejścia ekranów (fallback bez View Transitions API) ——
@@ -206,7 +206,7 @@ close:6, onKey:14, openMap:21, open:157, initScanZoom:181, initCardArtFallback:2
 - 9441: ===== Stół: ciemny styl, duża mapa po lewej, stan gry po prawej =====
 - 9519: Powiększona mapa: okno dopasowane do ekranu, przybliżanie i przesuwanie
 - 9529: Stół na telefonie poziomo (niskie okno): mapa jak największa, panel obok jest zwarty
-- 9577: Stół: odkryte karty potworów w polach po lewej + żeton obszaru w gnieździe
+- 9579: Stół: odkryte karty potworów w polach po lewej + żeton obszaru w gnieździe
 
 ## Inne
 
