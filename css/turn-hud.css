@@ -1086,3 +1086,7 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
 }
 .p3-steps--phases .tile-art--icon .ico { display: block; height: 62%; width: auto; aspect-ratio: 1; }
 .p3-steps--phases .tile-art--icon .ico svg { width: 100%; height: 100%; }
+
+/* Faza I: figurka (animowana pętla) większa na kafelku „Ruszam się” */
+.th-body > .tile-grid .tile--hero .tile-art { position: relative; overflow: hidden; }
+.th-body > .tile-grid .tile--hero .tile-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }

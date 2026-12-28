@@ -13,12 +13,13 @@ export function tileHtml(t) {
   if (t.disabled) cls.push("choice-disabled");
   if (t.ready) cls.push("choice-meditate-ready");
   if (t.active) cls.push("active");
+  if (t.hero) cls.push("tile--hero");
   if (t.done) cls.push("is-done");
   const attrs = [t.goto ? `data-goto="${t.goto}"` : "", t.data || "", t.disabled ? "disabled" : ""]
     .filter(Boolean)
     .join(" ");
   const art = t.img
-    ? `<span class="tile-art"><img src="${t.img}" alt="" draggable="false" decoding="async" /></span>`
+    ? `<span class="tile-art"><img src="${t.img}" alt="" draggable="false" decoding="async"${t.anim ? ` data-anim="${t.anim}"` : ""} /></span>`
     : t.icon
       ? `<span class="tile-art tile-art--icon">${t.icon}</span>`
       : "";
@@ -34,6 +35,19 @@ export function tileGridHtml(tiles, { dataChoices = "" } = {}) {
   return `<div class="tile-grid tile-grid--${tiles.length}" ${dataChoices ? `data-choices="${dataChoices}"` : ""}>${tiles
     .map(tileHtml)
     .join("")}</div>`;
+}
+
+/** Podmienia nieruchomy obrazek na animowany dopiero po pobraniu (lazy); przy „mniej ruchu” zostaje nieruchomy. */
+export function startTileAnims(root) {
+  if (!root || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  root.querySelectorAll("img[data-anim]").forEach((img) => {
+    const src = img.dataset.anim;
+    const pre = new Image();
+    pre.onload = () => {
+      if (img.isConnected) img.src = src;
+    };
+    pre.src = src;
+  });
 }
 
 /** Zasady schowane pod kliknięciem — krótki napis zamiast ściany tekstu. */

@@ -18,6 +18,13 @@ export function schoolFigureSrc(schoolId) {
   return SCHOOL_FIGURES_READY.includes(schoolId) ? `./img/pawns/figure/${schoolId}.webp` : "./img/pawns/witcher-figure.webp";
 }
 
+/** Animowana pętla figurki (przezroczysty WebP) — tylko na ekranie Fazy I; null, gdy jej nie ma.
+ *  Podmiana jednej figurki: `python3 scripts/make-figure-anim.py <id> film.mp4`. */
+export const SCHOOL_FIGURE_ANIMS = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
+export function schoolFigureAnimSrc(schoolId) {
+  return SCHOOL_FIGURE_ANIMS.includes(schoolId) ? `./img/pawns/anim/${schoolId}.webp` : null;
+}
+
 /** Figurka stojąca na środku podstawki (środek podstawki w (0,0), stopy na środku wgłębienia).
  *  Obrazki figur mają stopy wyśrodkowane w poziomie, a dół obrazka = stopy. */
 export function pawnFigureSvg(schoolId, rx = 3, extra = "") {
