@@ -561,7 +561,7 @@
   };
   var LOCATION_ACTION_HINTS = {
     schoolTrain: "Szko\u0142a: zap\u0142a\u0107 z\u0142oto = poziom docelowy (aktualny+1, zwykle 2\u20135) \u2192 +1 atak / obrona / alchemia. Specjalno\u015B\u0107 tylko we w\u0142asnej szkole.",
-    trailGold: "+1 z\u0142oto z banku. Opcja: zap\u0142a\u0107 1 z\u0142oto \u2192 zadanie tropienia (\u017Ceton terenu wybranego potwora + 1 z\u0142oto na \u017Cetonie).",
+    trailGold: "Akcja tropienia (opcjonalna): bierzesz +1 z\u0142oto z banku, wybierasz potwora i k\u0142adziesz \u017Ceton obszaru jego terenu z 1 z\u0142otem z banku. Samo wej\u015Bcie nie daje z\u0142ota.",
     dicePoker: "Ko\u015Bciany poker z miejscowymi: 1 z\u0142oto do puli (+2 z banku); gracz po prawej rzuca za miejscowych.",
     cleanPool: "Je\u015Bli masz 0 z\u0142ota \u2192 we\u017A +1 z\u0142oto. Mo\u017Cesz te\u017C spali\u0107 (usun\u0105\u0107 z gry) 1\u20132 karty z puli na polach z p\u0142omieniem.",
     trashDraw: "Usu\u0144 1 kart\u0119 z r\u0119ki z gry \u2192 kup 1 kart\u0119 z odkrytej puli (koszt nowej: \u2264, = albo o 1 wy\u017Cszy od usuni\u0119tej).",
@@ -1682,7 +1682,7 @@
     <li>${actionIconHtml("dicePoker")} <strong>Poker:</strong> Novigrad (6), Loc Ichaer (14).</li>
     <li>${actionIconHtml("cleanPool")} <strong>Wyzima (7):</strong> 0 z\u0142ota \u2192 +1 z\u0142oto; mo\u017Cesz spali\u0107 karty z puli na polach z p\u0142omieniem.</li>
     <li>${actionIconHtml("trashDraw")} <strong>Vengerberg (8):</strong> usu\u0144 1 kart\u0119 z r\u0119ki \u2192 kup 1 z puli (koszt \u2264+1).</li>
-    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13) \u2014 +1 z\u0142oto, opcja zadania tropienia.</li>
+    <li>${actionIconHtml("trailGold")} <strong>Tropienie:</strong> Hengfors (2), Doldeth (13) \u2014 akcja: +1 z\u0142oto z banku, potw\xF3r, \u017Ceton obszaru z 1 z\u0142otem z banku.</li>
   </ul>
   <h3>Tereny na planszy (ruch)</h3>
   <ul class="checklist">
@@ -4341,15 +4341,6 @@
         enabled: ok,
         defaultOn: ok
       });
-    } else if (key === "trailGold") {
-      actions.push({
-        id: "gold:1",
-        kind: "gold",
-        label: "+1 z\u0142oto (znak pola)",
-        detail: "We\u017A 1 z\u0142oto z banku. Opcja tropienia \u2014 osobno w \u017Cetonach tropu.",
-        enabled: true,
-        defaultOn: true
-      });
     }
     if (trainDone(player)) {
       for (const a of actions) {
@@ -6804,11 +6795,18 @@
         turnShell(
           "Tropienie \u2014 wybierz potwora",
           `${stepsBar(2)}
-         <p class="tile-lead">We\u017A <strong>1 z\u0142oto z banku</strong> i od\u0142\xF3\u017C obok. Teraz wska\u017C potwora, na kt\xF3rego tropisz:</p>
+         <p class="tile-lead">Pierwszy krok akcji: <strong>+1 z\u0142oto z banku</strong> (dopisz\u0119 je po wyborze potwora). Wska\u017C potwora, na kt\xF3rego tropisz:</p>
          ${tiles.length ? tileGridHtml(tiles) : `<p class="warn">Na stole nie ma potwora, kt\xF3rego mo\u017Cna tropi\u0107 (zaznacz potwory na planszy).</p>`}`
         );
         appEl3.querySelectorAll("[data-track-pick]").forEach(
-          (b) => b.addEventListener("click", () => setTurn("I", "tracking", { tracking: { step: 3, terrain: b.getAttribute("data-track-pick"), monsterLocId: b.getAttribute("data-monster") } }))
+          (b) => b.addEventListener("click", () => {
+            if (!p.done?.trackGold) {
+              p.gold = (p.gold || 0) + 1;
+              p.done = { ...p.done || {}, trackGold: true };
+              saveState3();
+            }
+            setTurn("I", "tracking", { tracking: { step: 3, terrain: b.getAttribute("data-track-pick"), monsterLocId: b.getAttribute("data-monster") } });
+          })
         );
         addTurnButtons([{ id: "back", label: "Wr\xF3\u0107", onClick: () => setTurn("I", "after-move") }]);
         return;
@@ -6837,7 +6835,7 @@
       turnShell(
         "Tropienie \u2014 gotowe",
         `${`<ol class="th-steps"><li class="done"><b>1</b> Z\u0142oto z banku</li><li class="done"><b>2</b> Potw\xF3r</li><li class="done"><b>3</b> \u017Beton obszaru</li><li class="now"><b>4</b> Po\u0142\xF3\u017C z\u0142oto</li></ol>`}
-       <p class="tile-lead">Po\u0142\xF3\u017C \u017Ceton <strong>nazw\u0105 do g\xF3ry</strong> z <strong>1 z\u0142otem</strong> na nim${area ? ` (obszar <strong>${escapeHtml5(area.name)}</strong>)` : ""}. Gdy tam dojdziesz, poradnik przypomni, \u017Ceby wzi\u0105\u0107 z\u0142oto i odwr\xF3ci\u0107 \u017Ceton w trop.</p>
+       <p class="tile-lead">Po\u0142\xF3\u017C \u017Ceton <strong>nazw\u0105 do g\xF3ry</strong> z <strong>1 z\u0142otem z banku</strong> na nim${area ? ` (obszar <strong>${escapeHtml5(area.name)}</strong>)` : ""}. Gdy tam dojdziesz, poradnik przypomni, \u017Ceby wzi\u0105\u0107 z\u0142oto i odwr\xF3ci\u0107 \u017Ceton w trop.</p>
        ${tileGridHtml([{ goto: "phase2", title: "Dalej do fazy II", cap: "Tropienie zapisane", icon: skipIcon(), ready: true }])}`
       );
       bindChoices();
@@ -7264,7 +7262,7 @@
         turnShell(
           "Medytacja \u2014 gotowe",
           `
-          <p class="tip"><strong>Trofeum wzi\u0119te.</strong> Wsu\u0144 kart\u0119 odkryt\u0105 pod doln\u0105 kraw\u0119d\u017A planszetki${(p.reputation || 0) < 3 ? ", zaznacz +1 reputacji i we\u017A zm\u0119czenie wg toru reputacji" : ""}. Potem faza III.</p>
+          <p class="tip"><strong>Trofeum wzi\u0119te.</strong> Wsu\u0144 kart\u0119 odkryt\u0105 pod doln\u0105 kraw\u0119d\u017A planszetki${state3.turn?.medGain ? `, przesu\u0144 \u017Ceton reputacji na ${state3.turn.medGain.rep} i usu\u0144 z gry ${pl(state3.turn.medGain.fat, "kart\u0119", "karty", "kart")} (zm\u0119czenie z toru reputacji)` : ". Masz ju\u017C 3 reputacji: bez +reputacji i bez zm\u0119czenia, gra trwa dalej"}. Potem faza III.</p>
         `
         );
         addTurnButtons([
@@ -7312,9 +7310,11 @@
           ensureCombatTrack(p);
           if (!p.attrTrophies.includes(id)) p.attrTrophies.push(id);
           if (state3.turn) state3.turn.meditated = true;
+          if (state3.turn) state3.turn.medGain = null;
           if ((p.reputation || 0) < 3) {
             p.reputation = Math.min(4, (p.reputation || 0) + 1);
             noteReputationClaim(state3.board, p.schoolId, p.reputation);
+            if (state3.turn) state3.turn.medGain = { rep: p.reputation, fat: fatigueForReputation(p.reputation) };
           }
           saveState3();
           render3();
