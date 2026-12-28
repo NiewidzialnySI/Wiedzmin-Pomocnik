@@ -1886,7 +1886,7 @@ function setupDeckCoachCopy(phase) {
   if (phase === 1) {
     return {
       kicker: "Koszt 0",
-      text: `Odkrywajcie z talii, aż znajdziecie <strong>3 karty o koszcie 0</strong>. Połóżcie je na <strong>3 polach od dołu</strong> prawej kolumny (przy dolnej krawędzi), w losowej kolejności.`,
+      text: `Odkrywajcie z talii, aż znajdziecie <strong>3 karty o koszcie 0</strong>. Połóżcie je w losowej kolejności na <strong>pierwszych 3 polach puli od prawej</strong> (u nas: 3 dolne pola prawej kolumny).`,
     };
   }
   if (phase === 2) {
@@ -1932,9 +1932,7 @@ function setupDeckCoachCopy(phase) {
   if (phase === 7) {
     return {
       kicker: "Bank i kości",
-      text: isSolo()
-        ? `Po lewej stronie planszy, u góry, połóż <strong>1 zestaw 5 kości</strong>. Pod nimi — <strong>bank złota</strong>.`
-        : `Po lewej stronie planszy, u góry — <strong>2 zestawy po 5 kości</strong>. Pod nimi wspólny <strong>bank złota</strong>.`,
+      text: `Po lewej stronie planszy, u góry — <strong>2 zestawy po 5 kości</strong>${isSolo() ? " (tak samo jak w grze wieloosobowej)" : ""}. Pod nimi ${isSolo() ? "" : "wspólny "}<strong>bank złota</strong>.`,
     };
   }
   if (phase === 9) {
