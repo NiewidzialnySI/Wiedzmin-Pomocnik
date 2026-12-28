@@ -35,7 +35,7 @@ export function locationTokensAndFightDeckSvg() {
         ${Array.from({ length: layers }, (_, k) => {
           const y = cy - k * step;
           const top = k === layers - 1;
-          return `<g class="map-loc-token-layer${top ? " is-top" : ""}" style="--k:${k}"><circle class="map-loc-token-well" cx="${t.x}" cy="${y}" r="${r}" fill="none"/><image href="./img/terrain/${t.file}.png" x="${t.x - img / 2}" y="${y - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/></g>`;
+          return `<g class="map-loc-token-layer${top ? " is-top" : ""}" style="--k:${k}"><circle class="map-loc-token-well" cx="${t.x}" cy="${y}" r="${r}" fill="none"/><image href="./img/terrain/${t.file}.webp" x="${t.x - img / 2}" y="${y - img / 2}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet"/></g>`;
         }).join("")}
       </g>`
     )

@@ -26,5 +26,5 @@ const WAVE = (x, y, s = 1) =>
 export function terrainGlyphSvg(terrain, cx, cy) {
   const file = terrain === "forest" || terrain === "mountain" || terrain === "water" ? terrain : "wild";
   const d = 6.2;
-  return `<image class="map-node-glyph" href="./img/terrain/${file}.png" x="${cx - d / 2}" y="${cy - d / 2}" width="${d}" height="${d}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
+  return `<image class="map-node-glyph" href="./img/terrain/${file}.webp" x="${cx - d / 2}" y="${cy - d / 2}" width="${d}" height="${d}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
 }

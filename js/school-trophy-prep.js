@@ -4,14 +4,14 @@
 
 import { canonicalSchoolId } from "./sources.js";
 
-const TROPHY_BACK_FALLBACK = "./img/trophies/school/niedzwiedz-back.png";
+const TROPHY_BACK_FALLBACK = "./img/trophies/school/niedzwiedz-back.webp";
 
 const TROPHY_BACKS_AVAILABLE = new Set(["niedzwiedz"]);
 
 export function schoolTrophyBackSrc(schoolId) {
   const id = canonicalSchoolId(schoolId);
   // Skan rewersu mamy tylko dla części szkół — dla reszty od razu wspólny rewers (bez 404).
-  return TROPHY_BACKS_AVAILABLE.has(id) ? `./img/trophies/school/${id}-back.png` : TROPHY_BACK_FALLBACK;
+  return TROPHY_BACKS_AVAILABLE.has(id) ? `./img/trophies/school/${id}-back.webp` : TROPHY_BACK_FALLBACK;
 }
 
 export { TROPHY_BACK_FALLBACK };

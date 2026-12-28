@@ -485,7 +485,7 @@ export function applyFieldChange(player, actionId) {
   return { ok: false, reason: "Nieznana akcja." };
 }
 
-const COIN_IMG = `<img class="fm-coin" src="./img/gold/coin-gold.png" alt="" />`;
+const COIN_IMG = `<img class="fm-coin" src="./img/gold/coin-gold.webp" alt="" />`;
 
 const FIELD_ROW_ICON = {
   attr: (act) => ({ attack: ICO.attrAttackPng, defense: ICO.attrDefensePng, alchemy: ICO.attrAlchemyPng, specialty: ICO.attrSpecialtyPng })[act.attrId]?.() || "",

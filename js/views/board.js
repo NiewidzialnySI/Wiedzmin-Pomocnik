@@ -32,7 +32,7 @@ function stolPlayersHtml(roster, activeIndex) {
     .map((p, i) => {
       const rep = p.reputation || 0;
       const pips = [0, 1, 2, 3].map((n) => `<i class="${n < rep ? "is-on" : ""}"></i>`).join("");
-      return `<div class="stol-pl ${i === activeIndex ? "is-active" : ""}"><img class="stol-pl__logo" src="${medal(p.schoolId)}" alt="" /><span class="stol-pl__who"><strong>${escapeHtmlLite(p.name)}</strong><small>${i === activeIndex ? "teraz gra" : "czeka"}</small></span><span class="stol-pl__n" title="Złoto"><img src="./img/gold/coin-gold.png" alt="" />${p.gold ?? 0}</span><span class="stol-pl__n" title="Karty na ręce"><img src="./img/cards/action/common-back.png" alt="" />${p.cards ?? 0}</span><span class="stol-pl__n" title="Eliksiry">${ICO.elixir()}${p.elixirs ?? 0}</span><span class="stol-pl__rep" title="Reputacja ${rep}/4"><span class="stol-pips">${pips}</span><b>${rep}/4</b></span></div>`;
+      return `<div class="stol-pl ${i === activeIndex ? "is-active" : ""}"><img class="stol-pl__logo" src="${medal(p.schoolId)}" alt="" /><span class="stol-pl__who"><strong>${escapeHtmlLite(p.name)}</strong><small>${i === activeIndex ? "teraz gra" : "czeka"}</small></span><span class="stol-pl__n" title="Złoto"><img src="./img/gold/coin-gold.webp" alt="" />${p.gold ?? 0}</span><span class="stol-pl__n" title="Karty na ręce"><img src="./img/cards/action/common-back.webp" alt="" />${p.cards ?? 0}</span><span class="stol-pl__n" title="Eliksiry">${ICO.elixir()}${p.elixirs ?? 0}</span><span class="stol-pl__rep" title="Reputacja ${rep}/4"><span class="stol-pips">${pips}</span><b>${rep}/4</b></span></div>`;
     })
     .join("")}</div>`;
 }

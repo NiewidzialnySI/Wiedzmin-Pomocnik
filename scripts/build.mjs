@@ -18,6 +18,7 @@ const ctx = await esbuild.context({
   logLevel: "info",
   sourcemap: false,
   legalComments: "none",
+  minify: true,
 });
 
 if (watch) {

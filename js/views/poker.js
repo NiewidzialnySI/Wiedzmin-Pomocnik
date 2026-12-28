@@ -208,7 +208,7 @@ function seatHtml({ name, dice, pick, show, who, badge, hand, win, lose }) {
 function potHtml() {
   const bank = S.mode === "locals" ? 2 : S.mode === "witcher" ? 1 : 0;
   const you = S.mode === "solo" ? 1 : 1;
-  const coin = (k, n, lab) => `<span class="pk-coins" title="${lab}">${Array.from({ length: n }, (_, i) => `<img src="./img/gold/coin-${k}.png" alt="" style="--i:${i}">`).join("")}</span>`;
+  const coin = (k, n, lab) => `<span class="pk-coins" title="${lab}">${Array.from({ length: n }, (_, i) => `<img src="./img/gold/coin-${k}.webp" alt="" style="--i:${i}">`).join("")}</span>`;
   if (S.mode === "practice") {
     const best = series.best ? `${series.best.name} ${handDetail(series.best)}`.trim() : "—";
     return `<div class="pk-pot pk-series"><span class="pk-pot-n">Trening · bez złota</span>

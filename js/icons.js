@@ -8,7 +8,7 @@ function svg(inner, { size = 28, className = "", view = "0 0 24 24" } = {}) {
 
 /** Żetony terenu / uniwersalny — gotowe PNG (jedna ikona, bez tła). */
 function terrainPng(file, className, size = 28) {
-  return `<span class="ico ico-terrain ${className}" aria-hidden="true"><img class="ico-img" src="./img/terrain/${file}.png" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
+  return `<span class="ico ico-terrain ${className}" aria-hidden="true"><img class="ico-img" src="./img/terrain/${file}.webp" alt="" width="${size}" height="${size}" decoding="async" /></span>`;
 }
 
 /** Medale szkół — PNG z Gemini (bez tła). */
@@ -19,7 +19,7 @@ function schoolPng(file, className, size = 28) {
 
 /** Znaki pod nazwami miejscowości — PNG z Gemini (bez tła). */
 function actionPng(file, className = "", { width = 72, height = 28 } = {}) {
-  return `<span class="ico ico-action ${className}" aria-hidden="true"><img class="ico-img ico-action-img" src="./img/actions/${file}.png" alt="" width="${width}" height="${height}" decoding="async" /></span>`;
+  return `<span class="ico ico-action ${className}" aria-hidden="true"><img class="ico-img ico-action-img" src="./img/actions/${file}.webp" alt="" width="${width}" height="${height}" decoding="async" /></span>`;
 }
 
 /** actionKey z map-data → plik PNG znaku lokacji. */
@@ -39,13 +39,13 @@ export const ACTION_ICON_FILE = {
 
 /** Grafiki monet (1 obrazek = 1 zł, PNG z alfą). */
 export const GOLD_COIN_IMAGES = [
-  "./img/gold/coin-copper.png?v=4",
-  "./img/gold/coin-silver.png?v=4",
-  "./img/gold/coin-gold.png?v=4",
+  "./img/gold/coin-copper.webp?v=4",
+  "./img/gold/coin-silver.webp?v=4",
+  "./img/gold/coin-gold.webp?v=4",
 ];
 
 /** Grafika karty akcji (1 obrazek = 1 karta, PNG z alfą). */
-export const ACTION_CARD_IMAGE = "./img/cards/hand-card.png?v=4";
+export const ACTION_CARD_IMAGE = "./img/cards/hand-card.webp?v=4";
 
 const CARD_ASPECT = 1024 / 623;
 
@@ -334,7 +334,7 @@ export function iconsLegendHtml() {
     <h3>Znaki lokacji</h3>
     <p class="note">Akcje fazy I — opcjonalne, raz na turę. Walka z potworem to osobny wybór w fazie II.</p>
     ${row([
-      [() => `<span class="ico-school-sign">+<img src="./img/actions/attr-attack.png" alt=""><img src="./img/actions/attr-defense.png" alt=""><img src="./img/actions/attr-alchemy.png" alt=""></span>`, "Szkoła", "Złoto = poziom docelowy → +1 atak / obrona / alchemia; specjalność tylko we własnej szkole."],
+      [() => `<span class="ico-school-sign">+<img src="./img/actions/attr-attack.webp" alt=""><img src="./img/actions/attr-defense.webp" alt=""><img src="./img/actions/attr-alchemy.webp" alt=""></span>`, "Szkoła", "Złoto = poziom docelowy → +1 atak / obrona / alchemia; specjalność tylko we własnej szkole."],
       [ICO.actionAttack, "+ Atak", "Atak ≤ poziom → +1 atak (Ard Modron)."],
       [ICO.actionDefense, "+ Obrona", "Obrona ≤ poziom → +1 obrona (Cidaris)."],
       [ICO.actionAlchemy, "+ Alchemia", "Alchemia ≤ poziom → +1 alchemia + eliksir (Ban Ard)."],

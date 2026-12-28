@@ -76,9 +76,9 @@ function bindLedger(ledger) {
 
 // Obrazki kart akcji: prawdziwe skany (wspólna pula, talia szkoły, rewers wspólnej talii).
 const CARD = "./img/cards/action/";
-const POOL_FACES = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
-const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
-const SCHOOL_BACKS = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
+const POOL_FACES = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.webp`);
+const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.webp`) };
+const SCHOOL_BACKS = { niedzwiedz: `${CARD}niedzwiedz-back.webp` };
 function handFaces(sid, n) {
   const src = SCHOOL_FACES[sid] || POOL_FACES;
   return Array.from({ length: n }, (_, i) => src[i % src.length]);
@@ -98,12 +98,12 @@ function p3SceneDiscard(sid) {
     .join("")}</span>`;
 }
 function p3SceneDraw(sid) {
-  const back = SCHOOL_BACKS[sid] || `${CARD}common-back.png`;
+  const back = SCHOOL_BACKS[sid] || `${CARD}common-back.webp`;
   return `${deckHtml(back)}<span class="p3-arrow">→</span>${fanHtml(handFaces(sid, 3), { lift: 2 })}`;
 }
 function p3SceneBuy() {
   const costs = ["+1", "+1", "", "", "", "−1"];
-  return `${deckHtml(`${CARD}common-back.png`, 4)}<span class="p3-pool">${POOL_FACES.map(
+  return `${deckHtml(`${CARD}common-back.webp`, 4)}<span class="p3-pool">${POOL_FACES.map(
     (f, i) => `<span class="p3-pool__c"><img src="${f}" alt="" /><b class="${costs[i] === "−1" ? "is-minus" : costs[i] ? "is-plus" : ""}">${costs[i]}</b></span>`
   ).join("")}</span>`;
 }

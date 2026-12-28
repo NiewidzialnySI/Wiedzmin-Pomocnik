@@ -7,11 +7,11 @@ import { playerConsoleHtml } from "./player-console.js";
 import { schoolTrophyPrepScenario } from "./school-trophy-prep.js";
 
 /** Skan planszetki (przezroczyste tło). */
-export const PLAYER_BOARD_SCAN_SRC = "./img/setup/planszetka-gracza.png";
+export const PLAYER_BOARD_SCAN_SRC = "./img/setup/planszetka-gracza.webp";
 /** Plansza bez oznaczeń pól (warstwa bazowa). */
-export const PLAYER_BOARD_MAT_SRC = "./img/setup/planszetka-mat.png";
+export const PLAYER_BOARD_MAT_SRC = "./img/setup/planszetka-mat.webp";
 /** Warstwa z Photoshopa — kształty pól (nakładka, przezroczyste tło). */
-export const PLAYER_BOARD_POLA_SRC = "./img/setup/planszetka-pola.png";
+export const PLAYER_BOARD_POLA_SRC = "./img/setup/planszetka-pola.webp";
 
 export const START_RESOURCES = {
   1: [{ cards: 5, gold: 3 }],
@@ -307,7 +307,7 @@ function boxSchoolsHtml(playedIds, playerCount, attr = null) {
     `<span class="box-piece" title="${label}"><span class="box-piece__art">${art}</span><b class="box-piece__n">×${count}</b></span>`;
   const trophyFan = (id, k) =>
     `<span class="box-fan">${Array.from({ length: k }, (_, i) => `<img src="${back(id)}" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
-  const cardStack = `<span class="box-stack">${[0, 1, 2, 3, 4].map((i) => `<img src="./img/cards/action/common-back.png" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
+  const cardStack = `<span class="box-stack">${[0, 1, 2, 3, 4].map((i) => `<img src="./img/cards/action/common-back.webp" alt="" style="--i:${i}" decoding="async" />`).join("")}</span>`;
   const tile = (id) => {
     const bg = BOX_SCHOOL_BG[id];
     return `<li class="box-tile">
@@ -317,7 +317,7 @@ function boxSchoolsHtml(playedIds, playerCount, attr = null) {
         ${piece(`<span class="box-figure"><img src="${schoolFigureSrc(id)}" alt="" decoding="async" /><i style="background:${bg}"></i></span>`, 1, "Figurka na podstawce")}
         ${piece(cardStack, 10, "Startowe karty akcji")}
         ${piece(trophyFan(id, 4), 4, "Trofea szkoły")}
-        ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.png" alt="" decoding="async" />`, 1, "Żeton reputacji")}
+        ${piece(`<img class="box-pc box-pc--rep" src="./img/tokens/reputation/${id}.webp" alt="" decoding="async" />`, 1, "Żeton reputacji")}
         ${piece(`<span class="box-cubes">${[0, 1, 2, 3, 4].map(() => `<i class="box-cube" style="--c:${bg}"></i>`).join("")}</span>`, 5, "Znaczniki")}
         ${piece(`<i class="box-hex" style="--c:${bg}"></i>`, 1, "Znacznik tarczy")}
       </span>
@@ -501,7 +501,7 @@ export function fightBranchHtml({ monsterEnabled = true, witcherEnabled = true, 
   ${tileGridHtml(
     [
       { goto: "fight-monster", title: "Potwór", cap: monsterEnabled ? "Żeton na Twoim polu" : "Brak potwora tu", img: "./img/cards/monster-back.webp", disabled: !monsterEnabled },
-      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Wiedźmin stoi na Twoim polu" : witcherReason || (onSchool ? "Nie na szkole wiedźminów" : "Brak wiedźmina tu"), img: "./img/pawns/witcher-figure.png", disabled: !witcherEnabled },
+      { goto: "fight-witcher", title: "Wiedźmin", cap: witcherEnabled ? "Wiedźmin stoi na Twoim polu" : witcherReason || (onSchool ? "Nie na szkole wiedźminów" : "Brak wiedźmina tu"), img: "./img/pawns/witcher-figure.webp", disabled: !witcherEnabled },
     ],
     { dataChoices: "fight-type" }
   )}

@@ -1716,7 +1716,7 @@ function liveMonsterRows() {
   return SETUP_CARD_TOKEN_TERRAINS.map((terrain, i) => {
     const cur = state.board ? monsterOccupyingTerrain(state.board, terrain) : null;
     if (!cur?.loc) return null;
-    return { terrain, slot: i, idx: i, loc: cur.loc, level: cur.level || "I", src: `./img/terrain/${terrain}.png` };
+    return { terrain, slot: i, idx: i, loc: cur.loc, level: cur.level || "I", src: `./img/terrain/${terrain}.webp` };
   }).filter(Boolean);
 }
 
@@ -1731,7 +1731,7 @@ function demoMonsterSetupRows() {
       loc,
       level: levels[i] || "I",
       label: terrain === "forest" ? "Las" : terrain === "water" ? "Woda" : "Góry",
-      src: `./img/terrain/${terrain}.png`,
+      src: `./img/terrain/${terrain}.webp`,
     };
   }).filter((r) => r.loc);
 }
@@ -2047,9 +2047,9 @@ function setupGoldDiceHtml({ settled = false } = {}) {
 
 function setupLocFightHtml({ settled = false } = {}) {
   const terrains = [
-    { id: "forest", name: "Las", src: "./img/terrain/forest.png" },
-    { id: "mountain", name: "Góry", src: "./img/terrain/mountain.png" },
-    { id: "water", name: "Woda", src: "./img/terrain/water.png" },
+    { id: "forest", name: "Las", src: "./img/terrain/forest.webp" },
+    { id: "mountain", name: "Góry", src: "./img/terrain/mountain.webp" },
+    { id: "water", name: "Woda", src: "./img/terrain/water.webp" },
   ];
   const chipDone = settled ? " is-dealt" : "";
   const cardDone = dealSettledClass(settled);
@@ -2110,7 +2110,7 @@ function setupMonsterStacksHtml({ settled = false } = {}) {
     </div>`;
 }
 
-/** Okładka talii z grafiką: gdy dodasz skan (np. img/cards/elixir-back.png), pojawi się zamiast zaślepki SVG. */
+/** Okładka talii z grafiką: gdy dodasz skan (np. img/cards/elixir-back.webp), pojawi się zamiast zaślepki SVG. */
 function deckArtImgHtml(src, fallback, cls = "") {
   return `<img class="setup-deal-card__art-img ${cls}" src="${src}" data-art-fallback="${fallback}" alt="" decoding="async" draggable="false" />`;
 }
@@ -4112,8 +4112,8 @@ function turnShell(title, body) {
             .join("")}
         </nav>
         <span class="th-res" aria-label="Zasoby">
-          <span class="th-res__i"><img src="./img/cards/action/common-back.png" alt="" /><b>${p.cards ?? 0}</b></span>
-          <span class="th-res__i"><img src="./img/gold/coin-gold.png" alt="" /><b>${p.gold ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/cards/action/common-back.webp" alt="" /><b>${p.cards ?? 0}</b></span>
+          <span class="th-res__i"><img src="./img/gold/coin-gold.webp" alt="" /><b>${p.gold ?? 0}</b></span>
           ${isSolo() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state.turnNumber || 1}</b></span>` : ""}
         </span>
       </header>

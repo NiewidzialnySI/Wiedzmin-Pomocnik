@@ -7,9 +7,9 @@ import { pawnBaseSvg, pawnFigureSvg } from "../pawn-base.js";
 import { SCHOOL_COLOR } from "../player-console.js";
 
 const CARD = "./img/cards/action/";
-const POOL = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.png`);
-const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.png`) };
-const SCHOOL_BACKS = { niedzwiedz: `${CARD}niedzwiedz-back.png` };
+const POOL = ["koszt-0-1", "koszt-0-2", "koszt-1-1", "koszt-2-1", "koszt-2-2", "koszt-0-3"].map((n) => `${CARD}by-cost/${n}.webp`);
+const SCHOOL_FACES = { niedzwiedz: [1, 2, 3, 4, 5, 6, 7].map((n) => `${CARD}niedzwiedz/card-0${n}.webp`) };
+const SCHOOL_BACKS = { niedzwiedz: `${CARD}niedzwiedz-back.webp` };
 // Pola puli: modyfikator kosztu (jak na planszy: +1 po lewej, −1 po prawej).
 const POOL_MOD = [1, 1, 0, 0, 0, -1];
 // Odmiana "karta" (biernik): 1 kartę, 2-4 karty, 5+ kart (także 12-14, 0).
@@ -27,7 +27,7 @@ function faces(sid, n) {
   const src = SCHOOL_FACES[sid] || POOL;
   return Array.from({ length: n }, (_, i) => src[i % src.length]);
 }
-const back = (sid) => SCHOOL_BACKS[sid] || `${CARD}common-back.png`;
+const back = (sid) => SCHOOL_BACKS[sid] || `${CARD}common-back.webp`;
 
 function fan(list, extraCls = "") {
   const n = list.length;
@@ -63,7 +63,7 @@ export function renderPhase3(ctx) {
           <div class="p3v-big">${drop ? `Odrzuć <b>${drop}</b>` : `Nic nie odrzucasz`}<small>${drop ? `Na ręce zostają 3 z ${plKart(cards)}` : `Masz ${plKart(cards)} — limit 3 nie jest przekroczony`}</small></div>
           <div class="p3v-row">
             ${cards ? fan(faces(sid, Math.min(cards, 7))) : `<span class="p3v-empty">Pusta ręka</span>`}
-            ${drop ? `<span class="p3v-arrow">→</span>${pile(`${CARD}common-back.png`, drop, `+${drop}`)}` : ""}
+            ${drop ? `<span class="p3v-arrow">→</span>${pile(`${CARD}common-back.webp`, drop, `+${drop}`)}` : ""}
           </div>
           <p class="p3v-sub">Możesz odrzucić też więcej niż trzeba.</p>
           ${exampleNote}
@@ -142,7 +142,7 @@ export function renderPhase3(ctx) {
         <div class="p3v-stage p3v-stage--buy">
           ${info}
           <div class="p3v-pool">
-            <span class="p3v-pool__deck">${pile(`${CARD}common-back.png`, 4, "talia")}</span>
+            <span class="p3v-pool__deck">${pile(`${CARD}common-back.webp`, 4, "talia")}</span>
             ${POOL.map(
               (f, i) =>
                 `<button type="button" class="p3v-slot ${BUY.place === i ? "is-sel" : ""}" data-place="${i}"><img src="${f}" alt="Pole ${i + 1}" />${mark(POOL_MOD[i])}</button>`
@@ -152,7 +152,7 @@ export function renderPhase3(ctx) {
             <span>Koszt na karcie</span>
             ${costs.map((c) => `<button type="button" class="p3v-cost ${BUY.cost === c ? "is-sel" : ""}" data-cost="${c}">${c}</button>`).join("")}
           </div>
-          ${ok && pay ? `<div class="p3v-row p3v-row--pay">${fan(faces(sid, Math.min(pay, 5)), "p3v-fan--pay")}<span class="p3v-arrow">→</span>${pile(`${CARD}common-back.png`, pay, `−${pay}`)}</div>` : ""}
+          ${ok && pay ? `<div class="p3v-row p3v-row--pay">${fan(faces(sid, Math.min(pay, 5)), "p3v-fan--pay")}<span class="p3v-arrow">→</span>${pile(`${CARD}common-back.webp`, pay, `−${pay}`)}</div>` : ""}
           ${exampleNote}
         </div>${rules}</div>`
     );
@@ -231,20 +231,20 @@ export function renderTurnSummary(ctx) {
   const now = snapshotPlayer(p);
   const tiles = [];
   const sid = p.schoolId;
-  if (now.gold !== start.gold) tiles.push(tile(img("./img/gold/coin-gold.png"), "Złoto", start.gold, now.gold));
-  if (now.cards !== start.cards) tiles.push(tile(img(`${CARD}common-back.png`), "Karty", start.cards, now.cards, "is-card"));
+  if (now.gold !== start.gold) tiles.push(tile(img("./img/gold/coin-gold.webp"), "Złoto", start.gold, now.gold));
+  if (now.cards !== start.cards) tiles.push(tile(img(`${CARD}common-back.webp`), "Karty", start.cards, now.cards, "is-card"));
   if (now.elixirs !== start.elixirs) tiles.push(tile(img("./img/cards/elixir-back.webp"), "Eliksiry", start.elixirs, now.elixirs, "is-card"));
   if (now.reputation !== start.reputation) {
-    const rep = REP_TOKENS.includes(sid) ? img(`./img/tokens/reputation/${sid}.png`) : ICO && ICO.reputation ? ICO.reputation() : "★";
+    const rep = REP_TOKENS.includes(sid) ? img(`./img/tokens/reputation/${sid}.webp`) : ICO && ICO.reputation ? ICO.reputation() : "★";
     tiles.push(tile(rep, "Reputacja", start.reputation, now.reputation));
   }
   for (const k of ["attack", "defense", "alchemy", "specialty"]) {
-    if (now.attrs[k] !== (start.attrs[k] ?? now.attrs[k])) tiles.push(tile(img(`${ART}attr-${k}.png`), ATTR_LABEL[k] || k, start.attrs[k], now.attrs[k], "is-art"));
+    if (now.attrs[k] !== (start.attrs[k] ?? now.attrs[k])) tiles.push(tile(img(`${ART}attr-${k}.webp`), ATTR_LABEL[k] || k, start.attrs[k], now.attrs[k], "is-art"));
   }
   if (now.attrs.level !== (start.attrs.level ?? now.attrs.level)) {
     tiles.push(tile(`<span class="p3s-lvl">${ROMAN_LV[now.attrs.level] || now.attrs.level}</span>`, "Poziom", start.attrs.level, now.attrs.level, "", (n) => ROMAN_LV[n] || n));
   }
-  if (now.quests !== start.quests) tiles.push(tile(img(`${ART}quest-mark.png`), "Zadania", start.quests, now.quests, "is-art"));
+  if (now.quests !== start.quests) tiles.push(tile(img(`${ART}quest-mark.webp`), "Zadania", start.quests, now.quests, "is-art"));
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
   if (sum(now.trails) !== sum(start.trails || {})) tiles.push(tile(ICO && ICO.wild ? ICO.wild() : "👣", "Tropy", sum(start.trails || {}), sum(now.trails)));
   if (now.trophies !== start.trophies) tiles.push(tile(img("./img/cards/trophy-back.webp"), "Trofea", start.trophies, now.trophies, "is-card"));
