@@ -378,7 +378,11 @@ export function nextMonsterLevelAfterDefeat(level) {
  * Wynik walki z potworem → co zrobić z żetonem (instrukcja + solo).
  * kind: defeat | drive | loss
  */
-export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
+export function spareLevelOneCount(board, players) {
+  return board?.spareI ?? Math.max(0, (players || 1) - 3);
+}
+
+export function monsterFightOutcomePlan({ kind, isSolo, loc, monster, spare = 0 }) {
   const level = normalizeMonsterLevel(monster?.level);
   const terrain = loc?.terrain || null;
   const terrainLabel = terrain ? TERRAIN[terrain]?.label || terrain : "?";
@@ -440,8 +444,10 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
     };
   }
 
-  const nextLv = nextMonsterLevelAfterDefeat(level);
+  const useSpare = level === "I" && spare > 0;
+  const nextLv = useSpare ? "I" : nextMonsterLevelAfterDefeat(level);
   return {
+    usesSpare: useSpare,
     kind,
     removeMonster: true,
     needsSpawn: true,
@@ -459,7 +465,9 @@ export function monsterFightOutcomePlan({ kind, isSolo, loc, monster }) {
       nextLv
     )}), teren <strong>${escapeHtml(
       terrainLabel
-    )}</strong> — dobierz żeton obszaru tego samego terenu i wpisz numer poniżej. Przy 4–5 graczach, gdy pokonałeś poziom I i na dodatkowym stosie leży żeton, wchodzi on zamiast poziomu II.`,
+    )}</strong> — dobierz żeton obszaru tego samego terenu i wpisz numer poniżej.${
+      useSpare ? " Pokonałeś poziom I, a obok planszy leży dodatkowy żeton I — wchodzi on zamiast poziomu II." : ""
+    } Gdy stos tego poziomu jest pusty, zrób nowy z żetonów odpędzonych.`,
   };
 }
 

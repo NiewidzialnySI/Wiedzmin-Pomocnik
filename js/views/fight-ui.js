@@ -215,7 +215,7 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
           <div class="fx-spawn__ter"><span class="fx-spawn__ico">${terrainIco}</span><span>${esc(plan.terrainLabel || "")}</span></div>
           <div class="fx-spawn__pick">${spawnPickerHtml}</div>
         </div>
-        <p class="fx-line">Dobierz żeton obszaru tego terenu i wpisz numer z żetonu.${exception45 ? " Gdy na dodatkowym stosie leży żeton poziomu I, wchodzi on zamiast poziomu II." : ""}</p>
+        <p class="fx-line">Dobierz żeton obszaru tego terenu i wpisz numer z żetonu. Gdy stos tego poziomu jest pusty, zrób nowy z żetonów odpędzonych.${exception45 ? " Dodatkowy żeton I z boku planszy wchodzi zamiast poziomu II — weź go ze stosu obok planszy." : ""}</p>
         <p class="fx-line">${!spawnReady ? "Wpisz numer, żeby przejść dalej. " : ""}<button type="button" class="fx-skip" data-fx-skip>Pomiń nowego potwora</button></p>`
       )
     : "";

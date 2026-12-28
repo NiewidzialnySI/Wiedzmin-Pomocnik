@@ -1,6 +1,6 @@
 /** Widoki wydzielone z app.js. Zależności przez registerViewContext(). */
 import { phase1AfterMove, phase2Choices, fightBranchHtml, fightMonster, FIGHT_WITCHER, meditate, phase3, LOCATION_ACTIONS } from "../content.js";
-import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locById, neighborsOf, placeAtSchool, monsterAt, monsterEncounterHtml, monsterSpawnSlotHtml, monsterFightOutcomePlan, normalizeMonsterLevel, cycleMonsterTerrain, setMonsterTerrainByNumber, setMonsterTerrainLevel } from "../board.js";
+import { noteReputationClaim, mapSvgHtml, bindMapLocPopup, phase3DrawHint, locById, neighborsOf, placeAtSchool, monsterAt, monsterEncounterHtml, monsterSpawnSlotHtml, monsterFightOutcomePlan, spareLevelOneCount, normalizeMonsterLevel, cycleMonsterTerrain, setMonsterTerrainByNumber, setMonsterTerrainLevel } from "../board.js";
 import { moveCostChooserHtml, locationActionGuideHtml, destinationPreviewHtml, mapLocPopupHtml } from "../guide.js";
 import { exploreDeckChooserHtml, exploreResolveHtml, resourceAdjustHtml, questArrivalHtml, turnSummaryHtml } from "../quests.js";
 import { ICO, actionIconHtml } from "../icons.js";
@@ -685,7 +685,9 @@ export function renderTurn() {
           isSolo: solo,
           loc: here,
           monster: mon,
+          spare: kind === "defeat" ? spareLevelOneCount(state.board, state.roster.length) : 0,
         });
+        if (plan.usesSpare) state.board.spareI = spareLevelOneCount(state.board, state.roster.length) - 1;
         if (plan.removeMonster && p.locationId) {
           delete state.board.monsters[p.locationId];
         }
@@ -752,7 +754,7 @@ export function renderTurn() {
           terrainIco,
           spawnPickerHtml: plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
           spawnReady,
-          exception45: state.roster.length >= 4 && plan.kind === "defeat" && plan.oldLevel === "I",
+          exception45: Boolean(plan.usesSpare),
         }
       )
     );
