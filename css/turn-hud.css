@@ -1121,3 +1121,38 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
 .turn-hud .solo-turn-num, .panel > .solo-turn-counter .solo-turn-num { color: var(--brass-bright); font-size: 2rem; text-shadow: 0 0 12px rgba(212,176,90,.45); }
 .turn-hud .solo-turn-actions, .panel > .solo-turn-counter .solo-turn-actions { gap: .5rem; }
 .turn-hud .solo-turn-actions .btn, .panel > .solo-turn-counter .solo-turn-actions .btn { min-width: 2.6rem; min-height: 2.6rem; border-radius: 50%; font-size: 1.3rem; color: var(--brass-bright); border: 1.5px solid rgba(212,176,90,.6); background: rgba(212,176,90,.1); }
+
+/* iPad poziomo (1080x810 / 1080x740): walka i listy zasad mieszczą się bez ucinania */
+@media (min-width: 900px) and (max-width: 1400px) and (min-height: 600px) and (max-height: 900px) {
+  .th-split--fight .fr { padding: .45rem .8rem; gap: .45rem; }
+  .th-split--fight .fr-head { gap: .5rem; }
+  .th-split--fight .fr-turn { font-size: 1.45rem; }
+  .th-split--fight .fr-round { font-size: .85rem; }
+  .th-split--fight .fr-ctl { font-size: .9rem; }
+  .th-split--fight .fr-next { min-height: 2.2rem; padding: .2rem .8rem; font-size: .85rem; min-width: 0; flex: 0 1 auto; white-space: normal; line-height: 1.1; max-width: 9.5rem; text-align: center; }
+  .th-split--fight .fr-pick { min-height: 3rem; font-size: 1.35rem; }
+  .th-split--fight .fr-steps { grid-template-columns: repeat(3, 1fr); font-size: .85rem; gap: .35rem; }
+  .th-split--fight .fr-steps li { min-height: 0; padding: .3rem .4rem .3rem 2.1rem; line-height: 1.2; }
+  .th-split--fight .fr-steps li::before { width: 1.4rem; height: 1.4rem; font-size: .85rem; left: .4rem; }
+  .th-split--fight .fx-use { padding: .3rem .6rem; }
+  .th-split--fight .fx-use__i { width: 6.5rem; }
+  .th-split--fight .fx-use__art { height: 2.2rem; } .th-split--fight .fx-use__art img { height: 2rem; }
+  .th-body > .checklist { gap: .3rem; margin-bottom: .4rem; font-size: .95rem; }
+  .th-body > .checklist li { padding: .4rem .8rem; line-height: 1.3; }
+}
+@media (min-width: 900px) and (max-width: 1400px) and (min-height: 600px) and (max-height: 900px) {
+  /* jeden kafel z kartą trofeum: karta duża, kafel nie szerszy niż potrzeba */
+  .th-body > .tile-grid.tile-grid--1 { flex: none; min-height: 0; display: flex; justify-content: flex-start; }
+  .th-body > .tile-grid.tile-grid--1 .tile { height: auto; width: 15rem; flex-direction: column; }
+  .th-body > .tile-grid.tile-grid--1 .tile-art { flex: none; height: 11rem; }
+  .th-body > .tile-grid.tile-grid--1 .tile-art img { height: 100%; width: auto; max-height: none; border-radius: 6px; }
+  .th-body > .tip, .th-body > .note { margin: 0; padding: .4rem .8rem; }
+}
+@media (min-width: 900px) and (max-width: 1400px) and (min-height: 600px) and (max-height: 900px) {
+  /* planszetka: wąski panel po prawej, plansza szersza i czytelniejsza */
+  .pb { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .pb-wrap { place-items: start center; }
+  .pb-chips { display: grid !important; grid-template-columns: 1fr 1fr; align-content: start; gap: .3rem; overflow: visible; }
+  .pb-chip { padding: .25rem .5rem; }
+  .pb-chip b { font-size: .95rem; } .pb-chip span { font-size: .8rem; }
+}
