@@ -8066,8 +8066,10 @@ h3 {
   position: relative;
   display: block;
   /* Wysokość drzwi ~ wysokość napisu „Wiedźmin: Stary Świat” (proporcja 4:5). */
-  height: calc(var(--brand-fs, 1.5rem) * 1.25);
-  width: calc(var(--brand-fs, 1.5rem) * 1);
+  height: calc(var(--brand-fs, 1.5rem) * 0.74);
+  width: calc(var(--brand-fs, 1.5rem) * 0.6);
+  position: relative;
+  top: calc(var(--brand-fs, 1.5rem) * -0.13);
 }
 
 .wp-door-opening {
@@ -8433,7 +8435,7 @@ summary.monster-terrain-head {
 }
 
 @media (max-width: 600px) {
-  .wp-door { height: calc(var(--brand-fs, 1.5rem) * 1.1); width: calc(var(--brand-fs, 1.5rem) * 0.88); }
+  .wp-door { height: calc(var(--brand-fs, 1.5rem) * 0.74); width: calc(var(--brand-fs, 1.5rem) * 0.6); }
   .wp-door-btn { padding: 0 0.2rem 0.65rem 0.55rem; margin: 0 -0.2rem -0.65rem -0.55rem; }
 }
 
@@ -9601,10 +9603,17 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
 /* iPad poziomo (≈1080 px) i podobne okna: duża plansza u góry, pod nią gracze i potwory obok siebie. */
 @media (orientation: landscape) and (min-width: 900px) and (max-width: 1400px) and (max-height: 1250px) {
   .app:has(.stol-hud) > .stol-hud { flex-direction: column; gap: .4rem; overflow: auto; }
-  .stol-hud .stol-table { flex: 0 0 auto; height: 64vh; width: calc(64vh * 1.49); max-width: 100%; margin: 0 auto; aspect-ratio: auto; }
+  .stol-hud .stol-table { flex: 0 0 auto; height: auto; width: 100%; max-width: none; margin: 0; aspect-ratio: 176.1 / 110; }
   .stol-hud .stol-side { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-items: start; overflow: visible; padding: 0; }
   .stol-hud .stol-side > .stol-head, .stol-hud .stol-side > .stol-actions { grid-column: 1 / -1; }
   .stol-hud .stol-side > .stol-head { display: none; }
   .stol-pl { min-width: 0; }
   .stol-pl .stol-pips i { width: .55em; height: .55em; }
 }
+
+/* Górny pasek: przycisk muzyki tylko jako ikona; „Stół” zamienia się w „Wróć do tury” z krótkim obrotem. */
+.music-btn .music-label { display: none; }
+.music-btn { padding-inline: .7rem; }
+@keyframes nav-flip-in { 0% { transform: perspective(300px) rotateX(-90deg); opacity: 0; } 100% { transform: perspective(300px) rotateX(0); opacity: 1; } }
+.top-actions .nav-flip { animation: nav-flip-in .4s ease-out both; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) { .top-actions .nav-flip { animation: none; } }
