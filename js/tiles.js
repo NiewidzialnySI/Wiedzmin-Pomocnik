@@ -14,6 +14,7 @@ export function tileHtml(t) {
   if (t.ready) cls.push("choice-meditate-ready");
   if (t.active) cls.push("active");
   if (t.hero) cls.push("tile--hero");
+  if (t.fx) cls.push("tile--fx");
   if (t.done) cls.push("is-done");
   const attrs = [t.goto ? `data-goto="${t.goto}"` : "", t.data || "", t.disabled ? "disabled" : ""]
     .filter(Boolean)
@@ -44,7 +45,9 @@ export function startTileAnims(root) {
     const src = img.dataset.anim;
     const pre = new Image();
     pre.onload = () => {
-      if (img.isConnected) img.src = src;
+      if (!img.isConnected) return;
+      img.src = src;
+      img.classList.add("is-anim");
     };
     pre.src = src;
   });
