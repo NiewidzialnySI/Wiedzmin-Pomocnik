@@ -4260,6 +4260,19 @@
       reason: can ? `Wszystkie atrybuty > poziom ${level} \u2192 podnie\u015B poziom wied\u017Amina do ${level + 1}.` : level >= 5 ? "Poziom ju\u017C na maksimum (5)." : `Awans zablokowany: potrzebujesz wszystkich atrybut\xF3w > ${level} (teraz: ${attrs.map((a) => `${a.label} ${a.value}`).join(", ")}).`
     };
   }
+  function trainDone(p) {
+    return !!(p.locationId && p.done?.trainAt?.[p.locationId]);
+  }
+  function markTrain(p) {
+    if (!p.locationId) return;
+    p.done = { ...p.done || {}, trainAt: { ...p.done?.trainAt || {}, [p.locationId]: true } };
+  }
+  function unmarkTrain(p) {
+    if (!p.done?.trainAt) return;
+    const t = { ...p.done.trainAt };
+    delete t[p.locationId];
+    p.done = { ...p.done, trainAt: t };
+  }
   function autoLevelUp(player) {
     const from = player.attrs.level || 1;
     let draw = 0;
@@ -4338,7 +4351,7 @@
         defaultOn: true
       });
     }
-    if (player.done?.train) {
+    if (trainDone(player)) {
       for (const a of actions) {
         if (a.kind === "attr" || a.kind === "school") {
           a.enabled = false;
@@ -6852,7 +6865,7 @@
       else if (key) tiles.push({ goto: "area-action", title: "Akcja pola", cap: "Raz na tur\u0119", icon: key === "gainElixir" || key === "cintraElixir" ? ICO.elixir() : ICO.quest(), opt: true });
       if (pokerHere) tiles.push({ goto: "poker", title: "Ko\u015Bciany poker", cap: others.length ? `Z: ${others.map((o) => escapeHtml5(o.name)).join(", ")}` : "Z miejscowymi", icon: dieFaceSvgHtml(5), opt: true });
       const dn = p.done || {};
-      const doneKey = { "attrs-school": dn.train, "attrs-free": dn.train, tracking: dn.track, poker: (p.pokerWithTurn || []).length > 0 };
+      const doneKey = { "attrs-school": trainDone(p), "attrs-free": trainDone(p), tracking: dn.track, poker: (p.pokerWithTurn || []).length > 0 };
       const qHere = ensureQuests(p).filter((q) => q.locationId === p.locationId);
       qHere.forEach((q) => tiles.push({
         data: q.trackTerrain ? `data-track-claim="${escapeHtml5(q.id)}"` : `data-quest-done="${escapeHtml5(q.id)}"`,
@@ -7388,15 +7401,18 @@
         cfg.last = u;
         cfg.gain = null;
         if (flag && !cfg.hist.length) {
-          p.done = { ...p.done || {} };
-          delete p.done[flag];
+          if (flag === "train") unmarkTrain(p);
+          else {
+            p.done = { ...p.done || {} };
+            delete p.done[flag];
+          }
         }
         saveState3();
         render3();
       };
       const undo = cfg.hist.length ? true : null;
       const flag = mode === "reward" ? "reward" : mode === "school" || mode === "free" ? "train" : null;
-      const usedNow = !!(flag && p.done?.[flag]);
+      const usedNow = flag === "train" ? trainDone(p) : !!(flag && p.done?.[flag]);
       turnShell(
         `Planszetka \u2014 ${(PB_MODES[mode] || PB_MODES.manual).title}`,
         `${playerBoardHtml(p, { mode, ownSchool, focus, undo, reset: cfg.hist.length > 0, gain: cfg.gain || null, used: usedNow })}
@@ -7409,7 +7425,8 @@
         ownSchool,
         used: usedNow,
         onRaised: () => {
-          if (flag) p.done = { ...p.done || {}, [flag]: true };
+          if (flag === "train") markTrain(p);
+          else if (flag) p.done = { ...p.done || {}, [flag]: true };
         },
         onGain: (g) => {
           cfg.gain = g;
@@ -12401,7 +12418,7 @@
           window.alert(res.reason || "Nie uda\u0142o si\u0119 zastosowa\u0107 zmiany.");
           return;
         }
-        if (id.startsWith("attr:") || id.startsWith("school:")) player.done = { ...player.done || {}, train: true };
+        if (id.startsWith("attr:") || id.startsWith("school:")) markTrain(player);
       }
       saveState4();
       proceedAfterFieldConfirm(player);
