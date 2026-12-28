@@ -754,7 +754,7 @@ function shell(inner) {
       </div>
     </header>
     ${inner}
-    <p class="footer-note">Fanowski przewodnik · Odgłosy karczmy i muzyka: własne, wygenerowane (CC0)</p>
+    <p class="footer-note">Fanowski przewodnik · Muzyka: „The Old Tower Inn” — RandomMind (CC0)</p>
   `;
 
   bindMusicButtons(appEl);

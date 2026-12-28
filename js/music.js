@@ -1,9 +1,9 @@
-// Muzyka w tle: gwar karczmy, ogień, kufle i lutnia. Wszystko wygenerowane własnym skryptem
-// (scripts/gen-tavern-audio.py), własna melodia, CC0. Pętla 48 s bez szwu.
+// Muzyka w tle: „Medieval: The Old Tower Inn” — RandomMind, CC0 (OpenGameArt.org),
+// wersja „loop” autora, więc zapętla się bez szwu.
 // Przeglądarki blokują autoodtwarzanie, więc start następuje przy pierwszym dotknięciu.
 
 const KEY = "wiedzmin-muzyka";
-const VOLUME = 0.4;
+const VOLUME = 0.35;
 
 let audio = null;
 let armed = false;
