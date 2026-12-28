@@ -9597,3 +9597,14 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
   .music-btn .music-label { display: none; }
   .music-btn { padding-inline: 0.45rem !important; }
 }
+
+/* iPad poziomo (≈1080 px) i podobne okna: duża plansza u góry, pod nią gracze i potwory obok siebie. */
+@media (orientation: landscape) and (min-width: 900px) and (max-width: 1400px) and (max-height: 1250px) {
+  .app:has(.stol-hud) > .stol-hud { flex-direction: column; gap: .4rem; overflow: auto; }
+  .stol-hud .stol-table { flex: 0 0 auto; height: 64vh; width: calc(64vh * 1.49); max-width: 100%; margin: 0 auto; aspect-ratio: auto; }
+  .stol-hud .stol-side { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-items: start; overflow: visible; padding: 0; }
+  .stol-hud .stol-side > .stol-head, .stol-hud .stol-side > .stol-actions { grid-column: 1 / -1; }
+  .stol-hud .stol-side > .stol-head { display: none; }
+  .stol-pl { min-width: 0; }
+  .stol-pl .stol-pips i { width: .55em; height: .55em; }
+}
