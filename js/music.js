@@ -1,9 +1,9 @@
-// Muzyka w tle (tawerna). Utwór: Respighi, „Balletto detto Il conte Orlando”
-// (nagranie US Navy Band, domena publiczna — Wikimedia Commons).
+// Muzyka w tle: gwar karczmy, ogień, kufle i lutnia. Wszystko wygenerowane własnym skryptem
+// (scripts/gen-tavern-audio.py), własna melodia, CC0. Pętla 48 s bez szwu.
 // Przeglądarki blokują autoodtwarzanie, więc start następuje przy pierwszym dotknięciu.
 
 const KEY = "wiedzmin-muzyka";
-const VOLUME = 0.28;
+const VOLUME = 0.4;
 
 let audio = null;
 let armed = false;
@@ -18,7 +18,10 @@ export function musicWanted() {
 
 function getAudio() {
   if (!audio) {
-    audio = new Audio("./audio/tawerna.mp3");
+    audio = new Audio();
+    // ogg (Vorbis) zapętla się bez przerwy; mp3 jako zapas (Safari)
+    const ogg = document.createElement("audio").canPlayType('audio/ogg; codecs="vorbis"');
+    audio.src = ogg ? "./audio/tawerna.ogg" : "./audio/tawerna.mp3";
     audio.loop = true;
     audio.preload = "none";
     audio.volume = VOLUME;

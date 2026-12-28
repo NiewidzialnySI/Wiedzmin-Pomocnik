@@ -754,7 +754,7 @@ function shell(inner) {
       </div>
     </header>
     ${inner}
-    <p class="footer-note">Fanowski przewodnik · Muzyka: Respighi, „Balletto detto Il conte Orlando” (US Navy Band, domena publiczna)</p>
+    <p class="footer-note">Fanowski przewodnik · Odgłosy karczmy i muzyka: własne, wygenerowane (CC0)</p>
   `;
 
   bindMusicButtons(appEl);
