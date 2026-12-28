@@ -1053,7 +1053,7 @@
   <ul class="checklist">${na.map(oc).join("")}</ul>
   <h3>Trofea szk\xF3\u0142 (za wygran\u0105 walk\u0119 z wied\u017Aminem)</h3>
   <ul class="checklist">${Ws.map(oc).join("")}</ul>
-  <p class="note">Efekty \u201Eraz na walk\u0119\u201D s\u0105 zawsze opcjonalne (FAQ). Teksty przepisano z kart; zdj\u0119cia kart s\u0105 obci\u0119te przy kraw\u0119dzi skanu, a na karcie Alchemii ostatnia linijka jest uci\u0119ta \u2014 \u201Edobierz 2 karty eliksir\xF3w\u201D przeczytano z widocznego fragmentu i nie ma tego w instrukcji.</p>
+  <p class="note">Efekty \u201Eraz na walk\u0119\u201D s\u0105 zawsze opcjonalne (FAQ). Teksty przepisano z kart trofe\xF3w.</p>
 `,Tu=`
   <h3>Tura walki wied\u017Amina (4 kroki)</h3>
   <ol class="checklist">
