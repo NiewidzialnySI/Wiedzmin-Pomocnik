@@ -2,7 +2,7 @@
 // - strona (index.html), manifest i sam sw: najpierw sieć → zawsze świeża wersja po scaleniu; bez sieci kopia z pamięci,
 // - JS/CSS z numerem ?v=…: z pamięci od razu (numer zmienia się przy każdej zmianie, więc stara kopia się nie zawiesi),
 // - obrazy i czcionki: z pamięci od razu + ciche odświeżenie w tle (następne otwarcie ma już nową wersję).
-const CACHE = "wiedzmin-pomocnik-v19";
+const CACHE = "wiedzmin-pomocnik-v20";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 const IMG = /\.(?:webp|png|jpe?g|svg|gif|woff2?)$/i;
 
@@ -49,7 +49,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
-  if (sameOrigin && url.pathname.endsWith(".mp3")) return; // audio: przeglądarka sama obsługuje zakresy bajtów
+  if (sameOrigin && /\.(mp3|ogg)$/.test(url.pathname)) return; // audio: przeglądarka sama obsługuje zakresy bajtów
   if (!sameOrigin) {
     // czcionki Google: raz pobrane zostają w pamięci
     if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) e.respondWith(staleWhileRevalidate(req));
