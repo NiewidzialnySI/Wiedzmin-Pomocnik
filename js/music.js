@@ -1,6 +1,6 @@
-// Muzyka w tle: „Medieval: The Old Tower Inn” — RandomMind, CC0 (OpenGameArt.org),
-// wersja „loop” autora, więc zapętla się bez szwu.
-// Przeglądarki blokują autoodtwarzanie, więc start następuje przy pierwszym dotknięciu.
+// Muzyka w tle: lutnia „Medieval: The Old Tower Inn” (RandomMind, CC0, OpenGameArt.org)
+// + gwar karczmy z archive.org (SSE Library: AMBIENCE i The Designer's Choice, CC0).
+// Miks: scripts/mix-tavern-audio.py. Pętla ok. 50 s bez szwu.
 
 const KEY = "wiedzmin-muzyka";
 const VOLUME = 0.35;
