@@ -94,10 +94,6 @@
 .pc:not(.pc--has-cubes) .pc-cubes.is-next, .pc:not(.pc--has-cubes) .pc-shield.is-next { }
 .pc .is-next { animation: pc-pulse 1.3s infinite; }
 .pc-board.is-next, .pc-pile.is-next { box-shadow: 0 0 0 2px var(--brass-bright), 0 0 16px var(--brass-bright); }
-/* Duże elementy pulsują nakładką (opacity, tania dla karty graficznej) zamiast filtra brightness na całej planszy. */
-.pc-board.is-next, .pc-pile.is-next { animation: none; position: relative; }
-.pc-board.is-next::after, .pc-pile.is-next::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; pointer-events: none; animation: pc-glow 1.3s infinite; }
-@keyframes pc-glow { 50% { opacity: .16; } }
 
 /* prawa strona: ręka wachlarzem przed planszetką, karty pomocy za nią */
 .pc-right { position: relative; width: calc(var(--bw) * .33); height: calc(var(--bh) * .95); margin-left: calc(var(--bw) * .01); flex: none; z-index: 3; align-self: flex-end; }
