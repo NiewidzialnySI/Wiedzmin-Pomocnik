@@ -106,7 +106,7 @@ export const TROPHIES_LEXICON = `
   <ul class="checklist">${ATTRIBUTE_TROPHIES.map(trophyCardHtml).join("")}</ul>
   <h3>Trofea szkół (za wygraną walkę z wiedźminem)</h3>
   <ul class="checklist">${SCHOOL_TROPHIES.map(trophyCardHtml).join("")}</ul>
-  <p class="note">Efekty „raz na walkę” są zawsze opcjonalne (FAQ). Teksty przepisano z kart; zdjęcia kart są obcięte przy krawędzi skanu, a na karcie Alchemii ostatnia linijka jest ucięta — „dobierz 2 karty eliksirów” przeczytano z widocznego fragmentu i nie ma tego w instrukcji.</p>
+  <p class="note">Efekty „raz na walkę” są zawsze opcjonalne (FAQ). Teksty przepisano z kart trofeów.</p>
 `;
 
 export const COMBAT_STEPS = `
