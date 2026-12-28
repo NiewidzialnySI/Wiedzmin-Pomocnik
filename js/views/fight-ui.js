@@ -70,11 +70,12 @@ function useItems(p, { hasTrail, terrainLabel, trailIco }) {
     });
   }
   const el = p.elixirs || 0;
+  const elixirCap = Math.min(4, p.attrs?.alchemy || 1);
   items.push({
     art: ICO.elixir(),
     title: el ? pl(el, "eliksir", "eliksiry", "eliksirów") : "Eliksiry",
-    cap: `łącznie najwyżej ${p.attrs?.alchemy || 1} w walce`,
-    tip: `Wypijasz je przed zagraniem kart. W całej walce zużyjesz najwyżej tyle eliksirów, ile wynosi Twoja alchemia (${p.attrs?.alchemy || 1}). Liczba kart eliksirów w ręce: ${el || "sprawdź przy planszetce"}.`,
+    cap: `łącznie najwyżej ${elixirCap} w walce`,
+    tip: `Wypijasz je przed zagraniem kart. W całej walce zużyjesz najwyżej tyle eliksirów, ile pokazuje tor alchemii (${elixirCap}; na poziomie V nadal 4). Liczba kart eliksirów w ręce: ${el || "sprawdź przy planszetce"}.`,
     dim: !el,
   });
   items.push({
@@ -235,9 +236,9 @@ export function witcherResultHtml(plan, { roster, oppSchoolName }) {
   const steps = [];
   if (win) {
     if (plan.trophy === "duplicate") {
-      steps.push({ id: "tro", ico: ICO.trophy(), text: `Trofeum szkoły <strong>${esc(oppSchoolName)}</strong> już masz — nie bierzesz drugiego, bez reputacji i zmęczenia.` });
+      steps.push({ id: "tro", ico: ICO.trophy(), text: `Trofeum „<strong>${esc(oppSchoolName)}</strong>” już masz — nie bierzesz drugiego, bez reputacji i zmęczenia.` });
     } else {
-      steps.push({ id: "tro", ico: ICO.trophy(), text: `Weź trofeum szkoły <strong>${esc(oppSchoolName)}</strong>, przeczytaj je głośno i wsuń pod górną krawędź planszetki.` });
+      steps.push({ id: "tro", ico: ICO.trophy(), text: `Weź trofeum: <strong>${esc(oppSchoolName)}</strong>, przeczytaj je głośno i wsuń pod górną krawędź planszetki.` });
     }
     steps.push({ id: "def", ico: ICO.cardBlue(), text: `${esc(plan.loserName)} (obrońca): karta kosztu 0, przetasuj talię akcji i dobierz 3 karty.` });
   } else {
@@ -246,7 +247,7 @@ export function witcherResultHtml(plan, { roster, oppSchoolName }) {
   }
   const fat = fatigueStep(plan.ledger);
   if (fat) steps.push(fat);
-  steps.push({ id: "bets", ico: ICO.gold(), text: "Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca." });
+  if ((roster || []).length > 2) steps.push({ id: "bets", ico: ICO.gold(), text: "Zakłady (jeśli były): kto postawił na przegranego, traci żeton; kto trafił, dostaje tyle złota co zwycięzca." });
   steps.push({ id: "both", ico: ICO.shield(), text: "Obaj: tarcza = obrona, wszystkie karty akcji w jedną nową talię. Na polu zostaje żeton zamkniętej karczmy." });
   const gains = ledgerTilesHtml(plan.ledger, roster);
   return `
