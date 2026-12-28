@@ -1682,16 +1682,16 @@ function coachDealBuilders() {
       `<div class="setup-deal setup-deal--rest" id="setup-deal-rest" data-slots="rest" aria-hidden="true">${setupDealCardsHtml(
         { costs: SETUP_POOL_REST_DEAL_COSTS, useCommonBack: true }
       )}</div>`,
-    3: () => setupExploreDecksHtml(),
-    4: () =>
+    4: () => setupExploreDecksHtml(),
+    3: () =>
       setupPotionTrophyDecksHtml({
         elixirArt: ELIXIR_BACK_ART.src,
         trophyArt: TROPHY_BACK_ART.src,
         elixirHint: ELIXIR_HINT,
         trophyHint: TROPHY_DECK_HINT,
       }),
-    7: () => setupLocFightHtml(),
-    8: () => setupGoldDiceHtml(),
+    8: () => setupLocFightHtml(),
+    7: () => setupGoldDiceHtml(),
     9: () => setupAreaTokensOnCardsHtml(),
   };
 }
@@ -1699,10 +1699,10 @@ function coachDealBuilders() {
 const COACH_DEAL_SELECTORS = {
   1: "#setup-deal-zero",
   2: "#setup-deal-rest",
-  3: "#setup-deal-explore",
-  4: "#setup-deal-potions",
-  7: "#setup-deal-loc-fight",
-  8: "#setup-deal-gold-dice",
+  4: "#setup-deal-explore",
+  3: "#setup-deal-potions",
+  8: "#setup-deal-loc-fight",
+  7: "#setup-deal-gold-dice",
   9: "#setup-deal-area-cards",
 };
 
@@ -1747,12 +1747,12 @@ function ensureCoachSvgExtras(preview, phase) {
   /* Stosy i żetony są nad planszą (y < 0) — wstawiamy poza maską `united`, żeby nie były ucięte. */
   const addOutside = (html) => (outline || united)?.insertAdjacentHTML("beforebegin", html);
   if (phase >= 6 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
-  if (phase >= 7 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
-  if (phase >= 8 && outline && !svg.querySelector(".map-gold-dice-setup")) {
+  if (phase >= 8 && !svg.querySelector(".map-loc-fight-setup")) addOutside(locationTokensAndFightDeckSvg());
+  if (phase >= 7 && outline && !svg.querySelector(".map-gold-dice-setup")) {
     outline.insertAdjacentHTML("beforebegin", goldBankAndDiceSvg());
   }
-  if (phase < 8) svg.querySelector(".map-gold-dice-setup")?.remove();
-  if (phase < 7) svg.querySelector(".map-loc-fight-setup")?.remove();
+  if (phase < 7) svg.querySelector(".map-gold-dice-setup")?.remove();
+  if (phase < 8) svg.querySelector(".map-loc-fight-setup")?.remove();
   if (phase < 6) svg.querySelector(".map-monster-stacks")?.remove();
   /* Fazy 9–10 potrzebują stosów potworów (żeby brać żetony I–III) */
   if (phase >= 9 && !svg.querySelector(".map-monster-stacks")) addOutside(monsterLevelStacksSvg());
@@ -1763,16 +1763,16 @@ function syncCoachScreenMods(phase) {
   const screen = appEl.querySelector(".setup-screen");
   if (!screen) return;
   screen.classList.toggle("setup-screen--deal-zero", phase >= 1);
-  screen.classList.toggle("setup-screen--explore-decks", phase >= 3);
-  screen.classList.toggle("setup-screen--elixir-deck", phase >= 4);
+  screen.classList.toggle("setup-screen--explore-decks", phase >= 4);
+  screen.classList.toggle("setup-screen--elixir-deck", phase >= 3);
   screen.classList.toggle("setup-screen--monster-stacks", phase >= 6);
   screen.classList.toggle("setup-screen--coach-spawn", phase >= 10);
   screen.classList.remove("setup-screen--enter-coach");
   const preview = appEl.querySelector(".setup-board-preview--coach");
   if (!preview) return;
   preview.classList.toggle("setup-board-preview--deal", phase >= 1);
-  preview.classList.toggle("setup-board-preview--explore", phase >= 3);
-  preview.classList.toggle("setup-board-preview--elixir", phase >= 4);
+  preview.classList.toggle("setup-board-preview--explore", phase >= 4);
+  preview.classList.toggle("setup-board-preview--elixir", phase >= 3);
   preview.classList.toggle("setup-board-preview--monsters", phase >= 6);
   preview.classList.toggle("setup-board-preview--spawn", phase >= 10);
   preview.dataset.coachPhase = String(phase);
@@ -1895,13 +1895,13 @@ function setupDeckCoachCopy(phase) {
       text: `Resztę odkrytych <strong>wtasujcie z powrotem</strong> w talię. Potem odkryjcie <strong>kolejne 3 karty</strong> na pozostałe pola puli (bliżej talii).`,
     };
   }
-  if (phase === 3) {
+  if (phase === 4) {
     return {
       kicker: "Eksploracja",
       text: `Karty <strong>Miast</strong> i <strong>Dzikich ostępów</strong> potasujcie osobno. Karty <strong>Zdarzeń</strong> ułóżcie rosnąco według numerów.`,
     };
   }
-  if (phase === 4) {
+  if (phase === 3) {
     return {
       kicker: "Eliksiry i trofea",
       text: isSolo()
@@ -1923,13 +1923,13 @@ function setupDeckCoachCopy(phase) {
       text: `Karty potworów połóżcie <strong>pionowo</strong> nad flagami <strong>I / II / III</strong>. Obok każdego stosu — żetony (sześciokąt: <strong>I</strong> najmniejszy, <strong>III</strong> największy).`,
     };
   }
-  if (phase === 7) {
+  if (phase === 8) {
     return {
       kicker: "Obszary i walka",
       text: `<strong>Żetony obszarów</strong> (Location Tokens): 3 zakryte stosy — las / góry / woda. <strong>Talia walki potworów</strong> (Monster Fight Deck): potasujcie i połóżcie zakrytą.`,
     };
   }
-  if (phase === 8) {
+  if (phase === 7) {
     return {
       kicker: "Bank i kości",
       text: isSolo()
@@ -1967,12 +1967,12 @@ function setupDeckCoachCopy(phase) {
 function setupDeckCoachTitle(phase, fallback) {
   if (phase === 10) return "Potwory na planszy";
   if (phase === 9) return "Żetony obszaru przy kartach";
-  if (phase === 8) return "Bank złota i kości";
-  if (phase === 7) return "Żetony obszarów i talia walki";
+  if (phase === 7) return "Bank złota i kości";
+  if (phase === 8) return "Żetony obszarów i talia walki";
   if (phase === 6) return "Karty i żetony potworów";
   if (phase === 5) return "Trofea atrybutów";
-  if (phase === 4) return "Eliksiry i trofea";
-  if (phase === 3) return "Zdarzenia i eksploracja";
+  if (phase === 3) return "Eliksiry i trofea";
+  if (phase === 4) return "Zdarzenia i eksploracja";
   if (phase >= 1) return "Wspólna talia akcji";
   return fallback;
 }
@@ -2360,13 +2360,13 @@ function renderSetup() {
   const coachCopy = setupDeckCoachCopy(coachPhase);
   const coachTitle = monstersStep ? step.title : setupDeckCoachTitle(coachPhase, step.title);
   const dealActive = coachPhase >= 1;
-  const exploreActive = coachPhase >= 3;
-  const elixirActive = coachPhase >= 4;
+  const exploreActive = coachPhase >= 4;
+  const elixirActive = coachPhase >= 3;
   const trophyActive = coachPhase >= 5;
   const monsterActive = monstersStep;
   const monsterStacksVisible = coachPhase >= 6;
-  const locFightActive = coachPhase >= 7;
-  const goldDiceActive = coachPhase >= 8;
+  const locFightActive = coachPhase >= 8;
+  const goldDiceActive = coachPhase >= 7;
   const areaCardsActive = monstersStep;
   const monsterSpawnActive = monstersStep;
   const notchActive = elixirActive;
@@ -2419,11 +2419,11 @@ function renderSetup() {
                     </div>`
                   : ""
               }
-              ${exploreActive ? setupExploreDecksHtml({ settled: coachPhase > 3 }) : ""}
-              ${elixirActive ? setupPotionTrophyDecksHtml({ settled: coachPhase > 4, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT }) : ""}
+              ${exploreActive ? setupExploreDecksHtml({ settled: coachPhase > 4 }) : ""}
+              ${elixirActive ? setupPotionTrophyDecksHtml({ settled: coachPhase > 3, elixirArt: ELIXIR_BACK_ART.src, trophyArt: TROPHY_BACK_ART.src, elixirHint: ELIXIR_HINT, trophyHint: TROPHY_DECK_HINT }) : ""}
               ${monsterActive ? setupMonsterStacksHtml({ settled: false }) : ""}
-              ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 7 }) : ""}
-              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 8 || _setupCoachRestored }) : ""}
+              ${locFightActive ? setupLocFightHtml({ settled: coachPhase > 8 }) : ""}
+              ${goldDiceActive ? setupGoldDiceHtml({ settled: coachPhase > 7 || _setupCoachRestored }) : ""}
               ${areaCardsActive ? setupAreaTokensOnCardsHtml({ settled: true }) : ""}
               ${monsterSpawnActive ? setupMonsterSpawnHtml({ settled: true }) : ""}`
             : ""
@@ -2702,15 +2702,15 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       ? [...spawnCardSlots, ...spawnLocNodes]
       : hl === 9
         ? cardTokenSlots
-        : hl === 8
+        : hl === 7
           ? [...(goldBank ? [goldBank] : []), ...(diceTray ? [diceTray] : []), ...dieSlots]
-          : hl === 7
+          : hl === 8
             ? [...locTokenSlots, ...(fightSlot ? [fightSlot] : [])]
             : hl === 6
               ? [...monsterCardSlots, ...monsterTokenSlots]
-              : hl === 4
+              : hl === 3
                 ? [elixirSlot, trophySlot].filter(Boolean)
-                : hl === 3
+                : hl === 4
                     ? exploreSlots
                     : hl === 2
                       ? restSlots
@@ -2798,20 +2798,20 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     } else if (phase === 9) {
       bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.48));
       by = Math.max(12, Math.min(pr.height * 0.36, ty - 20));
-    } else if (phase === 8) {
+    } else if (phase === 7) {
       bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.42));
       by = Math.max(12, Math.min(pr.height * 0.38, ty + 36));
-    } else if (phase === 6 || phase === 7) {
+    } else if (phase === 6 || phase === 8) {
       bx = Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.34));
       by = Math.max(12, Math.min(pr.height * 0.42, ty + 48));
-    } else if (phase === 4 || phase === 5) {
+    } else if (phase === 3 || phase === 5) {
       /* Nad deskami / mapą — bez zasłaniania wcięć */
       bx =
         phase === 5
           ? Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.28))
           : Math.max(12, Math.min(pr.width - bubbleW - 12, pr.width * 0.58));
       by = Math.max(10, Math.min(pr.height * 0.22, ty - 170));
-    } else if (phase === 3) {
+    } else if (phase === 4) {
       bx = Math.max(12, pr.width - bubbleW - 14);
       by = 14;
     } else {
@@ -2834,15 +2834,15 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
         ? br.left - pr.left
         : phase === 9
           ? br.left + br.width * 0.35 - pr.left
-          : phase === 8
+          : phase === 7
             ? br.left + br.width * 0.28 - pr.left
-            : phase === 6 || phase === 7
+            : phase === 6 || phase === 8
               ? br.left + br.width * 0.5 - pr.left
               : phase === 5
                 ? br.left + br.width * 0.35 - pr.left
-                : phase === 4
+                : phase === 3
                   ? br.left + br.width * 0.55 - pr.left
-                  : phase === 3
+                  : phase === 4
                     ? br.left + br.width * 0.2 - pr.left
                     : br.left + br.width / 2 - pr.left;
     const y1 =
@@ -3531,7 +3531,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
 
   let exploreDealLoopBusy = false;
 
-  const runExploreDecksDeal = (rootSel = "#setup-deal-explore", phaseNum = 3) => {
+  const runExploreDecksDeal = (rootSel = "#setup-deal-explore", phaseNum = 4) => {
     const dealRoot = appEl.querySelector(rootSel);
     if (!dealRoot || dealRoot.classList.contains("is-settled-layer")) return;
     const reduce =
@@ -3703,7 +3703,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   };
 
   const layoutLocFight = () => {
-    if (phase < 7 || !deck) return;
+    if (phase < 8 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-loc-fight");
     if (!dealRoot) return;
     const pr = previewOrigin();
@@ -3739,7 +3739,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   };
 
   const layoutGoldDice = () => {
-    if (phase < 8 || !deck) return;
+    if (phase < 7 || !deck) return;
     const dealRoot = appEl.querySelector("#setup-deal-gold-dice");
     if (!dealRoot) return;
     const pr = previewOrigin();
@@ -4003,15 +4003,15 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       ? spawnCardSlots[1] || spawnLocNodes[0] || highlight[0]
       : hl === 9
         ? cardTokenSlots[1] || cardTokenSlots[0] || highlight[0]
-        : hl === 8
+        : hl === 7
           ? diceTray || goldBank || highlight[0]
-          : hl === 7
+          : hl === 8
             ? locTokenSlots[1] || fightSlot || highlight[0]
             : hl === 6
               ? monsterCardSlots[1] || monsterCardSlots[0] || highlight[0]
-              : hl === 4
+              : hl === 3
                 ? elixirSlot || highlight[0]
-                : hl === 3
+                : hl === 4
                     ? exploreSlots[1] || exploreSlots[0]
                     : phase >= 1
                       ? highlight[1] || highlight[0]
@@ -4041,10 +4041,10 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
   } else if (hl === 2) {
     bindRestPoolSlotPreviews(preview, restSlots, _coachResizeAbort.signal, zeroSlots);
     afterLayout(() => runRestPoolDeal());
-  } else if (hl === 3) {
-    afterLayout(() => runExploreDecksDeal());
   } else if (hl === 4) {
-    afterLayout(() => runExploreDecksDeal("#setup-deal-potions", 4));
+    afterLayout(() => runExploreDecksDeal());
+  } else if (hl === 3) {
+    afterLayout(() => runExploreDecksDeal("#setup-deal-potions", 3));
   } else if (hl === 6) {
     /* „Potwory na start”: najpierw żetony obszarów przy kartach, potem karty i żetony potworów. */
     afterLayout(() => {
@@ -4053,9 +4053,9 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
         if (bindGen === _coachBindGen) runMonsterStacks();
       }, 1000);
     });
-  } else if (hl === 7) {
-    afterLayout(() => runLocFight());
   } else if (hl === 8) {
+    afterLayout(() => runLocFight());
+  } else if (hl === 7) {
     afterLayout(() => runGoldDice());
   } else if (hl === 9) {
     afterLayout(() => runAreaCards());
