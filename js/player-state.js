@@ -476,7 +476,7 @@ export function applyFieldChange(player, actionId) {
     if (cur >= 5) return { ok: false, reason: "Atrybut max." };
     if (cur > (player.attrs.level || 1)) return { ok: false, reason: "Atrybut > poziom — darmowy trening nie działa." };
     player.attrs[attrId] = cur + 1;
-    if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
+    if (attrId === "defense") player.shield = Math.min(player.attrs.defense, (player.shield ?? player.attrs.defense - 1) + 1); /* s. 10, 35: +1 obrona → +1 tarcza (nie więcej niż obrona) */
     return { ok: true, level: autoLevelUp(player) };
   }
   if (actionId.startsWith("school:")) {
@@ -487,7 +487,7 @@ export function applyFieldChange(player, actionId) {
     if ((player.gold || 0) < cost) return { ok: false, reason: `Brak złota (${player.gold || 0}/${cost}).` };
     player.gold -= cost;
     player.attrs[attrId] = cur + 1;
-    if (attrId === "defense") player.shield = Math.max(player.shield || 0, player.attrs.defense);
+    if (attrId === "defense") player.shield = Math.min(player.attrs.defense, (player.shield ?? player.attrs.defense - 1) + 1); /* s. 10, 35: +1 obrona → +1 tarcza (nie więcej niż obrona) */
     if (attrId === "alchemy" && (player.elixirs || 0) < 4) {
       player.elixirs = (player.elixirs || 0) + 1;
     }
