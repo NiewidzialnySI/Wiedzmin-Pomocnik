@@ -18,6 +18,7 @@ import {
 import { ICO, SCHOOL_ICON, actionIconHtml, goldCoinsHtml, actionCardsHtml } from "./icons.js";
 import { pawnBaseSvg, pawnFigureSvg } from "./pawn-base.js";
 import { SCHOOL_COLOR } from "./player-console.js";
+import { SCHOOLS } from "./sources.js";
 import { schoolRepTokenSrc, MAP_PREP_PAWN_ASSET_V } from "./map-prep-pawns.js";
 import { nowDoingGuideHtml, moveCostChooserHtml } from "./guide.js";
 import { MAP_FLAG } from "./map/constants.js";
@@ -893,24 +894,24 @@ export function reputationTrackSvg(roster = [], board = null, { useTokenArt = fa
       const others = leadPlayer
         ? present.filter((p) => p.i !== leadPlayer.i)
         : present;
-      const lead =
-        leadSchool && useTokenArt
-          ? `<image class="map-rep-token-art map-rep-lead" href="${schoolRepTokenSrc(leadSchool)}?v=${MAP_PREP_PAWN_ASSET_V}" x="${cx - 1.95}" y="${cy - 1.95}" width="3.9" height="3.9" preserveAspectRatio="xMidYMid meet"/>`
-          : leadSchool
-            ? `<circle class="map-rep-lead map-rep-pawn-disc" cx="${cx}" cy="${cy}" r="1.9" fill="${schoolRepFill(leadSchool)}"/>`
-            : "";
-      /* Pozycje wachlarza w jednostkach SVG — CSS tylko opacity/scale (bez translate). */
-      const othersHtml = others
-        .map(({ i, schoolId }, idx) => {
-          const ox = 3.55 + idx * 2.85;
-          const oy = -idx * 0.55;
+      const tipOf = (pl) => {
+        const nm = (roster[pl.i] && roster[pl.i].name) || `Gracz ${pl.i + 1}`;
+        const sc = SCHOOLS.find((x) => x.id === pl.schoolId);
+        return escapeHtml(`${nm} · ${sc ? sc.name : pl.schoolId} · reputacja ${n}`);
+      };
+      const disc = (schoolId, r) =>
+        useTokenArt
+          ? `<image class="map-rep-token-art" href="${schoolRepTokenSrc(schoolId)}?v=${MAP_PREP_PAWN_ASSET_V}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid meet"/>`
+          : `<circle class="map-rep-pawn-disc" r="${r - 0.05}" fill="${schoolRepFill(schoolId)}" cx="0" cy="0"/>`;
+      const tokens = (leadPlayer ? [leadPlayer, ...others] : others)
+        .map((pl, idx) => {
+          const ox = idx === 0 ? 0 : 3.9 + (idx - 1) * 3.3;
+          const r = idx === 0 ? 1.95 : 1.65;
           return `
-        <g class="map-rep-other" style="--i:${idx}" transform="translate(${cx + ox}, ${cy + oy})" data-player="${i}">
-          ${
-            useTokenArt
-              ? `<image class="map-rep-token-art" href="${schoolRepTokenSrc(schoolId)}?v=${MAP_PREP_PAWN_ASSET_V}" x="-1.35" y="-1.35" width="2.7" height="2.7" preserveAspectRatio="xMidYMid meet"/>`
-              : `<circle class="map-rep-pawn-disc" r="1.35" fill="${schoolRepFill(schoolId)}" cx="0" cy="0"/>`
-          }
+        <g class="map-rep-tok${idx === 0 ? " map-rep-lead" : " map-rep-other"}" transform="translate(${cx + ox}, ${cy})" data-player="${pl.i}" data-card-hint="${tipOf(pl)}" tabindex="0">
+          <circle class="map-rep-tok-hit" r="${r + 0.5}"/>
+          ${disc(pl.schoolId, r)}
+          <title>${tipOf(pl)}</title>
         </g>`;
         })
         .join("");
@@ -920,8 +921,7 @@ export function reputationTrackSvg(roster = [], board = null, { useTokenArt = fa
         <circle class="map-rep-hit" cx="${cx}" cy="${cy}" r="3.1"/>
         <circle class="map-rep-ring" cx="${cx}" cy="${cy}" r="2.35"/>
         <text x="${cx}" y="${cy + 0.9}" text-anchor="middle" class="map-rep-num">${n}</text>
-        ${lead}
-        <g class="map-rep-others">${othersHtml}</g>
+        ${tokens}
       </g>`;
     })
     .join("");

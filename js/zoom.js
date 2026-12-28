@@ -227,7 +227,7 @@ const AUTO_HINTS = [
   [".th-phase[data-phase='I']", "Faza I — ruch: płacisz kartami, idziesz na sąsiednie pole, potem opcjonalnie tropienie."],
   [".th-phase[data-phase='II']", "Faza II — akcja: dokładnie jedna z trzech: walka, medytacja albo eksploracja."],
   [".th-phase[data-phase='III']", "Faza III — karty: odrzuć, dobierz do 3 i kup 1 kartę z puli."],
-  [".map-rep-track", "Tor reputacji 0–4. Każda szkoła ma tu swój żeton; zaczynacie na polu 0."],
+  [".map-rep-track", "Tor reputacji 0–4. Każda szkoła ma tu swój żeton; zaczynacie na polu 0. Najedź na żeton (dotknij), by zobaczyć, czyj to."],
   [".pb-up:not(.pb-up--lvl)", "Dotknij, by przesunąć klocek atrybutu o 1 w górę na Twojej planszetce."],
   [".pb-up--lvl", "Dotknij, by awansować poziom wiedźmina (klocek poziomu o 1 w górę)."],
   [".p3-step .tile-num", "Numer fazy tury."],
