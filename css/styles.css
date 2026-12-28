@@ -9573,3 +9573,13 @@ html.is-rerender *, html.is-rerender *::before, html.is-rerender *::after { anim
   .setup-screen--monsters .setup-stack .flow-actions .btn { min-height: 3.2rem; min-width: 8rem; padding: 0.4rem 1.2rem; font-size: 1.1rem; }
   .setup-screen--monsters .setup-monsters-panel-wrap { padding-bottom: 4.4rem; }
 }
+
+/* Stół: odkryte karty potworów w polach po lewej + żeton obszaru w gnieździe */
+.map-board-monster-card { filter: drop-shadow(0 0.25px 0.35px rgba(0, 0, 0, 0.55)); }
+.map-board-monster-token-bg { fill: #1e1a14; }
+.map-board-monster-token-ring { fill: none; stroke: #d6be80; stroke-width: 0.3; }
+.map-board-monster-token-num { font: 700 1.9px "Cinzel", serif; fill: #f6ecd2; paint-order: stroke; stroke: #1e1a14; stroke-width: 0.45px; pointer-events: none; }
+.map-board-monster-lvl { font: 700 1.7px "Cinzel", serif; fill: #f6ecd2; paint-order: stroke; stroke: #1e1a14; stroke-width: 0.4px; pointer-events: none; }
+.map-monster-badge--forest path:first-of-type { stroke: #8fc47a; }
+.map-monster-badge--mountain path:first-of-type { stroke: #c9c4b8; }
+.map-monster-badge--water path:first-of-type { stroke: #7fb8e0; }

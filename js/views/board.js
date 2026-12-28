@@ -48,6 +48,7 @@ export function renderBoard() {
             setupPreview: true,
             setupMapPawns: true,
             setupCoachPhase: 9,
+            tableMonsters: true,
             highlightFromId:
               board.highlightFrom ||
               board.movePrompt?.fromId ||
@@ -57,7 +58,7 @@ export function renderBoard() {
         </div>
       </div>
       <aside class="stol-side">
-        <header class="stol-head"><h1>Stół</h1><button type="button" class="btn btn-secondary" data-zoom-map>🔍 Powiększ</button></header>
+        <header class="stol-head"><h1>Stół</h1></header>
         <section class="stol-box"><h2>Gracze</h2>${stolPlayersHtml(state.roster, state.activeIndex)}
           <details class="stol-edit"><summary>Popraw liczby graczy</summary><div class="stol-edit__body">
             ${mapToolbarHtml(board, state.roster)}

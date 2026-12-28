@@ -28,6 +28,7 @@ import { mapStageOpen, mapStageClose, mapWrapOpen, mapSvgOpen, mapSvgClose } fro
 import { woodCardPanelSvg } from "./map/layers/wood-panel.js";
 import { woodCardSlotsSvg } from "./map/layers/card-slots.js";
 import { roundFlagSvg } from "./map/layers/round-flags.js";
+import { monsterBoardSlotsSvg } from "./map/layers/monster-board.js";
 import { monsterLevelStacksSvg } from "./map/layers/monster-stacks.js";
 import { locationTokensAndFightDeckSvg } from "./map/layers/location-fight.js";
 import { goldBankAndDiceSvg } from "./map/layers/gold-dice.js";
@@ -637,6 +638,7 @@ export function mapSvgHtml(
     setupMapPawns = false,
     mapOnly = false,
     activeIdx = null,
+    tableMonsters = false,
   } = {}
 ) {
   const setupLite = (setupPreview || setupCoachPhase != null) && !setupMapPawns;
@@ -703,7 +705,8 @@ export function mapSvgHtml(
     const flip = loc.x > 84;
     const monX = loc.x + (flip ? -6.2 : 6.2);
     const monsterBadge = monsters
-      ? `<g class="map-monster-badge" transform="translate(${monX},${loc.y + 0.4}) rotate(${labelUpright})">
+      ? `<g class="map-monster-badge map-monster-badge--${loc.terrain}" transform="translate(${monX},${loc.y + 0.4}) rotate(${labelUpright})">
+           <title>Potwór poziomu ${escapeXml(normalizeMonsterLevel(monsters.level))} — obszar #${escapeXml(String(loc.number))} ${escapeXml(String(loc.name || ""))}</title>
            <path d="${hexPath(0, 0, 3.15)}" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.4"/>
            <path d="${hexPath(0, 0, 2.5)}" fill="none" stroke="rgba(240,230,210,0.35)" stroke-width="0.25"/>
            <text y="0.85" text-anchor="middle" class="map-badge-text map-monster-lvl">${escapeXml(normalizeMonsterLevel(monsters.level))}</text>
@@ -800,7 +803,7 @@ export function mapSvgHtml(
               <g class="map-num-badges" pointer-events="none">${numBadges}</g>
               ${setupLite && !setupMapPawns ? "" : reputationTrackSvg(roster, board, { useTokenArt: setupMapPawns })}
             </g>
-            ${mapOnly ? "" : `${woodCardPanelSvg(uid)}${woodCardSlotsSvg()}${roundFlagSvg(board)}`}
+            ${mapOnly ? "" : `${woodCardPanelSvg(uid)}${woodCardSlotsSvg()}${tableMonsters ? monsterBoardSlotsSvg(monstersList(board), uid) : ""}${roundFlagSvg(board)}`}
           </g>
           ${mapOnly ? mapPawnsLayerSvg(roster, activeIdx) : ""}
           ${/* Stosy potworów i żetony leżą NAD planszą (y < 0) — poza maską kształtu planszy, inaczej są ucięte. */ ""}

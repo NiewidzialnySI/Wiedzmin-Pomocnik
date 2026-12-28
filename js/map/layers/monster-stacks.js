@@ -12,10 +12,11 @@ function hexagonPath(cx, cy, r) {
 }
 
 export function monsterLevelStacksSvg() {
-  const { yTop, w: flagW } = MAP_FLAG;
+  const { yTop } = MAP_FLAG;
   const { slotH } = woodCardLayout();
-  const cardW = Math.max(flagW * 1.85, 5.8);
   const cardH = Math.max(slotH * 1.05, 7.2);
+  /* proporcje skanu karty potwora (419×640) */
+  const cardW = cardH * (419 / 640);
   const deckStep = cardH * 0.06;
   const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
   const layerStep = 2 * 2.4 * 0.1;
