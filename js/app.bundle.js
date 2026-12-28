@@ -5513,7 +5513,7 @@
     }
     const fat = fatigueStep(plan.ledger);
     if (fat) steps.push(fat);
-    steps.push({ id: "after", ico: ICO.shield(), text: "Przetasuj karty walki potwor\xF3w; talia + odrzucone + <strong>r\u0119ka</strong> = nowa talia akcji; tarcza = obrona." });
+    if (!plan.won) steps.push({ id: "after", ico: ICO.shield(), text: "Przetasuj karty walki potwor\xF3w; talia + odrzucone + <strong>r\u0119ka</strong> = nowa talia akcji; tarcza = obrona." });
     const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
     const gains = ledgerTilesHtml(plan.ledger, roster);
     const spawn = plan.needsSpawn ? sectionHtml(
@@ -7073,7 +7073,9 @@
         setTurn("III", "phase3");
         return;
       }
-      if (plan.needsSpawn && plan.terrain && plan.spawnLevel) {
+      const won = Boolean(plan.ledger?.applied && plan.ledger.rep && plan.ledger.rep.after >= 4);
+      const needsSpawn = plan.needsSpawn && !won;
+      if (needsSpawn && plan.terrain && plan.spawnLevel) {
         const cur = state3.board.monsters ? Object.entries(state3.board.monsters).find(([id, m]) => {
           if (!m || !(m.count > 0)) return false;
           const loc = locById(id);
@@ -7088,7 +7090,7 @@
           };
         }
       }
-      const spawnReady = !plan.needsSpawn || Boolean(
+      const spawnReady = !needsSpawn || Boolean(
         plan.terrain && Object.entries(state3.board.monsters || {}).some(([id, m]) => {
           if (!m || !(m.count > 0)) return false;
           return locById(id)?.terrain === plan.terrain;
@@ -7098,12 +7100,12 @@
       turnShell(
         `Po walce \u2014 ${plan.title}`,
         monsterResultHtml(
-          { ...plan, solo },
+          { ...plan, solo, needsSpawn, won },
           {
             roster: state3.roster,
             locName: locById(p.locationId)?.name || "?",
             terrainIco: terrainIco2,
-            spawnPickerHtml: plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state3.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
+            spawnPickerHtml: needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state3.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
             spawnReady,
             exception45: Boolean(plan.usesSpare)
           }
@@ -7111,7 +7113,7 @@
       );
       bindSteps(appEl3, plan.done || (plan.done = {}), saveState3);
       bindLedger(plan.ledger || {});
-      if (plan.needsSpawn) {
+      if (needsSpawn) {
         appEl3.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const terrain = btn.getAttribute("data-monster-cycle");
@@ -7147,7 +7149,7 @@
         });
       }
       addTurnButtons([
-        {
+        won ? { id: "end-game", label: "Koniec gry \u2014 do sto\u0142u", primary: true, onClick: () => go3("board") } : {
           id: "to3",
           label: "Dalej do fazy III",
           primary: true,
