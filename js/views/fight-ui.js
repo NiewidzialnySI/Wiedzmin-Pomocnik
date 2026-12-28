@@ -206,7 +206,7 @@ export function monsterResultHtml(plan, { roster, locName, terrainIco, spawnPick
   }
   const fat = fatigueStep(plan.ledger);
   if (fat) steps.push(fat);
-  steps.push({ id: "after", ico: ICO.shield(), text: "Przetasuj karty walki potworów; talia + odrzucone + <strong>ręka</strong> = nowa talia akcji; tarcza = obrona." });
+  if (!plan.won) steps.push({ id: "after", ico: ICO.shield(), text: "Przetasuj karty walki potworów; talia + odrzucone + <strong>ręka</strong> = nowa talia akcji; tarcza = obrona." });
   const tone = plan.kind === "loss" ? "bad" : plan.kind === "drive" ? "mid" : "good";
   const gains = ledgerTilesHtml(plan.ledger, roster);
   const spawn = plan.needsSpawn

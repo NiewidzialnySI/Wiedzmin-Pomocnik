@@ -715,7 +715,9 @@ export function renderTurn() {
       setTurn("III", "phase3");
       return;
     }
-    if (plan.needsSpawn && plan.terrain && plan.spawnLevel) {
+    const won = Boolean(plan.ledger?.applied && plan.ledger.rep && plan.ledger.rep.after >= 4);
+    const needsSpawn = plan.needsSpawn && !won;
+    if (needsSpawn && plan.terrain && plan.spawnLevel) {
       // Utrzymaj wymagany poziom na slocie, jeśli już wybrano numer
       const cur = state.board.monsters
         ? Object.entries(state.board.monsters).find(([id, m]) => {
@@ -734,7 +736,7 @@ export function renderTurn() {
       }
     }
     const spawnReady =
-      !plan.needsSpawn ||
+      !needsSpawn ||
       Boolean(
         plan.terrain &&
           Object.entries(state.board.monsters || {}).some(([id, m]) => {
@@ -746,12 +748,12 @@ export function renderTurn() {
     turnShell(
       `Po walce — ${plan.title}`,
       monsterResultHtml(
-        { ...plan, solo },
+        { ...plan, solo, needsSpawn, won },
         {
           roster: state.roster,
           locName: locById(p.locationId)?.name || "?",
           terrainIco,
-          spawnPickerHtml: plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
+          spawnPickerHtml: needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
           spawnReady,
           exception45: Boolean(plan.usesSpare),
         }
@@ -759,7 +761,7 @@ export function renderTurn() {
     );
     bindSteps(appEl, plan.done || (plan.done = {}), saveState);
     bindLedger(plan.ledger || {});
-    if (plan.needsSpawn) {
+    if (needsSpawn) {
       // cycle/num with locked level
       appEl.querySelectorAll("[data-monster-cycle]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -796,16 +798,18 @@ export function renderTurn() {
       });
     }
     addTurnButtons([
-      {
-        id: "to3",
-        label: "Dalej do fazy III",
-        primary: true,
-        disabled: !spawnReady,
-        onClick: () => {
-          p.nowDoing = "faza3";
-          setTurn("III", "phase3", { clearFightResult: true });
-        },
-      },
+      won
+        ? { id: "end-game", label: "Koniec gry — do stołu", primary: true, onClick: () => go("board") }
+        : {
+            id: "to3",
+            label: "Dalej do fazy III",
+            primary: true,
+            disabled: !spawnReady,
+            onClick: () => {
+              p.nowDoing = "faza3";
+              setTurn("III", "phase3", { clearFightResult: true });
+            },
+          },
     ]);
     appEl.querySelector("[data-fx-skip]")?.addEventListener("click", () => {
       p.nowDoing = "faza3";
