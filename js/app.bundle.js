@@ -3367,7 +3367,10 @@
     if (lv === "I") return "II";
     return "III";
   }
-  function monsterFightOutcomePlan({ kind, isSolo: isSolo5, loc, monster }) {
+  function spareLevelOneCount(board, players) {
+    return board?.spareI ?? Math.max(0, (players || 1) - 3);
+  }
+  function monsterFightOutcomePlan({ kind, isSolo: isSolo5, loc, monster, spare = 0 }) {
     const level = normalizeMonsterLevel(monster?.level);
     const terrain = loc?.terrain || null;
     const terrainLabel = terrain ? TERRAIN[terrain]?.label || terrain : "?";
@@ -3424,8 +3427,10 @@
         spawnHint: null
       };
     }
-    const nextLv = nextMonsterLevelAfterDefeat(level);
+    const useSpare = level === "I" && spare > 0;
+    const nextLv = useSpare ? "I" : nextMonsterLevelAfterDefeat(level);
     return {
+      usesSpare: useSpare,
       kind,
       removeMonster: true,
       needsSpawn: true,
@@ -3443,7 +3448,7 @@
         nextLv
       )}), teren <strong>${escapeHtml2(
         terrainLabel
-      )}</strong> \u2014 dobierz \u017Ceton obszaru tego samego terenu i wpisz numer poni\u017Cej. Przy 4\u20135 graczach, gdy pokona\u0142e\u015B poziom I i na dodatkowym stosie le\u017Cy \u017Ceton, wchodzi on zamiast poziomu II.`
+      )}</strong> \u2014 dobierz \u017Ceton obszaru tego samego terenu i wpisz numer poni\u017Cej.${useSpare ? " Pokona\u0142e\u015B poziom I, a obok planszy le\u017Cy dodatkowy \u017Ceton I \u2014 wchodzi on zamiast poziomu II." : ""} Gdy stos tego poziomu jest pusty, zr\xF3b nowy z \u017Ceton\xF3w odp\u0119dzonych.`
     };
   }
   function monsterSpawnSlotHtml(board, { terrain, level }) {
@@ -5503,7 +5508,7 @@
           <div class="fx-spawn__ter"><span class="fx-spawn__ico">${terrainIco2}</span><span>${esc3(plan.terrainLabel || "")}</span></div>
           <div class="fx-spawn__pick">${spawnPickerHtml}</div>
         </div>
-        <p class="fx-line">Dobierz \u017Ceton obszaru tego terenu i wpisz numer z \u017Cetonu.${exception45 ? " Gdy na dodatkowym stosie le\u017Cy \u017Ceton poziomu I, wchodzi on zamiast poziomu II." : ""}</p>
+        <p class="fx-line">Dobierz \u017Ceton obszaru tego terenu i wpisz numer z \u017Cetonu. Gdy stos tego poziomu jest pusty, zr\xF3b nowy z \u017Ceton\xF3w odp\u0119dzonych.${exception45 ? " Dodatkowy \u017Ceton I z boku planszy wchodzi zamiast poziomu II \u2014 we\u017A go ze stosu obok planszy." : ""}</p>
         <p class="fx-line">${!spawnReady ? "Wpisz numer, \u017Ceby przej\u015B\u0107 dalej. " : ""}<button type="button" class="fx-skip" data-fx-skip>Pomi\u0144 nowego potwora</button></p>`
     ) : "";
     return `
@@ -7016,8 +7021,10 @@
             kind,
             isSolo: solo,
             loc: here,
-            monster: mon
+            monster: mon,
+            spare: kind === "defeat" ? spareLevelOneCount(state3.board, state3.roster.length) : 0
           });
+          if (plan.usesSpare) state3.board.spareI = spareLevelOneCount(state3.board, state3.roster.length) - 1;
           if (plan.removeMonster && p.locationId) {
             delete state3.board.monsters[p.locationId];
           }
@@ -7077,7 +7084,7 @@
             terrainIco: terrainIco2,
             spawnPickerHtml: plan.needsSpawn && plan.terrain ? monsterSpawnSlotHtml(state3.board, { terrain: plan.terrain, level: plan.spawnLevel }) : "",
             spawnReady,
-            exception45: state3.roster.length >= 4 && plan.kind === "defeat" && plan.oldLevel === "I"
+            exception45: Boolean(plan.usesSpare)
           }
         )
       );
