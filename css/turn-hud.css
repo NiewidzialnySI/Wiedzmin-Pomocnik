@@ -1090,3 +1090,12 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
 /* Faza I: figurka (animowana pętla) większa na kafelku „Ruszam się” */
 .th-body > .tile-grid .tile--hero .tile-art { position: relative; overflow: hidden; }
 .th-body > .tile-grid .tile--hero .tile-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+
+/* iPad poziomo (≈1080 px): wachlarze kart w hubie tury nie mogą wychodzić poza kafel. */
+@media (min-width: 900px) and (max-width: 1400px) {
+  .p3-steps--phases .p2-fan { height: auto; max-height: 14vw; flex: 1 1 0; min-height: 0; }
+  .p3-steps--phases .p3-scene { max-height: 17vw; }
+  .p3-steps--phases .p3-fan { max-height: 100%; }
+  .th-body > .choice-grid:has(> .choice:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .th-body > .choice-grid .choice { padding-inline: .3rem; }
+}

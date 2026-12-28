@@ -214,3 +214,9 @@
   .setup-screen--map-pawns .setup-map-pawns-layout { grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) !important; gap: .3rem; }
   .setup-screen--map-pawns .map-pawns-prep-caption { justify-self: stretch; width: 100%; margin: 0; }
 }
+
+/* iPad poziomo (≈1080 px): 5 figurek mieści się w kaflu "Piątka". */
+@media (min-width: 900px) and (max-width: 1400px) {
+  .sh-count-pawns img { height: 2.8vw; }
+  .sh-count-opt { width: 17vw; }
+}
