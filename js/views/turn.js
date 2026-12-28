@@ -554,7 +554,7 @@ export function renderTurn() {
 
   if (screen === "phase2") {
     ensureCombatTrack(p);
-    const med = meditationStatus(p, { isSolo: solo });
+    const med = meditationStatus(p, { isSolo: solo, roster: state.roster, soloAttr: state.board?.soloAttrTrophy || null });
     const fight = fightOptionsFor(p);
     turnShell(
       "Faza II — wybór",
@@ -917,7 +917,26 @@ export function renderTurn() {
 
   if (screen === "meditate") {
     ensureCombatTrack(p);
-    const med = meditationStatus(p, { isSolo: solo });
+    const med = meditationStatus(p, { isSolo: solo, roster: state.roster, soloAttr: state.board?.soloAttrTrophy || null });
+    if (solo && !state.board?.soloAttrTrophy && !state.turn?.meditated) {
+      /* Solo (s. 33): wolno wziąć tylko to trofeum atrybutu, które leży odkryte obok planszy — pytamy raz i zapamiętujemy. */
+      const imgOf = { attack: "atak", defense: "obrona", alchemy: "alchemia", specialty: "zdolnosc" };
+      turnShell(
+        "Medytacja — które trofeum?",
+        `<p class="lead">Które trofeum atrybutu leży <strong>odkryte obok planszy</strong>? (Zapamiętam — w solo wolno wziąć tylko to jedno.)</p>${tileGridHtml(
+          ATTR_KEYS.map((a) => ({ data: `data-solo-trophy="${a.id}"`, title: a.label, cap: "To leży obok planszy", img: `./img/trophy-cards/${imgOf[a.id] || a.id}.jpg` }))
+        )}`
+      );
+      appEl.querySelectorAll("[data-solo-trophy]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          state.board.soloAttrTrophy = btn.getAttribute("data-solo-trophy");
+          saveState();
+          render();
+        })
+      );
+      addTurnButtons([{ id: "back", label: "Wróć", onClick: () => setTurn("II", "phase2") }]);
+      return;
+    }
     if (!med.can && state.turn?.meditated) {
       turnShell(
         "Medytacja — gotowe",

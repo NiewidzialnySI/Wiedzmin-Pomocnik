@@ -74,21 +74,32 @@ export function startResourcesFor(players, index) {
   return START_RESOURCES[players]?.[index] || { cards: 5, gold: 3 };
 }
 
-export function meditationStatus(player, { isSolo = false } = {}) {
+export function meditationStatus(player, { isSolo = false, roster = [], soloAttr = null } = {}) {
   ensureCombatTrack(player);
   const readyAttrs = ATTR_KEYS.filter((a) => (player.attrs[a.id] || 1) >= 5).map((a) => a.id);
   const owned = new Set(player.attrTrophies || []);
-  const available = readyAttrs.filter((id) => !owned.has(id));
+  /* Instrukcja s. 6, 15: 2–3 graczy mają po 1 karcie trofeum atrybutu, 4–5 graczy po 2 (każdy może mieć tylko 1 z danego rodzaju);
+     solo — tylko to jedno trofeum, które leży odkryte obok planszy. */
+  const copies = (roster || []).length >= 4 ? 2 : 1;
+  const takenByOthers = (id) => (roster || []).filter((r) => r && r !== player && (r.attrTrophies || []).includes(id)).length;
+  const available = readyAttrs.filter((id) => {
+    if (owned.has(id)) return false;
+    if (isSolo) return !soloAttr || id === soloAttr;
+    return takenByOthers(id) < copies;
+  });
   const can = available.length > 0;
+  const label = (id) => ATTR_KEYS.find((a) => a.id === id)?.label || id;
   return {
     can,
     readyAttrs,
     available,
     owned: [...owned],
     reason: can
-      ? `Możesz medytować: ${available.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")} na V. Sprawdź jeszcze, czy trofeum tego atrybutu nadal leży na stole.`
+      ? `Możesz medytować: ${available.map(label).join(", ")} na V.${isSolo ? "" : " Sprawdź jeszcze, czy trofeum tego atrybutu nadal leży na stole."}`
       : readyAttrs.length
-        ? `Medytacja zablokowana: masz V w atrybucie (${readyAttrs.map((id) => ATTR_KEYS.find((a) => a.id === id)?.label || id).join(", ")}), ale trofeum tego atrybutu już masz.`
+        ? `Medytacja zablokowana: masz V w atrybucie (${readyAttrs.map(label).join(", ")}), ale ${
+            isSolo && soloAttr ? `w solo wolno wziąć tylko trofeum leżące obok planszy (${label(soloAttr)})` : "trofeum tego atrybutu już masz albo zabrał je ktoś inny"
+          }.`
         : "Żaden atrybut nie jest na V",
     soloNote: isSolo
       ? "Solo: weź odkryte trofeum atrybutu z przygotowania, zanim pokonasz 3. potwora."

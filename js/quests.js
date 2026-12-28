@@ -77,7 +77,7 @@ export function exploreResolveHtml({ deck, isSolo, player, mode = null, terrain 
     ${resourceAdjustHtml(player)}
     <details class="fx-more"><summary>Zasady · ${escapeHtml(who)} · talia: ${escapeHtml(deckLabel)}</summary>
       <p>Czytasz wstęp i 2 opcje bez rezultatów, wybierasz jedną i słyszysz tylko jej rezultat. Brak złota na opcję = nie możesz jej wybrać.</p>
-      <p><strong>Zadanie</strong> jest tylko wtedy, gdy rezultat tak mówi: gracz po prawej kładzie z wierzchu żeton obszaru wskazanego terenu na karcie, a karta leży po prawej od Twojej planszetki. Wejście na ten obszar je wypełnia. Nie wypełnisz — bez kary.</p>
+      <p><strong>Zadanie</strong> jest tylko wtedy, gdy rezultat tak mówi: dobierasz z wierzchu żeton obszaru wskazanego terenu i kładziesz go na karcie, a karta leży po prawej od Twojej planszetki. Wejście na ten obszar je wypełnia. Nie wypełnisz — bez kary.</p>
     </details>`;
 }
 
