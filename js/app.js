@@ -4501,6 +4501,10 @@ function bindFieldChangeModal(player) {
       .map((el) => el.getAttribute("data-field-action"))
       .filter(Boolean)
       .sort((a, b) => (a === "level:up") - (b === "level:up"));
+    if (ordered.filter((id) => id.startsWith("attr:") || id.startsWith("school:")).length > 1) {
+      window.alert("Akcja obszaru pozwala podnieść tylko 1 atrybut (instrukcja s. 35–36). Zaznacz jeden.");
+      return;
+    }
     for (const id of ordered) {
       if (id === "level:up" && !levelUpStatus(player).can) continue; // awans zrobił się już sam (s. 10)
       const res = applyFieldChange(player, id);
@@ -4508,6 +4512,7 @@ function bindFieldChangeModal(player) {
         window.alert(res.reason || "Nie udało się zastosować zmiany.");
         return;
       }
+      if (id.startsWith("attr:") || id.startsWith("school:")) player.done = { ...(player.done || {}), train: true };
     }
     saveState();
     proceedAfterFieldConfirm(player);

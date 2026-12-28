@@ -404,6 +404,16 @@ export function fieldChangePrompt(player, loc) {
     });
   }
 
+  // Akcja obszaru (trening w szkole / darmowy trening) to JEDNO podniesienie na turę (s. 35–36).
+  if (player.done?.train) {
+    for (const a of actions) {
+      if (a.kind === "attr" || a.kind === "school") {
+        a.enabled = false;
+        a.defaultOn = false;
+        a.detail = "Akcję tego obszaru już wykonałeś w tej turze (raz na turę).";
+      }
+    }
+  }
   const lvl = levelUpStatus(player);
   actions.push({
     id: "level:up",

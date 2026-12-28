@@ -4338,6 +4338,15 @@
         defaultOn: true
       });
     }
+    if (player.done?.train) {
+      for (const a of actions) {
+        if (a.kind === "attr" || a.kind === "school") {
+          a.enabled = false;
+          a.defaultOn = false;
+          a.detail = "Akcj\u0119 tego obszaru ju\u017C wykona\u0142e\u015B w tej turze (raz na tur\u0119).";
+        }
+      }
+    }
     const lvl = levelUpStatus(player);
     actions.push({
       id: "level:up",
@@ -12381,6 +12390,10 @@
     btn.addEventListener("click", () => {
       const checks = [...appEl4.querySelectorAll("[data-field-action]:checked")];
       const ordered = checks.map((el) => el.getAttribute("data-field-action")).filter(Boolean).sort((a, b) => (a === "level:up") - (b === "level:up"));
+      if (ordered.filter((id) => id.startsWith("attr:") || id.startsWith("school:")).length > 1) {
+        window.alert("Akcja obszaru pozwala podnie\u015B\u0107 tylko 1 atrybut (instrukcja s. 35\u201336). Zaznacz jeden.");
+        return;
+      }
       for (const id of ordered) {
         if (id === "level:up" && !levelUpStatus(player).can) continue;
         const res = applyFieldChange(player, id);
@@ -12388,6 +12401,7 @@
           window.alert(res.reason || "Nie uda\u0142o si\u0119 zastosowa\u0107 zmiany.");
           return;
         }
+        if (id.startsWith("attr:") || id.startsWith("school:")) player.done = { ...player.done || {}, train: true };
       }
       saveState4();
       proceedAfterFieldConfirm(player);
