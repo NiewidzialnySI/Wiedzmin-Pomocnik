@@ -4124,10 +4124,9 @@ function turnShell(title, body) {
         <span class="th-res" aria-label="Zasoby">
           <span class="th-res__i"><img src="./img/cards/action/common-back.webp" alt="" /><b>${p.cards ?? 0}</b></span>
           <span class="th-res__i"><img src="./img/gold/coin-gold.webp" alt="" /><b>${p.gold ?? 0}</b></span>
-          ${isSolo() ? `<span class="th-res__i th-res__turn" title="Numer tury">T<b>${state.turnNumber || 1}</b></span>` : ""}
+          ${isSolo() ? `<span class="th-res__i th-res__turn" title="Numer tury" role="status" aria-live="polite"><button type="button" class="tt-btn" data-turn-delta="-1" title="Cofnij turę" aria-label="Cofnij turę" ${(state.turnNumber || 1) <= 1 ? "disabled" : ""}>−</button><span class="tt-lbl">Tura</span><b>${state.turnNumber || 1}</b><button type="button" class="tt-btn" data-turn-delta="1" title="Dodaj turę" aria-label="Dodaj turę">+</button></span>` : ""}
         </span>
       </header>
-      ${soloTurnBadgeHtml()}
       <h1 class="th-title">${title}</h1>
       <div class="step-body th-body">${body}</div>
       <div class="actions th-actions" id="turn-actions"></div>
