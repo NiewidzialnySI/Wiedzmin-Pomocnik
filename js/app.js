@@ -3659,7 +3659,8 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
     dealRoot.querySelectorAll(".setup-deal-card--monster").forEach((card, i) => {
       const slot = monsterCardSlots[i];
       if (!slot) return;
-      const sr = slot.getBoundingClientRect();
+      /* wymiary z pola (well), nie z grupy — grupa obejmuje też warstwy stosu i zniekształcała proporcje karty */
+      const sr = (slot.querySelector(".map-monster-card-well") || slot).getBoundingClientRect();
       const w = Math.max(22, sr.width);
       const h = Math.max(36, sr.height);
       card.style.setProperty("--w", `${w}px`);
@@ -3667,7 +3668,7 @@ function bindSetupDeckCoach(phase = 0, { runPhase = null } = {}) {
       card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
       card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
       card.style.setProperty("--x1", `${sr.left - pr.left}px`);
-      card.style.setProperty("--y1", `${sr.top - pr.top - 5 * h * 0.06}px`);
+      card.style.setProperty("--y1", `${sr.top - pr.top - 4 * h * 0.06}px`);
       card.style.zIndex = String(24 - i);
     });
 

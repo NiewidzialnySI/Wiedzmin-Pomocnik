@@ -2667,6 +2667,47 @@
     return `<g class="map-round-flags" data-map-layer="round-flags">${flags.map((f) => cloth(f.roman, f.x)).join("")}</g>`;
   }
 
+  // js/map/layers/monster-board.js
+  var MONSTER_LEVEL_ART = {
+    I: { src: "./img/cards/monster-barghest.webp?v=1", name: "Barghest" },
+    II: { src: "./img/cards/monster-bies.webp?v=1", name: "Bies" },
+    III: { src: "./img/cards/monster-strzyga.webp?v=1", name: "Strzyga" }
+  };
+  var TERRAIN_ORDER = ["forest", "mountain", "water"];
+  var TERRAIN_LABEL = { forest: "Las", mountain: "G\xF3ry", water: "Woda" };
+  function monsterBoardSlotsSvg(monsterRows, uid2) {
+    const { yTop, flagH, tokenR, leftSlotX, leftSlotW, slotH, slotGap } = woodCardLayout();
+    const topStart = yTop + flagH + 1.4;
+    const items = TERRAIN_ORDER.map((terrain, i) => {
+      const row = monsterRows.find((r2) => r2.loc.terrain === terrain);
+      if (!row) return "";
+      const art = MONSTER_LEVEL_ART[row.level] || MONSTER_LEVEL_ART.I;
+      const x = leftSlotX;
+      const y = topStart + i * (slotH + slotGap);
+      const lip = { x: x + LIP_INSET, y: y + LIP_INSET, w: leftSlotW - 2 * LIP_INSET, h: slotH - 2 * LIP_INSET };
+      const { unrotated, center } = cardFitInLipRect(lip);
+      const tx = x + leftSlotW;
+      const ty = y + slotH / 2;
+      const r = tokenR - 0.45;
+      const clip = `${uid2}-mtok-${terrain}`;
+      const title = `${art.name} (poziom ${row.level}) \u2014 ${TERRAIN_LABEL[terrain]}, obszar #${row.loc.number} ${row.loc.name}`;
+      return `
+      <g class="map-board-monster" data-terrain="${terrain}" data-loc="${row.id}">
+        <title>${title}</title>
+        <g transform="rotate(-90 ${center.cx} ${center.cy})">
+          <image class="map-board-monster-card" href="${art.src}" x="${unrotated.x}" y="${unrotated.y}" width="${unrotated.w}" height="${unrotated.h}" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <clipPath id="${clip}"><circle cx="${tx}" cy="${ty}" r="${r}"/></clipPath>
+        <circle class="map-board-monster-token-bg" cx="${tx}" cy="${ty}" r="${r}"/>
+        <image href="./img/terrain/${terrain}.png" x="${tx - r}" y="${ty - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#${clip})" preserveAspectRatio="xMidYMid slice"/>
+        <circle class="map-board-monster-token-ring" cx="${tx}" cy="${ty}" r="${r}"/>
+        <text class="map-board-monster-token-num" x="${tx}" y="${ty + 0.1}" text-anchor="middle" dominant-baseline="middle">${row.loc.number}</text>
+        <text class="map-board-monster-lvl" x="${x + 1.1}" y="${y + 2}" >${row.level}</text>
+      </g>`;
+    });
+    return `<g class="map-board-monsters" data-map-layer="board-monsters">${items.join("")}</g>`;
+  }
+
   // js/map/layers/monster-stacks.js
   function hexagonPath(cx, cy, r) {
     const pts = [];
@@ -2677,10 +2718,10 @@
     return `M${pts.join(" L")} Z`;
   }
   function monsterLevelStacksSvg() {
-    const { yTop, w: flagW } = MAP_FLAG;
+    const { yTop } = MAP_FLAG;
     const { slotH } = woodCardLayout();
-    const cardW = Math.max(flagW * 1.85, 5.8);
     const cardH = Math.max(slotH * 1.05, 7.2);
+    const cardW = cardH * (419 / 640);
     const deckStep = cardH * 0.06;
     const tokenR = { 1: 2.4, 2: 2.4, 3: 2.4 };
     const layerStep = 2 * 2.4 * 0.1;
@@ -3530,7 +3571,8 @@
     setupPreview = false,
     setupMapPawns = false,
     mapOnly = false,
-    activeIdx = null
+    activeIdx = null,
+    tableMonsters = false
   } = {}) {
     const setupLite = (setupPreview || setupCoachPhase != null) && !setupMapPawns;
     const setupFill = setupPreview || setupMapPawns || setupCoachPhase != null;
@@ -3583,7 +3625,8 @@
       const isWild = loc.terrain === "wild" || loc.id === "behelt-nar";
       const flip = loc.x > 84;
       const monX = loc.x + (flip ? -6.2 : 6.2);
-      const monsterBadge = monsters ? `<g class="map-monster-badge" transform="translate(${monX},${loc.y + 0.4}) rotate(${labelUpright})">
+      const monsterBadge = monsters ? `<g class="map-monster-badge map-monster-badge--${loc.terrain}" transform="translate(${monX},${loc.y + 0.4}) rotate(${labelUpright})">
+           <title>Potw\xF3r poziomu ${escapeXml(normalizeMonsterLevel(monsters.level))} \u2014 obszar #${escapeXml(String(loc.number))} ${escapeXml(String(loc.name || ""))}</title>
            <path d="${hexPath(0, 0, 3.15)}" fill="#6b3a2f" stroke="#f0e6d2" stroke-width="0.4"/>
            <path d="${hexPath(0, 0, 2.5)}" fill="none" stroke="rgba(240,230,210,0.35)" stroke-width="0.25"/>
            <text y="0.85" text-anchor="middle" class="map-badge-text map-monster-lvl">${escapeXml(normalizeMonsterLevel(monsters.level))}</text>
@@ -3648,7 +3691,7 @@
               <g class="map-num-badges" pointer-events="none">${numBadges}</g>
               ${setupLite && !setupMapPawns ? "" : reputationTrackSvg(roster, board, { useTokenArt: setupMapPawns })}
             </g>
-            ${mapOnly ? "" : `${woodCardPanelSvg(uid2)}${woodCardSlotsSvg()}${roundFlagSvg(board)}`}
+            ${mapOnly ? "" : `${woodCardPanelSvg(uid2)}${woodCardSlotsSvg()}${tableMonsters ? monsterBoardSlotsSvg(monstersList(board), uid2) : ""}${roundFlagSvg(board)}`}
           </g>
           ${mapOnly ? mapPawnsLayerSvg(roster, activeIdx) : ""}
           ${/* Stosy potworów i żetony leżą NAD planszą (y < 0) — poza maską kształtu planszy, inaczej są ucięte. */
@@ -4877,13 +4920,14 @@
       setupPreview: true,
       setupMapPawns: true,
       setupCoachPhase: 9,
+      tableMonsters: true,
       highlightFromId: board.highlightFrom || board.movePrompt?.fromId || (activePlayer()?.nowDoing === "faza1" ? activePlayer()?.locationId : null)
     })}
           ${tableOverlayHtml()}
         </div>
       </div>
       <aside class="stol-side">
-        <header class="stol-head"><h1>St\xF3\u0142</h1><button type="button" class="btn btn-secondary" data-zoom-map>\u{1F50D} Powi\u0119ksz</button></header>
+        <header class="stol-head"><h1>St\xF3\u0142</h1></header>
         <section class="stol-box"><h2>Gracze</h2>${stolPlayersHtml(state2.roster, state2.activeIndex)}
           <details class="stol-edit"><summary>Popraw liczby graczy</summary><div class="stol-edit__body">
             ${mapToolbarHtml(board, state2.roster)}
@@ -11595,7 +11639,7 @@
       dealRoot.querySelectorAll(".setup-deal-card--monster").forEach((card, i) => {
         const slot = monsterCardSlots[i];
         if (!slot) return;
-        const sr = slot.getBoundingClientRect();
+        const sr = (slot.querySelector(".map-monster-card-well") || slot).getBoundingClientRect();
         const w = Math.max(22, sr.width);
         const h = Math.max(36, sr.height);
         card.style.setProperty("--w", `${w}px`);
@@ -11603,7 +11647,7 @@
         card.style.setProperty("--x0", `${dr.left - pr.left + (dr.width - w) / 2}px`);
         card.style.setProperty("--y0", `${dr.top - pr.top + (dr.height - h) / 2}px`);
         card.style.setProperty("--x1", `${sr.left - pr.left}px`);
-        card.style.setProperty("--y1", `${sr.top - pr.top - 5 * h * 0.06}px`);
+        card.style.setProperty("--y1", `${sr.top - pr.top - 4 * h * 0.06}px`);
         card.style.zIndex = String(24 - i);
       });
       dealRoot.querySelectorAll(".setup-monster-token-chip").forEach((chip2, i) => {

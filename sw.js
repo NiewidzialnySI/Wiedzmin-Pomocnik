@@ -1,5 +1,5 @@
 // Service worker: najpierw sieć (zawsze świeża wersja po scaleniu), a bez sieci — kopia z pamięci.
-const CACHE = "wiedzmin-pomocnik-v8";
+const CACHE = "wiedzmin-pomocnik-v9";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
