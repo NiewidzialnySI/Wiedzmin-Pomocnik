@@ -4,6 +4,7 @@ import { SCHOOLS } from "../sources.js";
 import { ICO } from "../icons.js";
 import { ensurePlayerTrack, locById, placeAtSchool, schoolStartId } from "../board.js";
 import { ensureCombatTrack } from "../player-state.js";
+import { musicButtonHtml, bindMusicButtons } from "../music.js";
 
 // Zależności z app.js (ustawiane raz przez registerViewContext).
 let appEl, applySchoolStarts, applyUiScale, continueAdventure, continueSummaryParts, ensureRoster, escapeAttr, escapeHtml, go, goBack, hasContinueSave, isSolo, loadUiScale, render, saveState, schoolArtSrc, setPlayers, shell, splashSchoolMedallionsHtml, startNewAdventure, state;
@@ -20,7 +21,8 @@ export function renderSplash() {
       <section class="turn-hud start-hud start-hud--splash" aria-label="Ekran tytułowy">
         <div class="th-bar">
           <div class="th-who"><strong>Pomocnik przy stole</strong></div>
-          <div class="ui-scale" role="group" aria-label="Rozmiar tekstu" style="margin-left:auto">
+          <span class="splash-music" style="margin-left:auto">${musicButtonHtml()}</span>
+          <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
             ${[
               ["sm", "A−", "Mniejszy"],
               ["md", "A", "Domyślny"],
@@ -56,6 +58,7 @@ export function renderSplash() {
     </div>
   `;
 
+  bindMusicButtons(appEl);
   appEl.querySelectorAll("[data-ui-scale]").forEach((btn) => {
     btn.addEventListener("click", () => {
       applyUiScale(btn.getAttribute("data-ui-scale"));

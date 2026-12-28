@@ -108,6 +108,7 @@ import {
   mapLocPopupHtml,
 } from "./guide.js";
 import { dieFaceSvgHtml, DEMO_DIE_FACES } from "./die-faces.js";
+import { initMusic, musicButtonHtml, bindMusicButtons } from "./music.js";
 import { initScanZoom, initCardArtFallback, initCardHints } from "./zoom.js";
 import {
   exploreDeckChooserHtml,
@@ -737,6 +738,7 @@ function shell(inner) {
               `<button class="btn btn-ghost ${state.view === id ? "nav-active" : ""}" data-nav="${id}">${label}</button>`
           )
           .join("")}
+        ${musicButtonHtml()}
         <div class="ui-scale" role="group" aria-label="Rozmiar tekstu">
           ${[
             ["sm", "A−", "Mniejszy"],
@@ -752,9 +754,10 @@ function shell(inner) {
       </div>
     </header>
     ${inner}
-    <p class="footer-note">Fanowski przewodnik</p>
+    <p class="footer-note">Fanowski przewodnik · Muzyka: Respighi, „Balletto detto Il conte Orlando” (US Navy Band, domena publiczna)</p>
   `;
 
+  bindMusicButtons(appEl);
   appEl.querySelectorAll("[data-ui-scale]").forEach((btn) => {
     btn.addEventListener("click", () => {
       applyUiScale(btn.getAttribute("data-ui-scale"));
@@ -4649,4 +4652,5 @@ homeViews.registerViewContext({ appEl, applySchoolStarts, applyUiScale, continue
 initScanZoom();
 initCardArtFallback();
 initCardHints();
+initMusic();
 render();
