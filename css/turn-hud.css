@@ -66,7 +66,8 @@
 
 /* tile-grid wypełnia wolne miejsce, gdy jest jedyną treścią */
 .th-body > .tile-grid { flex: 1 1 0; min-height: 0; margin: 0; }
-.th-body > .tile-grid:not(:only-child) { flex: 0 0 auto; min-height: clamp(7.5rem, 22vh, 12rem); }
+.th-body > .tile-grid:not(:only-child) { flex: 1 1 0; min-height: clamp(7.5rem, 22vh, 12rem); }
+.th-body > .tile-more, .th-body > .tile-lead, .th-body > .th-hint { flex: none; }
 .th-body > .tile-grid .tile { height: 100%; justify-content: center; }
 .th-body > .tile-grid .tile-art { flex: 1; min-height: 0; height: auto; }
 .th-body > .tile-grid .tile-art img { max-height: 100%; }
@@ -1053,3 +1054,35 @@ html[data-ui-scale="lg"] .th-split--fight { grid-template-columns: minmax(0,1fr)
 .th-split--fight .fr-turn, .th-split--fight .fr-round { white-space: nowrap; }
 @media (max-height: 520px) { .th-split--fight .fr-next { padding: .2rem .6rem; font-size: .8rem; } .th-split--fight .fr-turn { font-size: .95rem; } }
 @media (max-height: 520px) { .th-split--fight .fr-round { display: none; } .th-split--fight .fr-next { min-width: 0; flex: 0 1 auto; white-space: normal; line-height: 1.1; } }
+
+/* ===== Ekrany tury wypełniają wysokość i szerokość okna (PC, tablet poziomo, telefon poziomo) ===== */
+.th-body > .tile-more { flex: none; }
+/* wybór talii eksploracji: karty rosną z wysokością */
+.th-body .explore-chooser { flex: 1 1 0; min-height: 0; margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.th-body .explore-chooser-title { margin: 0; flex: none; }
+.th-body .explore-chooser .lead { flex: none; }
+.th-body .explore-card-grid { flex: 1 1 0; min-height: 0; margin: 0; grid-template-columns: repeat(2, minmax(0, 24rem)); grid-template-rows: minmax(0, 1fr); align-items: stretch; column-gap: clamp(1rem, 4vw, 4rem); }
+.th-body .explore-card-slot, .th-body .explore-card { width: auto; min-height: 0; min-width: 0; height: 100%; }
+.th-body .explore-card { display: flex; flex-direction: column; align-items: center; }
+.th-body .explore-card img { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; height: auto; max-height: 100%; }
+.th-body .explore-card .explore-card-label { flex: none; color: #f3e6c3; margin-top: .3rem; }
+.th-body .explore-card-label strong { font-size: clamp(1rem, 3.2vh, 1.7rem); }
+/* hub tury: trzy duże kafle faz na całą wolną wysokość */
+.th-body > .p3-steps--phases { flex: 1 1 0; min-height: 0; margin: 0; grid-auto-rows: minmax(0, 1fr); }
+.p3-steps--phases .p3-step { min-height: 0; justify-content: center; }
+.p3-steps--phases .tile-art, .p3-steps--phases .p2-fan { flex: 1 1 0; min-height: 0; max-height: none; height: auto; }
+.p3-steps--phases .tile-art svg, .p3-steps--phases .tile-art > img { max-height: 100%; height: 100%; width: auto; }
+.p3-steps--phases strong { font-size: clamp(1rem, 3vh, 1.8rem); }
+@media (min-height: 800px) and (min-width: 1100px) { .p3-steps--phases strong { font-size: clamp(1.3rem, 3.2vh, 2rem); } }
+/* niedostępna medytacja: zwarte reguły, bez przewijania */
+.th-body .p3-steps:not(.p3-steps--phases) { margin: 0; }
+.th-body .explore-card img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.p3-steps--phases .tile-art--icon { display: flex; align-items: center; justify-content: center; }
+
+@media (max-height: 520px) {
+  .th-body .explore-chooser-title { font-size: 1rem; }
+  .th-body .explore-chooser .lead { font-size: .85rem; }
+  .p3-steps--phases .tile-art--icon svg { height: 70%; }
+}
+.p3-steps--phases .tile-art--icon .ico { display: block; height: 62%; width: auto; aspect-ratio: 1; }
+.p3-steps--phases .tile-art--icon .ico svg { width: 100%; height: 100%; }
