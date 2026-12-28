@@ -58,7 +58,13 @@ def key_soft(f):
     g = np.minimum(fg[..., 1], np.maximum(fg[..., 0], fg[..., 2]) + (0 if A.fx else 4))
     fg = np.stack([fg[..., 0], g, fg[..., 2]], -1)
     if A.fx:
-        al = np.clip((a - 0.06) / 0.5, 0, 1)            # delikatny dym zostaje półprzezroczysty
+        al = np.clip((a - 0.18) / 0.5, 0, 1)            # dym zostaje półprzezroczysty, szum tła (a<0.18) znika
+        sm = ndi.gaussian_filter(al, 4)                 # rozlana, szara mgiełka po całym kadrze (zmiana oświetlenia) znika
+        al = al * np.clip((sm - 0.10) / 0.15, 0, 1)
+        h, w = al.shape                                 # miękkie krawędzie kadru wypalone w alfie
+        ry = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / (0.12 * h), 0, 1)
+        rx = np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / (0.12 * w), 0, 1)
+        al = al * (ry[:, None] * rx[None, :])
         return fg.astype(np.float32), al.astype(np.float32)
     al = np.clip((a - 0.25) / 0.55, 0, 1)               # cień podłogi (a<0.25) znika
     m = ndi.binary_dilation(al > 0.3, iterations=6)
@@ -113,5 +119,5 @@ for col, al in out:
     imgs.append(im)
 dst = os.path.join(os.path.dirname(__file__), "..", "img", "pawns", "anim", A.id + ".webp")
 imgs[0].save(dst, save_all=True, append_images=imgs[1:], duration=round(1000 * step / 24), loop=0,
-             lossless=False, quality=A.quality, alpha_quality=(40 if A.fx else 80), method=4)
+             lossless=False, quality=A.quality, alpha_quality=(65 if A.fx else 80), method=4)
 print(A.id, len(imgs), "klatek", imgs[0].size, os.path.getsize(dst) // 1024, "KB")
