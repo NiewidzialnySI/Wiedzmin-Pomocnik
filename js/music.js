@@ -4,7 +4,7 @@
 // Miks: scripts/mix-tavern-audio.py. Pętla ok. 50 s bez szwu.
 
 const KEY = "wiedzmin-muzyka";
-const VOLUME = 0.35;
+const VOLUME = 0.175;
 
 let audio = null;
 let armed = false;
