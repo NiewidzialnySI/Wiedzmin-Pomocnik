@@ -6551,10 +6551,9 @@
     const choice = !you ? `<div class="fr-choice"><button type="button" class="fr-pick${fr.pick === "charge" ? " on" : ""}" data-fr-pick="charge">Szar\u017Ca</button><button type="button" class="fr-pick${fr.pick === "bite" ? " on" : ""}" data-fr-pick="bite">Ugryzienie</button></div>` : "";
     return `
     <div class="fr ${you ? "fr--you" : "fr--mon"}" role="status">
-      <div class="fr-head"><span class="fr-round">Runda ${fr.n}</span><strong class="fr-turn">${you ? "TWOJA TURA" : "TURA POTWORA"}</strong>${!you && !solo ? `<span class="fr-ctl">wybiera: ${escapeHtml5(monsterController(p, fr.mt) || "\u2014")}</span>` : ""}</div>
+      <div class="fr-head"><span class="fr-round">Runda ${fr.n}</span><strong class="fr-turn">${you ? "TWOJA TURA" : "TURA POTWORA"}</strong>${!you && !solo ? `<span class="fr-ctl">wybiera: ${escapeHtml5(monsterController(p, fr.mt) || "\u2014")}</span>` : ""}<button type="button" class="btn btn-primary fr-next" data-fr-next>${you ? "Koniec mojej tury \u2192 potw\xF3r" : "Koniec tury potwora \u2192 ja"}</button></div>
       ${choice}
       <ol class="fr-steps">${steps.map((t) => `<li>${t}</li>`).join("")}</ol>
-      <button type="button" class="btn btn-primary fr-next" data-fr-next>${you ? "Koniec mojej tury \u2192 potw\xF3r" : "Koniec tury potwora \u2192 ja"}</button>
     </div>`;
   }
   function renderTurn() {
@@ -7000,7 +6999,7 @@
           { data: 'data-fight-outcome="drive"', title: "Odp\u0119dzony", cap: "Pad\u0142e\u015B, potworowi &lt; 2 kart", icon: ICO.monster() },
           { data: 'data-fight-outcome="loss"', title: "Kl\u0119ska", cap: "Pad\u0142e\u015B, potworowi \u2265 2 kart", icon: ICO.shield() }
         ])}
-            ${fightGuideHtml({ open: !state3.fightsSeen })}
+            ${fightGuideHtml({ open: false })}
           </aside>
         </div>
       `

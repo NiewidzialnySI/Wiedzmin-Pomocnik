@@ -157,10 +157,9 @@ function fightRoundHtml(p, { hasTrail, solo }) {
     : "";
   return `
     <div class="fr ${you ? "fr--you" : "fr--mon"}" role="status">
-      <div class="fr-head"><span class="fr-round">Runda ${fr.n}</span><strong class="fr-turn">${you ? "TWOJA TURA" : "TURA POTWORA"}</strong>${!you && !solo ? `<span class="fr-ctl">wybiera: ${escapeHtml(monsterController(p, fr.mt) || "—")}</span>` : ""}</div>
+      <div class="fr-head"><span class="fr-round">Runda ${fr.n}</span><strong class="fr-turn">${you ? "TWOJA TURA" : "TURA POTWORA"}</strong>${!you && !solo ? `<span class="fr-ctl">wybiera: ${escapeHtml(monsterController(p, fr.mt) || "—")}</span>` : ""}<button type="button" class="btn btn-primary fr-next" data-fr-next>${you ? "Koniec mojej tury → potwór" : "Koniec tury potwora → ja"}</button></div>
       ${choice}
       <ol class="fr-steps">${steps.map((t) => `<li>${t}</li>`).join("")}</ol>
-      <button type="button" class="btn btn-primary fr-next" data-fr-next>${you ? "Koniec mojej tury → potwór" : "Koniec tury potwora → ja"}</button>
     </div>`;
 }
 
@@ -642,7 +641,7 @@ export function renderTurn() {
               { data: 'data-fight-outcome="drive"', title: "Odpędzony", cap: "Padłeś, potworowi &lt; 2 kart", icon: ICO.monster() },
               { data: 'data-fight-outcome="loss"', title: "Klęska", cap: "Padłeś, potworowi ≥ 2 kart", icon: ICO.shield() },
             ])}
-            ${fightGuideHtml({ open: !state.fightsSeen })}
+            ${fightGuideHtml({ open: false })}
           </aside>
         </div>
       `
