@@ -17,6 +17,7 @@ ap.add_argument("--cell"); ap.add_argument("--fps", type=int, default=12)
 ap.add_argument("--height", type=int, default=340); ap.add_argument("--fade", type=float, default=0.5)
 ap.add_argument("--soft", action="store_true", help="film z jedną figurką: tło ze zmiennym cieniem podłogi i rozmyciem ruchu miecza")
 ap.add_argument("--fx", action="store_true", help="z efektami (dym, fala uderzeniowa): bez przycinania kadru, tło z klatki 0, półprzezroczystość zachowana")
+ap.add_argument("--neutral", action="store_true", help="wyrównaj zielonkawy odcień szarej figurki (odbite światło tła)")
 ap.add_argument("--quality", type=int, default=70)
 A = ap.parse_args()
 if A.fx: A.soft = True
@@ -37,6 +38,21 @@ bg = np.median(fr[0][:8, :8].reshape(-1, 3), axis=0)  # kolor tła z rogu
 
 BGREF = None
 
+GAIN = None
+
+def neutralize(fg, al):
+    # szara figurka dostaje zielonkawy odcień od tła; mało nasycone piksele przesuwamy do szarości
+    global GAIN
+    mx, mn = fg.max(-1), fg.min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1)
+    if GAIN is None:
+        sel = (al > 0.95) & (sat < 0.25)
+        m = fg[sel].mean(0)
+        GAIN = m.mean() / m
+        print("korekta barwy", GAIN.round(3))
+    w = np.clip(1 - sat * 3, 0, 1)[..., None]
+    return np.clip(fg * (1 + (GAIN - 1) * w), 0, 255)
+
 def key_soft(f):
     global BGREF
     # tło szacowane osobno dla każdego wiersza z lewego/prawego brzegu; rozmyty miecz = mieszanka szarości z zielenią
@@ -50,12 +66,17 @@ def key_soft(f):
     else:
         bgc = np.median(edge, axis=1)                   # (H,3)
         bgc = ndi.uniform_filter1d(bgc, 15, axis=0)[:, None, :]
-    dbg = np.maximum(bgc[..., 1] - np.maximum(bgc[..., 0], bgc[..., 2]), 20)
-    d = f[..., 1] - np.maximum(f[..., 0], f[..., 2])
+    if A.fx:   # ogień/iskry są pomarańczowe: zieleń mierzymy względem czerwieni, żeby mieszanka ognia z tłem nie wyszła oliwkowa
+        wr, wb = 0.85, 0.15
+        dbg = np.maximum(bgc[..., 1] - (wr * bgc[..., 0] + wb * bgc[..., 2]), 20)
+        d = f[..., 1] - (wr * f[..., 0] + wb * f[..., 2])
+    else:
+        dbg = np.maximum(bgc[..., 1] - np.maximum(bgc[..., 0], bgc[..., 2]), 20)
+        d = f[..., 1] - np.maximum(f[..., 0], f[..., 2])
     a = np.clip(1 - d / dbg, 0, 1)                      # udział figury w pikselu
     fg = (f - (1 - a[..., None]) * bgc) / np.maximum(a[..., None], 0.15)
     fg = np.clip(fg, 0, 255)
-    g = np.minimum(fg[..., 1], np.maximum(fg[..., 0], fg[..., 2]) + (0 if A.fx else 4))
+    g = np.minimum(fg[..., 1], (0.85 * fg[..., 0] + 0.15 * fg[..., 2] + 6 - 30 * (1 - a)) if A.fx else (np.maximum(fg[..., 0], fg[..., 2]) + 4))
     fg = np.stack([fg[..., 0], g, fg[..., 2]], -1)
     if A.fx:
         al = np.clip((a - 0.18) / 0.5, 0, 1)            # dym zostaje półprzezroczysty, szum tła (a<0.18) znika
@@ -65,6 +86,8 @@ def key_soft(f):
         ry = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / (0.12 * h), 0, 1)
         rx = np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / (0.12 * w), 0, 1)
         al = al * (ry[:, None] * rx[None, :])
+        if A.neutral:
+            fg = neutralize(fg, al)
         return fg.astype(np.float32), al.astype(np.float32)
     al = np.clip((a - 0.25) / 0.55, 0, 1)               # cień podłogi (a<0.25) znika
     m = ndi.binary_dilation(al > 0.3, iterations=6)
