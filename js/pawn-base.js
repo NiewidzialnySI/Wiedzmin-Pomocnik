@@ -22,9 +22,9 @@ export function schoolFigureSrc(schoolId) {
  *  Podmiana jednej figurki: `python3 scripts/make-figure-anim.py <id> film.mp4`. */
 export const SCHOOL_FIGURE_ANIMS = ["wilk", "gryf", "niedzwiedz", "kot", "zmija", "mantikora"];
 /** Animacje z efektami (dym, fala) w pełnym kadrze 16:9, pokazywane większe i wychodzą poza kafelek. */
-export const SCHOOL_FIGURE_ANIMS_FX = ["gryf", "niedzwiedz"];
+export const SCHOOL_FIGURE_ANIMS_FX = ["gryf", "niedzwiedz", "kot", "zmija"];
 export function schoolFigureAnimSrc(schoolId) {
-  return SCHOOL_FIGURE_ANIMS.includes(schoolId) ? `./img/pawns/anim/${schoolId}.webp?v=4` : null;
+  return SCHOOL_FIGURE_ANIMS.includes(schoolId) ? `./img/pawns/anim/${schoolId}.webp?v=6` : null;
 }
 
 /** Figurka stojąca na środku podstawki (środek podstawki w (0,0), stopy na środku wgłębienia).
